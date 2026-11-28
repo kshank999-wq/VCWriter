@@ -1,8 +1,8 @@
-import { app, shell } from 'electron';
+import { app, net, shell } from 'electron';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { constants } from 'node:fs';
-import { access, chmod, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { constants, createWriteStream } from 'node:fs';
+import { access, chmod, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import {
   checksumMatches,
@@ -87,15 +87,74 @@ const osVersion = (): string | null => {
   return typeof release === 'string' && release.length > 0 ? release : null;
 };
 
+/**
+ * **Asking the network the way the app's windows do** (from Ken, 28 November:
+ * on the Mac, Check for Updates said only *fetch failed*). Node's own `fetch`
+ * in the main process keeps its own connection rules — not the Mac's or
+ * Windows' proxy settings or trusted certificates, a ten-second limit on
+ * connecting — and says nothing but *fetch failed* when any of them trips.
+ * Electron's `net.fetch` is Chromium's network, the one the browser and the
+ * app's windows use. Where `net` is not there (the tests), plain `fetch`.
+ */
+const request = (url: string, init?: RequestInit): Promise<Response> =>
+  typeof net?.fetch === 'function' ? net.fetch(url, init) : fetch(url, init);
+
+/** Why a request failed, in words that say which part and why (never just *fetch failed*). */
+export const networkReason = (cause: unknown): string => {
+  const error = cause as { message?: string; code?: string; cause?: { code?: string; message?: string } } | null;
+  const code = error?.cause?.code ?? error?.code ?? '';
+  const detail = error?.cause?.message ?? error?.message ?? String(cause);
+  const plain: Record<string, string> = {
+    ENOTFOUND: 'the address could not be found — is this computer online?',
+    ECONNRESET: 'the connection was cut off',
+    ECONNREFUSED: 'the connection was refused',
+    ETIMEDOUT: 'the connection timed out',
+    UND_ERR_CONNECT_TIMEOUT: 'the connection timed out',
+    UND_ERR_SOCKET: 'the connection was cut off',
+  };
+  if (plain[code]) return plain[code]!;
+  if (/ERR_INTERNET_DISCONNECTED/.test(detail)) return 'this computer is offline';
+  if (/ERR_NAME_NOT_RESOLVED/.test(detail)) return 'the address could not be found — is this computer online?';
+  if (/ERR_CONNECTION_(RESET|CLOSED|ABORTED)|terminated/i.test(detail)) return 'the connection was cut off';
+  if (/ERR_TIMED_OUT|timed out/i.test(detail)) return 'the connection timed out';
+  if (/CERT|certificate/i.test(detail)) return 'the secure connection could not be checked';
+  return code ? `${detail} (${code})` : detail;
+};
+
+/** Tries a few times, a little apart: a dropped connection is usually the network, not the update. */
+const attempts = async <T>(work: (attempt: number) => Promise<T>, tries = 3): Promise<T> => {
+  let last: unknown;
+  for (let attempt = 1; attempt <= tries; attempt += 1) {
+    try {
+      return await work(attempt);
+    } catch (cause) {
+      last = cause;
+      // A refusal (no licence, no build, a checksum that does not match) is an answer, not a dropped line.
+      if ((cause as { final?: boolean })?.final) throw cause;
+      if (attempt < tries) await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+    }
+  }
+  throw last;
+};
+
+/** An error that retrying will not change. */
+const refusal = (message: string): Error => Object.assign(new Error(message), { final: true });
+
 export const checkForUpdate = async (): Promise<UpdateStatus> => {
   const platform = devicePlatform();
   const currentVersion = app.getVersion();
   if (!platform) return { decision: { action: 'no_build' }, currentVersion };
 
-  const response = await fetch(`${SITE_URL}/api/releases`);
-  if (!response.ok) throw new Error(`vc-writer.com could not be asked about updates (${response.status})`);
-
-  const payload = (await response.json()) as { builds?: PublishedBuild[] };
+  let payload: { builds?: PublishedBuild[] };
+  try {
+    payload = await attempts(async () => {
+      const response = await request(`${SITE_URL}/api/releases`);
+      if (!response.ok) throw new Error(`it answered ${response.status}`);
+      return (await response.json()) as { builds?: PublishedBuild[] };
+    });
+  } catch (cause) {
+    throw new Error(`vc-writer.com could not be asked about updates: ${networkReason(cause)}.`);
+  }
   return {
     decision: decideUpdate({ currentVersion, platform, osVersion: osVersion(), builds: payload.builds ?? [] }),
     currentVersion,
@@ -132,46 +191,87 @@ export const downloadUpdate = async (input: {
     }
   }
 
-  const authorised = await fetch(`${SITE_URL}/api/downloads/${platform}`, {
-    headers: { authorization: `Bearer ${input.accessToken}` },
-  });
-  const payload = (await authorised.json().catch(() => null)) as { url?: string; error?: string } | null;
-  if (!authorised.ok || !payload?.url) {
-    throw new Error(payload?.error ?? `The download could not be authorised (${authorised.status})`);
-  }
-
-  const installer = await fetch(payload.url);
-  if (!installer.ok || !installer.body) throw new Error(`The installer could not be downloaded (${installer.status})`);
-  const total = Number(installer.headers.get('content-length') ?? 0);
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  const reader = installer.body.getReader();
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.byteLength;
-    if (total > 0) input.onProgress?.(Math.min(1, received / total));
-  }
-  const bytes = Buffer.concat(chunks);
-
-  const verified = checksumMatches(input.expectedSha256, createHash('sha256').update(bytes).digest('hex'));
-  if (!verified) {
-    // Never written to disk. What arrived is not what was published, and an
-    // installer that failed its check left lying about invites running it.
-    throw new Error(
-      'The downloaded update did not match its published checksum, so it was thrown away. Try again; if it keeps happening, download VC Writer from your account page.',
-    );
-  }
-
   // One installer kept at a time: the old ones are only disk space.
   await mkdir(folder(), { recursive: true });
   for (const name of await readdir(folder())) {
-    if (/\.(exe|dmg)$/i.test(name)) await rm(join(folder(), name), { force: true });
+    if (/\.(exe|dmg|part)$/i.test(name)) await rm(join(folder(), name), { force: true });
   }
   const extension = platform === 'windows' ? 'exe' : 'dmg';
   const path = join(folder(), `VC-Writer-${input.version}.${extension}`);
-  await writeFile(path, bytes);
+  const partial = `${path}.part`;
+
+  /**
+   * Straight to disk, checked as it arrives: an installer is hundreds of
+   * megabytes, and holding it in memory first is how a download runs a
+   * computer short. It is a `.part` until the checksum matches, so nothing
+   * half-fetched or wrong is ever left looking like an installer.
+   */
+  const fetchOnce = async (): Promise<void> => {
+    // A fresh link each try: the signed one lasts minutes.
+    let authorised: Response;
+    try {
+      authorised = await request(`${SITE_URL}/api/downloads/${platform}`, {
+        headers: { authorization: `Bearer ${input.accessToken}` },
+      });
+    } catch (cause) {
+      throw new Error(`vc-writer.com could not be reached for the download: ${networkReason(cause)}`);
+    }
+    const payload = (await authorised.json().catch(() => null)) as { url?: string; error?: string } | null;
+    if (!authorised.ok || !payload?.url) {
+      const why = payload?.error ?? `The download could not be authorised (${authorised.status})`;
+      // Signed out or not licensed is an answer; a server hiccup is worth another try.
+      if (authorised.status >= 400 && authorised.status < 500) throw refusal(why);
+      throw new Error(why);
+    }
+
+    let installer: Response;
+    try {
+      installer = await request(payload.url);
+    } catch (cause) {
+      throw new Error(`The update could not be downloaded: ${networkReason(cause)}`);
+    }
+    if (!installer.ok || !installer.body) throw new Error(`The update could not be downloaded (${installer.status})`);
+    const total = Number(installer.headers.get('content-length') ?? 0);
+    const hash = createHash('sha256');
+    const out = createWriteStream(partial);
+    const closed = new Promise<void>((resolve, reject) => {
+      out.on('finish', () => resolve());
+      out.on('error', reject);
+    });
+    let received = 0;
+    try {
+      const reader = installer.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        hash.update(value);
+        received += value.byteLength;
+        if (!out.write(value)) await new Promise<void>((resolve) => out.once('drain', () => resolve()));
+        if (total > 0) input.onProgress?.(Math.min(0.999, received / total));
+      }
+      out.end();
+      await closed;
+    } catch (cause) {
+      out.destroy();
+      await rm(partial, { force: true });
+      throw new Error(`The download stopped part way: ${networkReason(cause)}`);
+    }
+    if (total > 0 && received < total) {
+      await rm(partial, { force: true });
+      throw new Error('The download stopped part way: the connection was cut off');
+    }
+    if (!checksumMatches(input.expectedSha256, hash.digest('hex'))) {
+      // What arrived is not what was published; an installer that failed its check left lying about invites running it.
+      await rm(partial, { force: true });
+      throw new Error(
+        'The downloaded update did not match its published checksum, so it was thrown away. Try again; if it keeps happening, download VC Writer from your account page.',
+      );
+    }
+    await rename(partial, path);
+  };
+
+  await attempts(fetchOnce);
+  const verified = true;
   await writeState({ ...(await readState()), ready: { path, version: input.version } });
   input.onProgress?.(1);
   return { path, version: input.version, verified };
