@@ -23,6 +23,8 @@ interface NaturalBridge {
   }>;
   remove(): Promise<{ ok: boolean; data?: { installed: boolean; installing: boolean }; error?: string }>;
   speak(input: { text: string; voice: string; speed: number }): Promise<{ ok: boolean; data?: Clip; error?: string }>;
+  onProgress?(listener: (progress: { fraction: number; file: string }) => void): () => void;
+  onChanged?(listener: () => void): () => void;
 }
 
 export const naturalBridge = (): NaturalBridge | undefined =>
@@ -58,9 +60,19 @@ export function useNaturalVoices(): NaturalVoicesState {
       }).catch(() => live && setChecking(false));
     check();
     window.addEventListener(CHANGED, check);
+    // The download VC Writer starts by itself (addendum 45 §11): every
+    // control that offers the voices shows how far it has got, and wakes when
+    // they arrive.
+    const offProgress = bridge?.onProgress?.((step) => live && setProgress(step.fraction < 1 ? step.fraction : null));
+    const offChanged = bridge?.onChanged?.(() => {
+      if (live) setProgress(null);
+      check();
+    });
     return () => {
       live = false;
       window.removeEventListener(CHANGED, check);
+      offProgress?.();
+      offChanged?.();
     };
   }, [bridge]);
 

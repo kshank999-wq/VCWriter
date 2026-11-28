@@ -2,7 +2,7 @@ import { app, BrowserWindow, shell } from 'electron';
 import { join } from 'node:path';
 import { registerIpcHandlers } from './ipc';
 import { attachEditMenu, registerSpellingHandlers } from './edit-menu';
-import { registerNaturalVoiceHandlers } from './natural-voices';
+import { ensureNaturalVoices, registerNaturalVoiceHandlers } from './natural-voices';
 import { registerSpeechHandlers } from './speech';
 import { restoreSession } from './cloud';
 import { installCrashHandlers } from './reporting';
@@ -102,6 +102,11 @@ app.whenReady().then(() => {
   // A stored session is restored in the background: signing in should last
   // between launches, and failing to restore it must not delay the window.
   void restoreSession().catch(() => undefined);
+
+  // The natural voices, checked at every start and fetched if missing,
+  // damaged or replaced by a new model (addendum 45 §11). A Mac app has no
+  // install step to do it in; a little after the window, so it never slows it.
+  setTimeout(() => void ensureNaturalVoices().catch(() => undefined), 4000);
 
   app.on('activate', () => {
     // macOS convention: clicking the dock icon reopens a window.

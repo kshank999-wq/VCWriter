@@ -1,16 +1,24 @@
 import { createWriteStream, existsSync } from 'node:fs';
-import { mkdir, open, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, open, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { app, ipcMain, net, utilityProcess, type UtilityProcess, type WebContents } from 'electron';
+import { app, BrowserWindow, ipcMain, net, utilityProcess, type UtilityProcess } from 'electron';
 import { NATURAL_MODEL, isDamagedModel, naturalModelFiles, whyNotTheModel } from '@vcwriter/domain';
 
 /**
  * Natural voices in the main process (addendum 45): fetching the model on
  * request, removing it, and speaking a line through the utility process.
  *
- * Nothing is fetched until the writer asks. The files go to the app's own
+ * **Fetched by themselves when VC Writer starts** (from Ken, 28 November: *it
+ * needs to check if the natural voices are installed or not upon
+ * installation … if it's there, then it leaves it alone unless there's some
+ * type of update to it*). A Mac app is copied into Applications rather than
+ * run through an installer, so nothing can happen at install time: the check
+ * is made at every start instead (`ensureNaturalVoices`), which comes to the
+ * same thing — a fresh install, an update to a new model, or a damaged set
+ * thrown away is fetched in the background, and a good set is left alone.
+ * The files go to the app's own
  * data folder, one folder per model version, and the folder only counts as
  * installed once every file has arrived — a manifest is written last — so a
  * download cut off half way is fetched again rather than half-used.
@@ -172,6 +180,39 @@ export const speakNatural = (text: string, voice: string, speed: number): Promis
   });
 };
 
+/** Every window hears how far the voices have got, and when they are ready. */
+const broadcast = (channel: string, payload?: unknown): void => {
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (!window.isDestroyed()) window.webContents.send(channel, payload);
+  }
+};
+
+/** One download at a time, whoever asked for it; every window is told how it goes. */
+const fetchVoices = (): Promise<void> => {
+  installing ??= install((progress) => broadcast('naturalVoices:progress', progress)).finally(() => {
+    installing = null;
+    // Arrived or failed, every window looks again: no progress bar is left half way.
+    broadcast('naturalVoices:changed');
+  });
+  return installing;
+};
+
+/**
+ * **At every start**: the voices this build reads with are on the computer,
+ * or they are fetched now, in the background. A folder left by an earlier
+ * model (a new voice model ships in an update) is cleared away; a good set of
+ * the current one is left alone. A failure here (offline) is quiet: the next
+ * start tries again, and Read back offers the download where it is asked for.
+ */
+export const ensureNaturalVoices = async (): Promise<void> => {
+  const root = join(app.getPath('userData'), 'natural-voices');
+  for (const name of await readdir(root).catch(() => [] as string[])) {
+    if (name !== NATURAL_MODEL.id) await rm(join(root, name), { recursive: true, force: true }).catch(() => undefined);
+  }
+  if (naturalVoicesStatus().installed) return;
+  await fetchVoices().catch(() => undefined);
+};
+
 const result = async <T>(work: () => Promise<T> | T): Promise<{ ok: boolean; data?: T; error?: string }> => {
   try {
     return { ok: true, data: await work() };
@@ -183,17 +224,10 @@ const result = async <T>(work: () => Promise<T> | T): Promise<{ ok: boolean; dat
 export const registerNaturalVoiceHandlers = (): void => {
   ipcMain.handle('naturalVoices:status', () => result(() => naturalVoicesStatus()));
 
-  ipcMain.handle('naturalVoices:install', (event) =>
+  ipcMain.handle('naturalVoices:install', () =>
     result(async () => {
-      const sender: WebContents = event.sender;
-      if (!naturalVoicesStatus().installed) {
-        installing ??= install((progress) => {
-          if (!sender.isDestroyed()) sender.send('naturalVoices:progress', progress);
-        }).finally(() => {
-          installing = null;
-        });
-        await installing;
-      }
+      // Joins the one started at start-up, if it is still going.
+      if (!naturalVoicesStatus().installed) await fetchVoices();
       return naturalVoicesStatus();
     }),
   );

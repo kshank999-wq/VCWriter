@@ -206,3 +206,26 @@ computer's natural voices.*
   next one, so generating ahead never holds up the line being heard.
 - **Not covered:** the phone app's *Read it back* and the website's Notes
   page still use the device's own voices; Kokoro does not run there.
+
+## 11. Fetched at every start, not on request
+
+From Ken, 28 November 2026: *it needs to be downloaded and installed with the
+installer … with Mac, it doesn't really install like a PC … it just drops into
+the applications folder. So it needs to check if the natural voices are
+installed or not upon installation … if it's there, then it leaves it alone
+unless there's some type of update to it.*
+
+- A Mac app is copied, not installed, so there is no moment at install time
+  to do it in. Instead `ensureNaturalVoices` runs a few seconds after every
+  start, on both platforms: a good set of the current model is left alone;
+  one that is missing (a fresh install, or thrown away as damaged, §10) is
+  fetched in the background; a folder left by an earlier model — a new model
+  shipped in an update — is cleared away and the new one fetched.
+- Every window is told how far it has got (`naturalVoices:progress`, shown on
+  Read aloud and the voices box) and when it is done or has failed
+  (`naturalVoices:changed`). Asking for the voices while it runs joins the
+  same download.
+- Offline, it fails quietly and the next start tries again; Read back still
+  offers the download where it is asked for.
+- Not in the installer itself: 100 MB more in every download and every update
+  for a model that changes far less often than the app.

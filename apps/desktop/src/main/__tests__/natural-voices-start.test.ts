@@ -1,0 +1,61 @@
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import { NATURAL_MODEL } from '@vcwriter/domain';
+
+/**
+ * The natural voices at every start (addendum 45 §11; from Ken, 28 November:
+ * a Mac app is dropped into Applications, so nothing installs the voices —
+ * check every time it starts, leave a good set alone, fetch what is missing).
+ */
+
+let userData = '';
+const sent: string[] = [];
+const fetchMock = vi.fn(async () => {
+  throw new Error('offline');
+});
+vi.mock('electron', () => ({
+  app: { getPath: () => userData, on: () => undefined },
+  ipcMain: { handle: () => undefined },
+  net: { fetch: (...args: unknown[]) => fetchMock(...(args as [])) },
+  utilityProcess: { fork: () => undefined },
+  BrowserWindow: {
+    getAllWindows: () => [{ isDestroyed: () => false, webContents: { send: (channel: string) => sent.push(channel) } }],
+  },
+}));
+
+const load = async () => {
+  userData = await mkdtemp(join(tmpdir(), 'vcw-voices-'));
+  vi.resetModules();
+  fetchMock.mockClear();
+  sent.length = 0;
+  return import('../natural-voices');
+};
+
+describe('the voices at start-up', () => {
+  it('leaves a good set alone', async () => {
+    const { ensureNaturalVoices } = await load();
+    const here = join(userData, 'natural-voices', NATURAL_MODEL.id);
+    await mkdir(here, { recursive: true });
+    await writeFile(join(here, 'manifest.json'), '{}');
+    await ensureNaturalVoices();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('fetches a missing set by itself, quietly if offline, and tells the windows', async () => {
+    const { ensureNaturalVoices } = await load();
+    await ensureNaturalVoices();
+    expect(fetchMock).toHaveBeenCalled();
+    expect(sent).toContain('naturalVoices:changed');
+  });
+
+  it('clears away an earlier model’s folder', async () => {
+    const { ensureNaturalVoices } = await load();
+    const old = join(userData, 'natural-voices', 'some-older-model');
+    await mkdir(old, { recursive: true });
+    await ensureNaturalVoices();
+    expect(existsSync(old)).toBe(false);
+  });
+});

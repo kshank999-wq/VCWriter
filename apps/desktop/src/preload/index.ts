@@ -514,6 +514,10 @@ export interface VcWriterApi {
     install(onProgress: (progress: { fraction: number; file: string }) => void): Promise<DesktopApiResult<{ installed: boolean; installing: boolean }>>;
     remove(): Promise<DesktopApiResult<{ installed: boolean; installing: boolean }>>;
     speak(input: { text: string; voice: string; speed: number }): Promise<DesktopApiResult<{ samples: Float32Array; sampleRate: number }>>;
+    /** The background download at start-up, as it goes (addendum 45 §11). */
+    onProgress?(listener: (progress: { fraction: number; file: string }) => void): () => void;
+    /** The voices have arrived (or gone). */
+    onChanged?(listener: () => void): () => void;
   };
 
   /**
@@ -729,6 +733,16 @@ const api: VcWriterApi = {
     },
     remove: () => ipcRenderer.invoke('naturalVoices:remove'),
     speak: (input) => ipcRenderer.invoke('naturalVoices:speak', input),
+    onProgress(listener) {
+      const handler = (_event: unknown, progress: { fraction: number; file: string }) => listener(progress);
+      ipcRenderer.on('naturalVoices:progress', handler);
+      return () => ipcRenderer.off('naturalVoices:progress', handler);
+    },
+    onChanged(listener) {
+      const handler = () => listener();
+      ipcRenderer.on('naturalVoices:changed', handler);
+      return () => ipcRenderer.off('naturalVoices:changed', handler);
+    },
   },
 
   speech: {
