@@ -95,6 +95,23 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
+/**
+ * Send the writer to sign in, and get out of their way.
+ *
+ * **The window has to close itself.** `signIn` switches the app to the Account
+ * page, and this window is a modal `<dialog>` — so the page it switches to
+ * renders *behind* the modal, and what the writer sees is a button that does
+ * nothing at all. Nothing errors, nothing moves, and the obvious reading is
+ * that the updater is broken.
+ *
+ * The message is set either way: the Account page shows this same panel, so it
+ * is still there to read when they arrive.
+ */
+const askToSignIn = () => {
+  set({ dialogOpen: false });
+  host.signIn();
+};
+
 /** Reading aloud or dictating: an update never cuts a voice off. */
 const busy = (): boolean => {
   const registry = (globalThis as unknown as { CSS?: { highlights?: Map<string, unknown> } }).CSS?.highlights;
@@ -149,7 +166,7 @@ export const updates = {
     if (!api || !snapshot.version || !sha256) return;
     if (!host.signedIn()) {
       set({ message: 'Updates download through your account: sign in, then press Install again.' });
-      host.signIn();
+      askToSignIn();
       return;
     }
     const version = snapshot.version;
@@ -356,7 +373,7 @@ export function UpdateNotice() {
           </button>
         ) : null}
         {banner.acts.includes('signIn') ? (
-          <button type="button" className="ghost" onClick={() => host.signIn()}>
+          <button type="button" className="ghost" onClick={() => askToSignIn()}>
             Sign in
           </button>
         ) : null}

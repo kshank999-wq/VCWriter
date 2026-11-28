@@ -14,7 +14,10 @@ Account page.
   notes), a progress bar while it downloads, **Install and Restart**, **Check
   Again**, **Later**, and **Install updates automatically** (on by default).
   Signed out, the button reads *Sign In to Install…* and takes them to the
-  Account page: the download goes through the account. Once an update is
+  Account page: the download goes through the account. **The window closes as
+  it sends them** — it is a modal, so a page opened behind it can be neither
+  seen nor reached, and the button reads as dead. The Account page carries
+  this same panel, so the message is still there on arrival. Once an update is
   downloaded the Help item reads **Install Update 1.0.61…**.
 - **By itself**, eight seconds after start-up and right after signing in,
   VC Writer looks. Signed in, it downloads the update in the background; a bar

@@ -77,6 +77,19 @@ describe('Help → Check for Updates', () => {
     expect(api['downloadUpdate']).not.toHaveBeenCalled();
   });
 
+  /**
+   * The window is a modal, so the Account page it sends them to renders
+   * *behind* it. Left open, the writer presses the button and sees nothing
+   * happen at all — which reads as an updater that is broken, and did.
+   */
+  it('closes the window on its way, so the Account page is not left behind a modal', async () => {
+    const { updates, UpdateDialog } = await load(false);
+    render(<UpdateDialog />);
+    await act(async () => updates.openDialog());
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign In to Install…' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Sign In to Install…' })).toBeNull());
+  });
+
   it('says so when this copy is up to date', async () => {
     api['checkForUpdate']!.mockResolvedValue({ ok: true, data: { currentVersion: '1.0.61', decision: { action: 'up_to_date' } } });
     const { updates, UpdateDialog } = await load();
