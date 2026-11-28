@@ -72,8 +72,20 @@ pauses once it has started; the first line waits for the model to load
   Electron's `net`, which honours the system proxy. They go to
   `userData/natural-voices/kokoro-82m-v1.0/`, each written to `.part` and
   renamed. A manifest is written last, so an interrupted download is never
-  taken as installed. It also exposes `naturalVoices:status | install |
-  remove | speak`; `speak` returns mono Float32 samples at 24 kHz.
+  taken as installed. **Each file is checked while it is still `.part`**
+  (`whyNotTheModel`): the bytes must match the length the server declared,
+  and must not be a web page. A filtered network answers every request at 200
+  with its own block or sign-in page, so a complete, plausible, wrong file
+  used to pass — and surfaced hours later as *protobuf parsing failed* inside
+  the ONNX runtime, naming neither the network nor the file. A file that
+  fails takes the whole folder with it, so the next attempt starts clean.
+  **A model that will not load is discarded** (`isDamagedModel`), because a
+  damaged download fails identically for ever while every screen goes on
+  believing the voice is installed; the writer is told so and the next press
+  fetches it again. Only parse failures count — re-fetching ninety megabytes
+  because a machine ran out of memory would be the worse bug. It also exposes
+  `naturalVoices:status | install | remove | speak`; `speak` returns mono
+  Float32 samples at 24 kHz.
 - **`apps/desktop/src/renderer/natural-voices.ts`** holds
   `useNaturalVoices` and `NaturalPlayer`, which plays through Web Audio and
   keeps the last forty lines so a replay is instant.

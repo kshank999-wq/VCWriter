@@ -1,10 +1,10 @@
 import { createWriteStream, existsSync } from 'node:fs';
-import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, open, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { app, ipcMain, net, utilityProcess, type UtilityProcess, type WebContents } from 'electron';
-import { NATURAL_MODEL, naturalModelFiles } from '@vcwriter/domain';
+import { NATURAL_MODEL, isDamagedModel, naturalModelFiles, whyNotTheModel } from '@vcwriter/domain';
 
 /**
  * Natural voices in the main process (addendum 45): fetching the model on
@@ -14,6 +14,13 @@ import { NATURAL_MODEL, naturalModelFiles } from '@vcwriter/domain';
  * data folder, one folder per model version, and the folder only counts as
  * installed once every file has arrived — a manifest is written last — so a
  * download cut off half way is fetched again rather than half-used.
+ *
+ * **Each file is checked before it takes its real name**, which the manifest
+ * alone could not do: a filtered network answers every request with its own
+ * page, at 200 and with a length, so a complete, plausible, wrong file used
+ * to pass every test here and fail hours later inside the ONNX runtime. The
+ * rules are `whyNotTheModel`'s; a file that fails them is thrown away with
+ * the rest of the folder, so the next attempt starts clean.
  */
 
 export interface NaturalVoicesStatus {
@@ -45,30 +52,74 @@ export const naturalVoicesStatus = (): NaturalVoicesStatus => ({
  * progress is weighted by bytes where the server says how many, and the small
  * style files count for little.
  */
+/**
+ * Look at what actually landed, before it is allowed to become the file.
+ *
+ * Reading only the head keeps this cheap on a ninety-megabyte model: the size
+ * comes from the handle, and sixty-four bytes is more than enough to tell a
+ * document from a model.
+ */
+const check = async (file: string, part: string, declaredLength: number | null): Promise<void> => {
+  const handle = await open(part, 'r');
+  try {
+    const { size } = await handle.stat();
+    const head = Buffer.alloc(Math.min(64, Math.max(size, 0)));
+    if (head.length > 0) await handle.read(head, 0, head.length, 0);
+    const why = whyNotTheModel({ file, size, declaredLength, head });
+    if (why) throw new Error(why);
+  } finally {
+    await handle.close();
+  }
+};
+
 const install = async (report: (progress: NaturalVoicesProgress) => void): Promise<void> => {
   const files = naturalModelFiles();
   const modelShare = 0.9;
   const otherShare = (1 - modelShare) / (files.length - 1);
   let done = 0;
-  for (const file of files) {
-    const share = file === NATURAL_MODEL.modelFile ? modelShare : otherShare;
-    const target = join(folder(), file);
-    await mkdir(dirname(target), { recursive: true });
-    const response = await net.fetch(`${NATURAL_MODEL.repository}/${file}`);
-    if (!response.ok || !response.body) throw new Error(`Could not fetch ${file} (${response.status})`);
-    const length = Number(response.headers.get('content-length') ?? 0);
-    let received = 0;
-    const body = Readable.fromWeb(response.body as never);
-    body.on('data', (chunk: Buffer) => {
-      received += chunk.length;
-      if (length > 0) report({ fraction: done + share * Math.min(received / length, 1), file });
-    });
-    await pipeline(body, createWriteStream(`${target}.part`));
-    await rename(`${target}.part`, target);
-    done += share;
-    report({ fraction: done, file });
+  try {
+    for (const file of files) {
+      const share = file === NATURAL_MODEL.modelFile ? modelShare : otherShare;
+      const target = join(folder(), file);
+      await mkdir(dirname(target), { recursive: true });
+      const response = await net.fetch(`${NATURAL_MODEL.repository}/${file}`);
+      if (!response.ok || !response.body) throw new Error(`Could not fetch ${file} (${response.status})`);
+      const length = Number(response.headers.get('content-length') ?? 0);
+      let received = 0;
+      const body = Readable.fromWeb(response.body as never);
+      body.on('data', (chunk: Buffer) => {
+        received += chunk.length;
+        if (length > 0) report({ fraction: done + share * Math.min(received / length, 1), file });
+      });
+      await pipeline(body, createWriteStream(`${target}.part`));
+      // Checked while it is still `.part`, so a block page never holds the
+      // name the engine will later open.
+      await check(file, `${target}.part`, length > 0 ? length : null);
+      await rename(`${target}.part`, target);
+      done += share;
+      report({ fraction: done, file });
+    }
+    await writeFile(manifest(), JSON.stringify({ model: NATURAL_MODEL.id, files, installedAt: new Date().toISOString() }));
+  } catch (error) {
+    // Nothing half-written is left behind. Without this the next attempt
+    // finds files it has no reason to doubt and no manifest, and the writer
+    // is left re-downloading around whatever is already wrong.
+    await rm(folder(), { recursive: true, force: true }).catch(() => undefined);
+    throw error;
   }
-  await writeFile(manifest(), JSON.stringify({ model: NATURAL_MODEL.id, files, installedAt: new Date().toISOString() }));
+};
+
+/**
+ * Throw the install away, so the next press fetches it again.
+ *
+ * The reason this exists: a damaged model fails identically for ever, and
+ * every screen that offers the voice believes it is installed, because the
+ * manifest says so. Nothing short of deleting the folder by hand got out of
+ * that, and nothing on screen said so.
+ */
+const discard = async (): Promise<void> => {
+  stopWorker();
+  await rm(folder(), { recursive: true, force: true }).catch(() => undefined);
 };
 
 const stopWorker = (): void => {
@@ -87,8 +138,23 @@ const ensureWorker = (): UtilityProcess => {
     const pending = waiting.get(message.id);
     if (!pending) return;
     waiting.delete(message.id);
-    if (message.samples) pending.resolve(message.samples);
-    else pending.reject(new Error(message.error ?? 'The voice could not be generated'));
+    if (message.samples) {
+      pending.resolve(message.samples);
+      return;
+    }
+    const reason = message.error ?? 'The voice could not be generated';
+    // A model that will not parse will not parse the next time either. Saying
+    // "protobuf parsing failed" to a writer who asked for George is no use to
+    // them: the files are damaged, the only cure is to fetch them again, and
+    // the app can do that without being asked to.
+    if (isDamagedModel(reason)) {
+      pending.reject(
+        new Error('The voice files on this computer are damaged, so they have been removed. Choose the voice again to download them.'),
+      );
+      void discard();
+      return;
+    }
+    pending.reject(new Error(reason));
   });
   child.on('exit', () => {
     if (worker === child) stopWorker();

@@ -3,6 +3,7 @@ import {
   NATURAL_MAX_TOKENS,
   NATURAL_VOICES,
   fixPhonemes,
+  isDamagedModel,
   naturalModelFiles,
   naturalVoiceDescriptors,
   normalizeForSpeech,
@@ -10,6 +11,7 @@ import {
   preferredDefaultVoice,
   sortVoices,
   splitForPhonemes,
+  whyNotTheModel,
   splitForSynthesis,
   styleOffset,
   suggestVoiceAssignments,
@@ -127,5 +129,81 @@ describe('natural voices everywhere (addendum 45 §8)', () => {
     const only = d.withNaturalVoicesOnly(mixed);
     expect(only.settings.narratorVoice).toBeNull();
     expect(only.characters.map((one) => one.voice?.voiceId ?? null)).toEqual(['af_heart', null]);
+  });
+});
+
+describe('checking a downloaded model file', () => {
+  const bytes = (text: string): Uint8Array => new TextEncoder().encode(text);
+  /** A protobuf begins with a field tag, not with anything printable. */
+  const model = Uint8Array.from([0x08, 0x07, 0x12, 0x0c, 0x70, 0x79, 0x74, 0x6f, 0x72, 0x63, 0x68]);
+
+  it('passes a file that is the length the server promised', () => {
+    expect(
+      whyNotTheModel({ file: 'onnx/model_quantized.onnx', size: 11, declaredLength: 11, head: model }),
+    ).toBeNull();
+  });
+
+  it('passes when the server declared no length', () => {
+    expect(whyNotTheModel({ file: 'tokenizer.json', size: 2, declaredLength: null, head: bytes('{}') })).toBeNull();
+    expect(whyNotTheModel({ file: 'tokenizer.json', size: 2, declaredLength: 0, head: bytes('{}') })).toBeNull();
+  });
+
+  /**
+   * The failure this exists for. A filtered wifi answers 200 with its own
+   * page; the old download wrote it under the model's name and the install
+   * completed, so the writer met it hours later as "protobuf parsing failed"
+   * — a message about neither the network nor the file.
+   */
+  it('refuses a web page served in place of the file', () => {
+    const page = bytes('<!DOCTYPE html><html><head><title>Access blocked</title>');
+    const why = whyNotTheModel({ file: 'onnx/model_quantized.onnx', size: page.length, declaredLength: page.length, head: page });
+    expect(why).toMatch(/web page/);
+    expect(why).toMatch(/filters addresses/);
+  });
+
+  it('refuses one that opens a tag after whitespace, as a served page often does', () => {
+    const page = bytes('\n  <html>');
+    expect(whyNotTheModel({ file: 'tokenizer.json', size: page.length, declaredLength: null, head: page })).toMatch(/web page/);
+  });
+
+  it('refuses a download cut short of the length the server gave', () => {
+    const why = whyNotTheModel({ file: 'onnx/model_quantized.onnx', size: 4_000, declaredLength: 92_000_000, head: model });
+    expect(why).toMatch(/cut short/);
+    expect(why).toContain('4000');
+    expect(why).toContain('92000000');
+  });
+
+  it('refuses an empty file', () => {
+    expect(whyNotTheModel({ file: 'tokenizer.json', size: 0, declaredLength: 0, head: new Uint8Array() })).toMatch(/empty/);
+  });
+
+  /** Every refusal names the file, because two of them are downloaded. */
+  it('always says which file it is talking about', () => {
+    for (const input of [
+      { file: 'voices/af_heart.bin', size: 0, declaredLength: null, head: new Uint8Array() },
+      { file: 'voices/af_heart.bin', size: 10, declaredLength: 20, head: model },
+      { file: 'voices/af_heart.bin', size: 6, declaredLength: 6, head: bytes('<html>') },
+    ]) {
+      expect(whyNotTheModel(input)).toContain('voices/af_heart.bin');
+    }
+  });
+});
+
+describe('telling a damaged model from an unlucky one', () => {
+  it('knows the runtime’s own words for a file it cannot parse', () => {
+    expect(isDamagedModel('Load model from /x/model_quantized.onnx failed:Protobuf parsing failed.')).toBe(true);
+    expect(isDamagedModel('invalid model: bad graph')).toBe(true);
+    expect(isDamagedModel('Unexpected token < in JSON at position 0')).toBe(true);
+  });
+
+  /**
+   * The expensive mistake would be the other way: re-fetching ninety
+   * megabytes every time a machine was short of memory.
+   */
+  it('leaves everything else alone', () => {
+    expect(isDamagedModel('Cannot allocate memory')).toBe(false);
+    expect(isDamagedModel('The voice could not be generated')).toBe(false);
+    expect(isDamagedModel('Natural voices were stopped')).toBe(false);
+    expect(isDamagedModel('')).toBe(false);
   });
 });

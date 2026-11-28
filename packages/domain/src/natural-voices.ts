@@ -300,3 +300,71 @@ export const withNaturalVoicesOnly = (file: ProjectFile): ProjectFile => {
     characters: file.characters.map((one) => (one.voice && keep(one.voice) === null ? { ...one, voice: null } : one)),
   };
 };
+
+/**
+ * Why a file that has just been downloaded cannot be the model file it says
+ * it is — or null when nothing about it looks wrong.
+ *
+ * **A network that blocks a host answers 200.** A café, hotel or office wifi
+ * that filters an address does not refuse the request; it returns its own
+ * page — a block notice, a sign-in form — with a success status and a
+ * plausible length. A download that checks only `response.ok` writes that
+ * page to disk under the model's name, the install completes, and the failure
+ * surfaces later as *protobuf parsing failed* from the ONNX runtime, which
+ * names neither the network nor the file. It happened, on a filtered wifi, and
+ * left a model nobody could use and no way back from the screen.
+ *
+ * There is no published checksum to hold the download against: the files come
+ * from the upstream repository's moving `main`, so a hash pinned here would
+ * start refusing the real model the day it was rebuilt. These are the two
+ * checks that need no checksum — the length the server itself promised, and
+ * whether the bytes are a document rather than a model.
+ */
+export const whyNotTheModel = (input: {
+  file: string;
+  size: number;
+  /** `content-length`, where the server sent one. */
+  declaredLength: number | null;
+  /** The first bytes of the file; 64 is plenty to recognise a document. */
+  head: Uint8Array;
+}): string | null => {
+  if (input.size <= 0) return `${input.file} arrived empty.`;
+
+  if (
+    input.declaredLength !== null &&
+    Number.isFinite(input.declaredLength) &&
+    input.declaredLength > 0 &&
+    input.size !== input.declaredLength
+  ) {
+    return `${input.file} is ${input.size} bytes where the server said ${input.declaredLength} — the download was cut short.`;
+  }
+
+  // Every page that stands in for a file — a block notice, a sign-in form, an
+  // error document — opens a tag. No model file does.
+  const opening = new TextDecoder().decode(input.head.slice(0, 64)).trimStart();
+  if (opening.startsWith('<')) {
+    return `${input.file} came back as a web page rather than a file. A network that filters addresses, or asks you to sign in first, answers every request that way.`;
+  }
+
+  return null;
+};
+
+/**
+ * Whether a failure to load the model means the files on disk are damaged,
+ * rather than the computer being short of something.
+ *
+ * Worth telling apart, because the answer to a damaged download is to throw
+ * it away and fetch it again — and doing that on *every* failure would
+ * re-fetch ninety megabytes each time a machine merely ran out of memory.
+ */
+export const isDamagedModel = (message: string): boolean => {
+  const said = message.toLowerCase();
+  return (
+    said.includes('protobuf parsing failed') ||
+    said.includes('invalid model') ||
+    said.includes('no graph was found') ||
+    // tokenizer.json is read with JSON.parse, which says one of these.
+    said.includes('is not valid json') ||
+    said.includes('unexpected token')
+  );
+};
