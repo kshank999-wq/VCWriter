@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { NATURAL_MODEL } from '@vcwriter/domain';
+import { NATURAL_MODEL, naturalModelFiles } from '@vcwriter/domain';
 
 /**
  * The natural voices at every start (addendum 45 §11; from Ken, 28 November:
@@ -35,13 +35,38 @@ const load = async () => {
 };
 
 describe('the voices at start-up', () => {
+  /** A set as a good download leaves it: every file, the model its full size. */
+  const install = async (model: 'good' | 'web page' | 'cut off') => {
+    const here = join(userData, 'natural-voices', NATURAL_MODEL.id);
+    for (const file of naturalModelFiles()) {
+      const path = join(here, file);
+      await mkdir(join(path, '..'), { recursive: true });
+      if (file === NATURAL_MODEL.modelFile) {
+        await writeFile(path, model === 'web page' ? '<!doctype html><title>Blocked</title>' : 'ONNX');
+        if (model !== 'web page') await truncate(path, model === 'good' ? 92 * 1024 * 1024 : 4 * 1024 * 1024);
+      } else {
+        await writeFile(path, '{"ok":true}');
+      }
+    }
+    await writeFile(join(here, 'manifest.json'), '{}');
+    return here;
+  };
+
   it('leaves a good set alone', async () => {
     const { ensureNaturalVoices } = await load();
-    const here = join(userData, 'natural-voices', NATURAL_MODEL.id);
-    await mkdir(here, { recursive: true });
-    await writeFile(join(here, 'manifest.json'), '{}');
+    await install('good');
     await ensureNaturalVoices();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('throws a damaged set away and fetches it again, without being asked (from Ken)', async () => {
+    for (const damage of ['web page', 'cut off'] as const) {
+      const { ensureNaturalVoices } = await load();
+      const here = await install(damage);
+      await ensureNaturalVoices();
+      expect(fetchMock).toHaveBeenCalled();
+      expect(existsSync(join(here, 'manifest.json'))).toBe(false);
+    }
   });
 
   it('fetches a missing set by itself, quietly if offline, and tells the windows', async () => {

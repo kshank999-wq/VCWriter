@@ -229,3 +229,10 @@ unless there's some type of update to it.*
   offers the download where it is asked for.
 - Not in the installer itself: 100 MB more in every download and every update
   for a model that changes far less often than the app.
+- **A damaged set mends itself** (from Ken, 4 December: *the voices aren't
+  working for read aloud*, with *protobuf parsing failed* on screen). At every
+  start the installed files are read as a fresh download is
+  (`whyNotTheModel`, and the model at least 60 MB); a set that fails is thrown
+  away and fetched again. And a damaged model met while speaking is thrown away
+  and fetched again at once, rather than leaving the writer to choose the voice
+  again.

@@ -157,9 +157,12 @@ const ensureWorker = (): UtilityProcess => {
     // the app can do that without being asked to.
     if (isDamagedModel(reason)) {
       pending.reject(
-        new Error('The voice files on this computer are damaged, so they have been removed. Choose the voice again to download them.'),
+        new Error('The voice files on this computer were damaged, so they are being downloaded again. Press Read aloud once they are back.'),
       );
-      void discard();
+      // Thrown away and fetched again at once (from Ken, 4 December: *the
+      // voices aren't working for read aloud*): nobody should have to delete a
+      // folder by hand, or know to choose the voice again.
+      void discard().then(() => fetchVoices().catch(() => undefined));
       return;
     }
     pending.reject(new Error(reason));
@@ -209,8 +212,43 @@ export const ensureNaturalVoices = async (): Promise<void> => {
   for (const name of await readdir(root).catch(() => [] as string[])) {
     if (name !== NATURAL_MODEL.id) await rm(join(root, name), { recursive: true, force: true }).catch(() => undefined);
   }
-  if (naturalVoicesStatus().installed) return;
+  if (naturalVoicesStatus().installed) {
+    // Installed is not the same as sound: a set fetched before the download
+    // was checked can be a web page or a cut-off file under the right name,
+    // and fails only when a voice is asked for. Read the same way a fresh
+    // download is read, and fetched again if it fails.
+    if (!(await installedLooksSound())) {
+      await discard();
+      await fetchVoices().catch(() => undefined);
+    }
+    return;
+  }
   await fetchVoices().catch(() => undefined);
+};
+
+/** The smallest the 8-bit model can be (it is about 92 MB): anything less was cut off. */
+const MODEL_AT_LEAST = 60 * 1024 * 1024;
+
+const installedLooksSound = async (): Promise<boolean> => {
+  try {
+    for (const file of naturalModelFiles()) {
+      const path = join(folder(), file);
+      const handle = await open(path, 'r');
+      try {
+        const { size } = await handle.stat();
+        const head = Buffer.alloc(Math.min(64, Math.max(size, 0)));
+        if (head.length > 0) await handle.read(head, 0, head.length, 0);
+        if (whyNotTheModel({ file, size, declaredLength: null, head })) return false;
+        if (file === NATURAL_MODEL.modelFile && size < MODEL_AT_LEAST) return false;
+      } finally {
+        await handle.close();
+      }
+    }
+    return true;
+  } catch {
+    // A file missing from a set that says it is complete.
+    return false;
+  }
 };
 
 const result = async <T>(work: () => Promise<T> | T): Promise<{ ok: boolean; data?: T; error?: string }> => {
