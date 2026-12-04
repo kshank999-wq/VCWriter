@@ -34,6 +34,15 @@ import { CharacterWorkPanel } from './CharacterWorkPanel';
 import { LearningAidsPanel } from './LearningAidsPanel';
 import { BEAT_STATUSES } from './status';
 import { ShotFields, shotRow } from './ShotFields';
+import { N_, t, useLanguage } from '../i18n';
+
+/** The domain's lists, as the drop-downs say them (addendum 49). */
+export const INSPECTOR_TERMS = [
+  N_('planned'), N_('drafting'), N_('written'), N_('revised'), N_('cut'),
+  N_('outline'), N_('draft complete'), N_('final'),
+  N_('main plot'), N_('subplot'), N_('character arc'), N_('theme'), N_('mystery'), N_('relationship'), N_('custom'),
+  N_('act'), N_('episode'), N_('sequence'), N_('chapter'), N_('part'), N_('note'), N_('scene'), N_('section'),
+];
 
 interface InspectorProps {
   file: ProjectFile;
@@ -51,12 +60,13 @@ export function Inspector({ file, selectedBeatId, onUpdate }: InspectorProps) {
   const beat = selectedBeatId ? findBeat(file, selectedBeatId) : undefined;
   const unit = beat ? findUnit(file, beat.unitId) : undefined;
   const track = unit ? findTrack(file, unit.trackId) : undefined;
+  useLanguage();
 
   if (!beat || !unit || !track) {
     return (
-      <aside className="inspector" aria-label="Inspector">
+      <aside className="inspector" aria-label={t('Inspector')}>
         <p className="muted empty-state">
-          Select a {nounsFor(file.project.format).sub.toLowerCase()} to see its properties.
+          {t('Select a {thing} to see its properties.', { thing: t(nounsFor(file.project.format).sub).toLowerCase() })}
         </p>
       </aside>
     );
@@ -67,34 +77,34 @@ export function Inspector({ file, selectedBeatId, onUpdate }: InspectorProps) {
   if (file.project.format === 'short_form') {
     const row = shotRow(file, beat.id);
     return (
-      <aside className="inspector" aria-label="Inspector">
-        <Section title={row ? `Shot ${row.number}` : 'Shot'}>
+      <aside className="inspector" aria-label={t('Inspector')}>
+        <Section title={row ? t('Shot {number}', { number: row.number }) : t('Shot')}>
           {row ? <ShotFields row={row} onUpdate={onUpdate} showNumber={false} /> : null}
           <label className="field">
-            Status
+            {t('Status')}
             <select
               value={beat.status}
               onChange={(event) => onUpdate((current) => updateBeat(current, beat.id, { status: event.target.value as Beat['status'] }))}
             >
               {BEAT_STATUSES.map((status) => (
                 <option key={status} value={status}>
-                  {status}
+                  {t(status)}
                 </option>
               ))}
             </select>
           </label>
         </Section>
-        <Section title="Segment">
+        <Section title={t('Segment')}>
           <label className="field">
-            Name
+            {t('Name')}
             <input
               value={unit.title}
-              placeholder="Name of the segment"
+              placeholder={t('Name of the segment')}
               onChange={(event) => onUpdate((current) => updateUnit(current, unit.id, { title: event.target.value }))}
             />
           </label>
           <label className="field">
-            What it is for
+            {t('What it is for')}
             <textarea
               rows={2}
               value={unit.summary}
@@ -107,7 +117,7 @@ export function Inspector({ file, selectedBeatId, onUpdate }: InspectorProps) {
   }
 
   return (
-    <aside className="inspector" aria-label="Inspector">
+    <aside className="inspector" aria-label={t('Inspector')}>
       <BeatSection file={file} beat={beat} onUpdate={onUpdate} />
       <UnitSection file={file} unit={unit} onUpdate={onUpdate} />
       <TrackSection track={track} onUpdate={onUpdate} />
@@ -145,12 +155,12 @@ function BeatSection({
   // §14: the section is called whatever this format calls the thing.
   const nouns = nounsFor(file.project.format);
   return (
-    <Section title={nouns.sub}>
+    <Section title={t(nouns.sub)}>
       <label className="field">
-        Title
+        {t('Title')}
         <input
           value={beat.title}
-          placeholder={`What happens in this ${nouns.sub.toLowerCase()}`}
+          placeholder={t('What happens in this {thing}', { thing: t(nouns.sub).toLowerCase() })}
           onChange={(event) => onUpdate((current) => updateBeat(current, beat.id, { title: event.target.value }))}
         />
       </label>
@@ -159,34 +169,34 @@ function BeatSection({
           paragraphs with no heading and no number; the first one in a
           section, off, is the section's own text. */}
       {isInstructional(file.project.format) ? (
-        <label className="toggle heading-toggle-field" title="Off: no heading and no number in the book; the words run on from what comes before">
+        <label className="toggle heading-toggle-field" title={t('Off: no heading and no number in the book; the words run on from what comes before')}>
           <input
             type="checkbox"
             checked={beat.headingShown !== false}
             onChange={(event) => onUpdate((current) => updateBeat(current, beat.id, { headingShown: event.target.checked }))}
           />
-          Heading in the book
+          {t('Heading in the book')}
         </label>
       ) : null}
       <label className="field">
-        Status
+        {t('Status')}
         <select
           value={beat.status}
           onChange={(event) => onUpdate((current) => updateBeat(current, beat.id, { status: event.target.value as Beat['status'] }))}
         >
           {BEAT_STATUSES.map((status) => (
             <option key={status} value={status}>
-              {status}
+              {t(status)}
             </option>
           ))}
         </select>
       </label>
       <div className="field-row">
         <label className="field swatch-field">
-          Colour
+          {t('Colour')}
           <input
             type="color"
-            aria-label={`${nouns.sub} colour`}
+            aria-label={t('{thing} colour', { thing: t(nouns.sub) })}
             value={beat.color ?? '#c9a45c'}
             onChange={(event) => onUpdate((current) => updateBeat(current, beat.id, { color: event.target.value }))}
           />
@@ -197,14 +207,14 @@ function BeatSection({
           disabled={beat.color === null}
           onClick={() => onUpdate((current) => updateBeat(current, beat.id, { color: null }))}
         >
-          No colour
+          {t('No colour')}
         </button>
       </div>
       {beat.revisions.length > 0 ? (
         <label className="field">
-          Version
+          {t('Version')}
           <select
-            aria-label={`${nouns.sub} version`}
+            aria-label={t('{thing} version', { thing: t(nouns.sub) })}
             value="__working__"
             onChange={(event) => onUpdate((current) => switchRevision(current, beat.id, event.target.value as BeatRevisionId))}
           >
@@ -218,7 +228,7 @@ function BeatSection({
         </label>
       ) : null}
       <label className="field">
-        Summary
+        {t('Summary')}
         <textarea
           rows={3}
           value={beat.summary}
@@ -226,10 +236,10 @@ function BeatSection({
         />
       </label>
       <dl className="inspector-facts">
-        <dt>Words</dt>
+        <dt>{t('Words')}</dt>
         <dd>{countWords(beat.manuscript)}</dd>
-        <dt>Speaks</dt>
-        <dd>{speakers.length > 0 ? speakers.join(', ') : <span className="muted">No dialogue yet</span>}</dd>
+        <dt>{t('Speaks')}</dt>
+        <dd>{speakers.length > 0 ? speakers.join(', ') : <span className="muted">{t('No dialogue yet')}</span>}</dd>
       </dl>
       <RelatedPanel file={file} target={ref('beat', beat.id)} onUpdate={onUpdate} />
       {/* An instructional book's section ends in aids rather than beginning a
@@ -258,18 +268,18 @@ function UnitSection({
   const noun = unit.kind === 'chapter' ? 'Chapter' : unit.kind === 'section' ? 'Section' : 'Scene';
   const pages = pagesForUnit(file, unit.id);
   return (
-    <Section title={noun}>
+    <Section title={t(noun)}>
       <div className="field-row">
         <label className="field">
-          Label
+          {t('Label')}
           <input
             value={unit.sequenceLabel}
-            placeholder={unit.kind === 'chapter' ? 'Ch. 1' : 'Sc. 1'}
+            placeholder={unit.kind === 'chapter' ? t('Ch. 1') : t('Sc. 1')}
             onChange={(event) => onUpdate((current) => updateUnit(current, unit.id, { sequenceLabel: event.target.value }))}
           />
         </label>
         <label className="field">
-          Status
+          {t('Status')}
           <select
             value={unit.status}
             onChange={(event) =>
@@ -278,24 +288,24 @@ function UnitSection({
           >
             {structuralUnitStatusSchema.options.map((status) => (
               <option key={status} value={status}>
-                {status.replace(/_/g, ' ')}
+                {t(status.replace(/_/g, ' '))}
               </option>
             ))}
           </select>
         </label>
       </div>
       <label className="field">
-        Title
+        {t('Title')}
         <input
           value={unit.title}
-          placeholder={`Untitled ${unit.kind}`}
+          placeholder={t('Untitled {thing}', { thing: t(unit.kind) })}
           onChange={(event) => onUpdate((current) => updateUnit(current, unit.id, { title: event.target.value }))}
         />
       </label>
       <label className="field">
-        Track
+        {t('Track')}
         <select
-          aria-label={`${noun} track`}
+          aria-label={t('{thing} track', { thing: t(noun) })}
           value={unit.trackId}
           onChange={(event) =>
             onUpdate((current) =>
@@ -311,7 +321,7 @@ function UnitSection({
         </select>
       </label>
       <label className="field">
-        Summary
+        {t('Summary')}
         <textarea
           rows={2}
           value={unit.summary}
@@ -319,7 +329,7 @@ function UnitSection({
         />
       </label>
       <label className="field">
-        Notes
+        {t('Notes')}
         <textarea
           rows={3}
           value={unit.notes}
@@ -327,7 +337,7 @@ function UnitSection({
         />
       </label>
       <dl className="inspector-facts">
-        <dt>Pages</dt>
+        <dt>{t('Pages')}</dt>
         <dd>{pages < 0.05 ? '0' : pages.toFixed(1)}</dd>
       </dl>
     </Section>
@@ -336,40 +346,40 @@ function UnitSection({
 
 function TrackSection({ track, onUpdate }: { track: Track; onUpdate: InspectorProps['onUpdate'] }) {
   return (
-    <Section title="Track">
+    <Section title={t('Track')}>
       <div className="field-row">
         <label className="field">
-          Name
+          {t('Name')}
           <input
             value={track.name}
             onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { name: event.target.value || 'Track' }))}
           />
         </label>
         <label className="field swatch-field">
-          Colour
+          {t('Colour')}
           <input
             type="color"
             value={track.color}
-            aria-label="Track colour"
+            aria-label={t('Track colour')}
             onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { color: event.target.value }))}
           />
         </label>
       </div>
       <label className="field">
-        Kind
+        {t('Kind')}
         <select
           value={track.kind}
           onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { kind: event.target.value as Track['kind'] }))}
         >
           {trackKindSchema.options.map((kind) => (
             <option key={kind} value={kind}>
-              {kind.replace(/_/g, ' ')}
+              {t(kind.replace(/_/g, ' '))}
             </option>
           ))}
         </select>
       </label>
       <label className="field">
-        Description
+        {t('Description')}
         <textarea
           rows={2}
           value={track.description}
@@ -391,20 +401,20 @@ function ActSection({
 }) {
   const marker = markerForUnit(file, unit.id);
   return (
-    <Section title="Act">
+    <Section title={t('Act')}>
       {marker ? (
         <>
           <div className="field-row">
             <label className="field">
-              Title
+              {t('Title')}
               <input
                 value={marker.title}
-                placeholder="Act I"
+                placeholder={t('Act I')}
                 onChange={(event) => onUpdate((current) => updateMarker(current, marker.id, { title: event.target.value }))}
               />
             </label>
             <label className="field">
-              Kind
+              {t('Kind')}
               <select
                 value={marker.kind}
                 onChange={(event) =>
@@ -413,25 +423,25 @@ function ActSection({
               >
                 {storyMarkerKindSchema.options.map((kind) => (
                   <option key={kind} value={kind}>
-                    {kind}
+                    {t(kind)}
                   </option>
                 ))}
               </select>
             </label>
           </div>
           <button type="button" className="ghost danger" onClick={() => onUpdate((current) => removeMarker(current, marker.id))}>
-            Remove marker
+            {t('Remove marker')}
           </button>
         </>
       ) : (
         <p className="muted">
-          This {unit.kind} starts no act.{' '}
+          {t('This {thing} starts no act.', { thing: t(unit.kind) })}{' '}
           <button
             type="button"
             className="link"
             onClick={() => onUpdate((current) => addMarker(current, { unitId: unit.id, title: 'New act' }).file)}
           >
-            Start one here
+            {t('Start one here')}
           </button>
         </p>
       )}
