@@ -537,6 +537,12 @@ export function BeatBody({
     point?: number | null;
     /** The box itself, to give the caret back to. */
     box?: HTMLTextAreaElement;
+    /**
+     * A selection across lines, as it stood when the menu opened. Kept here
+     * because pressing the menu is a press off the page, which lets the span
+     * go before the item acts — so Cut and Copy acted on nothing.
+     */
+    span?: LineSpan | null;
   } | null>(null);
   const [filing, setFiling] = useState<{ elementId: ManuscriptElementId; text: string } | null>(null);
   /**
@@ -1718,6 +1724,7 @@ export function BeatBody({
                   // the caret on every platform (on Windows it stays put).
                   point: offsetAtPoint(input, event.clientX, event.clientY),
                   box: input,
+                  span: spanRef.current,
                 });
               }}
             />
@@ -1778,25 +1785,25 @@ export function BeatBody({
       setFocusId(at.elementId);
       requestAnimationFrame(() => at.box?.setSelectionRange(caret, caret));
     };
-    const entries: MenuEntry[] = [];
-    // Spelling and synonyms from the program's own dictionary, the same as
-    // every other text field's menu (TextMenu): the word under the pointer, or
-    // the selection when the pointer is inside it.
-    const point = at.point ?? null;
-    const inside = point !== null && to > from && point >= from && point <= to;
-    const word = point === null || inside ? wordAt(value, from, to) : wordAt(value, point, point);
-    if (word) {
-      entries.push(
-        ...wordEntries(word.word, (text) => put(replaceRange(value, word.from, word.to, text), word.from + text.length)),
-      );
-    }
+    /**
+     * **Cut, Copy and Paste first** (from Ken, 4 December: *cut and copy are
+     * not working, and they should be at the top*). A selection across lines
+     * is drawn over the ink rather than held by the box under the pointer, so
+     * the menu asks for it first and acts on it as Ctrl/Cmd+C, X and V do.
+     */
+    const across = at.span ?? null;
     const picked = value.slice(from, to);
-    const nothing = picked.length === 0 ? 'Select some words first' : null;
-    entries.push(
+    const nothing = across || picked.length > 0 ? null : 'Select some words first';
+    const entries: MenuEntry[] = [
       {
         label: 'Cut',
         disabled: nothing,
         onPick: () => {
+          if (across) {
+            copySpan(across);
+            removeSpan(across);
+            return;
+          }
           void navigator.clipboard?.writeText(picked);
           put(replaceRange(value, from, to, ''), from);
         },
@@ -1805,6 +1812,10 @@ export function BeatBody({
         label: 'Copy',
         disabled: nothing,
         onPick: () => {
+          if (across) {
+            copySpan(across);
+            return;
+          }
           void navigator.clipboard?.writeText(picked);
           setFocusId(at.elementId);
         },
@@ -1812,6 +1823,18 @@ export function BeatBody({
       {
         label: 'Paste',
         onPick: () => {
+          if (across) {
+            const caret = removeSpan(across);
+            void navigator.clipboard?.readText().then((pasted) => {
+              if (!caret || !pasted) return;
+              const index = latest.current.findIndex((element) => element.id === caret.id);
+              const element = latest.current[index];
+              if (!element || pasteLines(element, index, caret.at, caret.at, pasted)) return;
+              updateElement(caret.id, { text: replaceRange(element.text, caret.at, caret.at, pasted) });
+              setFocusId(caret.id);
+            });
+            return;
+          }
           void navigator.clipboard
             ?.readText()
             .then((pasted) => put(replaceRange(value, from, to, pasted), from + pasted.length))
@@ -1825,8 +1848,23 @@ export function BeatBody({
           requestAnimationFrame(() => at.box?.select());
         },
       },
-      'rule',
-    );
+    ];
+    // Spelling and synonyms from the program's own dictionary, the same as
+    // every other text field's menu (TextMenu): **for one word only** (from
+    // Ken: *synonyms should only show up if you select a single word, not a
+    // paragraph*) — the word under the pointer, or a selection that is a
+    // single word. A selection of more than that, or across lines, has none.
+    const point = at.point ?? null;
+    const inside = point !== null && to > from && point >= from && point <= to;
+    const oneWord = !across && (to === from || !/\s/.test(picked.trim()));
+    const word = !oneWord ? null : point === null || inside ? wordAt(value, from, to) : wordAt(value, point, point);
+    if (word) {
+      entries.push(
+        'rule',
+        ...wordEntries(word.word, (text) => put(replaceRange(value, word.from, word.to, text), word.from + text.length)),
+      );
+    }
+    entries.push('rule');
     return entries;
   };
 

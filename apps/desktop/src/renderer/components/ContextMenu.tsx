@@ -56,7 +56,13 @@ const placed = (x: number, y: number, width = 260, height = 320): { left: number
   return { left: Math.max(0, Math.min(x, w - width)), top: Math.max(0, Math.min(y, h - height)) };
 };
 
-export function ContextMenu({ x, y, label, entries, onClose }: ContextMenuProps) {
+export function ContextMenu({ x, y, label, entries: given, onClose }: ContextMenuProps) {
+  // Lines between groups, never two in a row, nor one at either end: menus are
+  // put together from parts, some of them empty.
+  const entries = given.filter(
+    (entry, index, all) =>
+      entry !== 'rule' || (index > 0 && index < all.length - 1 && all[index - 1] !== 'rule'),
+  );
   const panel = useRef<HTMLDivElement>(null);
   /** For joining an item to the note under it. */
   const id = useId();

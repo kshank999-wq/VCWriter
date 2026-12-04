@@ -612,8 +612,11 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             </button>
           ) : null}
           {onClose ? (
-            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
-              ×
+            // A word, not a cross (from Ken, 4 December: *instead of an X in the
+            // corner of the beat screens, put a close button. It's hard to figure
+            // that out*).
+            <button type="button" className="writer-close" title={t('Close this window (Esc)')} onClick={onClose}>
+              {t('Close')}
             </button>
           ) : null}
         </div>

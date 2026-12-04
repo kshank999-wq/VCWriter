@@ -25413,3 +25413,19 @@ dialog.writer-dialog {
   gap: 8px;
   margin-top: 12px;
 }
+
+/* The beat window's Close: a word, not a cross (from Ken). */
+.writer-close {
+  padding: 5px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--gold);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.writer-close:hover,
+.writer-close:focus-visible {
+  background: var(--gold);
+  color: var(--ink);
+}

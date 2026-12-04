@@ -212,16 +212,10 @@ export function TextMenu({ words = [] }: { words?: readonly string[] }) {
     caught.restore();
     exec(name);
   };
+  // Cut, Copy and Paste first; synonyms and spelling for one word only (from Ken, 4 December).
+  const oneWord = caught.word.trim().length > 0 && !/\s/.test(caught.word.trim());
   const entries: MenuEntry[] = [
-    ...(caught.readOnly ? [] : wordEntries(caught.word, caught.replace, { spelling: caught.spelling })),
-    ...(caught.readOnly
-      ? []
-      : ([
-          { label: 'Undo', onPick: () => press(element, 'z') },
-          { label: 'Redo', onPick: () => press(element, 'z', true) },
-          'rule',
-          { label: 'Cut', disabled: nothing, onPick: command('cut') },
-        ] as MenuEntry[])),
+    ...(caught.readOnly ? [] : ([{ label: 'Cut', disabled: nothing, onPick: command('cut') }] as MenuEntry[])),
     { label: 'Copy', disabled: nothing, onPick: command('copy') },
     ...(caught.readOnly
       ? []
@@ -249,6 +243,14 @@ export function TextMenu({ words = [] }: { words?: readonly string[] }) {
         else exec('selectAll');
       },
     },
+    ...(caught.readOnly
+      ? []
+      : ([
+          'rule',
+          { label: 'Undo', onPick: () => press(element, 'z') },
+          { label: 'Redo', onPick: () => press(element, 'z', true) },
+        ] as MenuEntry[])),
+    ...(caught.readOnly || !oneWord ? [] : (['rule', ...wordEntries(caught.word, caught.replace, { spelling: caught.spelling })] as MenuEntry[])),
   ];
   return <ContextMenu x={caught.x} y={caught.y} label="Editing" entries={entries} onClose={() => setCaught(null)} />;
 }

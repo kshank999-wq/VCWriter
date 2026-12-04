@@ -317,6 +317,7 @@ export const ES: Readonly<Record<string, string>> = {
   'In {manuscript}': 'En {manuscript}',
   'Open this {thing} in its own window': 'Abrir en su propia ventana ({thing})',
   'Open this {thing} in its own window — put it on another monitor': 'Abrir en su propia ventana ({thing}): ponla en otro monitor',
+  'Close this window (Esc)': 'Cerrar esta ventana (Esc)',
   'Close': 'Cerrar',
   'New draft name': 'Nombre del nuevo borrador',
   'Start from what is there instead of a blank page': 'Empezar con lo que ya hay en lugar de una página en blanco',
