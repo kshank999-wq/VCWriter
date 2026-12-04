@@ -116,6 +116,10 @@ export const env = {
   get resendFrom(): string {
     return optional('RESEND_FROM_ADDRESS', 'VC Writer <noreply@vc-writer.com>');
   },
+  /** Where Help → Comments and suggestions arrives (addendum 50). */
+  get feedbackEmail(): string {
+    return optional('FEEDBACK_EMAIL', 'comments@vc-writer.com');
+  },
   get releaseBucket(): string {
     return optional('RELEASE_BUCKET', 'releases');
   },

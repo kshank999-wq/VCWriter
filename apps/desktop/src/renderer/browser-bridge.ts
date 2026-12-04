@@ -1281,6 +1281,23 @@ export const createBrowserBridge = (): BrowserBridge => {
     checkForUpdate: async () => fail(NOT_HERE),
     downloadUpdate: async () => fail(NOT_HERE),
     installUpdate: async () => fail(NOT_HERE),
+    // The preview is served from vc-writer.com, so its comments go straight
+    // there, signed in by the site's own cookie where there is one (addendum 50).
+    sendFeedback: async (input) => {
+      try {
+        const response = await fetch('/api/feedback', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ...input, platform: 'web preview', osVersion: navigator.userAgent.slice(0, 120) }),
+        });
+        if (response.ok) return { ok: true, data: true as const };
+        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        return { ok: false, error: payload?.error ?? `Your message could not be sent (${response.status}).` };
+      } catch {
+        return { ok: false, error: 'vc-writer.com could not be reached. Check the connection and send it again — your message is still here.' };
+      }
+    },
     reportingSettings: async () => ok({ enabled: false }),
     setReporting: async () => ok({ enabled: false }),
     reportError: async () => ok(false),

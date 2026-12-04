@@ -442,3 +442,30 @@ export const oneSheetEmail = (input: OneSheetEmailInput): RenderedEmail => ({
     'vc-writer.com',
   ].join('\n'),
 });
+
+export interface FeedbackNoticeInput {
+  kind: string;
+  message: string;
+  from: string;
+  mayContact: boolean;
+  details: string;
+  inboxUrl: string;
+}
+
+/** Sent to comments@vc-writer.com when a writer uses Help → Comments and suggestions (addendum 50). */
+export const feedbackNotice = (input: FeedbackNoticeInput): RenderedEmail => {
+  const reply = input.mayContact ? 'They would like an answer: reply to this email.' : 'They did not ask for an answer.';
+  return {
+    template: 'feedback_notice',
+    version: 1,
+    subject: `VC Writer — ${input.kind}`,
+    html: shell(
+      input.kind,
+      `<p style="margin:0 0 16px;white-space:pre-wrap">${escapeHtml(input.message)}</p>
+       ${note(`${diamond}${escapeHtml(`From ${input.from}. ${reply}`)}`)}
+       ${note(escapeHtml(input.details))}
+       ${primaryLink(input.inboxUrl, 'Open the inbox')}`,
+    ),
+    text: ['VC WRITER — ' + input.kind, '', input.message, '', `From ${input.from}. ${reply}`, input.details, '', `Inbox: ${input.inboxUrl}`].join('\n'),
+  };
+};

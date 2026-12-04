@@ -71,6 +71,7 @@ import { PaneFrame } from './components/PaneFrame';
 import { TitleBar } from './components/TitleBar';
 import { StaleBuildNotice } from './components/StaleBuildNotice';
 import { UpdateDialog, UpdateNotice, updates, useUpdater, useUpdates } from './updates';
+import { FeedbackDialog } from './components/FeedbackDialog';
 import { LOCALE_TAG, t, useLanguage } from './i18n';
 import { WritingNotice } from './components/WritingNotice';
 import { Welcome } from './components/Welcome';
@@ -232,6 +233,8 @@ export default function App() {
   const [readBackOpen, setReadBackOpen] = useState(false);
   /** Bumped by Read back on a book: the Write page starts reading aloud. */
   const [readAloudAsk, setReadAloudAsk] = useState(0);
+  /** Help → Comments and suggestions (addendum 50). */
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [isolatedCharacter, setIsolatedCharacter] = useState('');
   // What the Script shows besides the manuscript (addendum 02 §6).
   const [scriptDisplay, setScriptDisplay] = usePreference<ScriptDisplay>('scriptDisplay', DEFAULT_SCRIPT_DISPLAY);
@@ -1066,6 +1069,8 @@ export default function App() {
           return openCredits();
         case 'help.updates':
           return updates.openDialog();
+        case 'help.feedback':
+          return setFeedbackOpen(true);
         case 'help.spec':
         case 'help.about':
           return setPreferencesOpen(true);
@@ -1222,6 +1227,14 @@ export default function App() {
       <>
         {activation}
         <UpdateDialog />
+        <FeedbackDialog
+          open={feedbackOpen}
+          onClose={() => setFeedbackOpen(false)}
+          screen={view}
+          format={file?.project.format ?? null}
+          signedIn={account.signedIn}
+          accountEmail={account.email}
+        />
         <UpdateNotice />
         {/* Said here too (addendum 32 §8). Somebody who starts a project on a
             read-only copy and finds they cannot type a word has been trapped
@@ -1807,6 +1820,14 @@ export default function App() {
           errors, because it explains every one of them that follows. */}
       {activation}
       <UpdateDialog />
+      <FeedbackDialog
+        open={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        screen={view}
+        format={file?.project.format ?? null}
+        signedIn={account.signedIn}
+        accountEmail={account.email}
+      />
       {/* An update downloading, waiting, or just installed (addendum 48). */}
       <UpdateNotice />
       <WritingNotice access={access} onActivate={() => setActivationOpen(true)} />

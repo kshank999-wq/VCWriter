@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { licenseGranted, licenseReminder, purchaseConfirmation, roomInvitation } from '../email-templates';
+import { feedbackNotice, licenseGranted, licenseReminder, purchaseConfirmation, roomInvitation } from '../email-templates';
 
 /**
  * What a customer receives is a contract: the serial, the link, and a version
@@ -120,5 +120,23 @@ describe('a given licence (addendum 44)', () => {
     expect(master.text).toContain('covers any number of computers and does not expire');
     // And the phone, which comes with it (addendum 44 §6).
     expect(email.text).toContain('includes VC Writer Notes on your phone');
+  });
+});
+
+describe('a comment or suggestion (addendum 50)', () => {
+  it('carries the message, who sent it, whether to answer, and the inbox; and escapes the message', () => {
+    const email = feedbackNotice({
+      kind: 'Suggest a feature',
+      message: 'Please add <b>dark</b> pages',
+      from: 'writer@example.com',
+      mayContact: true,
+      details: 'VC Writer 1.0.68 · macos',
+      inboxUrl: 'https://vc-writer.com/admin/feedback',
+    });
+    expect(email.subject).toBe('VC Writer — Suggest a feature');
+    expect(email.text).toContain('Please add <b>dark</b> pages');
+    expect(email.text).toContain('They would like an answer');
+    expect(email.html).toContain('&lt;b&gt;dark');
+    expect(email.html).toContain('https://vc-writer.com/admin/feedback');
   });
 });

@@ -25348,3 +25348,68 @@ dialog.writer-dialog {
 .readback .nowrap {
   white-space: nowrap;
 }
+
+/* Help → Comments and suggestions (addendum 50). */
+.feedback-dialog {
+  box-sizing: border-box;
+  width: min(600px, calc(100vw - 32px));
+  padding: 18px 22px 18px;
+}
+.feedback-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.feedback-dialog h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.feedback-dialog p {
+  margin: 8px 0;
+}
+.feedback-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.feedback-kind {
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  border-radius: 3px;
+}
+.feedback-kind.on {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+  color: var(--gold);
+}
+.feedback-message textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  font: inherit;
+  padding: 10px;
+}
+.feedback-dialog .check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0 4px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.feedback-email {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+}
+.feedback-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}

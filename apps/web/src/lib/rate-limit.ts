@@ -37,6 +37,8 @@ export type Consume = (key: string, rule: RateLimitRule) => Promise<RateLimitVer
 export const RULES = {
   /** Crash reports: generous, because a real crash loop is exactly the case worth hearing about — once. */
   telemetry: { name: 'telemetry', limit: 60, windowSeconds: 3600 },
+  /** Comments and suggestions (addendum 50): open to anyone, so a flood is stopped here — ten an hour is a lot of ideas. */
+  feedback: { name: 'feedback', limit: 10, windowSeconds: 3600 },
   /** Checkout sessions cost nothing to create, and nobody buys ten times in ten minutes. */
   checkout: { name: 'checkout', limit: 10, windowSeconds: 600 },
   /** Activation is account-scoped already; this stops a loop hammering auth. */

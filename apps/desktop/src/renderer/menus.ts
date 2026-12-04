@@ -91,7 +91,8 @@ export type CommandId =
   | 'help.spec'
   | 'help.about'
   | 'help.credits'
-  | 'help.updates';
+  | 'help.updates'
+  | 'help.feedback';
 
 export interface MenuItem {
   command: CommandId;
@@ -303,6 +304,8 @@ export const menusFor = (format: ProjectFormat | null): readonly Menu[] => {
       { command: 'help.guides', label: t('All guides') },
       null,
       { command: 'help.updates', label: t('Check for Updates…') },
+      // From Ken: comments and suggestions straight from the program (addendum 50).
+      { command: 'help.feedback', label: t('Comments and suggestions…') },
       null,
       { command: 'help.spec', label: t('What this build does') },
       { command: 'help.about', label: t('About VC Writer') },
@@ -377,6 +380,8 @@ const documentMenus = (): readonly Menu[] => [
       { command: 'help.guides', label: t('All guides') },
       null,
       { command: 'help.updates', label: t('Check for Updates…') },
+      // From Ken: comments and suggestions straight from the program (addendum 50).
+      { command: 'help.feedback', label: t('Comments and suggestions…') },
       null,
       { command: 'help.spec', label: t('What this build does') },
       { command: 'help.about', label: t('About VC Writer') },

@@ -478,6 +478,16 @@ export interface VcWriterApi {
     expectedSha256: string;
     version: string;
   }): Promise<DesktopApiResult<{ path: string; version: string; verified: boolean }>>;
+  /** Help → Comments and suggestions (addendum 50). */
+  sendFeedback?(input: {
+    kind: 'feature' | 'workflow' | 'comment' | 'problem';
+    message: string;
+    mayContact: boolean;
+    contactEmail: string;
+    language: string;
+    screen: string;
+    format: string;
+  }): Promise<DesktopApiResult<true>>;
   /** Installs the downloaded update and quits for the installer; the error says why not. */
   installUpdate(): Promise<DesktopApiResult<true>>;
   /** The update setting, a download waiting, and how the last install went (read once). */
@@ -669,6 +679,7 @@ const api: VcWriterApi = {
   checkForUpdate: () => ipcRenderer.invoke('update:check'),
   downloadUpdate: (input) => ipcRenderer.invoke('update:download', input),
   installUpdate: () => ipcRenderer.invoke('update:install'),
+  sendFeedback: (input) => ipcRenderer.invoke('feedback:send', input),
   updateState: () => ipcRenderer.invoke('update:state'),
   setAutomaticUpdates: (on) => ipcRenderer.invoke('update:setAutomatic', on),
   openUpdateInstaller: () => ipcRenderer.invoke('update:openInstaller'),

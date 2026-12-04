@@ -3,6 +3,8 @@ import { WHY_THIS_ARRIVED, type Notice, type Platform } from '@vcwriter/domain';
 import { env } from './env';
 import { adminClient } from './supabase';
 import {
+  feedbackNotice,
+  type FeedbackNoticeInput,
   licenseGranted,
   licenseReminder,
   oneSheetEmail,
@@ -34,6 +36,7 @@ const deliver = async (input: {
   to: string;
   userId: string | null;
   email: RenderedEmail;
+  replyTo?: string;
 }): Promise<SendResult> => {
   const log = {
     user_id: input.userId,
@@ -51,6 +54,7 @@ const deliver = async (input: {
       subject: input.email.subject,
       html: input.email.html,
       text: input.email.text,
+      ...(input.replyTo ? { replyTo: input.replyTo } : {}),
     });
     if (error) throw new Error(error.message);
     log.status = 'sent';
@@ -201,3 +205,14 @@ export const sendOneSheet = async (input: {
 export const sendRoomNotices = async (notices: readonly Notice[]): Promise<void> => {
   await Promise.allSettled(notices.map((notice) => sendRoomNotice(notice)));
 };
+
+/** A writer's comment or suggestion, to comments@vc-writer.com (addendum 50); a reply goes back to them if they asked. */
+export const sendFeedbackNotice = async (
+  input: Omit<FeedbackNoticeInput, 'inboxUrl'> & { replyTo: string | null; userId: string | null },
+): Promise<SendResult> =>
+  deliver({
+    to: env.feedbackEmail,
+    userId: input.userId,
+    email: feedbackNotice({ ...input, inboxUrl: `${env.siteUrl}/admin/feedback` }),
+    ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+  });

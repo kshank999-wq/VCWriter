@@ -12,6 +12,7 @@ const ITEMS = [
   { href: '/admin/licenses', label: 'Licenses' },
   { href: '/admin/releases', label: 'Releases' },
   { href: '/admin/release-check', label: 'Release check' },
+  { href: '/admin/feedback', label: 'Comments' },
   { href: '/admin/errors', label: 'Errors' },
 ] as const;
 
