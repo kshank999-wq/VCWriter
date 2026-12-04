@@ -68,25 +68,31 @@ describe('Help → Check for Updates', () => {
     expect(saveNow).toHaveBeenCalled();
   });
 
-  it('asks a writer who is signed out to sign in, as the download goes through the account', async () => {
+  /**
+   * From Ken, 4 December: *it's asking me again for me to sign in … if you
+   * have a valid serial number that checks, it should just* update. Signed out
+   * on an activated computer, Install downloads — the computer's activation
+   * is the proof — and nothing asks for a sign-in.
+   */
+  it('downloads for a writer who is signed out, on this computer’s activation', async () => {
     const { updates, UpdateDialog, signIn } = await load(false);
     render(<UpdateDialog />);
     await act(async () => updates.openDialog());
-    await userEvent.click(await screen.findByRole('button', { name: 'Sign In to Install…' }));
-    expect(signIn).toHaveBeenCalled();
-    expect(api['downloadUpdate']).not.toHaveBeenCalled();
+    await userEvent.click(await screen.findByRole('button', { name: 'Install and Restart' }));
+    await waitFor(() => expect(api['installUpdate']).toHaveBeenCalled());
+    expect(api['downloadUpdate']).toHaveBeenCalled();
+    expect(signIn).not.toHaveBeenCalled();
   });
 
-  /**
-   * The window is a modal, so the Account page it sends them to renders
-   * *behind* it. Left open, the writer presses the button and sees nothing
-   * happen at all — which reads as an updater that is broken, and did.
-   */
-  it('closes the window on its way, so the Account page is not left behind a modal', async () => {
-    const { updates, UpdateDialog } = await load(false);
+  it('asks for a sign-in only when the computer is not activated either, and closes the window on its way', async () => {
+    api['downloadUpdate']!.mockResolvedValue({ ok: false, error: '[sign-in] This computer is not activated: sign in to download VC Writer' });
+    const { updates, UpdateDialog, signIn } = await load(false);
     render(<UpdateDialog />);
     await act(async () => updates.openDialog());
+    await userEvent.click(await screen.findByRole('button', { name: 'Install and Restart' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sign In to Install…' }));
+    expect(signIn).toHaveBeenCalled();
+    // The window is a modal: the Account page it sends them to must not be left behind it.
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Sign In to Install…' })).toBeNull());
   });
 

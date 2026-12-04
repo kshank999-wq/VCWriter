@@ -50,6 +50,8 @@ export interface UpdatesSnapshot {
   log: boolean;
   dialogOpen: boolean;
   signedIn: boolean;
+  /** The last download was refused for want of a sign-in or an activation. */
+  needsSignIn: boolean;
 }
 
 interface Host {
@@ -74,6 +76,7 @@ let snapshot: UpdatesSnapshot = {
   log: false,
   dialogOpen: false,
   signedIn: false,
+  needsSignIn: false,
 };
 let sha256: string | null = null;
 let host: Host = { signedIn: () => false, saved: () => true, saveNow: async () => undefined, signIn: () => undefined };
@@ -112,6 +115,9 @@ const askToSignIn = () => {
   set({ dialogOpen: false });
   host.signIn();
 };
+
+/** What the main process puts first on a refusal only signing in can answer (`NEEDS_SIGN_IN`). */
+const SIGN_IN_MARK = '[sign-in]';
 
 /** Reading aloud or dictating: an update never cuts a voice off. */
 const busy = (): boolean => {
@@ -165,13 +171,12 @@ export const updates = {
   async download(thenInstall: boolean): Promise<void> {
     const api = bridge();
     if (!api || !snapshot.version || !sha256) return;
-    if (!host.signedIn()) {
-      set({ message: t('Updates download through your account: sign in, then press Install again.') });
-      askToSignIn();
-      return;
-    }
+    // No sign-in asked first (from Ken): an activated computer downloads on its
+    // licence. Only when the site says neither the account nor this computer
+    // may have it is the writer asked to sign in.
     const version = snapshot.version;
     set({
+      needsSignIn: false,
       phase: 'downloading',
       progress: 0,
       message: t('Downloading VC Writer {version}…', { version }),
@@ -186,6 +191,15 @@ export const updates = {
     const result = await api.downloadUpdate({ expectedSha256: sha256, version });
     stop?.();
     if (!result.ok || !result.data) {
+      if (result.error?.includes(SIGN_IN_MARK)) {
+        set({
+          phase: 'available',
+          needsSignIn: true,
+          message: t('This computer is not activated, so the update downloads through your account: sign in, then press Install again.'),
+          banner: { text: t('VC Writer {version} is available. Sign in to download it.', { version }), tone: 'news', acts: ['signIn', 'open'] },
+        });
+        return;
+      }
       set({
         phase: 'error',
         message: result.error ?? t('The update could not be downloaded.'),
@@ -275,13 +289,8 @@ export const updates = {
       if (found.phase === 'error') set({ phase: 'idle', message: null });
       return;
     }
-    if (host.signedIn()) {
-      await updates.download(false);
-    } else {
-      set({
-        banner: { text: t('VC Writer {version} is available. Sign in to download it.', { version: found.version }), tone: 'news', acts: ['signIn', 'open'] },
-      });
-    }
+    // Signed in or activated: it downloads. Neither: `download` says to sign in.
+    await updates.download(false);
   },
 
   /** At start: how the last install went, an update waiting, then a look. */
@@ -443,9 +452,15 @@ export function UpdatePanel({ onLater }: { onLater?: () => void }) {
           type="button"
           className="primary"
           disabled={working || !offered}
-          onClick={() => (state.phase === 'ready' ? void updates.install() : void updates.download(true))}
+          onClick={() =>
+            state.phase === 'ready'
+              ? void updates.install()
+              : state.needsSignIn && !(state.signedIn || host.signedIn())
+                ? askToSignIn()
+                : void updates.download(true)
+          }
         >
-          {offered && !(state.signedIn || host.signedIn()) && state.phase !== 'ready' ? t('Sign In to Install…') : t('Install and Restart')}
+          {offered && state.needsSignIn && !(state.signedIn || host.signedIn()) && state.phase !== 'ready' ? t('Sign In to Install…') : t('Install and Restart')}
         </button>
         <button type="button" className="ghost" disabled={working} onClick={() => void updates.check()}>
           {t('Check Again')}

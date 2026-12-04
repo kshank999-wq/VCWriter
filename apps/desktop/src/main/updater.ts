@@ -161,6 +161,9 @@ export const checkForUpdate = async (): Promise<UpdateStatus> => {
   };
 };
 
+/** Begins a refusal that only signing in can answer; the window offers Sign in for it. */
+export const NEEDS_SIGN_IN = '[sign-in]';
+
 export interface DownloadedUpdate {
   path: string;
   version: string;
@@ -173,7 +176,10 @@ export interface DownloadedUpdate {
  * is remembered, so it can go in at the next start if not now.
  */
 export const downloadUpdate = async (input: {
-  accessToken: string;
+  /** The signed-in account's token, where there is one. */
+  accessToken: string | null;
+  /** This computer: an activated one downloads on its licence alone (addendum 48). */
+  deviceFingerprint: string | null;
   expectedSha256: string;
   version: string;
   onProgress?: (fraction: number) => void;
@@ -208,17 +214,35 @@ export const downloadUpdate = async (input: {
    */
   const fetchOnce = async (): Promise<void> => {
     // A fresh link each try: the signed one lasts minutes.
-    let authorised: Response;
-    try {
-      authorised = await request(`${SITE_URL}/api/downloads/${platform}`, {
-        headers: { authorization: `Bearer ${input.accessToken}` },
-      });
-    } catch (cause) {
-      throw new Error(`vc-writer.com could not be reached for the download: ${networkReason(cause)}`);
+    /**
+     * Signed in, the account answers; otherwise — or where the account says
+     * no — this computer's own activation does (from Ken: *if you have a valid
+     * serial number that checks, it should just* update). Only a computer that
+     * is neither is told to sign in.
+     */
+    const ask = async (how: 'account' | 'computer'): Promise<Response> => {
+      try {
+        return how === 'account'
+          ? await request(`${SITE_URL}/api/downloads/${platform}`, { headers: { authorization: `Bearer ${input.accessToken}` } })
+          : await request(`${SITE_URL}/api/downloads/${platform}`, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ deviceFingerprint: input.deviceFingerprint }),
+            });
+      } catch (cause) {
+        throw new Error(`vc-writer.com could not be reached for the download: ${networkReason(cause)}`);
+      }
+    };
+    let authorised = input.accessToken ? await ask('account') : null;
+    if ((!authorised || authorised.status === 401 || authorised.status === 403) && input.deviceFingerprint) {
+      const byComputer = await ask('computer');
+      // The account's refusal stands only where the computer has nothing better to say.
+      if (!authorised || byComputer.ok || byComputer.status !== 401) authorised = byComputer;
     }
+    if (!authorised) throw refusal(`${NEEDS_SIGN_IN} Sign in to download the update.`);
     const payload = (await authorised.json().catch(() => null)) as { url?: string; error?: string } | null;
     if (!authorised.ok || !payload?.url) {
-      const why = payload?.error ?? `The download could not be authorised (${authorised.status})`;
+      const why = (authorised.status === 401 ? `${NEEDS_SIGN_IN} ` : '') + (payload?.error ?? `The download could not be authorised (${authorised.status})`);
       // Signed out or not licensed is an answer; a server hiccup is worth another try.
       if (authorised.status >= 400 && authorised.status < 500) throw refusal(why);
       throw new Error(why);

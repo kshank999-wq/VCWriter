@@ -79,3 +79,21 @@ opened, or the old app put back with the reason logged); `updates.test.tsx`
 (the window, signing in, the background download, installing at start, the
 report after an install). The installer itself runs only on a real Windows
 or Mac: the first true test is one published build updating to the next.
+
+## An activated computer needs no sign-in (4 December 2026)
+
+From Ken: *when I go for updates, it's asking me again for me to sign in … if
+you have a valid serial number that checks, it should just* update. As VC
+Composer does ("the computer vouching for itself"):
+
+- `POST /api/downloads/<platform>` with the computer's fingerprint hands out
+  the signed link when the computer holds a live seat (`device_activations`,
+  not deactivated) on an active licence entitled to the platform — the same
+  `canDownloadPlatform` rule as a signed-in download. Rate limited as
+  activation is.
+- The app asks with the account where it is signed in, and with the computer
+  where it is not, or where the account says no. Only when both refuse is the
+  writer asked to sign in (`NEEDS_SIGN_IN`); the window then reads *Sign In to
+  Install…*. Nothing asks for a sign-in before trying.
+- 1.0.68 and earlier still ask first: this reaches writers from the first
+  build that carries it.

@@ -1147,7 +1147,8 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
         return ok(
           await downloadUpdate({
             ...input,
-            accessToken: await accessToken(),
+            accessToken: await accessToken().catch(() => null),
+            deviceFingerprint: await deviceFingerprint().catch(() => null),
             onProgress: (fraction) => {
               const percent = Math.floor(fraction * 100);
               if (percent === last || event.sender.isDestroyed()) return;

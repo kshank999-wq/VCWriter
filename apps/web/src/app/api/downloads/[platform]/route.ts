@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { canDownloadPlatform, licenseSchema, platformSchema } from '@vcwriter/domain';
+import { z } from 'zod';
+import { canDownloadPlatform, licenseSchema, platformSchema, type Platform } from '@vcwriter/domain';
+import { RULES, rateLimit } from '@/lib/rate-limit';
 import { env } from '@/lib/env';
 import { adminClient, currentUser } from '@/lib/supabase';
 
@@ -61,10 +63,16 @@ export async function GET(
     );
   }
 
+  return signedBuild(platform.data);
+}
+
+/** The active build's signed, short-lived link (spec §19). */
+const signedBuild = async (platform: Platform): Promise<Response> => {
+  const client = adminClient();
   const { data: build, error: buildError } = await client
     .from('release_builds')
     .select('version, artifact_key, sha256, minimum_os_version')
-    .eq('platform', platform.data)
+    .eq('platform', platform)
     .eq('channel', 'stable')
     .eq('active', true)
     .maybeSingle();
@@ -89,4 +97,59 @@ export async function GET(
     minimumOsVersion: build.minimum_os_version,
     expiresInSeconds: env.releaseDownloadTtlSeconds,
   });
+};
+
+const deviceSchema = z.object({ deviceFingerprint: z.string().regex(/^[0-9a-f]{64}$/) });
+
+/**
+ * **An activated computer fetches its own update** (addendum 48; from Ken,
+ * 4 December: *it's asking me again for me to sign in … if you have a valid
+ * serial number that checks, it should just* update). As VC Composer does:
+ * a computer holding a live seat on a licence entitled to this platform needs
+ * no sign-in to download the update — the activation is the proof, and the
+ * same licence rules as a signed-in download decide it. A computer that is not
+ * activated is told to sign in.
+ */
+export async function POST(request: Request, { params }: { params: { platform: string } }): Promise<Response> {
+  const limited = await rateLimit(request, RULES.activate);
+  if (limited) return limited;
+  const platform = platformSchema.safeParse(params.platform);
+  if (!platform.success) return NextResponse.json({ error: 'Unknown platform' }, { status: 404 });
+  const body = deviceSchema.safeParse(await request.json().catch(() => null));
+  if (!body.success) return NextResponse.json({ error: 'Sign in to download VC Writer' }, { status: 401 });
+
+  const client = adminClient();
+  const { data: seats } = await client
+    .from('device_activations')
+    .select('license_id')
+    .eq('device_fingerprint', body.data.deviceFingerprint)
+    .is('deactivated_at', null);
+  const licenseIds = (seats ?? []).map((seat) => seat.license_id as string);
+  if (licenseIds.length === 0) {
+    return NextResponse.json({ error: 'This computer is not activated: sign in to download VC Writer' }, { status: 401 });
+  }
+  const { data: licenseRows } = await client
+    .from('licenses')
+    .select('id, user_id, order_id, serial, status, entitled_platforms, max_activations, expires_at, created_at, updated_at')
+    .in('id', licenseIds)
+    .eq('status', 'active');
+  const entitled = (licenseRows ?? []).some((row) => {
+    const parsed = licenseSchema.safeParse({
+      id: row.id,
+      userId: row.user_id,
+      orderId: row.order_id,
+      serial: row.serial,
+      status: row.status,
+      entitledPlatforms: row.entitled_platforms,
+      maxActivations: row.max_activations,
+      expiresAt: row.expires_at,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    });
+    return parsed.success && canDownloadPlatform(parsed.data, platform.data);
+  });
+  if (!entitled) {
+    return NextResponse.json({ error: 'The licence on this computer has no download for it: sign in to check your account' }, { status: 403 });
+  }
+  return signedBuild(platform.data);
 }
