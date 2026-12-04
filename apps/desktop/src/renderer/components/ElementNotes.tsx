@@ -23,6 +23,7 @@ export function ElementNotes({
   rows = [],
   placeWord,
   onOpen,
+  onPick,
   open: shownFromOutside,
   onOpenChange,
   passages,
@@ -34,6 +35,8 @@ export function ElementNotes({
   /** What placing a note does here, for the hint: "add it as a beat", "place its text". */
   placeWord: string;
   onOpen(note: ResearchItem): void;
+  /** One click: the note opens beside the page, to read, change or copy from (from Ken). */
+  onPick?(note: ResearchItem): void;
   /**
    * Open or folded, where the host holds it: the writing screen's **Notes**
    * button and this panel's own fold are then one switch (from Ken, 13
@@ -138,14 +141,17 @@ export function ElementNotes({
         </p>
       ) : (
         <>
-          <p className="muted small">Double-click a note to rewrite it and {placeWord}.</p>
+          <p className="muted small">
+            {onPick ? 'Click a note to open it beside the page. ' : ''}Double-click a note to rewrite it and {placeWord}.
+          </p>
           <ul className="element-notes-list">
             {shown.map(({ note, used }) => (
               <li key={note.id}>
                 <button
                   type="button"
                   className={`element-note${used ? ' used' : ' waiting'}`}
-                  title={used ? 'Used — double-click to open it again' : 'Not used yet — double-click to rewrite and place it'}
+                  title={used ? 'Used — click to open it beside the page, double-click to rewrite it again' : 'Not used yet — click to open it beside the page, double-click to rewrite and place it'}
+                  onClick={() => onPick?.(note)}
                   onDoubleClick={() => onOpen(note)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') onOpen(note);

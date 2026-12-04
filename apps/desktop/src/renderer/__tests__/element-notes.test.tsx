@@ -75,3 +75,55 @@ describe('Place text', () => {
     expect(result.file.researchItems.find((one) => one.id === note.id)!.usage).toBe('used');
   });
 });
+
+describe('a note beside the page (from Ken)', () => {
+  it('opens on one click, to read, change and place, and leaves the writing where it was', async () => {
+    const { NoteBeside } = await import('../components/NoteBeside');
+    const s = scene();
+    const notes = notesForSection(s.file, s.unitId as string);
+    let placed: string | null = null;
+    function Harness() {
+      const [file, setFile] = useState(s.file);
+      const [open, setOpen] = useState<string | null>(null);
+      const note = open ? file.researchItems.find((one) => one.id === open) : undefined;
+      return (
+        <>
+          <p>Ben checks the windows.</p>
+          <ElementNotes
+            file={file}
+            notes={notesForSection(file, s.unitId as string)}
+            placeWord="add it"
+            onOpen={() => undefined}
+            onPick={(one) => setOpen(one.id)}
+          />
+          {note ? (
+            <NoteBeside
+              file={file}
+              note={note}
+              index={0}
+              onUpdate={(mutate) => setFile((current) => mutate(current))}
+              onPlace={(one) => {
+                placed = one.id;
+                return null;
+              }}
+              onRewrite={() => undefined}
+              onClose={() => setOpen(null)}
+            />
+          ) : null}
+        </>
+      );
+    }
+    render(<Harness />);
+    fireEvent.click(screen.getByText('The table legs'));
+    const body = screen.getByLabelText('Note') as HTMLTextAreaElement;
+    expect(body.value).toBe('Ben breaks up the table.');
+    // The writing is still there beside it.
+    expect(screen.getByText('Ben checks the windows.')).toBeTruthy();
+    fireEvent.change(body, { target: { value: 'Ben breaks up the kitchen table.' } });
+    expect((screen.getByLabelText('Note') as HTMLTextAreaElement).value).toBe('Ben breaks up the kitchen table.');
+    fireEvent.click(screen.getByRole('button', { name: 'Place at my cursor' }));
+    expect(placed).toBe(notes[0]!.id);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByLabelText('Note')).toBeNull();
+  });
+});

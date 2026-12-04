@@ -25429,3 +25429,55 @@ dialog.writer-dialog {
   background: var(--gold);
   color: var(--ink);
 }
+
+/* A note open beside the writing (from Ken): a small window over the page, dragged by its bar. */
+.note-beside {
+  position: fixed;
+  z-index: 70;
+  width: min(380px, 42vw);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  max-height: 70vh;
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  box-shadow: 0 14px 40px color-mix(in srgb, #000 55%, transparent);
+}
+.note-beside-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  cursor: grab;
+}
+.note-beside-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.note-beside-close {
+  padding: 4px 10px;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  border-radius: 3px;
+}
+.note-beside-body {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 180px;
+  resize: vertical;
+  border: none;
+  padding: 10px 12px;
+  font: inherit;
+  line-height: 1.5;
+}
+.note-beside-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+}

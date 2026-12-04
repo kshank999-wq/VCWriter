@@ -56,6 +56,7 @@ import {
   type OutlineItem,
 } from '@vcwriter/domain';
 import { ElementNotes } from './ElementNotes';
+import { NoteBeside } from './NoteBeside';
 import { MarkupNotes } from './MarkupNotes';
 import type { MarkupPlace } from './BeatBody';
 import { NoteRewrite } from './NoteRewrite';
@@ -147,8 +148,15 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
     isInstructional(file.project.format) && !passageIds.has(beat.id as string)
       ? {
           rename: (row: OutlineItem, title: string) => onUpdate((current) => updateItem(current, row.outlineId, row.id, { title })),
+          // In a window of its own beside this one (from Ken, 4 December: opening
+          // a passage put its empty page where his writing had been, and he
+          // could not see how to get back). Where there are no windows (the
+          // browser preview), this window turns to it, with its way back.
           open: (row: OutlineItem) => {
-            if (row.boundBeatId) onOpenBeat?.(row.boundBeatId);
+            if (!row.boundBeatId) return;
+            const panes = window.vcwriter?.panes;
+            if (panes?.open) void panes.open(`beat:${row.boundBeatId}`);
+            else onOpenBeat?.(row.boundBeatId);
           },
           place: (row: OutlineItem) => onUpdate((current) => promoteRow(current, row.outlineId, row.id).file),
           // Reordered among the passages beside it, in the outline — and the
@@ -194,6 +202,8 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
     return null;
   };
   const track = unit ? findTrack(file, unit.trackId) : undefined;
+  /** Notes open beside the page, by id (from Ken): read, changed, copied from while writing. */
+  const [besideNotes, setBesideNotes] = useState<string[]>([]);
   const [naming, setNaming] = useState(false);
   /**
    * **Notes is the list down the right** (from Ken, 13 November: *when you hit
@@ -870,11 +880,27 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             {...(passageList ? { passages: passageList } : {})}
             placeWord="place its text where your cursor is"
             onOpen={(note) => setRewritingNote(note.id)}
+            onPick={(note) => setBesideNotes((open) => (open.includes(note.id) ? open : [...open, note.id]))}
             open={planOpen}
             onOpenChange={setPlanOpen}
           />
         ) : null}
       </div>
+      {besideNotes.map((id, index) => {
+        const note = file.researchItems.find((one) => one.id === id);
+        return note ? (
+          <NoteBeside
+            key={id}
+            file={file}
+            note={note}
+            index={index}
+            onUpdate={onUpdate}
+            onPlace={placeText}
+            onRewrite={(one) => setRewritingNote(one.id)}
+            onClose={() => setBesideNotes((open) => open.filter((other) => other !== id))}
+          />
+        ) : null;
+      })}
       <NoteRewrite
         file={file}
         item={rewritingNote ? (file.researchItems.find((one) => one.id === rewritingNote) ?? null) : null}
