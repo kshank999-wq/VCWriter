@@ -366,6 +366,9 @@ function Section({
         <ResearchBody
           file={file}
           currentBeatId={selectedBeat?.id ?? null}
+          // The Note Sorter is reached from Research (from Ken), in its own
+          // window too: from here it opens in a window of its own beside this one.
+          onOpenSorter={() => void window.vcwriter?.panes?.open('sorter')}
           onClose={closeSelf}
           onUpdate={onUpdate}
           onSaveAs={onSaveAs}
