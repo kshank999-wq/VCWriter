@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n';
 import { BookHeadingLine } from './BookHeadingLine';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ReadAloud } from '../read-aloud';
@@ -120,6 +121,7 @@ export interface BeatWriterProps {
  * inspector's business, and stays out of the way of the page.
  */
 export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, onGrab, onGoToOutline, onGoToSculptor, onOpenBeat }: BeatWriterProps) {
+  useLanguage();
   const unit = findUnit(file, beat.unitId);
   /**
    * The notes for this beat, down the right (from Ken): those filed to it,
@@ -411,8 +413,8 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
         </span>
         <input
           className="writer-name"
-          aria-label={`${nouns.sub} name`}
-          placeholder={`Name this ${nouns.sub.toLowerCase()}`}
+          aria-label={t('{thing} name', { thing: t(nouns.sub) })}
+          placeholder={t('Name this {thing}', { thing: t(nouns.sub).toLowerCase() })}
           value={beat.title}
           onChange={(event) => onUpdate((current) => updateBeat(current, beat.id, { title: event.target.value }))}
         />
@@ -435,7 +437,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             <button
               type="button"
               className="ghost small"
-              title="Open the Outliner at this point"
+              title={t('Open the Outliner at this point')}
               onClick={onGoToOutline}
             >
               Outliner ▸
@@ -462,11 +464,11 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             title={marking ? 'Back to writing' : 'Mark up this draft: highlight, strike, underline, note or suggest'}
             onClick={() => setMarking(!marking)}
           >
-            Mark up
+            {t('Mark up')}
           </button>
           <label className="revision-picker">
-            <span className="muted">Draft</span>
-            <select aria-label="Draft" value={WORKING} onChange={(event) => chooseVersion(event.target.value)}>
+            <span className="muted">{t('Draft')}</span>
+            <select aria-label={t('Draft')} value={WORKING} onChange={(event) => chooseVersion(event.target.value)}>
               <option value={WORKING}>{beat.revisionName}</option>
               {beat.revisions
                 .filter((revision) => !revision.archived && !isMarkupDraft(revision))
@@ -499,17 +501,17 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
                     ))}
                 </optgroup>
               ) : null}
-              <option value={NEW_REVISION}>New draft…</option>
+              <option value={NEW_REVISION}>{t('New draft…')}</option>
             </select>
           </label>
 
           {/* Two drafts side by side: the one being written, and one to read
               against it. Only offered when there is another to read. */}
           {beat.revisions.length > 0 ? (
-            <label className="check" title="Read another draft beside this one">
+            <label className="check" title={t('Read another draft beside this one')}>
               <input
                 type="checkbox"
-                aria-label="Compare"
+                aria-label={t('Compare')}
                 checked={comparing.length > 0}
                 onChange={(event) => {
                   const on = event.target.checked;
@@ -519,7 +521,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
                   if (on && zoom > 0.85) setZoom(0.75);
                 }}
               />
-              <span>Compare</span>
+              <span>{t('Compare')}</span>
             </label>
           ) : null}
 
@@ -535,7 +537,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
                   )
                 }
               >
-                {index > 0 ? <option value="">— none —</option> : null}
+                {index > 0 ? <option value="">{t('— none —')}</option> : null}
                 {beat.revisions.map((revision) => (
                   <option key={revision.id} value={revision.id}>
                     {revision.name}
@@ -550,7 +552,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             <button
               type="button"
               className="ghost small"
-              title="Put a third draft across the page"
+              title={t('Put a third draft across the page')}
               onClick={() => {
                 const next = beat.revisions.find((revision) => !comparing.includes(revision.id as string));
                 if (next) setComparingList((now) => [...now, next.id as string]);
@@ -561,17 +563,17 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             </button>
           ) : null}
           {readMaster ? (
-            <label className="check" title="Read the room’s master of this beat beside your draft. The master cannot be changed from here.">
+            <label className="check" title={t('Read the room’s master of this beat beside your draft. The master cannot be changed from here.')}>
               <input
                 type="checkbox"
-                aria-label="View master"
+                aria-label={t('View master')}
                 checked={masterOn}
                 onChange={(event) => {
                   setMasterOn(event.target.checked);
                   if (event.target.checked && zoom > 0.85) setZoom(0.75);
                 }}
               />
-              <span>View master</span>
+              <span>{t('View master')}</span>
             </label>
           ) : null}
           {/* **This beat's heading, on or off, here at the top** (from Ken, 21
@@ -579,38 +581,38 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               the page unless you want them to… that's the title to turn on
               and off*). Never the section's heading. */}
           {headed && !ownerSubsection ? (
-            <label className="check" title="This beat's name as a heading on the page and in the book; off, its words run on under the section with no heading">
+            <label className="check" title={t('This beat\'s name as a heading on the page and in the book; off, its words run on under the section with no heading')}>
               <input
                 type="checkbox"
-                aria-label="Heading"
+                aria-label={t('Heading')}
                 checked={beat.headingShown !== false}
                 onChange={(event) => onUpdate((current) => updateBeat(current, beat.id, { headingShown: event.target.checked }))}
               />
-              <span>Heading</span>
+              <span>{t('Heading')}</span>
             </label>
           ) : null}
-          <label className="check" title={`Off: the ${nouns.sub.toLowerCase()} keeps its text and leaves the ${nouns.manuscript.toLowerCase()}`}>
+          <label className="check" title={t('Off: it keeps its text and leaves the {manuscript}', { manuscript: t(nouns.manuscript).toLowerCase() })}>
             <input
               type="checkbox"
-              aria-label="In script"
+              aria-label={t('In script')}
               checked={beat.inScript}
               onChange={(event) => onUpdate((current) => updateBeat(current, beat.id, { inScript: event.target.checked }))}
             />
-            <span>In {nouns.manuscript.toLowerCase()}</span>
+            <span>{t('In {manuscript}', { manuscript: t(nouns.manuscript).toLowerCase() })}</span>
           </label>
           {onPopOut ? (
             <button
               type="button"
               className="ghost"
-              aria-label={`Open this ${nouns.sub.toLowerCase()} in its own window`}
-              title={`Open this ${nouns.sub.toLowerCase()} in its own window — put it on another monitor`}
+              aria-label={t('Open this {thing} in its own window', { thing: t(nouns.sub).toLowerCase() })}
+              title={t('Open this {thing} in its own window — put it on another monitor', { thing: t(nouns.sub).toLowerCase() })}
               onClick={onPopOut}
             >
               ⧉
             </button>
           ) : null}
           {onClose ? (
-            <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
             </button>
           ) : null}
@@ -630,19 +632,19 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
           <span className="muted">
             {beat.revisionName} is kept whole, and the page clears: a new draft is the scene written again.
           </span>
-          <input aria-label="New draft name" value={name} autoFocus onChange={(event) => setName(event.target.value)} />
-          <label className="check" title="Start from what is there instead of a blank page">
+          <input aria-label={t('New draft name')} value={name} autoFocus onChange={(event) => setName(event.target.value)} />
+          <label className="check" title={t('Start from what is there instead of a blank page')}>
             <input
               type="checkbox"
-              aria-label="Start from a copy"
+              aria-label={t('Start from a copy')}
               checked={fromCopy}
               onChange={(event) => setFromCopy(event.target.checked)}
             />
-            <span>Start from a copy</span>
+            <span>{t('Start from a copy')}</span>
           </label>
-          <button type="submit">Start</button>
+          <button type="submit">{t('Start')}</button>
           <button type="button" className="ghost" onClick={() => setNaming(false)}>
-            Cancel
+            {t('Cancel')}
           </button>
         </form>
       ) : null}
@@ -660,7 +662,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
 
       {asked?.passage && passageShown ? (
         <div className="task-passage-bar" role="note">
-          <span className="task-passage-label">Your task is about</span>
+          <span className="task-passage-label">{t('Your task is about')}</span>
           <q className="task-passage-quote">{asked.passage.quote}</q>
           {asked.note.trim() ? <span className="task-passage-ask">— {asked.note.trim()}</span> : null}
           <span className="muted small">
@@ -682,11 +684,11 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
                   ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
               }
             >
-              Show
+              {t('Show')}
             </button>
           ) : null}
-          <button type="button" className="ghost small" aria-label="Hide the passage" onClick={() => setPassageShown(false)}>
-            Hide
+          <button type="button" className="ghost small" aria-label={t('Hide the passage')} onClick={() => setPassageShown(false)}>
+            {t('Hide')}
           </button>
         </div>
       ) : null}
@@ -825,7 +827,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               Master{masterBeat?.label ? ` — ${masterBeat.label}` : ''} — read only
             </p>
             {masterBeat === null ? (
-              <p className="muted small">Reading the master…</p>
+              <p className="muted small">{t('Reading the master…')}</p>
             ) : masterBeat.error ? (
               <p className="error small">{masterBeat.error}</p>
             ) : masterBeat.manuscript ? (
@@ -899,19 +901,19 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             title={untyped ? 'Read the plain lines as sluglines, cues and dialogue' : 'Nothing left to reformat'}
             onClick={reformat}
           >
-            Reformat
+            {t('Reformat')}
           </button>
           {/* **Zoom, by a slider** (from Ken, 21 November: *make that a
               slider so you can zoom it up, fine tune it*): the page and its
               words together, 50% to 250%, in steps of 5. */}
-          <label className="writer-zoom" title="Drag to make the page and its words bigger or smaller · double-click for 100%">
-            <span className="muted">Zoom</span>
-            <button type="button" className="ghost small" aria-label="Zoom out" onClick={() => setZoom(Math.max(ZOOM_MIN, Math.round((zoom - 0.1) * 20) / 20))}>
+          <label className="writer-zoom" title={t('Drag to make the page and its words bigger or smaller · double-click for 100%')}>
+            <span className="muted">{t('Zoom')}</span>
+            <button type="button" className="ghost small" aria-label={t('Zoom out')} onClick={() => setZoom(Math.max(ZOOM_MIN, Math.round((zoom - 0.1) * 20) / 20))}>
               −
             </button>
             <input
               type="range"
-              aria-label="Zoom"
+              aria-label={t('Zoom')}
               min={ZOOM_MIN}
               max={ZOOM_MAX}
               step={0.05}
@@ -919,12 +921,12 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               onChange={(event) => setZoom(Number(event.target.value))}
               onDoubleClick={() => setZoom(1)}
             />
-            <button type="button" className="ghost small" aria-label="Zoom in" onClick={() => setZoom(Math.min(ZOOM_MAX, Math.round((zoom + 0.1) * 20) / 20))}>
+            <button type="button" className="ghost small" aria-label={t('Zoom in')} onClick={() => setZoom(Math.min(ZOOM_MAX, Math.round((zoom + 0.1) * 20) / 20))}>
               +
             </button>
             <output className="writer-zoom-value">{Math.round(zoom * 100)}%</output>
           </label>
-          <span>Return for the next element · Tab to change its type</span>
+          <span>{t('Return for the next element · Tab to change its type')}</span>
         </span>
       </footer>
     </>
