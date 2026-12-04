@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n';
 import { Fragment, useCallback, useEffect, useRef, useMemo, useState } from 'react';
 import {
   defaultMarkerKind,
@@ -231,6 +232,7 @@ export function MasterTimeline({
   onGoToOutline,
   onGoToSculptor,
 }: MasterTimelineProps) {
+  useLanguage();
   const drag = useDragDrop();
   const layout = useMemo(() => givenLayout ?? storyLayout(file), [givenLayout, file]);
   const arcs = useMemo(() => givenArcs ?? timelineArcs(file), [givenArcs, file]);
@@ -546,7 +548,7 @@ export function MasterTimeline({
   const wordsLabel = (count: number) => count.toLocaleString();
 
   return (
-    <section className="timeline" aria-label="Master timeline">
+    <section className="timeline" aria-label={t('Master timeline')}>
       <div className="timeline-scroll" ref={scroller}>
         <div
           className="timeline-grid"
@@ -555,7 +557,7 @@ export function MasterTimeline({
           {/* Pages, and the time they play for: a page is a minute (§5).
               A commercial has no pages, so short form says Time and means it
               (addendum 05 §3a). */}
-          <div className="row-head ruler-head">{shortForm ? 'Time' : byWords ? 'Word count' : 'Pages · time'}</div>
+          <div className="row-head ruler-head">{shortForm ? t('Time') : byWords ? t('Word count') : t('Pages · time')}</div>
           {spans.map((span, index) => (
             <div
               // **The page number is the useful one** (addendum 02 §4d). A
@@ -611,7 +613,7 @@ export function MasterTimeline({
               {/* **Pull the board taller** (from Ken, 14 November: *the board
                   screen needs to be stretchable so you can make it taller*):
                   the grip under its name drags the whole row, remembered. */}
-              <div className="row-head board-head">Board</div>
+              <div className="row-head board-head">{t('Board')}</div>
               {spans.map((span) => (
                 <FrameStrip
                   key={span.unit.id}
@@ -627,8 +629,8 @@ export function MasterTimeline({
                 className="board-divider"
                 role="separator"
                 aria-orientation="horizontal"
-                aria-label="Drag to make the board taller or shorter"
-                title="Drag to make the board taller or shorter · double-click for the usual height"
+                aria-label={t('Drag to make the board taller or shorter')}
+                title={t('Drag to make the board taller or shorter · double-click for the usual height')}
                 style={{ gridColumn: '1 / -1' }}
                 onPointerDown={(event) => {
                   event.preventDefault();
@@ -666,7 +668,7 @@ export function MasterTimeline({
               />
               <div className="acts-cell tail" />
 
-              <div className="row-head">Links</div>
+              <div className="row-head">{t('Links')}</div>
               <LinksRow
                 arcs={arcs}
                 widths={widths}
@@ -690,7 +692,7 @@ export function MasterTimeline({
                       onClick={() => foldGroup(group)}
                     >
                       <span className="fold-mark">{foldedGroups.has(group) ? '▸' : '▾'}</span>
-                      {group === 'themes' ? 'Themes' : 'Motifs'}
+                      {group === 'themes' ? t('Themes') : t('Motifs')}
                     </button>
                     <div className="thematic-group-cell" style={{ gridColumn: `span ${spans.length}` }} />
                     <div className="thematic-group-cell tail" />
@@ -799,13 +801,13 @@ export function MasterTimeline({
         {shortForm ? null : (
           <>
             <button type="button" className="tool" onClick={onAddScene}>
-              + {nounsFor(file.project.format).unit}
+              + {t(nounsFor(file.project.format).unit)}
             </button>
             <button type="button" className="tool" onClick={onAddBeat} disabled={!selectedUnitId}>
-              + {nounsFor(file.project.format).sub}
+              + {t(nounsFor(file.project.format).sub)}
             </button>
             <button type="button" className="tool" onClick={onAddTrack}>
-              + Track
+              + {t('Track')}
             </button>
             {/* Always "Marker": in prose the scene button already says Chapter,
                 and what kind of marker this one is — act, chapter, part — is
@@ -818,9 +820,9 @@ export function MasterTimeline({
                 type="button"
                 className="tool"
                 onClick={onAddStory}
-                title="A new story at the end of the collection, on a section of its own."
+                title={t('A new story at the end of the collection, on a section of its own.')}
               >
-                + Story
+                + {t('Story')}
               </button>
             ) : (
               <button
@@ -828,11 +830,11 @@ export function MasterTimeline({
                 className="tool"
                 onClick={onAddAct}
                 disabled={!selectedUnitId}
-                title={`A point in the story: an act in a script, a chapter in a book. Starts a ${markerNoun(
-                  defaultMarkerKind(file.project.format),
-                ).toLowerCase()} here.`}
+                title={t('A point in the story: an act in a script, a chapter in a book. Starts a {kind} here.', {
+                  kind: t(markerNoun(defaultMarkerKind(file.project.format)).toLowerCase()),
+                })}
               >
-                + Marker
+                + {t('Marker')}
               </button>
             )}
           </>
@@ -860,10 +862,10 @@ export function MasterTimeline({
             type="button"
             className={inspectorOpen ? 'tool active' : 'tool'}
             aria-pressed={inspectorOpen}
-            title="Inspector (Ctrl/Cmd+Alt+I)"
+            title={t('Inspector (Ctrl/Cmd+Alt+I)')}
             onClick={onToggleInspector}
           >
-            Inspector
+            {t('Inspector')}
           </button>
         )}
       </footer>
@@ -919,14 +921,14 @@ function ActsRow({
             onCommit={(title) => onUpdate((current) => updateMarker(current, band.marker.id, { title }))}
           />
           {bandWords && !narrow ? (
-            <span className="band-words muted" title="Words in this chapter">
+            <span className="band-words muted" title={t('Words in this chapter')}>
               {bandWords(band.fromIndex, band.toIndex).toLocaleString()} words
             </span>
           ) : null}
           <button
             type="button"
             className="ghost danger"
-            title="Remove marker"
+            title={t('Remove marker')}
             onClick={() => onUpdate((current) => removeMarker(current, band.marker.id))}
           >
             ×
@@ -972,7 +974,7 @@ function LinksRow({
 
   return (
     <div className="links-cell" style={{ gridColumn: `span ${spans.length}` }}>
-      <svg width={total} height={LINKS_HEIGHT} viewBox={`0 0 ${total} ${LINKS_HEIGHT}`} role="list" aria-label="Setups, payoffs and links">
+      <svg width={total} height={LINKS_HEIGHT} viewBox={`0 0 ${total} ${LINKS_HEIGHT}`} role="list" aria-label={t('Setups, payoffs and links')}>
         {arcs.map((arc) => {
           const from = centre(arc.fromIndex);
           if (arc.toIndex === null) {
@@ -1106,8 +1108,10 @@ function TrackRow({
   const [markedTo, setMarkedTo] = useState<BeatId | null>(null);
   const [markedUnitTo, setMarkedUnitTo] = useState<StructuralUnitId | null>(null);
   const removal = trackRemoval(file, track.id);
-  const unitWord = nouns.unit.toLowerCase();
-  const subWord = nouns.sub.toLowerCase();
+  const unitWord = t(nouns.unit).toLowerCase();
+  const subWord = t(nouns.sub).toLowerCase();
+  const subsWord = t(nouns.subPlural).toLowerCase();
+  const unitsWord = t(nouns.unitPlural).toLowerCase();
 
   /**
    * **Words while the lane is tall enough to carry them** (§4e's
@@ -1203,8 +1207,8 @@ function TrackRow({
     ...(onGoToOutline
       ? [
           {
-            label: 'Go to the Outliner',
-            disabled: outlineRowForBeat(file, beatId) ? null : 'Not in the outline yet',
+            label: t('Go to the Outliner'),
+            disabled: outlineRowForBeat(file, beatId) ? null : t('Not in the outline yet'),
             onPick: () => onGoToOutline(beatId),
           },
         ]
@@ -1212,8 +1216,8 @@ function TrackRow({
     ...(onGoToSculptor
       ? [
           {
-            label: 'Go to the Sculptor',
-            disabled: sculptorNodeForBeat(file, beatId) ? null : 'Not in the Sculptor yet',
+            label: t('Go to the Sculptor'),
+            disabled: sculptorNodeForBeat(file, beatId) ? null : t('Not in the Sculptor yet'),
             onPick: () => onGoToSculptor(beatId),
           },
         ]
@@ -1223,19 +1227,19 @@ function TrackRow({
     const run = marked(beat, unitId);
     const offer = beatsJoin(file, run, subWord);
     return [
-      ...(onOpenBeat ? [{ label: `Open the ${subWord}`, onPick: () => onOpenBeat(beat.id) }] : []),
+      ...(onOpenBeat ? [{ label: t('Open the {thing}', { thing: subWord }), onPick: () => onOpenBeat(beat.id) }] : []),
       ...goEntries(beat.id),
       'rule' as const,
       {
-        label: `Split the ${unitWord} before this ${subWord}`,
+        label: t('Split the {unit} before this {sub}', { unit: unitWord, sub: subWord }),
         disabled: index === 0 ? `It is the first ${subWord} of the ${unitWord} already` : null,
         onPick: () => onUpdate((current) => splitUnit(current, unitId, beat.id).file),
       },
-      { label: `Carry it into a new ${unitWord}`, onPick: () => onUpdate((current) => beatIntoNewUnit(current, beat.id).file) },
+      { label: t('Carry it into a new {thing}', { thing: unitWord }), onPick: () => onUpdate((current) => beatIntoNewUnit(current, beat.id).file) },
       // Joining what is marked. Greyed with the reason rather than absent: the
       // writer has just picked something, and *why not* is what they need.
       {
-        label: offer.may ? `Merge ${run.length} ${nouns.subPlural.toLowerCase()}` : `Merge ${nouns.subPlural.toLowerCase()}`,
+        label: offer.may ? t('Merge {count} {things}', { count: run.length, things: subsWord }) : t('Merge {things}', { things: subsWord }),
         disabled: offer.may ? null : offer.why,
         note: offer.may ? offer.says : null,
         onPick: () =>
@@ -1245,7 +1249,7 @@ function TrackRow({
           }),
       },
       'rule',
-      { label: `Remove the ${subWord}`, danger: true, onPick: () => onUpdate((current) => removeBeat(current, beat.id)) },
+      { label: t('Remove the {thing}', { thing: subWord }), danger: true, onPick: () => onUpdate((current) => removeBeat(current, beat.id)) },
     ];
   };
   const unitMenu = (unitId: StructuralUnitId, collapsed: boolean): MenuEntry[] => {
@@ -1264,12 +1268,12 @@ function TrackRow({
         ? unitsJoin(file, pair, unitWord)
         : { may: false as const, why: `It is the first ${unitWord} on the track.` };
     return [
-      ...(onOpenUnit ? [{ label: `Open the ${unitWord}`, onPick: () => onOpenUnit(unitId) }] : []),
+      ...(onOpenUnit ? [{ label: t('Open the {thing}', { thing: unitWord }), onPick: () => onOpenUnit(unitId) }] : []),
       ...(beatsForUnit(file, unitId)[0] ? [...goEntries(beatsForUnit(file, unitId)[0]!.id), 'rule' as const] : []),
-      { label: `Add a ${subWord}`, onPick: () => onUpdate((current) => addBeat(current, { unitId, title: `New ${subWord}` }).file) },
-      { label: collapsed ? 'Expand' : 'Collapse', onPick: () => onUpdate((current) => updateUnit(current, unitId, { collapsed: !collapsed })) },
+      { label: t('Add a {thing}', { thing: subWord }), onPick: () => onUpdate((current) => addBeat(current, { unitId, title: t('New {thing}', { thing: subWord }) }).file) },
+      { label: collapsed ? t('Expand') : t('Collapse'), onPick: () => onUpdate((current) => updateUnit(current, unitId, { collapsed: !collapsed })) },
       {
-        label: run.length > 1 ? `Merge ${run.length} ${nouns.unitPlural.toLowerCase()}` : `Join it into the ${unitWord} before`,
+        label: run.length > 1 ? t('Merge {count} {things}', { count: run.length, things: unitsWord }) : t('Join it into the {thing} before', { thing: unitWord }),
         disabled: offer.may ? null : offer.why,
         note: offer.may ? offer.says : null,
         onPick: () =>
@@ -1279,7 +1283,7 @@ function TrackRow({
           }),
       },
       'rule',
-      { label: `Remove the ${unitWord} and its ${nouns.subPlural.toLowerCase()}`, danger: true, onPick: () => onUpdate((current) => removeUnit(current, unitId)) },
+      { label: t('Remove the {unit} and its {subs}', { unit: unitWord, subs: subsWord }), danger: true, onPick: () => onUpdate((current) => removeUnit(current, unitId)) },
     ];
   };
   const openMenu = (event: React.MouseEvent, label: string, entries: MenuEntry[]) => {
@@ -1328,8 +1332,8 @@ function TrackRow({
         <button
           type="button"
           className="ghost grip"
-          aria-label={`Reorder track ${track.name}. Alt with up or down arrow.`}
-          title="Alt+↑/↓ to reorder this track"
+          aria-label={t('Reorder track {name}. Alt with up or down arrow.', { name: track.name })}
+          title={t('Alt+↑/↓ to reorder this track')}
           onKeyDown={onTrackKeys}
         >
           ⠿
@@ -1347,15 +1351,15 @@ function TrackRow({
             open the plot's summary and arc. Short form has no plot to open —
             the one track is the board, and it is not a plotline (§3). */}
         {shortForm ? (
-          <span className="track-name muted">Segments</span>
+          <span className="track-name muted">{t('Segments')}</span>
         ) : (
           <>
             <button
               type="button"
               className="track-code"
               style={{ borderColor: track.color, color: track.color }}
-              title={`Open ${track.name}: summary and arc`}
-              aria-label={`Open plot ${track.name}`}
+              title={t('Open {name}: summary and arc', { name: track.name })}
+              aria-label={t('Open plot {name}', { name: track.name })}
               onClick={() => onOpenTrack(track.id)}
             >
               P{trackIndex + 1}
@@ -1378,8 +1382,8 @@ function TrackRow({
           <button
             type="button"
             className="ghost danger"
-            aria-label={`Delete plot ${track.name}`}
-            title={`Delete ${track.name}`}
+            aria-label={t('Delete plot {name}', { name: track.name })}
+            title={t('Delete {name}', { name: track.name })}
             onClick={(event) => {
               event.stopPropagation();
               setAskingRemove(true);
@@ -1402,7 +1406,7 @@ function TrackRow({
                       setAskingRemove(false);
                     }}
                   >
-                    Move them
+                    {t('Move them')}
                   </button>
                   <button
                     type="button"
@@ -1412,7 +1416,7 @@ function TrackRow({
                       setAskingRemove(false);
                     }}
                   >
-                    Delete the writing too
+                    {t('Delete the writing too')}
                   </button>
                 </>
               ) : (
@@ -1424,11 +1428,11 @@ function TrackRow({
                     setAskingRemove(false);
                   }}
                 >
-                  Delete
+                  {t('Delete')}
                 </button>
               )}
               <button type="button" className="ghost small" onClick={() => setAskingRemove(false)}>
-                Keep
+                {t('Keep')}
               </button>
             </span>
           </div>
@@ -1538,8 +1542,8 @@ function TrackRow({
               <button
                 type="button"
                 className="ghost grip"
-                aria-label={`Reorder ${unit.title || `untitled ${unit.kind}`}. Alt with up or down arrow moves it in the story; add shift to move it between tracks.`}
-                title="Alt+↑/↓ earlier or later · Alt+Shift+↑/↓ between tracks"
+                aria-label={t('Reorder {name}. Alt with up or down arrow moves it in the story; add shift to move it between tracks.', { name: unit.title || t('Untitled {thing}', { thing: t(unit.kind) }) })}
+                title={t('Alt+↑/↓ earlier or later · Alt+Shift+↑/↓ between tracks')}
                 onKeyDown={unitKeys(unit.id)}
                 onClick={(event) => event.stopPropagation()}
               >
@@ -1578,7 +1582,7 @@ function TrackRow({
               <button
                 type="button"
                 className="ghost danger block-remove"
-                title={`Remove this ${nouns.unit.toLowerCase()} and its ${nouns.subPlural.toLowerCase()}`}
+                title={t('Remove this {unit} and its {subs}', { unit: t(nouns.unit).toLowerCase(), subs: t(nouns.subPlural).toLowerCase() })}
                 onClick={(event) => {
                   event.stopPropagation();
                   onUpdate((current) => removeUnit(current, unit.id));
@@ -1713,7 +1717,7 @@ function TrackRow({
                     <button
                       type="button"
                       className="ghost danger beat-remove"
-                      title={`Remove ${nouns.sub.toLowerCase()}`}
+                      title={t('Remove {thing}', { thing: t(nouns.sub).toLowerCase() })}
                       onClick={() => onUpdate((current) => removeBeat(current, beat.id))}
                     >
                       ×
@@ -1725,8 +1729,8 @@ function TrackRow({
                     className="beat-resize"
                     role="separator"
                     aria-orientation="vertical"
-                    aria-label={`Width of the ${nouns.sub.toLowerCase()}s`}
-                    title={`Drag to make the ${nouns.sub.toLowerCase()}s wider or narrower · double-click for the usual width`}
+                    aria-label={t('Width of the {things}', { things: t(nouns.subPlural).toLowerCase() })}
+                    title={t('Drag to make the {things} wider or narrower · double-click for the usual width', { things: t(nouns.subPlural).toLowerCase() })}
                     onPointerDown={startBeatResize}
                     onDoubleClick={(event) => {
                       event.stopPropagation();
@@ -1739,7 +1743,7 @@ function TrackRow({
                     <button
                       type="button"
                       className="ghost"
-                      title="Write straight under the section's heading, with no subsection"
+                      title={t('Write straight under the section\'s heading, with no subsection')}
                       onClick={() => {
                         const made = writeSectionText(file, unit.id);
                         onUpdate((current) => (current === file ? made.file : writeSectionText(current, unit.id).file));
@@ -1754,10 +1758,10 @@ function TrackRow({
                   <button
                     type="button"
                     className="ghost"
-                    title={`Add ${nouns.sub.toLowerCase()}`}
+                    title={t('Add {thing}', { thing: t(nouns.sub).toLowerCase() })}
                     onClick={() => onUpdate((current) => addBeat(current, { unitId: unit.id, title: `New ${nouns.sub.toLowerCase()}` }).file)}
                   >
-                    + {nouns.sub.toLowerCase()}
+                    + {t(nouns.sub).toLowerCase()}
                   </button>
                 </li>
               </ul>
@@ -1820,7 +1824,7 @@ function SegmentDialogue({
   onSelectBeat(beatId: BeatId): void;
   onOpenBeat: MasterTimelineProps['onOpenBeat'];
 }) {
-  if (rows.length === 0) return <p className="segment-empty muted">No rows yet.</p>;
+  if (rows.length === 0) return <p className="segment-empty muted">{t('No rows yet.')}</p>;
   return (
     <div className="segment-dialogue" role="list">
       {rows.map((row) => {

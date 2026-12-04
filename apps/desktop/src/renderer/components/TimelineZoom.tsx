@@ -1,3 +1,4 @@
+import { N_, t, useLanguage } from '../i18n';
 import {
   LANE_CEILING,
   LANE_FLOOR,
@@ -68,13 +69,14 @@ export interface TimelineZoomProps {
 }
 
 export function TimelineZoom({ zoom, spans, across, perSecond = false, onZoom, lane, onLane, centre = TRACK_ZOOM_DEFAULT, fitTo }: TimelineZoomProps) {
+  useLanguage();
   const room = Math.max(120, across);
   const fitted = fitTo ? fitTo(room) : fitZoom(spans, room);
   const fits = fitTo ? Math.abs(clampZoom(zoom) - fitted) <= 1 : fitsAt(zoom, spans, room);
 
   return (
     <label className="zoom">
-      <span className="muted">Zoom</span>
+      <span className="muted">{t('Zoom')}</span>
       <input
         type="range"
         // **The default view at the centre** (from Ken): the left half runs
@@ -86,17 +88,17 @@ export function TimelineZoom({ zoom, spans, across, perSecond = false, onZoom, l
         value={sliderAt(clampZoom(zoom), ZOOM_SLIDER_FLOOR, centre, ZOOM_CEILING)}
         aria-label={perSecond ? 'Timeline zoom, pixels per second' : 'Timeline zoom, pixels per page'}
         aria-valuetext={`${clampZoom(zoom)} ${perSecond ? 'pixels a second' : 'pixels a page'}`}
-        title="Drag to stretch or compress the board; the middle is the usual view. Double-click to go back to it."
+        title={t('Drag to stretch or compress the board; the middle is the usual view. Double-click to go back to it.')}
         onDoubleClick={() => onZoom(centre)}
         onChange={(event) => onZoom(clampZoom(valueAt(Number(event.target.value), ZOOM_SLIDER_FLOOR, centre, ZOOM_CEILING)))}
       />
       {/* A statement while it holds, a press once it does not — raised rather
           than flat, because pressing it does something here (addendum 20 §9). */}
       {fits ? (
-        <span className="muted zoom-fits">Fit</span>
+        <span className="muted zoom-fits">{t('Fit')}</span>
       ) : (
-        <button type="button" className="zoom-fit" title="Draw the whole story in the room there is" onClick={() => onZoom(fitted)}>
-          Fit
+        <button type="button" className="zoom-fit" title={t('Draw the whole story in the room there is')} onClick={() => onZoom(fitted)}>
+          {t('Fit')}
         </button>
       )}
       {/* The vertical zoom, beside the one it is the twin of rather than in a
@@ -105,16 +107,16 @@ export function TimelineZoom({ zoom, spans, across, perSecond = false, onZoom, l
           board has no lanes*. */}
       {lane !== undefined && onLane ? (
         <>
-          <span className="muted zoom-down">Down</span>
+          <span className="muted zoom-down">{t('Down')}</span>
           <input
             type="range"
             min={0}
             max={SLIDER_STEPS}
             step={1}
             value={sliderAt(clampLane(lane), LANE_SLIDER_FLOOR, LANE_DEFAULT, LANE_CEILING)}
-            aria-label="Lane zoom, how tall a beat is drawn"
+            aria-label={t('Lane zoom, how tall a beat is drawn')}
             aria-valuetext={`${clampLane(lane)} pixels`}
-            title="How tall a beat is drawn; the middle is the usual view. Double-click to go back to it."
+            title={t('How tall a beat is drawn; the middle is the usual view. Double-click to go back to it.')}
             onDoubleClick={() => onLane(LANE_DEFAULT)}
             onChange={(event) => onLane(clampLane(valueAt(Number(event.target.value), LANE_SLIDER_FLOOR, LANE_DEFAULT, LANE_CEILING)))}
           />

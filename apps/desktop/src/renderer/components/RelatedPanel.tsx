@@ -1,3 +1,4 @@
+import { N_, t, useLanguage } from '../i18n';
 import { useState } from 'react';
 import {
   linkEntities,
@@ -18,6 +19,12 @@ interface RelatedPanelProps {
 }
 
 const LINK_TYPES = storyLinkTypeSchema.options;
+/** The link types, as the drop-down says them (addendum 49). */
+export const LINK_TYPE_NAMES = [
+  N_('appears in'), N_('mentions'), N_('establishes'), N_('pays off'), N_('located at'), N_('owns'), N_('depends on'),
+  N_('relates to'), N_('causes'), N_('influences'), N_('challenges'), N_('enables'), N_('prevents'), N_('reveals'),
+  N_('betrays'), N_('inspires'),
+];
 
 /**
  * The related-elements panel (spec §7.4).
@@ -28,6 +35,7 @@ const LINK_TYPES = storyLinkTypeSchema.options;
  * anywhere shows up here without the link being touched.
  */
 export function RelatedPanel({ file, target, onUpdate }: RelatedPanelProps) {
+  useLanguage();
   const [open, setOpen] = useState(true);
   const [linkType, setLinkType] = useState<StoryLinkType>('relates_to');
   const [choice, setChoice] = useState('');
@@ -41,13 +49,13 @@ export function RelatedPanel({ file, target, onUpdate }: RelatedPanelProps) {
     // `onlyLiving` and `workingCast` rather than three private filters, none
     // of which mentioned the graveyard at all (addendum 24 §5i).
     {
-      label: 'Research',
+      label: t('Research'),
       entries: onlyLiving(file.researchItems)
         .filter((item) => !item.archived)
         .map((item) => ({ value: `research_item:${item.id}`, label: item.title })),
     },
     {
-      label: 'Characters',
+      label: t('Characters'),
       entries: workingCast(file).map((character) => ({
         value: `character:${character.id}`,
         label: character.name,
@@ -93,7 +101,7 @@ export function RelatedPanel({ file, target, onUpdate }: RelatedPanelProps) {
         >
           {open ? '▾' : '▸'}
         </button>
-        <h3>Related elements</h3>
+        <h3>{t('Related elements')}</h3>
         <span className="count muted">{related.length}</span>
       </header>
 
@@ -112,7 +120,7 @@ export function RelatedPanel({ file, target, onUpdate }: RelatedPanelProps) {
                   <button
                     type="button"
                     className="ghost danger"
-                    title="Remove link"
+                    title={t('Remove link')}
                     onClick={() => onUpdate((current) => unlink(current, link.id))}
                   >
                     ×
@@ -121,24 +129,24 @@ export function RelatedPanel({ file, target, onUpdate }: RelatedPanelProps) {
               ))}
             </ul>
           ) : (
-            <p className="muted empty">Nothing linked yet.</p>
+            <p className="muted empty">{t('Nothing linked yet.')}</p>
           )}
 
           {options.length > 0 ? (
             <div className="link-form">
               <select
-                aria-label="Relationship"
+                aria-label={t('Relationship')}
                 value={linkType}
                 onChange={(event) => setLinkType(event.target.value as StoryLinkType)}
               >
                 {LINK_TYPES.map((type) => (
                   <option key={type} value={type}>
-                    {type.replace(/_/g, ' ')}
+                    {t(type.replace(/_/g, ' '))}
                   </option>
                 ))}
               </select>
-              <select aria-label="Element" value={choice} onChange={(event) => setChoice(event.target.value)}>
-                <option value="">Choose an element…</option>
+              <select aria-label={t('Element')} value={choice} onChange={(event) => setChoice(event.target.value)}>
+                <option value="">{t('Choose an element…')}</option>
                 {options.map((group) => (
                   <optgroup key={group.label} label={group.label}>
                     {group.entries.map((entry) => (
@@ -150,11 +158,11 @@ export function RelatedPanel({ file, target, onUpdate }: RelatedPanelProps) {
                 ))}
               </select>
               <button type="button" disabled={choice.length === 0} onClick={addLink}>
-                Link
+                {t('Link')}
               </button>
             </div>
           ) : (
-            <p className="muted empty">Add research, characters or payoffs to link them here.</p>
+            <p className="muted empty">{t('Add research, characters or payoffs to link them here.')}</p>
           )}
         </>
       ) : null}

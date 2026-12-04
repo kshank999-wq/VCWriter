@@ -1,3 +1,4 @@
+import { N_, t, useLanguage } from '../i18n';
 import { useCallback, useMemo, useState } from 'react';
 import { usePreference } from '../use-split';
 import { TimelineZoom } from './TimelineZoom';
@@ -71,6 +72,7 @@ export function TimelineViewer({
   onIsolate,
   onOpenMarker,
 }: TimelineViewerProps) {
+  useLanguage();
   const layout = useMemo(() => threads ?? threadLayout(file), [threads, file]);
   const { spans, characters, themes, arcs } = layout;
   // Folded or not, remembered per machine: a writer with a cast of thirty
@@ -83,7 +85,7 @@ export function TimelineViewer({
    * §3). What is left is the segments and their time.
    */
   const shortForm = file.project.format === 'short_form';
-  const noun = shortForm ? 'Segments' : nounsFor(file.project.format).unitPlural;
+  const noun = shortForm ? t('Segments') : t(nounsFor(file.project.format).unitPlural);
 
   const selectedUnitId = useMemo(() => {
     const beat = selectedBeatId ? file.beats.find((candidate) => candidate.id === selectedBeatId) : undefined;
@@ -153,13 +155,13 @@ export function TimelineViewer({
   const rows = [...castRows, ...themeRows];
 
   return (
-    <section className="viewer" aria-label="Timeline and viewer">
+    <section className="viewer" aria-label={t('Timeline and viewer')}>
       <header className="viewer-head">
-        <span className="viewer-name">Timeline &amp; Viewer</span>
+        <span className="viewer-name">{t('Timeline & Viewer')}</span>
         <label className="viewer-isolate">
-          <span className="muted">Character</span>
-          <select aria-label="Isolate character" value={isolated} onChange={(event) => onIsolate(event.target.value)}>
-            <option value="">All characters</option>
+          <span className="muted">{t('Character')}</span>
+          <select aria-label={t('Isolate character')} value={isolated} onChange={(event) => onIsolate(event.target.value)}>
+            <option value="">{t('All characters')}</option>
             {characters.map((character) => (
               <option key={character.name} value={character.name}>
                 {character.name}
@@ -171,7 +173,7 @@ export function TimelineViewer({
             is not a minute of anything, so a book is not shown a runtime —
             absent rather than a figure that means nothing (§14). */}
         {isProseFormat(file.project.format) ? null : (
-          <span className="viewer-runtime" title="A page of script is a minute of screen time">
+          <span className="viewer-runtime" title={t('A page of script is a minute of screen time')}>
             {runtime}
           </span>
         )}
@@ -181,7 +183,7 @@ export function TimelineViewer({
       <div className="viewer-scroll" ref={scroller}>
         <div className="viewer-grid" style={{ gridTemplateColumns: columns }}>
           {/* Time, and the scenes: these stay while the threads scroll. */}
-          <div className="row-head viewer-sticky time">Time</div>
+          <div className="row-head viewer-sticky time">{t('Time')}</div>
           {spans.map((span) => (
             <div key={span.unit.id} className="viewer-time viewer-sticky">
               {timecode(span.startPage)}
@@ -193,7 +195,7 @@ export function TimelineViewer({
               book, each at the point it starts. A commercial has neither. */}
           {shortForm ? null : (
             <>
-          <div className="row-head viewer-sticky marks">Markers</div>
+          <div className="row-head viewer-sticky marks">{t('Markers')}</div>
           {spans.map((span) => {
             const placed = marks.get(span.unit.id as string);
             if (!placed) return <div key={span.unit.id} className="viewer-mark viewer-sticky" />;
@@ -246,7 +248,7 @@ export function TimelineViewer({
                 onClick={() => pick(span)}
               >
                 <span className="viewer-scene-label muted">{span.unit.sequenceLabel || span.index + 1}</span>
-                <span className="viewer-scene-title">{span.unit.title || 'Untitled'}</span>
+                <span className="viewer-scene-title">{span.unit.title || t('Untitled')}</span>
               </button>
             );
           })}
@@ -265,12 +267,12 @@ export function TimelineViewer({
                   type="button"
                   className="ghost twisty"
                   aria-expanded={castOpen}
-                  aria-label={castOpen ? 'Hide the characters' : 'Show the characters'}
+                  aria-label={castOpen ? t('Hide the characters') : t('Show the characters')}
                   onClick={() => setCastOpen(!castOpen)}
                 >
                   {castOpen ? '▾' : '▸'}
                 </button>
-                <span>Characters</span>
+                <span>{t('Characters')}</span>
                 <span className="count muted">{castRows.length}</span>
               </div>
               <div className="viewer-cast-rule" style={{ gridColumn: `span ${spans.length + 1}` }} />
@@ -284,7 +286,7 @@ export function TimelineViewer({
 
           {rows.length === 0 && !shortForm ? (
             <>
-              <div className="row-head">Threads</div>
+              <div className="row-head">{t('Threads')}</div>
               <p className="muted viewer-empty" style={{ gridColumn: `span ${spans.length + 1}` }}>
                 Characters appear here as they speak, and themes as they are linked to{' '}
                 {nounsFor(file.project.format).unitPlural.toLowerCase()}.
@@ -295,7 +297,7 @@ export function TimelineViewer({
           {/* Nobody tracks a character's arc across a thirty (addendum 05 §3). */}
           {shortForm ? null : (
             <>
-              <div className="row-head">Links</div>
+              <div className="row-head">{t('Links')}</div>
               <LinksRow arcs={arcs} widths={widths} spans={spans} onUpdate={onUpdate} />
               <div className="viewer-links tail" />
             </>
@@ -373,7 +375,7 @@ function LinksRow({
 
   return (
     <div className="viewer-links" style={{ gridColumn: `span ${spans.length}` }}>
-      <svg width={total} height={LINKS_HEIGHT} viewBox={`0 0 ${total} ${LINKS_HEIGHT}`} role="list" aria-label="Links between objects">
+      <svg width={total} height={LINKS_HEIGHT} viewBox={`0 0 ${total} ${LINKS_HEIGHT}`} role="list" aria-label={t('Links between objects')}>
         {links.map((arc) => {
           const from = centre(arc.fromIndex);
           const to = centre(arc.toIndex as number);
@@ -389,7 +391,7 @@ function LinksRow({
         })}
         {links.length === 0 ? (
           <text x={8} y={baseline - 4} className="thread-label">
-            Nothing linked yet
+            {t('Nothing linked yet')}
           </text>
         ) : null}
       </svg>

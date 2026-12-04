@@ -1,3 +1,4 @@
+import { N_, t, useLanguage } from '../i18n';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ReadAloud } from '../read-aloud';
 import {
@@ -144,6 +145,7 @@ export function StoryView({
   onOpenBeat,
   readAloudAsk = 0,
 }: StoryViewProps) {
+  useLanguage();
   const layout = useMemo(() => givenLayout ?? storyLayout(file), [givenLayout, file]);
   const prose = isProseFormat(file.project.format);
   const storyRoot = useRef<HTMLDivElement | null>(null);
@@ -401,7 +403,7 @@ export function StoryView({
       ) : (
         <input
           className="bar-label"
-          aria-label="Sequence label"
+          aria-label={t('Sequence label')}
           placeholder={prose ? 'Ch.' : 'Sc.'}
           value={unit.sequenceLabel}
           onChange={(event) =>
@@ -412,7 +414,7 @@ export function StoryView({
       <input
         className="bar-title"
         aria-label={`${nouns.unit} title`}
-        placeholder={`Untitled ${nouns.unit.toLowerCase()}`}
+        placeholder={t('Untitled {thing}', { thing: t(nouns.unit).toLowerCase() })}
         value={unit.title}
         onChange={(event) => onUpdate((current) => updateUnit(current, unit.id, { title: event.target.value }))}
       />
@@ -438,7 +440,7 @@ export function StoryView({
       <input
         ref={registerTitle(beat.id)}
         aria-label={`${nouns.sub} title (not printed)`}
-        placeholder={`What happens in this ${nouns.sub.toLowerCase()}`}
+        placeholder={t('What happens in this {thing}', { thing: t(nouns.sub).toLowerCase() })}
         value={beat.title}
         onFocus={() => onSelectBeat(beat.id)}
         onChange={(event) => onUpdate((current) => updateBeat(current, beat.id, { title: event.target.value }))}
@@ -511,8 +513,8 @@ export function StoryView({
         <button
           type="button"
           className="beat-open"
-          aria-label={`Write in this ${nouns.sub.toLowerCase()}`}
-          title={`Write in this ${nouns.sub.toLowerCase()}`}
+          aria-label={t('Write in this {thing}', { thing: t(nouns.sub).toLowerCase() })}
+          title={t('Write in this {thing}', { thing: t(nouns.sub).toLowerCase() })}
           onClick={() => onOpenBeat(beat.id)}
         >
           ✎
@@ -571,15 +573,15 @@ export function StoryView({
           <button
             type="button"
             className={optionsOpen ? 'chip on gear' : 'chip gear'}
-            aria-label="Page options"
+            aria-label={t('Page options')}
             aria-haspopup="dialog"
             aria-expanded={optionsOpen}
-            title="Paper, ink, typeface and what shows"
+            title={t('Paper, ink, typeface and what shows')}
             onClick={() => setOptionsOpen((current) => !current)}
           >
             ⚙
           </button>
-          <span className="muted">{paged ? 'Pages' : 'Continuous'}</span>
+          <span className="muted">{paged ? t('Pages') : t('Continuous')}</span>
           {/* Read aloud from the page itself (from Ken, 22 November): a book's
               read back is a play button here, not a window of its own. */}
           {prose ? <ReadAloud lines={readLines} scope={readScope} autoStart={readAloudAsk} /> : null}
@@ -587,12 +589,12 @@ export function StoryView({
               where an imported book needs its chapters and passages put
               where they belong. A script's scenes are its sluglines. */}
           {prose ? (
-            <span className="divide-tools" role="group" aria-label="Divide the manuscript">
+            <span className="divide-tools" role="group" aria-label={t('Divide the manuscript')}>
               <button
                 type="button"
                 className={divide?.kind === 'unit' ? 'chip on' : 'chip'}
                 aria-pressed={divide?.kind === 'unit'}
-                title={`Make a ${nouns.unit.toLowerCase()} from a stretch of the manuscript: click where it starts, then where it ends`}
+                title={t('Make a {thing} from a stretch of the manuscript: click where it starts, then where it ends', { thing: t(nouns.unit).toLowerCase() })}
                 onClick={() => {
                   setDivideNote(null);
                   setDivide(divide?.kind === 'unit' ? null : { kind: 'unit', from: null });
@@ -604,7 +606,7 @@ export function StoryView({
                 type="button"
                 className={divide?.kind === 'beat' ? 'chip on' : 'chip'}
                 aria-pressed={divide?.kind === 'beat'}
-                title={`Make a ${nouns.sub.toLowerCase()} from a stretch of the manuscript: click where it starts, then where it ends`}
+                title={t('Make a {thing} from a stretch of the manuscript: click where it starts, then where it ends', { thing: t(nouns.sub).toLowerCase() })}
                 onClick={() => {
                   setDivideNote(null);
                   setDivide(divide?.kind === 'beat' ? null : { kind: 'beat', from: null });
@@ -627,11 +629,11 @@ export function StoryView({
           ) : null}
           {paged ? (
             <label className="script-zoom">
-              <span className="muted">Page</span>
-              <select aria-label="Page size" value={zoom} onChange={(event) => setZoom(Number(event.target.value))}>
+              <span className="muted">{t('Page')}</span>
+              <select aria-label={t('Page size')} value={zoom} onChange={(event) => setZoom(Number(event.target.value))}>
                 {ZOOMS.map((step) => (
                   <option key={step} value={step}>
-                    {step === FIT ? 'Fit width' : `${Math.round(step * 100)}%`}
+                    {step === FIT ? t('Fit width') : `${Math.round(step * 100)}%`}
                   </option>
                 ))}
               </select>
@@ -796,10 +798,11 @@ export function StoryView({
               with the same keys and the same formatting as the beat's own
               screen. Saying so is the difference between a writer using it
               and a writer double-clicking their way around it. */}
-          The whole {nouns.manuscript.toLowerCase()} in story order · type straight into the page, or
-          double-click a {nouns.sub.toLowerCase()} to
-          open it on its own · Return for the next element, Tab to change its type
-          {dictationShortcut ? ` · to dictate, ${dictationShortcut}` : ''}
+          {t('The whole {manuscript} in story order · type straight into the page, or double-click a {thing} to open it on its own · Return for the next element, Tab to change its type', {
+            manuscript: t(nouns.manuscript).toLowerCase(),
+            thing: t(nouns.sub).toLowerCase(),
+          })}
+          {dictationShortcut ? ` · ${t('to dictate, {keys}', { keys: dictationShortcut })}` : ''}
         </footer>
       )}
     </div>
