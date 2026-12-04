@@ -1,4 +1,5 @@
 import { PANE_NAMES, SLOT_IDS, SLOT_NAMES, slotOf, type Arrangement, type PaneId, type SlotId } from '../panes';
+import { t, useLanguage } from '../i18n';
 
 interface PaneFrameProps {
   pane: PaneId;
@@ -52,7 +53,8 @@ export function PaneFrame({
   slots = SLOT_IDS,
   children,
 }: PaneFrameProps) {
-  const name = names[pane];
+  useLanguage();
+  const name = t(names[pane]);
   const target = dragging !== null && dragging !== pane;
 
   return (
@@ -77,19 +79,19 @@ export function PaneFrame({
         }}
         onDragEnd={onDragEnd}
       >
-        <span className="pane-name" title={`Drag ${name} onto another section to swap them`}>
+        <span className="pane-name" title={t('Drag {name} onto another section to swap them', { name })}>
           {name}
         </span>
         <label className="pane-place">
-          <span className="visually-hidden">Move {name}</span>
+          <span className="visually-hidden">{t('Move {name}', { name })}</span>
           <select
-            aria-label={`Move ${name}`}
+            aria-label={t('Move {name}', { name })}
             value={slotOf(arrangement, pane)}
             onChange={(event) => onMove(pane, event.target.value as SlotId)}
           >
             {slots.map((slot) => (
               <option key={slot} value={slot}>
-                {SLOT_NAMES[slot]}
+                {t(SLOT_NAMES[slot])}
               </option>
             ))}
           </select>
@@ -97,14 +99,14 @@ export function PaneFrame({
         <button
           type="button"
           className="pane-out"
-          aria-label={`Open ${name} in its own window`}
-          title={`Open ${name} in its own window — put it on another monitor`}
+          aria-label={t('Open {name} in its own window', { name })}
+          title={t('Open {name} in its own window — put it on another monitor', { name })}
           onClick={onDetach}
         >
           {/* Said in words as well (from Ken, 14 November: *the whole timeline
               needs to be able to pop out and move to a different screen* — the
               bare ⧉ was there and nobody could tell). */}
-          ⧉ Pop out
+          ⧉ {t('Pop out')}
         </button>
       </header>
 

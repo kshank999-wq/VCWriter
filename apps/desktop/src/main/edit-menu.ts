@@ -69,6 +69,24 @@ export const registerSpellingHandlers = (): void => {
       // Left to Electron's default.
     }
   }
+  /**
+   * The spell checker in the writer's language (addendum 49): chosen Spanish,
+   * a Spanish dictionary first, English kept beside it for borrowed words.
+   * macOS checks in whatever language each word is in, by itself.
+   */
+  ipcMain.handle('spelling:language', (_event, tag: unknown) => {
+    if (process.platform === 'darwin' || typeof tag !== 'string') return false;
+    try {
+      const available = session.defaultSession.availableSpellCheckerLanguages;
+      const base = tag.split('-')[0]!;
+      const own = available.filter((one) => one === tag || one.split('-')[0] === base);
+      const wanted = [...own.sort((x, y) => (x === tag ? -1 : y === tag ? 1 : 0)).slice(0, 2), 'en-US'].filter((one) => available.includes(one));
+      if (wanted.length > 0) session.defaultSession.setSpellCheckerLanguages([...new Set(wanted)]);
+      return true;
+    } catch {
+      return false;
+    }
+  });
   ipcMain.handle('spelling:add', (_event, word: unknown) => {
     if (typeof word !== 'string' || word.trim().length === 0 || word.length > 80) return false;
     session.defaultSession.addWordToSpellCheckerDictionary(word.trim());

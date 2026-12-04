@@ -1,4 +1,5 @@
 import { beatIdOf, paneTitle } from '../panes';
+import { N_, t, useLanguage } from '../i18n';
 import { Wordmark } from './Brand';
 import { RoomFormat } from './RoomFormat';
 import { avSheet, formatRt, isWordProcessor, nounsFor, type ProjectFile, type ProjectFormat } from '@vcwriter/domain';
@@ -6,10 +7,10 @@ import type { AccountStatus } from '../../preload/index';
 
 const SAVE_LABEL: Record<string, string> = {
   idle: '',
-  dirty: 'Unsaved changes',
-  saving: 'Saving…',
-  saved: 'Saved',
-  error: 'Save failed',
+  dirty: N_('Unsaved changes'),
+  saving: N_('Saving…'),
+  saved: N_('Saved'),
+  error: N_('Save failed'),
 };
 
 interface TitleBarProps {
@@ -94,6 +95,7 @@ export function TitleBar({
   // A document's rooms are its ribbon and sidebar (addendum 42); the story
   // rooms — Sculptor, Outliner, the note sorter, focus mode — are a story's.
   const story = !isWordProcessor(file.project.format);
+  useLanguage();
 
   return (
     <header className="titlebar">
@@ -116,14 +118,14 @@ export function TitleBar({
               rather than beats (addendum 05 §1). */}
           {file.project.format === 'short_form' ? (
             <>
-              {formatRt(avSheet(file).seconds)} · {beatCount} shots · {wordCount} words
+              {formatRt(avSheet(file).seconds)} · {t('{count} shots', { count: beatCount })} · {t('{count} words', { count: wordCount })}
             </>
           ) : isWordProcessor(file.project.format) ? (
             // A document's own counts are in its status bar (addendum 42).
             null
           ) : (
             <>
-              {pages} {pages === 1 ? 'page' : 'pages'} · {beatCount} {nouns.subPlural.toLowerCase()} · {wordCount} words
+              {pages === 1 ? t('1 page') : t('{count} pages', { count: pages })} · {beatCount} {t(nouns.subPlural).toLowerCase()} · {t('{count} words', { count: wordCount })}
             </>
           )}
         </span>
@@ -133,11 +135,11 @@ export function TitleBar({
             key={pane}
             type="button"
             className="ghost away-chip"
-            title={`${nameOf(pane, file.project.format)} is in a window of its own — bring it back here`}
-            aria-label={`Bring ${nameOf(pane, file.project.format)} back`}
+            title={t('{name} is in a window of its own — bring it back here', { name: t(nameOf(pane, file.project.format)) })}
+            aria-label={t('Bring {name} back', { name: t(nameOf(pane, file.project.format)) })}
             onClick={() => onBringBack(pane)}
           >
-            {nameOf(pane, file.project.format)} ⇤
+            {t(nameOf(pane, file.project.format))} ⇤
           </button>
         ))}
 
@@ -146,20 +148,20 @@ export function TitleBar({
           <button
             type="button"
             className="raised"
-            title={`Research: everything the ${nouns.manuscript.toLowerCase()} is made from`}
+            title={t('Research: everything the work is made from, and its Links & threads')}
             onClick={onOpenResearch}
           >
-            Research
+            {t('Research')}
           </button>
         ) : null}
         {writing && !roomsBelow && onOpenLayout ? (
           <button
             type="button"
             className="raised"
-            title={`Layout: set the ${nouns.manuscript.toLowerCase()} as a book — the trim, the type, the pages in front and behind`}
+            title={t('Layout: set the manuscript as a book')}
             onClick={onOpenLayout}
           >
-            Layout
+            {t('Layout')}
           </button>
         ) : null}
         {/* Every format's, unlike Layout: a page of notes wants sorting
@@ -168,51 +170,51 @@ export function TitleBar({
           <button
             type="button"
             className="raised"
-            title="Note Sorter: read a page of notes, highlight, and drop the pieces into categories"
+            title={t('Note Sorter: read a page of notes, highlight, and drop the pieces into categories')}
             onClick={onOpenSorter}
           >
-            Notes
+            {t('Notes')}
           </button>
         ) : null}
         {writing && !roomsBelow && story ? (
           <button
             type="button"
             className="raised"
-            title="Story Sculptor: log the major ideas, and keep refining them"
+            title={t('Story Sculptor: log the major ideas, and keep refining them')}
             onClick={onOpenSculptor}
           >
-            Sculptor
+            {t('Sculptor')}
           </button>
         ) : null}
         {writing && !roomsBelow && onOpenNarrative ? (
           <button
             type="button"
             className="raised"
-            title="Narrative map: the branching graph, laid out from the graph itself"
+            title={t('Narrative map: the branching graph')}
             onClick={onOpenNarrative}
           >
-            Narrative
+            {t('Narrative')}
           </button>
         ) : null}
         {writing && !roomsBelow && story ? (
           <button
             type="button"
             className="raised"
-            title={`Outliner: arrange what you have into ${nouns.unitPlural.toLowerCase()} and ${nouns.subPlural.toLowerCase()}`}
+            title={t('Outliner: arrange what you have, and send it to the track')}
             onClick={onOpenOutliner}
           >
-            Outliner
+            {t('Outliner')}
           </button>
         ) : null}
         {writing && !roomsBelow && story ? (
           <button
             type="button"
             className={focusMode ? 'raised active' : 'raised'}
-            title="Focus mode (Ctrl/Cmd+Shift+F)"
+            title={t('Focus mode (Ctrl/Cmd+Shift+F)')}
             aria-pressed={focusMode}
             onClick={onFocus}
           >
-            Focus
+            {t('Focus')}
           </button>
         ) : null}
         {account.configured ? (
@@ -220,20 +222,20 @@ export function TitleBar({
             type="button"
             className="ghost"
             disabled={syncing}
-            title={account.signedIn ? 'Sync this project' : 'Sign in to sync'}
+            title={account.signedIn ? t('Sync this project') : t('Sign in to sync')}
             onClick={onSync}
           >
-            {syncing ? 'Syncing…' : account.signedIn ? 'Sync' : 'Sign in'}
+            {syncing ? t('Syncing…') : account.signedIn ? t('Sync') : t('Sign in')}
           </button>
         ) : null}
         {/* What the file is doing, said quietly; saving is File ▸ Save, and
             the button that duplicated it is gone (Ken). */}
-        <span className={`save-state ${saveState}`}>{SAVE_LABEL[saveState]}</span>
+        <span className={`save-state ${saveState}`}>{SAVE_LABEL[saveState] ? t(SAVE_LABEL[saveState]!) : ''}</span>
         <button
           type="button"
           className="ghost"
-          title="Preferences"
-          aria-label="Preferences"
+          title={t('Preferences')}
+          aria-label={t('Preferences')}
           aria-haspopup="dialog"
           onClick={onPreferences}
         >

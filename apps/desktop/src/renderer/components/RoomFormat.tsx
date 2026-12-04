@@ -1,4 +1,5 @@
 import { formatName, type ProjectFormat } from '@vcwriter/domain';
+import { t, useLanguage } from '../i18n';
 
 /**
  * **Which module you are in, said in the middle** (addendum 35 §2, from Ken:
@@ -25,5 +26,6 @@ import { formatName, type ProjectFormat } from '@vcwriter/domain';
  * of a control, and it truncates rather than pushing anything aside.
  */
 export function RoomFormat({ format }: { format: ProjectFormat }) {
-  return <span className="room-format">{formatName(format)}</span>;
+  useLanguage();
+  return <span className="room-format">{t(formatName(format))}</span>;
 }

@@ -25,7 +25,7 @@ import {
   type EditCreditStanding,
 } from '@vcwriter/domain';
 import { exportProjectPdf, printProject, type PrintKind } from './export-pdf';
-import { applyApplicationMenu, commandSender, type MenuSpec } from './menu';
+import { applyApplicationMenu, commandSender, type MenuSpec, type RoleLabels } from './menu';
 import {
   accessToken,
   accountStatus,
@@ -362,9 +362,9 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
    */
   ipcMain.handle(
     'menu:install',
-    (_event, input: { menus: MenuSpec[]; checked: string[] }): DesktopApiResult<true> => {
+    (_event, input: { menus: MenuSpec[]; checked: string[]; labels?: RoleLabels }): DesktopApiResult<true> => {
       try {
-        applyApplicationMenu(input.menus ?? [], input.checked ?? [], commandSender(getWindow));
+        applyApplicationMenu(input.menus ?? [], input.checked ?? [], commandSender(getWindow), input.labels ?? {});
         return ok(true as const);
       } catch (cause) {
         return fail(cause);

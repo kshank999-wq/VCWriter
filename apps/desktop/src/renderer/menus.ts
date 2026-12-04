@@ -13,6 +13,7 @@
  * that is all it should ever know.
  */
 
+import { t } from './i18n';
 import { exportsDocx, hasBookIndex, hasCastPage, hasChapterPages, isCollection, isInteractive, isProseFormat, isWordProcessor, type ProjectFormat } from '@vcwriter/domain';
 import { paneNamesFor } from './panes';
 
@@ -121,17 +122,17 @@ export interface Menu {
  * it in a novel is a menu that lies.
  */
 export const menusFor = (format: ProjectFormat | null): readonly Menu[] => {
-  if (format !== null && isWordProcessor(format)) return DOCUMENT_MENUS;
+  if (format !== null && isWordProcessor(format)) return documentMenus();
   const names = paneNamesFor(format);
   return [
   {
     id: 'file',
-    label: 'File',
+    label: t('File'),
     items: [
-      { command: 'file.new', label: 'New project…', accelerator: 'CmdOrCtrl+N' },
-      ...(format === 'series' ? [{ command: 'file.new.episode' as CommandId, label: 'New episode…' }] : []),
+      { command: 'file.new', label: t('New project…'), accelerator: 'CmdOrCtrl+N' },
+      ...(format === 'series' ? [{ command: 'file.new.episode' as CommandId, label: t('New episode…') }] : []),
       null,
-      { command: 'file.open', label: 'Open…', accelerator: 'CmdOrCtrl+O' },
+      { command: 'file.open', label: t('Open…'), accelerator: 'CmdOrCtrl+O' },
       // **One item, and the question behind it** (addendum 33, from Ken).
       // This was two — *Import a script…* and *Add stories to the
       // collection…* — which between them covered four of the eight things
@@ -139,173 +140,173 @@ export const menusFor = (format: ProjectFormat | null): readonly Menu[] => {
       // them. What is being imported is asked in the dialog now, where the
       // rows can say what each one does and whether it replaces what is
       // open; `importChoices` decides which are offered.
-      { command: 'file.import', label: 'Import…' },
-      { command: 'file.projects', label: 'Delete a project…' },
+      { command: 'file.import', label: t('Import…') },
+      { command: 'file.projects', label: t('Delete a project…') },
       null,
-      { command: 'file.save', label: 'Save', accelerator: 'CmdOrCtrl+S' },
+      { command: 'file.save', label: t('Save'), accelerator: 'CmdOrCtrl+S' },
       // **Save as moves you; a copy leaves one behind.** Shift+S is the save
       // as, which is what every other program puts it on, and the copy takes
       // Alt — it is the rarer act, and the one whose accelerator being pressed
       // by accident should not change where somebody is writing.
-      { command: 'file.saveAs', label: 'Save as…', accelerator: 'CmdOrCtrl+Shift+S' },
-      { command: 'file.saveCopy', label: 'Save a copy…', accelerator: 'CmdOrCtrl+Alt+S' },
+      { command: 'file.saveAs', label: t('Save as…'), accelerator: 'CmdOrCtrl+Shift+S' },
+      { command: 'file.saveCopy', label: t('Save a copy…'), accelerator: 'CmdOrCtrl+Alt+S' },
       null,
-      { command: 'file.titlePage', label: 'Title page…' },
+      { command: 'file.titlePage', label: t('Title page…') },
       // A play's cast page (addendum 38 §4), beside the title page it follows.
       ...(format !== null && hasCastPage(format)
-        ? [{ command: 'file.castPage' as CommandId, label: 'Cast page…' }]
+        ? [{ command: 'file.castPage' as CommandId, label: t('Cast page…') }]
         : []),
       // The leaf a chapter opens with (addendum 02 §12a). Beside the title
       // page because it is the same kind of thing — a page of the book that
       // is not a page of the manuscript — and absent in a format that prints
       // no such leaf.
       ...(format !== null && hasChapterPages(format)
-        ? [{ command: 'file.chapterPage' as CommandId, label: 'Chapter page…' }]
+        ? [{ command: 'file.chapterPage' as CommandId, label: t('Chapter page…') }]
         : []),
-      { command: 'file.pageSetup', label: 'Page setup…' },
-      { command: 'file.print', label: 'Print…', accelerator: 'CmdOrCtrl+P' },
-      { command: 'file.exportPdf', label: 'Export PDF…', accelerator: 'CmdOrCtrl+Shift+P' },
+      { command: 'file.pageSetup', label: t('Page setup…') },
+      { command: 'file.print', label: t('Print…'), accelerator: 'CmdOrCtrl+P' },
+      { command: 'file.exportPdf', label: t('Export PDF…'), accelerator: 'CmdOrCtrl+Shift+P' },
       // A script as Word, a paragraph style per element (addendum 38 §7); a
       // book as its manuscript, its citations as Word footnotes (addendum 43 §9).
       ...(format !== null && (exportsDocx(format) || isProseFormat(format))
-        ? [{ command: 'file.exportDocx' as CommandId, label: 'Export Word document…' }]
+        ? [{ command: 'file.exportDocx' as CommandId, label: t('Export Word document…') }]
         : []),
       // The board is a second document, not a second view of the first: the
       // frames on their own, for a wall (addendum 05 §8). Only short form
       // has one.
       ...(format === 'short_form'
         ? [
-            { command: 'file.printBoard' as CommandId, label: 'Print the board…' },
-            { command: 'file.exportBoard' as CommandId, label: 'Export the board as PDF…' },
+            { command: 'file.printBoard' as CommandId, label: t('Print the board…') },
+            { command: 'file.exportBoard' as CommandId, label: t('Export the board as PDF…') },
           ]
         : []),
       null,
-      { command: 'file.preferences', label: 'Preferences…', accelerator: 'CmdOrCtrl+,' },
+      { command: 'file.preferences', label: t('Preferences…'), accelerator: 'CmdOrCtrl+,' },
       // Off the bottom bar and here (from Ken: *recovery and account, that
       // should be in the File menu*).
-      { command: 'file.account', label: 'Account…' },
-      { command: 'file.recovery', label: 'Recovery…' },
-      { command: 'file.close', label: 'Close project' },
+      { command: 'file.account', label: t('Account…') },
+      { command: 'file.recovery', label: t('Recovery…') },
+      { command: 'file.close', label: t('Close project') },
     ],
   },
   {
     id: 'editor',
-    label: 'Editor',
+    label: t('Editor'),
     items: [
       // Undo, for everything (addendum 02 §6c, from Ken). It is here rather
       // than in File because taking something back is an edit, and this is the
       // nearest thing this program has to an Edit menu.
-      { command: 'editor.undo', label: 'Undo', accelerator: 'CmdOrCtrl+Z' },
-      { command: 'editor.redo', label: 'Redo', accelerator: 'CmdOrCtrl+Shift+Z' },
+      { command: 'editor.undo', label: t('Undo'), accelerator: 'CmdOrCtrl+Z' },
+      { command: 'editor.redo', label: t('Redo'), accelerator: 'CmdOrCtrl+Shift+Z' },
       null,
-      { command: 'editor.find', label: 'Find…', accelerator: 'CmdOrCtrl+F' },
-      { command: 'editor.findNext', label: 'Find next', accelerator: 'CmdOrCtrl+G' },
-      { command: 'editor.replace', label: 'Find and replace…', accelerator: 'CmdOrCtrl+Alt+F' },
+      { command: 'editor.find', label: t('Find…'), accelerator: 'CmdOrCtrl+F' },
+      { command: 'editor.findNext', label: t('Find next'), accelerator: 'CmdOrCtrl+G' },
+      { command: 'editor.replace', label: t('Find and replace…'), accelerator: 'CmdOrCtrl+Alt+F' },
       null,
-      { command: 'editor.reformat', label: 'Reformat pasted text' },
+      { command: 'editor.reformat', label: t('Reformat pasted text') },
       null,
       // The two editors of spec §8: the daily pass, and the one that reads
       // the whole thing. "More advanced" is where the rest will go.
-      { command: 'editor.daily', label: 'Edit Check' },
+      { command: 'editor.daily', label: t('Edit Check') },
       // The paid AI check (addendum 47): it points, it never rewrites.
-      { command: 'editor.aiCheck', label: 'AI check…' },
-      { command: 'editor.buyCredits', label: 'Buy edit credits…' },
-      { command: 'editor.final', label: 'Final editor' },
-      { command: 'editor.storyGrid', label: 'Story Grid' },
+      { command: 'editor.aiCheck', label: t('AI check…') },
+      { command: 'editor.buyCredits', label: t('Buy edit credits…') },
+      { command: 'editor.final', label: t('Final editor') },
+      { command: 'editor.storyGrid', label: t('Story Grid') },
       // Where each scene begins and ends (addendum 13). Every format has
       // scenes that turn, so this one is not gated.
-      { command: 'editor.polarity', label: 'Scene polarity' },
+      { command: 'editor.polarity', label: t('Scene polarity') },
       // A book's index (addendum 10 §7), and only a book's: a stack of scripts
       // each numbering from its own page one has no single page for an entry
       // to point at, so the item is absent rather than greyed.
       ...(format !== null && hasBookIndex(format)
-        ? [{ command: 'editor.index' as CommandId, label: 'Index…' }]
+        ? [{ command: 'editor.index' as CommandId, label: t('Index…') }]
         : []),
-      { command: 'editor.readBack', label: 'Read back' },
+      { command: 'editor.readBack', label: t('Read back') },
     ],
   },
   {
     id: 'reports',
-    label: 'Reports',
+    label: t('Reports'),
     items: [
-      { command: 'reports.writing', label: 'Writing log…' },
-      { command: 'reports.story', label: 'Story statistics…' },
+      { command: 'reports.writing', label: t('Writing log…') },
+      { command: 'reports.story', label: t('Story statistics…') },
       // §18's ten reports and §17's export. Absent rather than greyed on a
       // format with no graph (addendum 18 stage 9).
       ...(format !== null && isInteractive(format)
-        ? [{ command: 'reports.narrative' as CommandId, label: 'Narrative design…' }]
+        ? [{ command: 'reports.narrative' as CommandId, label: t('Narrative design…') }]
         : []),
     ],
   },
   {
     id: 'window',
-    label: 'Window',
+    label: t('Window'),
     items: [
       // Each of these is a section: ticked when it is in a window of its own,
       // and choosing it docks it back (addendum 02 §8).
       // Named for the format in hand: a novel has a Manuscript and a
       // commercial has a Sheet and a Timeline (addendum 02 §6.4, 05 §3e).
-      { command: 'window.script', label: `${names.script} in its own window`, checkable: true },
+      { command: 'window.script', label: t('{name} in its own window', { name: t(names.script) }), checkable: true },
       // Short form has no viewer: screen time from a page count and threads
       // across a thirty are a screenplay's business (addendum 05 §3e).
       ...(format === 'short_form'
         ? []
-        : [{ command: 'window.viewer' as CommandId, label: `${names.viewer} in its own window`, checkable: true }]),
-      { command: 'window.tracks', label: `${names.tracks} in its own window`, checkable: true },
-      { command: 'window.inspector', label: 'Inspector in its own window', checkable: true },
+        : [{ command: 'window.viewer' as CommandId, label: t('{name} in its own window', { name: t(names.viewer) }), checkable: true }]),
+      { command: 'window.tracks', label: t('{name} in its own window', { name: t(names.tracks) }), checkable: true },
+      { command: 'window.inspector', label: t('Inspector in its own window'), checkable: true },
       // The three rooms. Each is a whole screen's work done beside the
       // writing rather than in it, and each covers the workspace when it is
       // opened over one — which on two monitors is the wrong screen covered.
-      { command: 'window.research', label: 'Research in its own window', checkable: true },
-      { command: 'window.outliner', label: 'Outliner in its own window', checkable: true },
-      { command: 'window.sculptor', label: 'Story Sculptor in its own window', checkable: true },
-      { command: 'window.editors', label: 'Editors in its own window', checkable: true },
+      { command: 'window.research', label: t('Research in its own window'), checkable: true },
+      { command: 'window.outliner', label: t('Outliner in its own window'), checkable: true },
+      { command: 'window.sculptor', label: t('Story Sculptor in its own window'), checkable: true },
+      { command: 'window.editors', label: t('Editors in its own window'), checkable: true },
       // The fifth room, and a game's alone: a format with no graph has no
       // graph to draw, and a greyed item would say *not yet* about something
       // that is never coming (addendum 18 §10).
       ...(format !== null && isInteractive(format)
-        ? [{ command: 'window.narrative' as CommandId, label: 'Narrative map in its own window', checkable: true }]
+        ? [{ command: 'window.narrative' as CommandId, label: t('Narrative map in its own window'), checkable: true }]
         : []),
       // The sixth room, and a book's alone: a screenplay is not set as a book
       // (addendum 20 §9), so the item is absent rather than greyed.
       ...(format !== null && isProseFormat(format)
-        ? [{ command: 'window.layout' as CommandId, label: 'Layout in its own window', checkable: true }]
+        ? [{ command: 'window.layout' as CommandId, label: t('Layout in its own window'), checkable: true }]
         : []),
       // The seventh room, and every format's: a page of notes wants sorting
       // whatever is being written from it (addendum 26 §4).
-      { command: 'window.sorter' as CommandId, label: 'Note Sorter in its own window', checkable: true },
+      { command: 'window.sorter' as CommandId, label: t('Note Sorter in its own window'), checkable: true },
       // The rail down the right: a series' episodes, a collection's stories
       // (addendum 22 §3); absent on a format with neither.
       ...(format === 'series'
-        ? [{ command: 'window.episodes' as CommandId, label: 'Episodes', checkable: true }]
+        ? [{ command: 'window.episodes' as CommandId, label: t('Episodes'), checkable: true }]
         : format !== null && isCollection(format)
-          ? [{ command: 'window.episodes' as CommandId, label: 'Stories', checkable: true }]
+          ? [{ command: 'window.episodes' as CommandId, label: t('Stories'), checkable: true }]
           : []),
-      { command: 'window.beat', label: 'This beat in its own window' },
+      { command: 'window.beat', label: t('This beat in its own window') },
       null,
-      { command: 'window.bringAllBack', label: 'Bring everything back' },
+      { command: 'window.bringAllBack', label: t('Bring everything back') },
       // When the sections have been shuffled about and nothing is where it
       // was, one item puts the workspace back the way it opens: everything
       // docked, in its default place, at its default size.
-      { command: 'window.reset', label: 'Reset windows to default' },
+      { command: 'window.reset', label: t('Reset windows to default') },
       null,
-      { command: 'window.focus', label: 'Focus mode', accelerator: 'CmdOrCtrl+Shift+F', checkable: true },
-      { command: 'window.preferences', label: 'Window preferences…' },
+      { command: 'window.focus', label: t('Focus mode'), accelerator: 'CmdOrCtrl+Shift+F', checkable: true },
+      { command: 'window.preferences', label: t('Window preferences…') },
     ],
   },
   {
     id: 'help',
-    label: 'Help',
+    label: t('Help'),
     items: [
       // The guides on vc-writer.com (addendum 35 §9).
-      { command: 'help.guide', label: 'Guide for this screen', accelerator: 'F1' },
-      { command: 'help.guides', label: 'All guides' },
+      { command: 'help.guide', label: t('Guide for this screen'), accelerator: 'F1' },
+      { command: 'help.guides', label: t('All guides') },
       null,
-      { command: 'help.updates', label: 'Check for Updates…' },
+      { command: 'help.updates', label: t('Check for Updates…') },
       null,
-      { command: 'help.spec', label: 'What this build does' },
-      { command: 'help.about', label: 'About VC Writer' },
-      { command: 'help.credits', label: 'Open-source credits' },
+      { command: 'help.spec', label: t('What this build does') },
+      { command: 'help.about', label: t('About VC Writer') },
+      { command: 'help.credits', label: t('Open-source credits') },
     ],
   },
   ];
@@ -317,74 +318,74 @@ export const menusFor = (format: ProjectFormat | null): readonly Menu[] => {
  * The ribbon over the page does the formatting; these are the acts that
  * belong to the file and the keys everybody already knows.
  */
-const DOCUMENT_MENUS: readonly Menu[] = [
+const documentMenus = (): readonly Menu[] => [
   {
     id: 'file',
-    label: 'File',
+    label: t('File'),
     items: [
-      { command: 'file.new', label: 'New project…', accelerator: 'CmdOrCtrl+N' },
+      { command: 'file.new', label: t('New project…'), accelerator: 'CmdOrCtrl+N' },
       null,
-      { command: 'file.open', label: 'Open…', accelerator: 'CmdOrCtrl+O' },
-      { command: 'file.projects', label: 'Delete a project…' },
+      { command: 'file.open', label: t('Open…'), accelerator: 'CmdOrCtrl+O' },
+      { command: 'file.projects', label: t('Delete a project…') },
       null,
-      { command: 'file.save', label: 'Save', accelerator: 'CmdOrCtrl+S' },
-      { command: 'file.saveAs', label: 'Save as…', accelerator: 'CmdOrCtrl+Shift+S' },
-      { command: 'file.saveCopy', label: 'Save a copy…', accelerator: 'CmdOrCtrl+Alt+S' },
+      { command: 'file.save', label: t('Save'), accelerator: 'CmdOrCtrl+S' },
+      { command: 'file.saveAs', label: t('Save as…'), accelerator: 'CmdOrCtrl+Shift+S' },
+      { command: 'file.saveCopy', label: t('Save a copy…'), accelerator: 'CmdOrCtrl+Alt+S' },
       null,
-      { command: 'file.pageSetup', label: 'Page setup…' },
-      { command: 'file.print', label: 'Print…', accelerator: 'CmdOrCtrl+P' },
-      { command: 'file.exportPdf', label: 'Export PDF…', accelerator: 'CmdOrCtrl+Shift+P' },
-      { command: 'file.exportDocx', label: 'Export Word document…' },
+      { command: 'file.pageSetup', label: t('Page setup…') },
+      { command: 'file.print', label: t('Print…'), accelerator: 'CmdOrCtrl+P' },
+      { command: 'file.exportPdf', label: t('Export PDF…'), accelerator: 'CmdOrCtrl+Shift+P' },
+      { command: 'file.exportDocx', label: t('Export Word document…') },
       null,
-      { command: 'file.preferences', label: 'Preferences…', accelerator: 'CmdOrCtrl+,' },
+      { command: 'file.preferences', label: t('Preferences…'), accelerator: 'CmdOrCtrl+,' },
       // Off the bottom bar and here (from Ken: *recovery and account, that
       // should be in the File menu*).
-      { command: 'file.account', label: 'Account…' },
-      { command: 'file.recovery', label: 'Recovery…' },
-      { command: 'file.close', label: 'Close project' },
+      { command: 'file.account', label: t('Account…') },
+      { command: 'file.recovery', label: t('Recovery…') },
+      { command: 'file.close', label: t('Close project') },
     ],
   },
   {
     id: 'editor',
-    label: 'Edit',
+    label: t('Edit'),
     items: [
-      { command: 'editor.undo', label: 'Undo', accelerator: 'CmdOrCtrl+Z' },
-      { command: 'editor.redo', label: 'Redo', accelerator: 'CmdOrCtrl+Shift+Z' },
+      { command: 'editor.undo', label: t('Undo'), accelerator: 'CmdOrCtrl+Z' },
+      { command: 'editor.redo', label: t('Redo'), accelerator: 'CmdOrCtrl+Shift+Z' },
       null,
-      { command: 'editor.find', label: 'Find…', accelerator: 'CmdOrCtrl+F' },
-      { command: 'editor.findNext', label: 'Find next', accelerator: 'CmdOrCtrl+G' },
+      { command: 'editor.find', label: t('Find…'), accelerator: 'CmdOrCtrl+F' },
+      { command: 'editor.findNext', label: t('Find next'), accelerator: 'CmdOrCtrl+G' },
       // Word's own key for Replace: Ctrl+Alt+F is Word's footnote, and a
       // document takes it for that (addendum 42 §18).
-      { command: 'editor.replace', label: 'Replace…', accelerator: 'CmdOrCtrl+H' },
+      { command: 'editor.replace', label: t('Replace…'), accelerator: 'CmdOrCtrl+H' },
     ],
   },
   {
     id: 'window',
-    label: 'Window',
+    label: t('Window'),
     items: [
-      { command: 'window.research', label: 'Research in its own window', checkable: true },
+      { command: 'window.research', label: t('Research in its own window'), checkable: true },
       null,
-      { command: 'window.preferences', label: 'Window preferences…' },
+      { command: 'window.preferences', label: t('Window preferences…') },
     ],
   },
   {
     id: 'help',
-    label: 'Help',
+    label: t('Help'),
     items: [
       // The guides on vc-writer.com (addendum 35 §9).
-      { command: 'help.guide', label: 'Guide for this screen', accelerator: 'F1' },
-      { command: 'help.guides', label: 'All guides' },
+      { command: 'help.guide', label: t('Guide for this screen'), accelerator: 'F1' },
+      { command: 'help.guides', label: t('All guides') },
       null,
-      { command: 'help.updates', label: 'Check for Updates…' },
+      { command: 'help.updates', label: t('Check for Updates…') },
       null,
-      { command: 'help.spec', label: 'What this build does' },
-      { command: 'help.about', label: 'About VC Writer' },
-      { command: 'help.credits', label: 'Open-source credits' },
+      { command: 'help.spec', label: t('What this build does') },
+      { command: 'help.about', label: t('About VC Writer') },
+      { command: 'help.credits', label: t('Open-source credits') },
     ],
   },
 ];
 
-/** The menus with nothing open: everything a project does not decide. */
+/** The menus with nothing open: everything a project does not decide (as the module loaded; `menusFor(null)` for now). */
 export const MENUS: readonly Menu[] = menusFor(null);
 
 /** The accelerator as a reader of the menu should see it, per platform. */

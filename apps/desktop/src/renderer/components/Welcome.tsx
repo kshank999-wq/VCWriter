@@ -13,6 +13,7 @@ import {
 // brand/logo/derive.mjs. Bundled by Vite, so it ships inside the app and the
 // renderer's `img-src 'self'` policy covers it.
 import logo from '../assets/logo-stacked.webp';
+import { t, useLanguage } from '../i18n';
 
 /** A project found in the projects folder (addendum 34 §9). */
 interface FolderProject {
@@ -89,6 +90,7 @@ export function Welcome({
   // advertisement at the foot of the panel is about. Null would take it off
   // the screen with nothing else to change.
   const studio = builtElsewhere('game');
+  useLanguage();
 
   useEffect(() => {
     void window.vcwriter.recentProjects().then((result) => {
@@ -138,28 +140,28 @@ export function Welcome({
     <div className="welcome">
       <header className="welcome-header">
         <img src={logo} alt="VC Writer" className="welcome-logo" width={720} height={563} />
-        <p>Start a project, or pick up where you left off.</p>
+        <p>{t('Start a project, or pick up where you left off.')}</p>
         {onCancel ? (
           // Arrived here from the File menu with work already open. Nothing
           // has happened to it yet, and this is the way back to it.
           <button type="button" className="ghost welcome-back" onClick={onCancel}>
-            ← Back to {openTitle || 'the project'}
+            ← {openTitle ? t('Back to {title}', { title: openTitle }) : t('Back to the project')}
           </button>
         ) : null}
       </header>
 
       <section className="panel">
-        <h2>New project</h2>
+        <h2>{t('New project')}</h2>
         <label>
-          Title
-          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Untitled" />
+          {t('Title')}
+          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder={t('Untitled')} />
         </label>
         <label>
-          Author
-          <input value={author} onChange={(event) => setAuthor(event.target.value)} placeholder="Your name" />
+          {t('Author')}
+          <input value={author} onChange={(event) => setAuthor(event.target.value)} placeholder={t('Your name')} />
         </label>
         <fieldset>
-          <legend>Format</legend>
+          <legend>{t('Format')}</legend>
           {/* Every card is a choice, and the one format that is not a choice
               is not among them (§2a). A door standing in a row of toggles has
               to announce three times over that it is not one of them; outside
@@ -174,8 +176,8 @@ export function Welcome({
                 aria-pressed={format === option.value}
                 onClick={() => setFormat(option.value)}
               >
-                <strong>{formatName(option.value)}</strong>
-                <span>{formatCardDetail(option)}</span>
+                <strong>{t(formatName(option.value))}</strong>
+                <span>{t(formatCardDetail(option))}</span>
               </button>
             ))}
           </div>
@@ -195,23 +197,23 @@ export function Welcome({
         */}
         {home === null ? null : (
         <fieldset className="project-home">
-          <legend>Where it goes</legend>
+          <legend>{t('Where it goes')}</legend>
           {home === 'asking' ? (
-            <p className="path">Asking this machine…</p>
+            <p className="path">{t('Asking this machine…')}</p>
           ) : (
             <>
               <div className="project-home-row">
-                <span className="path">{home.path ?? 'This browser’s own storage'}</span>
+                <span className="path">{home.path ?? t('This browser’s own storage')}</span>
                 {/* Absent rather than greyed where there is nowhere to choose:
                     a button that can only refuse is one a writer never trusts
                     again. */}
                 {home.canChoose ? (
                   <button type="button" className="ghost" disabled={choosing} onClick={() => void chooseFolder()}>
-                    {choosing ? 'Choosing…' : 'Change…'}
+                    {choosing ? t('Choosing…') : t('Change…')}
                   </button>
                 ) : null}
               </div>
-              <p className="muted project-home-note">{describeProjectFolder(home)}</p>
+              <p className="muted project-home-note">{t(describeProjectFolder(home))}</p>
             </>
           )}
         </fieldset>
@@ -223,7 +225,7 @@ export function Welcome({
           disabled={title.trim().length === 0}
           onClick={() => onCreate({ title: title.trim(), format, author: author.trim() })}
         >
-          Create project
+          {t('Create project')}
         </button>
 
         {/*
@@ -241,13 +243,12 @@ export function Welcome({
         */}
         {studio ? (
           <aside className="elsewhere-ad">
-            <p className="elsewhere-ask">Need to write a narrative interaction script?</p>
+            <p className="elsewhere-ask">{t('Need to write a narrative interaction script?')}</p>
             <p className="elsewhere-note">
-              Branching choices, consequences and a map of how a player reaches a scene are {studio.name}’s — a
-              program of its own.
+              {t('Branching choices, consequences and a map of how a player reaches a scene are {program}’s — a program of its own.', { program: studio.name })}
             </p>
             <a className="elsewhere-go" href={studio.url} target="_blank" rel="noreferrer">
-              See {studio.name} <span aria-hidden>↗</span>
+              {t('See {program}', { program: studio.name })} <span aria-hidden>↗</span>
             </a>
             {/* An address is one word, hyphens and all: left to wrap it broke
                 at its own hyphen, `vc-` over `gamestudio.com`, which a reader
@@ -260,22 +261,21 @@ export function Welcome({
       </section>
 
       <section className="panel">
-        <h2>Open</h2>
+        <h2>{t('Open')}</h2>
         <button type="button" onClick={onOpen}>
-          Open a project file…
+          {t('Open a project file…')}
         </button>
         <button type="button" onClick={onImport}>
-          Import — a script, a novel, a book or a collection…
+          {t('Import — a script, a novel, a book or a collection…')}
         </button>
         <button type="button" onClick={onProjects}>
-          Projects on this machine…
+          {t('Projects on this machine…')}
         </button>
         {onSample ? (
           <details className="welcome-samples">
-            <summary>Open a sample…</summary>
+            <summary>{t('Open a sample…')}</summary>
             <p className="muted small">
-              One for each kind of project, from public-domain classics and a few written for VC Writer. Each opens as a new
-              project of your own to try things in.
+              {t('One for each kind of project, from public-domain classics and a few written for VC Writer. Each opens as a new project of your own to try things in.')}
             </p>
             <ul>
               {SAMPLES.map((sample) => (
@@ -283,7 +283,7 @@ export function Welcome({
                   <button type="button" className="welcome-sample" onClick={() => onSample(sample)}>
                     <strong>{sample.title}</strong>
                     <span className="muted small">
-                      {formatName(sample.format as ProjectFormat)}
+                      {t(formatName(sample.format as ProjectFormat))}
                       {sample.author ? ` · ${sample.author}` : ''}
                     </span>
                     <span className="small">{sample.about}</span>
@@ -295,7 +295,7 @@ export function Welcome({
         ) : null}
         {inFolder && (inFolder.projects.length > 0 || inFolder.notDownloaded > 0) ? (
           <>
-            <h3 className="welcome-subhead">In your projects folder</h3>
+            <h3 className="welcome-subhead">{t('In your projects folder')}</h3>
             <ul className="recents">
               {inFolder.projects.map((one) => (
                 <li key={one.path}>
@@ -303,7 +303,7 @@ export function Welcome({
                     {one.title || one.path.split(/[\\/]/).pop()}
                   </button>
                   <span className="path">
-                    {one.format ? `${formatName(one.format as ProjectFormat)} · ` : ''}
+                    {one.format ? `${t(formatName(one.format as ProjectFormat))} · ` : ''}
                     {new Date(one.modifiedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
                   </span>
                 </li>
@@ -311,11 +311,12 @@ export function Welcome({
             </ul>
             {inFolder.notDownloaded > 0 ? (
               <p className="muted small">
-                {inFolder.notDownloaded} more {inFolder.notDownloaded === 1 ? 'is' : 'are'} in the cloud drive but not on
-                this computer yet. Open the folder in Finder or File Explorer to bring {inFolder.notDownloaded === 1 ? 'it' : 'them'} down.
+                {inFolder.notDownloaded === 1
+                  ? t('1 more is in the cloud drive but not on this computer yet. Open the folder in Finder or File Explorer to bring it down.')
+                  : t('{count} more are in the cloud drive but not on this computer yet. Open the folder in Finder or File Explorer to bring them down.', { count: inFolder.notDownloaded })}
               </p>
             ) : null}
-            <h3 className="welcome-subhead">Opened on this computer</h3>
+            <h3 className="welcome-subhead">{t('Opened on this computer')}</h3>
           </>
         ) : null}
         {recents.length > 0 ? (
@@ -330,7 +331,7 @@ export function Welcome({
             ))}
           </ul>
         ) : (
-          <p className="muted">No recent projects yet.</p>
+          <p className="muted">{t('No recent projects yet.')}</p>
         )}
       </section>
 

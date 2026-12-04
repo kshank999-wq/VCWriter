@@ -22,14 +22,30 @@ export interface MenuSpec {
 
 const isMac = process.platform === 'darwin';
 
+/**
+ * The platform's own items in the writer's language (addendum 49): Undo, Cut,
+ * Quit and the rest are Electron's roles, and a role keeps its behaviour with
+ * a label of our own. Absent words stay as Electron says them.
+ */
+export type RoleLabels = Partial<
+  Record<
+    | 'edit' | 'undo' | 'redo' | 'cut' | 'copy' | 'paste' | 'pasteAndMatchStyle' | 'delete' | 'selectAll'
+    | 'about' | 'preferences' | 'services' | 'hide' | 'hideOthers' | 'unhide' | 'quit' | 'help',
+    string
+  >
+>;
+
 export const applyApplicationMenu = (
   spec: readonly MenuSpec[],
   checked: readonly string[],
   send: (command: string) => void,
+  labels: RoleLabels = {},
 ): void => {
   const ticked = new Set(checked);
+  const named = <T extends object>(item: T, key: keyof RoleLabels): T => (labels[key] ? { ...item, label: labels[key] } : item);
 
-  const fromSpec: MenuItemConstructorOptions[] = spec.map((menu) => ({
+  const fromSpec: (MenuItemConstructorOptions & { id: string })[] = spec.map((menu) => ({
+    id: menu.id,
     label: menu.label,
     submenu: menu.items.map((item) =>
       item === null
@@ -50,17 +66,17 @@ export const applyApplicationMenu = (
    * on the menu.
    */
   const editing: MenuItemConstructorOptions = {
-    label: 'Edit',
+    label: labels.edit ?? 'Edit',
     submenu: [
-      { role: 'undo' },
-      { role: 'redo' },
+      named({ role: 'undo' as const }, 'undo'),
+      named({ role: 'redo' as const }, 'redo'),
       { type: 'separator' },
-      { role: 'cut' },
-      { role: 'copy' },
-      { role: 'paste' },
-      ...(isMac ? [{ role: 'pasteAndMatchStyle' as const }] : []),
-      { role: 'delete' },
-      { role: 'selectAll' },
+      named({ role: 'cut' as const }, 'cut'),
+      named({ role: 'copy' as const }, 'copy'),
+      named({ role: 'paste' as const }, 'paste'),
+      ...(isMac ? [named({ role: 'pasteAndMatchStyle' as const }, 'pasteAndMatchStyle')] : []),
+      named({ role: 'delete' as const }, 'delete'),
+      named({ role: 'selectAll' as const }, 'selectAll'),
     ],
   };
 
@@ -70,29 +86,31 @@ export const applyApplicationMenu = (
           {
             label: app.name,
             submenu: [
-              { role: 'about' as const },
+              named({ role: 'about' as const }, 'about'),
               { type: 'separator' as const },
-              { label: 'Preferences…', accelerator: 'Cmd+,', click: () => send('file.preferences') },
+              { label: labels.preferences ?? 'Preferences…', accelerator: 'Cmd+,', click: () => send('file.preferences') },
               { type: 'separator' as const },
-              { role: 'services' as const },
+              named({ role: 'services' as const }, 'services'),
               { type: 'separator' as const },
-              { role: 'hide' as const },
-              { role: 'hideOthers' as const },
-              { role: 'unhide' as const },
+              named({ role: 'hide' as const }, 'hide'),
+              named({ role: 'hideOthers' as const }, 'hideOthers'),
+              named({ role: 'unhide' as const }, 'unhide'),
               { type: 'separator' as const },
-              { role: 'quit' as const },
+              named({ role: 'quit' as const }, 'quit'),
             ],
           } as MenuItemConstructorOptions,
         ]
       : []),
     // File first, then the platform's editing roles, then the rest of ours.
-    ...fromSpec.filter((menu) => menu.label === 'File'),
+    // Found by id, not by name: in Spanish the File menu is *Archivo*.
+    ...fromSpec.filter((menu) => menu.id === 'file'),
     editing,
-    ...fromSpec.filter((menu) => menu.label !== 'File' && menu.label !== 'Help'),
+    ...fromSpec.filter((menu) => menu.id !== 'file' && menu.id !== 'help'),
     {
       role: 'help',
+      ...(labels.help ? { label: labels.help } : {}),
       submenu: [
-        ...(fromSpec.find((menu) => menu.label === 'Help')?.submenu as MenuItemConstructorOptions[]) ?? [],
+        ...(fromSpec.find((menu) => menu.id === 'help')?.submenu as MenuItemConstructorOptions[]) ?? [],
         { type: 'separator' },
         { label: 'vc-writer.com', click: () => void shell.openExternal('https://vc-writer.com') },
       ],

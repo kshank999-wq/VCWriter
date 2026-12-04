@@ -71,6 +71,7 @@ import { PaneFrame } from './components/PaneFrame';
 import { TitleBar } from './components/TitleBar';
 import { StaleBuildNotice } from './components/StaleBuildNotice';
 import { UpdateDialog, UpdateNotice, updates, useUpdater, useUpdates } from './updates';
+import { LOCALE_TAG, t, useLanguage } from './i18n';
 import { WritingNotice } from './components/WritingNotice';
 import { Welcome } from './components/Welcome';
 import { MasterTimeline } from './components/MasterTimeline';
@@ -1102,8 +1103,15 @@ export default function App() {
     signIn: () => setView('account'),
   });
   const update = useUpdates();
+  /** The words follow the language chosen in Preferences, at once (addendum 49). */
+  const language = useLanguage();
+  // The spell checker follows the language chosen (addendum 49).
+  useEffect(() => {
+    void window.vcwriter?.spelling?.setLanguage?.(LOCALE_TAG[language]);
+    document.documentElement.lang = LOCALE_TAG[language];
+  }, [language]);
   const updateLabel =
-    update.phase === 'ready' && update.version ? `Install Update ${update.version}…` : 'Check for Updates…';
+    update.phase === 'ready' && update.version ? t('Install Update {version}…', { version: update.version }) : t('Check for Updates…');
   const menus = useMemo(
     () =>
       menusFor(file?.project.format ?? null).map((menu) =>
@@ -1111,7 +1119,8 @@ export default function App() {
           ? menu
           : { ...menu, items: menu.items.map((item) => (item?.command === 'help.updates' ? { ...item, label: updateLabel } : item)) },
       ),
-    [file?.project.format, updateLabel],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [file?.project.format, updateLabel, language],
   );
 
   /**
@@ -1121,7 +1130,30 @@ export default function App() {
   useEffect(() => {
     const menu = window.vcwriter?.menu;
     if (!menu?.native()) return;
-    void menu.install({ menus, checked: [...checkedCommands] });
+    void menu.install({
+      menus,
+      checked: [...checkedCommands],
+      // The Mac's own items in the writer's language too (addendum 49).
+      labels: {
+        edit: t('Edit'),
+        undo: t('Undo'),
+        redo: t('Redo'),
+        cut: t('Cut'),
+        copy: t('Copy'),
+        paste: t('Paste'),
+        pasteAndMatchStyle: t('Paste and Match Style'),
+        delete: t('Delete'),
+        selectAll: t('Select All'),
+        about: t('About VC Writer'),
+        preferences: t('Preferences…'),
+        services: t('Services'),
+        hide: t('Hide VC Writer'),
+        hideOthers: t('Hide Others'),
+        unhide: t('Show All'),
+        quit: t('Quit VC Writer'),
+        help: t('Help'),
+      },
+    });
   }, [checkedCommands, menus]);
 
   useEffect(() => {
@@ -1646,23 +1678,23 @@ export default function App() {
   };
   const barRooms: BarRoom[] = story
     ? [
-        { id: 'research', label: 'Research', title: 'Research: everything the work is made from, and its Links & threads', active: researchOpen, onOpen: toWrite(() => (away.has('research') ? openPane('research') : setResearchOpen(true))) },
-        { id: 'sculptor', label: 'Sculptor', title: 'Story Sculptor: log the major ideas, and keep refining them', active: sculptorOpen, onOpen: toWrite(() => (away.has('sculptor') ? openPane('sculptor') : setSculptorOpen(true))) },
+        { id: 'research', label: t('Research'), title: t('Research: everything the work is made from, and its Links & threads'), active: researchOpen, onOpen: toWrite(() => (away.has('research') ? openPane('research') : setResearchOpen(true))) },
+        { id: 'sculptor', label: t('Sculptor'), title: t('Story Sculptor: log the major ideas, and keep refining them'), active: sculptorOpen, onOpen: toWrite(() => (away.has('sculptor') ? openPane('sculptor') : setSculptorOpen(true))) },
         // A book's Outliner is its Outline page, already on the bar; a second
         // button for the same place was one of the duplicates Ken found.
         ...(isBook
           ? []
-          : [{ id: 'outliner', label: 'Outliner', title: 'Outliner: arrange what you have, and send it to the track', active: outlinerOpen, onOpen: toWrite(() => (away.has('outliner') ? openPane('outliner') : setOutlinerOpen(true))) }]),
+          : [{ id: 'outliner', label: t('Outliner'), title: t('Outliner: arrange what you have, and send it to the track'), active: outlinerOpen, onOpen: toWrite(() => (away.has('outliner') ? openPane('outliner') : setOutlinerOpen(true))) }]),
         ...(isProseFormat(file.project.format)
-          ? [{ id: 'layout', label: 'Layout', title: 'Layout: set the manuscript as a book', active: layoutOpen, onOpen: toWrite(() => (away.has('layout') ? openPane('layout') : setLayoutOpen(true))) }]
+          ? [{ id: 'layout', label: t('Layout'), title: t('Layout: set the manuscript as a book'), active: layoutOpen, onOpen: toWrite(() => (away.has('layout') ? openPane('layout') : setLayoutOpen(true))) }]
           : []),
         ...(isInteractive(file.project.format)
-          ? [{ id: 'narrative', label: 'Narrative', title: 'Narrative map: the branching graph', active: narrativeOpen, onOpen: toWrite(() => (away.has('narrative') ? openPane('narrative') : setNarrativeOpen(true))) }]
+          ? [{ id: 'narrative', label: t('Narrative'), title: t('Narrative map: the branching graph'), active: narrativeOpen, onOpen: toWrite(() => (away.has('narrative') ? openPane('narrative') : setNarrativeOpen(true))) }]
           : []),
         {
           id: 'focus',
-          label: 'Focus',
-          title: 'Focus mode (Ctrl/Cmd+Shift+F)',
+          label: t('Focus'),
+          title: t('Focus mode (Ctrl/Cmd+Shift+F)'),
           active: focusMode,
           onOpen: () => {
             closeRooms();

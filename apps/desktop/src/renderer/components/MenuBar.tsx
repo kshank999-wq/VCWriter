@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MENUS, matchesAccelerator, prettyAccelerator, type CommandId, type Menu } from '../menus';
+import { menusFor, matchesAccelerator, prettyAccelerator, type CommandId, type Menu } from '../menus';
 
 interface MenuBarProps {
   /**
@@ -33,7 +33,7 @@ interface MenuBarProps {
  * hidden there rather than duplicated, and the accelerators are left to the
  * native menu so a keystroke is not handled twice.
  */
-export function MenuBar({ menus = MENUS, onCommand, checked, disabled, mac, native = false }: MenuBarProps) {
+export function MenuBar({ menus = menusFor(null), onCommand, checked, disabled, mac, native = false }: MenuBarProps) {
   const [open, setOpen] = useState<string | null>(null);
   const bar = useRef<HTMLDivElement>(null);
 

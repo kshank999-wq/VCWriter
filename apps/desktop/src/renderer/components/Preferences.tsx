@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isProseFormat, nounsFor, type ProjectFormat } from '@vcwriter/domain';
 import { SCHEMES, type SchemeId } from '../themes';
 import { usePreference } from '../use-split';
+import { LANGUAGES, languageChoice, setLanguageChoice, t, useLanguage, type LanguageChoice } from '../i18n';
 
 interface PreferencesProps {
   open: boolean;
@@ -38,6 +39,9 @@ export function Preferences({
 }: PreferencesProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [autocorrect, setAutocorrect] = usePreference('autocorrect', true);
+  /** The language VC Writer speaks (addendum 49): this computer's own by default. */
+  useLanguage();
+  const [language, setLanguage] = useState<LanguageChoice>(languageChoice);
 
   /**
    * **The projects folder** (addendum 34 §9, from Ken: *in the preferences,
@@ -78,35 +82,57 @@ export function Preferences({
   }, [open]);
 
   return (
-    <dialog ref={dialog} className="preferences" aria-label="Preferences" onClose={onClose}>
+    <dialog ref={dialog} className="preferences" aria-label={t('Preferences')} onClose={onClose}>
       <header>
-        <h2>Preferences</h2>
-        <button type="button" className="ghost" onClick={onClose} aria-label="Close preferences">
+        <h2>{t('Preferences')}</h2>
+        <button type="button" className="ghost" onClick={onClose} aria-label={t('Close preferences')}>
           ×
         </button>
       </header>
 
+      <section>
+        <h3>{t('Language')}</h3>
+        <select
+          aria-label={t('Language')}
+          value={language}
+          onChange={(event) => {
+            const next = event.target.value as LanguageChoice;
+            setLanguage(next);
+            setLanguageChoice(next);
+          }}
+        >
+          <option value="system">{t('Same as this computer')}</option>
+          {LANGUAGES.map((one) => (
+            <option key={one.id} value={one.id}>
+              {one.name}
+            </option>
+          ))}
+        </select>
+        <p className="muted small">
+          {t('The menus, buttons and messages. Your writing stays in whatever language you write it in.')}
+        </p>
+      </section>
+
       {folder !== null ? (
         <section>
-          <h3>Projects folder</h3>
+          <h3>{t('Projects folder')}</h3>
           <p className="path">{folder}</p>
           {canChoose ? (
             <button type="button" onClick={() => void chooseFolder()}>
-              Change…
+              {t('Change…')}
             </button>
           ) : null}
           <p className="muted small">
-            New projects are saved here, and the home screen lists every project in it. Choose a folder in your cloud
-            drive — iCloud Drive, Dropbox, OneDrive or Google Drive — and choose the same one on each computer, and every
-            computer has every project. Open a project on one computer at a time: two computers saving the same file at
-            once leave the cloud drive to choose between them.
+            {t(
+              'New projects are saved here, and the home screen lists every project in it. Choose a folder in your cloud drive — iCloud Drive, Dropbox, OneDrive or Google Drive — and choose the same one on each computer, and every computer has every project. Open a project on one computer at a time: two computers saving the same file at once leave the cloud drive to choose between them.',
+            )}
           </p>
         </section>
       ) : null}
 
       <section>
-        <h3>Colour scheme</h3>
-        <div className="scheme-grid" role="radiogroup" aria-label="Colour scheme">
+        <h3>{t('Colour scheme')}</h3>
+        <div className="scheme-grid" role="radiogroup" aria-label={t('Colour scheme')}>
           {SCHEMES.map((option) => (
             <button
               key={option.id}
@@ -125,8 +151,8 @@ export function Preferences({
                 <span style={{ background: option.tokens.gold }} />
                 <span style={{ background: option.tokens.text }} />
               </span>
-              <span className="scheme-name">{option.name}</span>
-              <span className="scheme-description">{option.description}</span>
+              <span className="scheme-name">{t(option.name)}</span>
+              <span className="scheme-description">{t(option.description)}</span>
             </button>
           ))}
         </div>
@@ -137,18 +163,18 @@ export function Preferences({
           turned off*). Read each time a word is finished, so this takes hold
           at once, in every window. */}
       <section>
-        <h3>Spelling</h3>
+        <h3>{t('Spelling')}</h3>
         <label className="toggle">
           <input type="checkbox" checked={autocorrect} onChange={(event) => setAutocorrect(event.target.checked)} />
-          AutoCorrect: put common misspellings right as I type (teh → the, dont → don’t). Backspace straight after undoes one.
+          {t('AutoCorrect: put common misspellings right as I type (teh → the, dont → don’t). Backspace straight after undoes one.')}
         </label>
       </section>
 
       <section>
-        <h3>The page</h3>
+        <h3>{t('The page')}</h3>
         <label className="toggle">
           <input type="checkbox" checked={paper} onChange={(event) => onPaper(event.target.checked)} />
-          Draw the pages on white paper with black text, whatever the scheme
+          {t('Draw the pages on white paper with black text, whatever the scheme')}
         </label>
       </section>
 
@@ -166,16 +192,15 @@ export function Preferences({
           project having no house style to set. */}
       {format && !isProseFormat(format) ? (
         <section>
-          <h3>Script format</h3>
+          <h3>{t('Script format')}</h3>
           <p className="field-note">
-            How this {nounsFor(format).work.toLowerCase()} is set on the page — the cue, the speech and the
-            stage directions — is the project’s rather than this computer’s, so it is in{' '}
-            <strong>File ▸ Page setup</strong> under <em>Script format</em>.
+            {t('How this {work} is set on the page — the cue, the speech and the stage directions — is the project’s rather than this computer’s, so it is in', { work: t(nounsFor(format).work).toLowerCase() })}{' '}
+            <strong>{t('File ▸ Page setup')}</strong> {t('under')} <em>{t('Script format')}</em>.
           </p>
         </section>
       ) : null}
 
-      <footer className="muted">Preferences are kept on this computer, not in the project.</footer>
+      <footer className="muted">{t('Preferences are kept on this computer, not in the project.')}</footer>
     </dialog>
   );
 }

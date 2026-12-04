@@ -1,0 +1,95 @@
+// @vitest-environment jsdom
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+import { currentLanguage, packFor, setLanguageChoice, t } from '../i18n';
+import { menusFor } from '../menus';
+import '../i18n/terms';
+
+/**
+ * VC Writer in other languages (addendum 49). The English phrase is the key;
+ * a pack is a table from it to the language's own.
+ */
+
+const here = dirname(fileURLToPath(import.meta.url));
+const renderer = join(here, '..');
+
+/** Every phrase the code marks for translation: `t('…')` and `N_('…')`. */
+const marked = (): string[] => {
+  const found = new Set<string>();
+  const pattern = /\b(?:t|N_)\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (name === '__tests__' || name === 'node_modules') continue;
+      if (statSync(path).isDirectory()) walk(path);
+      else if (/\.(ts|tsx)$/.test(name) && name !== 'es.ts') {
+        for (const match of readFileSync(path, 'utf8').matchAll(pattern)) {
+          found.add((match[1] ?? match[2] ?? '').replace(/\\'/g, "'").replace(/\\"/g, '"'));
+        }
+      }
+    }
+  };
+  walk(renderer);
+  return [...found];
+};
+
+const placeholders = (phrase: string): string[] => [...phrase.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).sort();
+
+afterEach(() => {
+  window.localStorage.clear();
+  setLanguageChoice('system');
+});
+
+describe('the Spanish pack', () => {
+  it('has every phrase the code marks for translation', () => {
+    const es = packFor('es');
+    const missing = marked().filter((phrase) => !(phrase in es));
+    expect(missing).toEqual([]);
+  });
+
+  it('keeps every {placeholder} of the English, and adds none', () => {
+    const es = packFor('es');
+    const wrong = Object.entries(es).filter(([english, spanish]) => placeholders(english).join() !== placeholders(spanish).join());
+    expect(wrong).toEqual([]);
+  });
+
+  it('has no phrase left empty', () => {
+    expect(Object.entries(packFor('es')).filter(([, spanish]) => spanish.trim() === '')).toEqual([]);
+  });
+});
+
+describe('saying a phrase', () => {
+  it('says it in Spanish, filling in the names', () => {
+    expect(t('Save as…', undefined, 'es')).toBe('Guardar como…');
+    expect(t('VC Writer {version} is up to date.', { version: '1.0.67' }, 'es')).toBe('VC Writer 1.0.67 está actualizado.');
+  });
+
+  it('says it in English where a pack has no translation yet', () => {
+    expect(t('A phrase nobody has translated', undefined, 'es')).toBe('A phrase nobody has translated');
+  });
+
+  it('follows the language chosen, and this computer’s by default', () => {
+    expect(currentLanguage()).toBe('en'); // jsdom's computer speaks English
+    setLanguageChoice('es');
+    expect(currentLanguage()).toBe('es');
+    expect(t('Preferences')).toBe('Preferencias');
+    setLanguageChoice('en');
+    expect(t('Preferences')).toBe('Preferences');
+  });
+});
+
+describe('the menus in Spanish', () => {
+  it('are named in Spanish and keep their ids and commands', () => {
+    setLanguageChoice('es');
+    const menus = menusFor('novel');
+    expect(menus.map((menu) => menu.id)).toEqual(['file', 'editor', 'reports', 'window', 'help']);
+    expect(menus.map((menu) => menu.label)).toEqual(['Archivo', 'Editor', 'Informes', 'Ventana', 'Ayuda']);
+    const file = menus[0]!.items.filter((item) => item !== null);
+    expect(file.find((item) => item!.command === 'file.saveAs')!.label).toBe('Guardar como…');
+    // A section named for the format: a novel's Manuscript.
+    const window = menus[3]!.items.filter((item) => item !== null);
+    expect(window.find((item) => item!.command === 'window.script')!.label).toBe('Manuscrito en su propia ventana');
+  });
+});

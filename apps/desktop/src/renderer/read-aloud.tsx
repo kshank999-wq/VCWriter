@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_NATURAL_VOICE, naturalVoiceDescriptors, plainInline } from '@vcwriter/domain';
 import { NaturalPlayer, useNaturalVoices } from './natural-voices';
 import { usePreference } from './use-split';
+import { t, useLanguage } from './i18n';
 
 /**
  * **Read aloud, from the page itself** (from Ken, 22 November: *maybe we need
@@ -49,6 +50,7 @@ const light = (scope: HTMLElement | null, id: string | null) => {
 
 export function ReadAloud({ lines, scope, autoStart = 0 }: { lines: () => ReadLine[]; scope: () => HTMLElement | null; autoStart?: number }) {
   const natural = useNaturalVoices();
+  useLanguage();
   const [voice, setVoice] = usePreference('readAloudVoice', DEFAULT_NATURAL_VOICE);
   const [rate, setRate] = usePreference('readAloudRate', 1);
   const [reading, setReading] = useState(false);
@@ -88,7 +90,7 @@ export function ReadAloud({ lines, scope, autoStart = 0 }: { lines: () => ReadLi
         try {
           await player.current.play(said, voice, rate);
         } catch (cause) {
-          if (generation.current === token) setProblem(cause instanceof Error ? cause.message : 'That line could not be read.');
+          if (generation.current === token) setProblem(cause instanceof Error ? cause.message : t('That line could not be read.'));
         }
       }
       if (generation.current === token) {
@@ -148,7 +150,7 @@ export function ReadAloud({ lines, scope, autoStart = 0 }: { lines: () => ReadLi
   useEffect(() => () => stop(), [stop]);
 
   if (!natural.available) {
-    return <span className="read-aloud muted small">Reading aloud runs in the desktop app.</span>;
+    return <span className="read-aloud muted small">{t('Reading aloud runs in the desktop app.')}</span>;
   }
   if (!natural.installed) {
     return (
@@ -157,37 +159,37 @@ export function ReadAloud({ lines, scope, autoStart = 0 }: { lines: () => ReadLi
           type="button"
           className="ghost small"
           disabled={natural.progress !== null}
-          title="Read aloud uses VC Writer's natural voices: download them once (about 100 MB, free, works offline)"
+          title={t("Read aloud uses VC Writer's natural voices: download them once (about 100 MB, free, works offline)")}
           onClick={() => void natural.install()}
         >
-          {natural.progress !== null ? `Getting voices ${Math.round(natural.progress * 100)}%` : '▶ Read aloud: get the voices'}
+          {natural.progress !== null ? t('Getting voices {percent}%', { percent: Math.round(natural.progress * 100) }) : t('▶ Read aloud: get the voices')}
         </button>
       </span>
     );
   }
   return (
-    <span className="read-aloud" role="group" aria-label="Read aloud">
+    <span className="read-aloud" role="group" aria-label={t('Read aloud')}>
       <button
         type="button"
         className={reading ? 'read-aloud-play on' : 'read-aloud-play'}
-        aria-label={reading ? 'Stop reading' : 'Read aloud'}
-        title={reading ? 'Stop' : 'Read aloud from the start, or from where you put the cursor'}
+        aria-label={reading ? t('Stop reading') : t('Read aloud')}
+        title={reading ? t('Stop') : t('Read aloud from the start, or from where you put the cursor')}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => (reading ? stop() : void run(placed.current))}
       >
-        {reading ? '■ Stop' : '▶ Read aloud'}
+        {reading ? t('■ Stop') : t('▶ Read aloud')}
       </button>
-      <select aria-label="Reading voice" value={voice} onChange={(event) => setVoice(event.target.value)}>
+      <select aria-label={t('Reading voice')} value={voice} onChange={(event) => setVoice(event.target.value)}>
         {voices.map((one) => (
           <option key={one.id} value={one.id}>
-            {one.name.replace(' (natural)', '')} · {one.accent} {one.gender}
+            {one.name.replace(' (natural)', '')} · {one.accent ? t(one.accent) : ''} {t(one.gender)}
           </option>
         ))}
       </select>
-      <select aria-label="Reading speed" value={String(rate)} onChange={(event) => setRate(Number(event.target.value))}>
+      <select aria-label={t('Reading speed')} value={String(rate)} onChange={(event) => setRate(Number(event.target.value))}>
         {RATES.map((one) => (
           <option key={one} value={String(one)}>
-            {one === 1 ? 'Normal speed' : `${one}×`}
+            {one === 1 ? t('Normal speed') : `${one}×`}
           </option>
         ))}
       </select>

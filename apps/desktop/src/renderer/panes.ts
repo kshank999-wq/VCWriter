@@ -1,3 +1,4 @@
+import { N_ } from './i18n';
 /**
  * Where the sections of the workspace sit, and which of them are out
  * (addendum 02 §8).
@@ -51,10 +52,10 @@ export const DEFAULT_ARRANGEMENT: Arrangement = {
 };
 
 export const PANE_NAMES: Record<PaneId, string> = {
-  script: 'Script',
-  viewer: 'Timeline & Viewer',
-  tracks: 'Plot tracks',
-  inspector: 'Inspector',
+  script: N_('Script'),
+  viewer: N_('Timeline & Viewer'),
+  tracks: N_('Plot tracks'),
+  inspector: N_('Inspector'),
 };
 
 /**
@@ -72,7 +73,7 @@ export const paneNamesFor = (format: ProjectFormat | null): Record<PaneId, strin
   // Short form is written on a sheet, not in a script, and the strip under it
   // is a timeline rather than a set of plot tracks — a commercial has no
   // subplot to track (addendum 05 §1, §3).
-  if (format === 'short_form') return { ...PANE_NAMES, script: 'Sheet', tracks: 'Timeline' };
+  if (format === 'short_form') return { ...PANE_NAMES, script: N_('Sheet'), tracks: N_('Timeline') };
   return PANE_NAMES;
 };
 
@@ -84,10 +85,10 @@ export const scriptWordFor = (format: ProjectFormat | null): string => {
 };
 
 export const SLOT_NAMES: Record<SlotId, string> = {
-  left: 'Side column',
-  top: 'Stage, top',
-  bottom: 'Stage, bottom',
-  right: 'Far column',
+  left: N_('Side column'),
+  top: N_('Stage, top'),
+  bottom: N_('Stage, bottom'),
+  right: N_('Far column'),
 };
 
 /** Which place a section is currently in. */
@@ -170,19 +171,19 @@ export const beatIdOf = (pane: string): string | null =>
 
 /** What each room is called, in the one place that decides it. */
 export const ROOM_NAMES: Record<RoomPane, string> = {
-  research: 'Research',
-  outliner: 'Outliner',
-  sculptor: 'Story Sculptor',
-  editors: 'Editors',
-  narrative: 'Narrative map',
-  layout: 'Layout',
-  sorter: 'Note Sorter',
+  research: N_('Research'),
+  outliner: N_('Outliner'),
+  sculptor: N_('Story Sculptor'),
+  editors: N_('Editors'),
+  narrative: N_('Narrative map'),
+  layout: N_('Layout'),
+  sorter: N_('Note Sorter'),
 };
 
 /** What a window of this section calls itself, before the project is known. */
 export const paneTitle = (pane: string, format: ProjectFormat | null = null): string => {
   if (isRoomPane(pane)) return ROOM_NAMES[pane];
-  if (beatIdOf(pane)) return 'Beat';
-  if (pane.startsWith('folder:')) return 'Research folder';
+  if (beatIdOf(pane)) return N_('Beat');
+  if (pane.startsWith('folder:')) return N_('Research folder');
   return paneNamesFor(format)[pane as PaneId] ?? 'VC Writer';
 };

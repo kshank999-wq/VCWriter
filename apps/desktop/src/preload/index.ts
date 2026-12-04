@@ -501,6 +501,8 @@ export interface VcWriterApi {
   spelling?: {
     check(word: string): { misspelled: boolean; suggestions: string[] };
     addWord(word: string): Promise<boolean>;
+    /** The spell checker's language (Windows; a Mac checks each word in its own). */
+    setLanguage?(tag: string): Promise<boolean>;
   };
 
   /**
@@ -548,7 +550,8 @@ export interface VcWriterApi {
  * and which items are ticked; `onCommand` is how the choice comes back.
  */
 export interface MenuApi {
-  install(input: { menus: unknown; checked: string[] }): Promise<DesktopApiResult<true>>;
+  /** `labels`: the platform's own items (Undo, Quit…) in the writer's language. */
+  install(input: { menus: unknown; checked: string[]; labels?: Record<string, string> }): Promise<DesktopApiResult<true>>;
   onCommand(handler: (command: string) => void): () => void;
   /** True when the main process is drawing the real menu, so the in-app bar stands down. */
   native(): boolean;
@@ -718,6 +721,7 @@ const api: VcWriterApi = {
       return { misspelled, suggestions: misspelled ? webFrame.getWordSuggestions(word).slice(0, 6) : [] };
     },
     addWord: (word) => ipcRenderer.invoke('spelling:add', word),
+    setLanguage: (tag) => ipcRenderer.invoke('spelling:language', tag),
   },
 
   naturalVoices: {

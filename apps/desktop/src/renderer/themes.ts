@@ -1,3 +1,4 @@
+import { N_ } from './i18n';
 /**
  * Colour schemes for the interface (addendum 02 §12, Preferences).
  *
@@ -67,8 +68,8 @@ export interface Scheme {
 export const SCHEMES: readonly Scheme[] = [
   {
     id: 'gold',
-    name: 'Gold',
-    description: 'The VC Writer look: black, gold, a deep red.',
+    name: N_('Gold'),
+    description: N_('The VC Writer look: black, gold, a deep red.'),
     appearance: 'dark',
     tokens: {
       ink: '#050402',
@@ -86,8 +87,8 @@ export const SCHEMES: readonly Scheme[] = [
   },
   {
     id: 'finaldraft',
-    name: 'Final Draft style',
-    description: 'Grey working chrome round a white page, with deep blue accents, like the screenwriting program most writers know.',
+    name: N_('Final Draft style'),
+    description: N_('Grey working chrome round a white page, with deep blue accents, like the screenwriting program most writers know.'),
     appearance: 'light',
     tokens: {
       ink: '#a3a8b0',
@@ -105,8 +106,8 @@ export const SCHEMES: readonly Scheme[] = [
   },
   {
     id: 'windows',
-    name: 'Windows style',
-    description: 'The standard Windows look: white and light grey, black type, Windows blue.',
+    name: N_('Windows style'),
+    description: N_('The standard Windows look: white and light grey, black type, Windows blue.'),
     appearance: 'light',
     tokens: {
       ink: '#eeeeee',
@@ -124,8 +125,8 @@ export const SCHEMES: readonly Scheme[] = [
   },
   {
     id: 'blue',
-    name: 'Blue Standard',
-    description: 'The Microsoft Word look: a light grey canvas, white panes, Word blue, black type.',
+    name: N_('Blue Standard'),
+    description: N_('The Microsoft Word look: a light grey canvas, white panes, Word blue, black type.'),
     appearance: 'light',
     tokens: {
       ink: '#f3f2f1',
@@ -143,8 +144,8 @@ export const SCHEMES: readonly Scheme[] = [
   },
   {
     id: 'slate',
-    name: 'Slate',
-    description: 'Deep blue-black with a vivid sky accent.',
+    name: N_('Slate'),
+    description: N_('Deep blue-black with a vivid sky accent.'),
     appearance: 'dark',
     tokens: {
       ink: '#03060a',
@@ -162,8 +163,8 @@ export const SCHEMES: readonly Scheme[] = [
   },
   {
     id: 'parchment',
-    name: 'Parchment',
-    description: 'A light interface: rich cream and tan surfaces, black type, a strong bronze accent.',
+    name: N_('Parchment'),
+    description: N_('A light interface: rich cream and tan surfaces, black type, a strong bronze accent.'),
     appearance: 'light',
     tokens: {
       ink: '#f6e7c1',
@@ -181,8 +182,8 @@ export const SCHEMES: readonly Scheme[] = [
   },
   {
     id: 'green',
-    name: 'Green',
-    description: 'A bright light interface: white cards on a green ground, black type, a bold green.',
+    name: N_('Green'),
+    description: N_('A bright light interface: white cards on a green ground, black type, a bold green.'),
     appearance: 'light',
     tokens: {
       ink: '#d9efdc',
