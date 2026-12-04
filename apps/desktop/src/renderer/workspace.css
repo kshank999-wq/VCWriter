@@ -25481,3 +25481,24 @@ dialog.writer-dialog {
   padding: 8px 10px;
   border-top: 1px solid var(--border);
 }
+
+/* The Mac's window buttons (from Ken): the workspace's bar starts after them,
+   and a section in a window of its own has a strip above it to hold them and
+   to drag the window by. */
+:root[data-platform='mac'][data-window='workspace'] .titlebar {
+  padding-left: 84px;
+}
+:root[data-platform='mac'][data-window='pane'] body {
+  padding-top: 28px;
+  box-sizing: border-box;
+}
+:root[data-platform='mac'][data-window='pane'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 28px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  -webkit-app-region: drag;
+  z-index: 1000;
+}

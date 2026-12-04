@@ -40,6 +40,16 @@ window.addEventListener('unhandledrejection', (event) => {
  */
 const pane = new URLSearchParams(window.location.search).get('pane');
 
+/**
+ * **Room for the Mac's window buttons** (from Ken, 4 December: *need to fix
+ * the overlap*). A Mac window here hides its title bar and keeps the red,
+ * yellow and green buttons over the top-left corner of the page, where the
+ * wordmark and the rooms' names were drawn under them. Said on the page, so
+ * the styles can leave that corner clear.
+ */
+document.documentElement.dataset['platform'] = window.vcwriter?.menu?.native?.() ? 'mac' : 'other';
+document.documentElement.dataset['window'] = pane ? 'pane' : 'workspace';
+
 createRoot(container).render(
   // The room wraps both kinds of window: a section pushed onto a second
   // monitor draws the same colours as the workspace it came from.
