@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { currentLanguage, packFor, setLanguageChoice, t } from '../i18n';
 import { menusFor } from '../menus';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { tr } from '../i18n/rich';
 import '../i18n/terms';
 
 /**
@@ -15,10 +18,10 @@ import '../i18n/terms';
 const here = dirname(fileURLToPath(import.meta.url));
 const renderer = join(here, '..');
 
-/** Every phrase the code marks for translation: `t('…')` and `N_('…')`. */
+/** Every phrase the code marks for translation: `t('…')`, `tr('…')` and `N_('…')`. */
 const marked = (): string[] => {
   const found = new Set<string>();
-  const pattern = /\b(?:t|N_)\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
+  const pattern = /\b(?:t|tr|N_)\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
       const path = join(dir, name);
@@ -35,7 +38,8 @@ const marked = (): string[] => {
   return [...found];
 };
 
-const placeholders = (phrase: string): string[] => [...phrase.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).sort();
+const placeholders = (phrase: string): string[] =>
+  [...phrase.matchAll(/\{(\w+)\}|<(\d+)>/g)].map((m) => (m[1] ? m[1] : `<${m[2]}>`)).sort();
 
 afterEach(() => {
   window.localStorage.clear();
@@ -49,7 +53,7 @@ describe('the Spanish pack', () => {
     expect(missing).toEqual([]);
   });
 
-  it('keeps every {placeholder} of the English, and adds none', () => {
+  it('keeps every {placeholder} and <0>marked run</0> of the English, and adds none', () => {
     const es = packFor('es');
     const wrong = Object.entries(es).filter(([english, spanish]) => placeholders(english).join() !== placeholders(spanish).join());
     expect(wrong).toEqual([]);
@@ -83,6 +87,24 @@ describe('saying a phrase', () => {
     expect(t('Preferences')).toBe('Preferencias');
     setLanguageChoice('en');
     expect(t('Preferences')).toBe('Preferences');
+  });
+});
+
+describe('a sentence with its own markup', () => {
+  const html = (node: unknown) => renderToStaticMarkup(createElement('p', null, node as never));
+  const em = (s: string) => createElement('em', null, s);
+
+  it('keeps the emphasis where the translation puts it, and fills in the values', () => {
+    const english = 'Where the picture sits on a {unit} page, how far down the heading falls and how much air stands over the first paragraph belong to <0>that</0> page — double-click it in the book to set them.';
+    expect(html(tr(english, { unit: 'chapter', 0: em }))).toContain('belong to <em>that</em> page');
+    setLanguageChoice('es');
+    const spanish = html(tr(english, { unit: 'capítulo', 0: em }));
+    expect(spanish).toContain('página de capítulo');
+    expect(spanish).toContain('cosa de <em>esa</em> página');
+  });
+
+  it('shows the words of a run it is not given markup for', () => {
+    expect(html(tr('Press <0>Go</0> now', {}))).toBe('<p>Press Go now</p>');
   });
 });
 

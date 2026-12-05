@@ -1,3 +1,4 @@
+import { tr } from '../i18n/rich';
 import { t, useLanguage } from '../i18n';
 import { useEffect, useState } from 'react';
 import {
@@ -190,7 +191,7 @@ function SceneDialogBody({
           </span>
           {unit.inScript ? `In ${nouns.manuscript.toLowerCase()}` : `Not in the ${nouns.manuscript.toLowerCase()}`}
         </button>
-        <button type="button" className="ghost scene-dialog-x" aria-label="Close" onClick={onClose}>
+        <button type="button" className="ghost scene-dialog-x" aria-label={t('Close')} onClick={onClose}>
           ×
         </button>
       </header>
@@ -217,7 +218,7 @@ function SceneDialogBody({
                 ))}
               </ul>
             ) : (
-              <p className="muted small">No one speaks yet. A name appears here when they do.</p>
+              <p className="muted small">{t('No one speaks yet. A name appears here when they do.')}</p>
             )}
             {/* Absent rather than greyed on prose, where there is no cue to
                 write — a novel's characters are in its sentences. */}
@@ -233,7 +234,7 @@ function SceneDialogBody({
               />
             ) : (
               <button type="button" className="scene-dialog-add" onClick={() => setAdding(true)}>
-                + Add character
+                {t('+ Add character')}
               </button>
             )}
           </section>
@@ -251,7 +252,7 @@ function SceneDialogBody({
                 ))}
               </ul>
             ) : (
-              <p className="muted small">Nothing set up or paid off here. Tag a passage and it appears.</p>
+              <p className="muted small">{t('Nothing set up or paid off here. Tag a passage and it appears.')}</p>
             )}
             {/* The same dialog the manuscript's right-click opens, anchored
                 to where this scene's writing ends. A scene with nothing
@@ -259,7 +260,7 @@ function SceneDialogBody({
                 rather than refusing. */}
             {lastBeat ? (
               <button type="button" className="scene-dialog-add" onClick={() => setLinking(true)}>
-                + Link a setup
+                {t('+ Link a setup')}
               </button>
             ) : null}
           </section>
@@ -308,7 +309,7 @@ function SceneDialogBody({
               writer has to go and find is a control they set once. Whether it
               is flat follows from the pair; there is nothing to answer. */}
           <div className="field">
-            <span className="field-head">Scene polarity</span>
+            <span className="field-head">{t('Scene polarity')}</span>
             <div className="scene-polarity">
               <PolarityPair
                 start={(unit.grid?.polarityStart ?? '') as PolarityValue}
@@ -317,7 +318,7 @@ function SceneDialogBody({
               />
               {turn.said ? (
                 <span className={turn.flat ? 'polarity-flat-chip' : 'muted small'}>
-                  {turn.flat ? 'Flat — it ends where it started' : `Turns ${turn.direction === 1 ? 'up' : 'down'}`}
+                  {turn.flat ? t('Flat — it ends where it started') : `Turns ${turn.direction === 1 ? 'up' : 'down'}`}
                 </span>
               ) : null}
             </div>
@@ -339,7 +340,7 @@ function SceneDialogBody({
             Notes
             <textarea
               className="scene-prose"
-              placeholder="Anything to remember while writing it"
+              placeholder={t('Anything to remember while writing it')}
               value={unit.notes}
               onChange={(event) => onUpdate((current) => updateUnit(current, unit.id, { notes: event.target.value }))}
             />
@@ -399,12 +400,12 @@ function SceneDialogBody({
           <>
             <span className="scene-dialog-rule" aria-hidden="true" />
             <span className="scene-dialog-off">
-              Not in the {nouns.manuscript.toLowerCase()}, the preview or the exports
+              {tr('Not in the {manuscript}, the preview or the exports', { manuscript: nouns.manuscript.toLowerCase() })}
             </span>
           </>
         )}
         <span className="scene-dialog-spacer" />
-        <span className="scene-dialog-saved">✓ Saved as you type</span>
+        <span className="scene-dialog-saved">{t('✓ Saved as you type')}</span>
       </footer>
 
       {/* The manuscript's own tag menu, opened from here against the beat
@@ -451,13 +452,13 @@ function AddCharacter({
   return (
     <div className="scene-dialog-adding">
       <label className="field">
-        <span>Who</span>
+        <span>{t('Who')}</span>
         <input
-          aria-label="Who speaks here"
+          aria-label={t('Who speaks here')}
           list="scene-dialog-cast"
           value={name}
           autoFocus
-          placeholder="A name"
+          placeholder={t('A name')}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Escape') onDone(null);
@@ -484,10 +485,10 @@ function AddCharacter({
             onDone(beatId);
           }}
         >
-          Write the cue
+          {t('Write the cue')}
         </button>
         <button type="button" className="ghost small" onClick={() => onDone(null)}>
-          Cancel
+          {t('Cancel')}
         </button>
       </div>
     </div>
@@ -535,7 +536,7 @@ function BeatList({
                 className={beat.id === selected ? 'beat-entry selected' : 'beat-entry'}
                 aria-current={beat.id === selected ? 'true' : undefined}
                 data-beat={beat.id}
-                data-keys={onOpen ? 'Click to select · double-click to write in it' : undefined}
+                data-keys={onOpen ? t('Click to select · double-click to write in it') : undefined}
                 onClick={() => onSelect(beat.id)}
                 onDoubleClick={() => onOpen?.(beat.id)}
               >
@@ -549,7 +550,7 @@ function BeatList({
           ))}
         </ul>
       ) : (
-        <p className="muted small">No {subPlural.toLowerCase()} yet.</p>
+        <p className="muted small">{tr('No {subPlural} yet.', { subPlural: subPlural.toLowerCase() })}</p>
       )}
       <button
         type="button"
@@ -562,7 +563,7 @@ function BeatList({
         }
         onClick={onSplit}
       >
-        Split at this {sub.toLowerCase()}
+        {tr('Split at this {sub}', { sub: sub.toLowerCase() })}
       </button>
     </aside>
   );
@@ -595,8 +596,8 @@ function HeadingFields({
   const times = heading.time && !TIMES.includes(heading.time as (typeof TIMES)[number]) ? [heading.time, ...TIMES] : TIMES;
 
   return (
-    <div className="scene-heading-fields" aria-label="Scene heading">
-      <select aria-label="Setting" value={heading.setting} disabled={!hasBeats} onChange={(event) => write({ setting: event.target.value })}>
+    <div className="scene-heading-fields" aria-label={t('Scene heading')}>
+      <select aria-label={t('Setting')} value={heading.setting} disabled={!hasBeats} onChange={(event) => write({ setting: event.target.value })}>
         <option value="">—</option>
         {settings.map((setting) => (
           <option key={setting} value={setting}>
@@ -605,8 +606,8 @@ function HeadingFields({
         ))}
       </select>
       <input
-        aria-label="Location"
-        placeholder={hasBeats ? 'LOCATION' : 'Add a beat to give this scene a heading'}
+        aria-label={t('Location')}
+        placeholder={hasBeats ? 'LOCATION' : t('Add a beat to give this scene a heading')}
         value={place}
         disabled={!hasBeats}
         onChange={(event) => setPlace(event.target.value)}
@@ -620,7 +621,7 @@ function HeadingFields({
           }
         }}
       />
-      <select aria-label="Time" value={heading.time} disabled={!hasBeats} onChange={(event) => write({ time: event.target.value })}>
+      <select aria-label={t('Time')} value={heading.time} disabled={!hasBeats} onChange={(event) => write({ time: event.target.value })}>
         <option value="">—</option>
         {times.map((time) => (
           <option key={time} value={time}>
@@ -678,7 +679,7 @@ function LocationPicker({
   return (
     <span className="scene-location">
       <select
-        aria-label="Prepared location"
+        aria-label={t('Prepared location')}
         disabled={disabled}
         value={here ? (here.id as string) : ''}
         onChange={(event) => {
@@ -691,13 +692,13 @@ function LocationPicker({
           onUpdate((current) => useLocationInScene(current, unit.id, value as LocationId));
         }}
       >
-        <option value="">Prepared location…</option>
+        <option value="">{t('Prepared location…')}</option>
         {places.map((one) => (
           <option key={one.id} value={one.id as string}>
             {one.name} — {one.setting} {one.time}
           </option>
         ))}
-        <option value="__new">New location…</option>
+        <option value="__new">{t('New location…')}</option>
       </select>
 
       {/* The × for the place this scene names, so a location made here can go
@@ -717,7 +718,7 @@ function LocationPicker({
       {asking && here ? (
         <span className="row-ask scene-location-ask">
           <span className="muted small">
-            This scene’s heading keeps the name. {describeDeleting(file, { kind: 'location', id: here.id as string })}
+            {tr('This scene’s heading keeps the name. {describeDeleting}', { describeDeleting: describeDeleting(file, { kind: 'location', id: here.id as string }) })}
           </span>
           <span className="row-ask-buttons">
             <button
@@ -728,10 +729,10 @@ function LocationPicker({
                 setAsking(false);
               }}
             >
-              Delete
+              {t('Delete')}
             </button>
             <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-              Keep
+              {t('Keep')}
             </button>
           </span>
         </span>
@@ -741,7 +742,7 @@ function LocationPicker({
           press, and says what it does. */}
       {here && here.descriptions.length > 0 ? (
         <select
-          aria-label="Insert a description"
+          aria-label={t('Insert a description')}
           disabled={disabled}
           value=""
           onChange={(event) => {
@@ -750,7 +751,7 @@ function LocationPicker({
             onUpdate((current) => insertDescription(current, unit.id, here.id, id as LocationDescriptionId));
           }}
         >
-          <option value="">Insert a description…</option>
+          <option value="">{t('Insert a description…')}</option>
           {here.descriptions.map((one) => (
             <option key={one.id} value={one.id as string}>
               {one.title || 'Untitled'}
@@ -763,8 +764,8 @@ function LocationPicker({
         <span className="scene-location-new">
           <input
             autoFocus
-            aria-label="New location name"
-            placeholder="MILLER HOUSE"
+            aria-label={t('New location name')}
+            placeholder={t('MILLER HOUSE')}
             value={name}
             onChange={(event) => setName(event.target.value)}
             onKeyDown={(event) => {
@@ -782,7 +783,7 @@ function LocationPicker({
             }}
           />
           <button type="button" className="ghost small" onClick={() => setMaking(false)}>
-            Cancel
+            {t('Cancel')}
           </button>
         </span>
       ) : null}

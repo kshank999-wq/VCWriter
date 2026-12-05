@@ -91,12 +91,32 @@ What follows the writing language:
 
 Not yet Spanish: AutoCorrect's list, dictation and the natural voices (below).
 
+## §10 Pass 6: Layout, the Note Sorter, the page dialogs (5 December 2026)
+
+Layout, Book settings, the title, copyright, chapter, cast and back-matter
+pages, the Note Sorter, Find, Scene, Marker, Import, New episode and eBook
+export are in Spanish.
+
+- **A sentence keeps its markup.** Help text that italicises a word or names
+  a value mid-sentence is one phrase, not fragments:
+  `tr('… belong to <0>that</0> page', { 0: (s) => <em>{s}</em> })`
+  (`i18n/rich.tsx`). The translation moves `<0>…</0>` and `{name}` where its
+  own word order puts them; the test holds every run and value present.
+- **A name the domain made** — *Half title*, *Chapter 3*, a trim's note — is
+  said with `td()`: the pack's word where it has one, the word with its number
+  for a numbered division, and a title the writer typed as it is. The domain
+  words are listed in `i18n/terms.ts`.
+- The running heads' summary under the two selects is built in the renderer
+  for a language other than English, from the same words the tops print.
+
 ## Still English
 
-- Every other screen: the workspace's panels and dialogs, the rooms, the
-  editors, Layout, the Document workspace and its ribbon, Account. They are
+- Every other screen: the workspace's remaining panels and dialogs, the
+  Character Creator, the Narrative map, the Document workspace and its ribbon, Account. They are
   translated a pass at a time, module by module; each pass adds its phrases
   to `es.ts`, and the test holds it complete.
+- Sentences the domain writes in full (a page's offer, a blank's note, Edit
+  Check's findings on an English book) are still English.
 - AutoCorrect's list is English (said so in Spanish under Preferences).
 - **Dictation**: the speech model is Whisper base **English** (`.en`);
   Spanish needs the multilingual model and a language token.

@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   barcodeResolution,
@@ -103,7 +105,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
   const style = part ? partStyleOf(part) : null;
 
   if (!part || !page || !style) {
-    return <dialog ref={ref} className="copyright-dialog" aria-label="Copyright page" onClose={onClose} />;
+    return <dialog ref={ref} className="copyright-dialog" aria-label={t('Copyright page')} onClose={onClose} />;
   }
 
   const write = (next: CopyrightPage) =>
@@ -139,7 +141,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
     if (element.kind === 'barcode') return barcode ? barcode.name : 'No picture yet — nothing prints';
     if (element.kind === 'numbers') {
       const set = page.numbers.filter((one) => one.number.trim().length > 0).length;
-      return set === 0 ? 'None yet' : `${set} number${set === 1 ? '' : 's'}`;
+      return set === 0 ? t('None yet') : (set === 1 ? t('1 number') : t('{count} numbers', { count: set }));
     }
     // What is there, and what is owed said as such — a bracket invented here
     // would be a placeholder the counter at the foot cannot see.
@@ -166,7 +168,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
     <dialog
       ref={ref}
       className="copyright-dialog"
-      aria-label="Copyright page"
+      aria-label={t('Copyright page')}
       onClose={onClose}
       onCancel={(event) => {
         event.preventDefault();
@@ -175,12 +177,12 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
     >
       <div className="chl-head">
         <div className="chl-head-words">
-          <h2>Copyright page</h2>
+          <h2>{t('Copyright page')}</h2>
           <p className="muted small">
-            The back of the title page · {shown} of {order.length} shown
+            {tr('The back of the title page · {shown} of {length} shown', { shown: shown, length: order.length })}
           </p>
         </div>
-        <button type="button" className="ghost chl-x" aria-label="Close" onClick={onClose}>
+        <button type="button" className="ghost chl-x" aria-label={t('Close')} onClick={onClose}>
           ×
         </button>
       </div>
@@ -188,7 +190,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
       <div className="cr-body">
         <div className="cr-side">
           <section className="chl-section">
-            <h3>Standard orders</h3>
+            <h3>{t('Standard orders')}</h3>
             <div className="cr-presets">
               {[...COPYRIGHT_PRESETS, ...saved].map((one) => (
                 <button
@@ -227,11 +229,11 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
             {/* Choosing one replaces the order, what is hidden and where the
                 block sits — and **keeps every word**, so it is a rearrangement
                 rather than a reset. */}
-            <p className="muted small">Your words are kept; only the order and what shows change.</p>
+            <p className="muted small">{t('Your words are kept; only the order and what shows change.')}</p>
           </section>
 
           <section className="chl-section">
-            <h3>Where on the page</h3>
+            <h3>{t('Where on the page')}</h3>
             <div className="chl-pills">
               {(['top', 'middle', 'bottom'] as const).map((one) => (
                 <button
@@ -241,7 +243,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                   aria-pressed={page.position === one}
                   onClick={() => patch({ position: one })}
                 >
-                  {one === 'top' ? 'Top' : one === 'middle' ? 'Middle' : 'Foot'}
+                  {one === 'top' ? t('Top') : one === 'middle' ? t('Middle') : t('Foot')}
                 </button>
               ))}
             </div>
@@ -251,7 +253,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
               they are set here and stored there — never a second pair of
               fields that could disagree with Book settings. */}
           <section className="chl-section">
-            <h3>Alignment</h3>
+            <h3>{t('Alignment')}</h3>
             <div className="chl-pills">
               {(['left', 'center', 'right'] as const).map((one) => (
                 <button
@@ -261,7 +263,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                   aria-pressed={style.align === one}
                   onClick={() => writeStyle({ align: one })}
                 >
-                  {one === 'left' ? 'Left' : one === 'center' ? 'Centred' : 'Right'}
+                  {one === 'left' ? t('Left') : one === 'center' ? t('Centred') : t('Right')}
                 </button>
               ))}
             </div>
@@ -273,18 +275,18 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
               screen now opens in place of, so a control left behind there is
               a control a writer cannot reach. */}
           <section className="chl-section">
-            <h3>The small print</h3>
+            <h3>{t('The small print')}</h3>
             <label className="field">
-              <span>Typeface</span>
-              <select aria-label="Typeface" value={style.face} onChange={(event) => writeStyle({ face: event.target.value as typeof style.face })}>
+              <span>{t('Typeface')}</span>
+              <select aria-label={t('Typeface')} value={style.face} onChange={(event) => writeStyle({ face: event.target.value as typeof style.face })}>
                 {PART_FACES.map((one) => (
                   <option key={one} value={one}>
-                    {one === 'book' ? 'The book’s own face' : `${FACE_NAMES[one]} — ${FACE_NOTES[one]}`}
+                    {one === 'book' ? t('The book’s own face') : `${FACE_NAMES[one]} — ${FACE_NOTES[one]}`}
                   </option>
                 ))}
               </select>
             </label>
-            <div className="chl-pills" role="group" aria-label="Type size">
+            <div className="chl-pills" role="group" aria-label={t('Type size')}>
               {[8, 9, 10].map((size) => (
                 <button
                   key={size}
@@ -293,11 +295,11 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                   aria-pressed={style.title.size === size}
                   onClick={() => writeStyle({ title: { ...style.title, size } })}
                 >
-                  {size} pt
+                  {tr('{size} pt', { size: size })}
                 </button>
               ))}
             </div>
-            <div className="chl-pills" role="group" aria-label="Case">
+            <div className="chl-pills" role="group" aria-label={t('Case')}>
               {CASES.map((one) => (
                 <button
                   key={one.id}
@@ -314,7 +316,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
               <button
                 type="button"
                 className={pill(style.title.bold)}
-                aria-label="Bold"
+                aria-label={t('Bold')}
                 aria-pressed={style.title.bold}
                 onClick={() => writeStyle({ title: { ...style.title, bold: !style.title.bold } })}
               >
@@ -323,7 +325,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
               <button
                 type="button"
                 className={pill(style.title.italic)}
-                aria-label="Italic"
+                aria-label={t('Italic')}
                 aria-pressed={style.title.italic}
                 onClick={() => writeStyle({ title: { ...style.title, italic: !style.title.italic } })}
               >
@@ -332,33 +334,33 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
               <button
                 type="button"
                 className={pill(style.rule)}
-                aria-label="A rule under the small print"
+                aria-label={t('A rule under the small print')}
                 aria-pressed={style.rule}
                 onClick={() => writeStyle({ rule: !style.rule })}
               >
-                Rule
+                {t('Rule')}
               </button>
             </div>
             <label className="field">
-              <span>Letter spacing · {(style.title.tracking / 100).toFixed(2)} em</span>
+              <span>{tr('Letter spacing · {tracking} em', { tracking: (style.title.tracking / 100).toFixed(2) })}</span>
               <input
                 type="range"
                 min={0}
                 max={40}
                 step={1}
-                aria-label="Letter spacing"
+                aria-label={t('Letter spacing')}
                 value={style.title.tracking}
                 onChange={(event) => writeStyle({ title: { ...style.title, tracking: Number(event.target.value) } })}
               />
             </label>
-            <p className="muted small">This page’s own type. The book’s is under <em>Book settings…</em>.</p>
+            <p className="muted small">{t('This page’s own type. The book’s is under')} <em>{t('Book settings…')}</em>.</p>
           </section>
         </div>
 
         <div className="cr-list-side">
           <div className="chl-section-head">
-            <h3>Elements</h3>
-            <span className="muted small">{preset ? `${preset.name} order` : 'Custom order'}</span>
+            <h3>{t('Elements')}</h3>
+            <span className="muted small">{preset ? `${preset.name} order` : t('Custom order')}</span>
           </div>
           <ul className="cr-list">
             {order.map((id, at) => {
@@ -406,7 +408,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                       <span className="muted small cr-summary">{summaryOf(id)}</span>
                     </button>
                     {element.required ? (
-                      <span className="cr-required">Required</span>
+                      <span className="cr-required">{t('Required')}</span>
                     ) : (
                       <button
                         type="button"
@@ -473,8 +475,8 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
 
         <div className="cr-preview">
           <div className="chl-section-head">
-            <h3>Preview</h3>
-            <span className="muted small">the back of the title page</span>
+            <h3>{t('Preview')}</h3>
+            <span className="muted small">{t('the back of the title page')}</span>
           </div>
           <div className="chl-sheet-well">
             <div className={`cr-sheet cr-at-${page.position} cr-align-${style.align}`}>
@@ -489,7 +491,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                 // A dashed box on the screen only. Nothing is printed where
                 // there is no picture — an empty rectangle would show up in
                 // the finished book.
-                <span className="cr-barcode-empty">ISBN barcode</span>
+                <span className="cr-barcode-empty">{t('ISBN barcode')}</span>
               ) : null}
             </div>
           </div>
@@ -500,7 +502,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
         <span className={owed > 0 ? 'cr-owed' : 'cr-ready'}>
           {owed > 0
             ? `${owed} thing${owed === 1 ? '' : 's'} still to fill in`
-            : 'Nothing left to fill in'}
+            : t('Nothing left to fill in')}
         </span>
         <span className="chl-spacer" />
         {/* Keeping this order to use again (§15b, the handoff's *Save as
@@ -533,8 +535,8 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
             }}
           >
             <input
-              aria-label="Call this order what?"
-              placeholder="Call this order what?"
+              aria-label={t('Call this order what?')}
+              placeholder={t('Call this order what?')}
               autoFocus
               value={orderName}
               onChange={(event) => setOrderName(event.target.value)}
@@ -545,15 +547,15 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
               }}
             />
             <button type="submit" className="raised small">
-              Save
+              {t('Save')}
             </button>
           </form>
         ) : (
           <button type="button" className="raised small" onClick={() => setNaming(true)}>
-            Save as preset…
+            {t('Save as preset…')}
           </button>
         )}
-        <span className="muted small">Every change is kept as you make it.</span>
+        <span className="muted small">{t('Every change is kept as you make it.')}</span>
       </div>
       <p aria-live="polite" className="visually-hidden">
         {said}
@@ -591,11 +593,11 @@ function ElementFields({
     return (
       <div className="cr-two">
         <label className="field">
-          <span>Year</span>
+          <span>{t('Year')}</span>
           <input type="text" value={page.year} placeholder="2026" onChange={(event) => onPatch({ year: event.target.value })} />
         </label>
         <label className="field">
-          <span>Holder</span>
+          <span>{t('Holder')}</span>
           <input
             type="text"
             value={page.holder}
@@ -610,11 +612,11 @@ function ElementFields({
     return (
       <div className="cr-two">
         <label className="field">
-          <span>Imprint</span>
+          <span>{t('Imprint')}</span>
           <input type="text" value={page.publisher} onChange={(event) => onPatch({ publisher: event.target.value })} />
         </label>
         <label className="field">
-          <span>Place</span>
+          <span>{t('Place')}</span>
           <input
             type="text"
             value={page.publisherPlace}
@@ -628,19 +630,19 @@ function ElementFields({
     return (
       <>
         <label className="field">
-          <span>Edition</span>
-          <input type="text" value={page.edition} placeholder="First Edition" onChange={(event) => onPatch({ edition: event.target.value })} />
+          <span>{t('Edition')}</span>
+          <input type="text" value={page.edition} placeholder={t('First Edition')} onChange={(event) => onPatch({ edition: event.target.value })} />
         </label>
         <label className="field">
-          <span>Which printing this is</span>
+          <span>{t('Which printing this is')}</span>
           <select
             value={page.printing === null ? '' : String(page.printing)}
             onChange={(event) => onPatch({ printing: event.target.value === '' ? null : Number(event.target.value) })}
           >
-            <option value="">No number line</option>
+            <option value="">{t('No number line')}</option>
             {Array.from({ length: 10 }, (unused, at) => at + 1).map((one) => (
               <option key={one} value={one}>
-                {one === 1 ? 'First printing' : `Printing ${one}`}
+                {one === 1 ? t('First printing') : t('Printing {one}', { one })}
               </option>
             ))}
           </select>
@@ -648,7 +650,7 @@ function ElementFields({
         {/* The line itself is worked out and there is nowhere to type one:
             typing it by hand is how a second printing claims to be the
             first (§9k). */}
-        <p className="muted small">The number line is worked out from this.</p>
+        <p className="muted small">{t('The number line is worked out from this.')}</p>
       </>
     );
   }
@@ -660,18 +662,18 @@ function ElementFields({
           return (
             <div className="cr-isbn" key={at}>
               <label className="field">
-                <span className="visually-hidden">Format</span>
+                <span className="visually-hidden">{t('Format')}</span>
                 <input
                   type="text"
                   list="cr-number-formats"
                   aria-label={`Format of number ${at + 1}`}
                   value={number.format}
-                  placeholder="Paperback"
+                  placeholder={t('Paperback')}
                   onChange={(event) => onPatch(setBookNumber(page, at, { format: event.target.value }))}
                 />
               </label>
               <label className="field">
-                <span className="visually-hidden">Number</span>
+                <span className="visually-hidden">{t('Number')}</span>
                 <input
                   type="text"
                   aria-label={`Number ${at + 1}`}
@@ -688,7 +690,7 @@ function ElementFields({
               {/* Said under the row rather than as a red box: an ISBN with a
                   wrong check digit is a typo worth catching, and an empty one
                   is a number the writer has not got yet. */}
-              {right === false ? <p className="cr-owed small">That check digit does not match — an ISBN-13 has thirteen digits.</p> : null}
+              {right === false ? <p className="cr-owed small">{t('That check digit does not match — an ISBN-13 has thirteen digits.')}</p> : null}
             </div>
           );
         })}
@@ -698,7 +700,7 @@ function ElementFields({
           ))}
         </datalist>
         <button type="button" className="small" onClick={() => onPatch(addBookNumber(page))}>
-          + Another number
+          {t('+ Another number')}
         </button>
       </>
     );
@@ -742,17 +744,17 @@ function ElementFields({
             <p className="muted small">{barcodeName}</p>
             <div className="chl-pills">
               <button type="button" className="small" onClick={onPickBarcode}>
-                Another picture…
+                {t('Another picture…')}
               </button>
               <button type="button" className="ghost small" onClick={() => onPatch({ barcodeAssetId: null })}>
-                Take it out
+                {t('Take it out')}
               </button>
             </div>
             <label className="field">
-              <span>Width, {page.barcodeInches.toFixed(2)} in</span>
+              <span>{tr('Width, {barcodeInches} in', { barcodeInches: page.barcodeInches.toFixed(2) })}</span>
               <input
                 type="range"
-                aria-label="Barcode width in inches"
+                aria-label={t('Barcode width in inches')}
                 min={BARCODE_INCHES.min}
                 max={BARCODE_INCHES.max}
                 step={0.05}
@@ -763,16 +765,16 @@ function ElementFields({
             {sharpness.warning ? (
               <p className="cr-coarse small">{sharpness.warning}</p>
             ) : sharpness.dpi !== null ? (
-              <p className="muted small">{sharpness.dpi} dpi at this width — fine for a printer.</p>
+              <p className="muted small">{tr('{dpi} dpi at this width — fine for a printer.', { dpi: sharpness.dpi })}</p>
             ) : (
-              <p className="muted small">A vector picture, so it is sharp at any width.</p>
+              <p className="muted small">{t('A vector picture, so it is sharp at any width.')}</p>
             )}
           </>
         ) : (
           <>
-            <p className="cr-drop-here small">Drag a barcode here</p>
+            <p className="cr-drop-here small">{t('Drag a barcode here')}</p>
             <button type="button" className="raised small" onClick={onPickBarcode}>
-              Browse…
+              {t('Browse…')}
             </button>
             {/* What a barcode encodes — the retail price as well as the
                 number — is not something the book knows, so this is a box for
@@ -780,8 +782,7 @@ function ElementFields({
                 one as a **PDF** (§16a), which is drawn here at print
                 resolution and kept as a picture like any other. */}
             <p className="muted small">
-              A PDF or a picture from your printer or retailer. The book does not draw one, because a retail barcode carries
-              the price as well as the number.
+              {t('A PDF or a picture from your printer or retailer. The book does not draw one, because a retail barcode carries the price as well as the number.')}
             </p>
           </>
         )}
@@ -806,7 +807,7 @@ function ElementFields({
       </label>
       {usual && value.trim() !== usual ? (
         <button type="button" className="ghost small" onClick={() => onPatch({ [field]: usual } as Partial<CopyrightPage>)}>
-          Use the usual wording
+          {t('Use the usual wording')}
         </button>
       ) : null}
     </>

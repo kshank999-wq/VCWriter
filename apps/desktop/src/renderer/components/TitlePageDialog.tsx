@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import {
   MAX_TITLE_IMAGE_BYTES,
@@ -138,16 +140,16 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
   };
 
   return (
-    <dialog ref={dialog} className="track-dialog title-page-dialog" aria-label="Title page" onClose={cancel}>
+    <dialog ref={dialog} className="track-dialog title-page-dialog" aria-label={t('Title page')} onClose={cancel}>
       {open ? (
         <>
           <header className="track-dialog-title">
             <span className="bar-title">
-              {episode ? `${episode.label} — title page` : 'Title page'}
+              {episode ? `${episode.label} — title page` : t('Title page')}
             </span>
             {/* The × is Cancel: closing without saying "update" keeps the
                 page the document already has. */}
-            <button type="button" className="ghost" aria-label="Close without saving" onClick={cancel}>
+            <button type="button" className="ghost" aria-label={t('Close without saving')} onClick={cancel}>
               ×
             </button>
           </header>
@@ -155,16 +157,16 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
           <div className="title-page-layout">
             <div className="title-page-fields">
               <label className="field-row">
-                <span>Title</span>
+                <span>{t('Title')}</span>
                 <div className="title-art-picker">
                   {page.titleImage ? (
                     <div className="title-art-held">
-                      <img src={page.titleImage} alt="The title graphic" />
+                      <img src={page.titleImage} alt={t('The title graphic')} />
                       <button
                         type="button"
                         className="ghost danger"
-                        aria-label="Remove the title graphic"
-                        title="Remove the graphic and go back to the typed title"
+                        aria-label={t('Remove the title graphic')}
+                        title={t('Remove the graphic and go back to the typed title')}
                         onClick={() => write({ titleImage: '' })}
                       >
                         ×
@@ -172,21 +174,21 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
                     </div>
                   ) : (
                     <input
-                      aria-label="Title"
+                      aria-label={t('Title')}
                       value={stored.title}
                       placeholder={page.title}
                       onChange={(event) => write({ title: event.target.value })}
                     />
                   )}
                   <button type="button" className="ghost small" onClick={() => picker.current?.click()}>
-                    {page.titleImage ? 'Replace graphic…' : 'Use a graphic…'}
+                    {page.titleImage ? t('Replace graphic…') : t('Use a graphic…')}
                   </button>
                   <input
                     ref={picker}
                     type="file"
                     accept={PICTURE_ACCEPT}
                     className="visually-hidden"
-                    aria-label="Choose a title graphic"
+                    aria-label={t('Choose a title graphic')}
                     onChange={(event) => {
                       chooseImage(event.target.files);
                       event.target.value = '';
@@ -201,15 +203,14 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
               ) : null}
               {page.titleImage ? (
                 <p className="muted small">
-                  The graphic prints in place of the title — it <em>is</em> the title, so the words are not set under
-                  it as well.
+                  {tr('The graphic prints in place of the title — it <0>is</0> the title, so the words are not set under it as well.', { 0: (s) => <em>{s}</em> })}
                 </p>
               ) : null}
 
               <Field
                 label="Episode"
                 value={stored.episode}
-                placeholder="Episode 4 — The Lamp"
+                placeholder={t('Episode 4 — The Lamp')}
                 onChange={(episode) => write({ episode })}
                 problem={clash ? `${clash.label} already carries that number.` : null}
               />
@@ -218,12 +219,12 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
                   <Field
                     label="What it is"
                     value={stored.descriptor ?? ''}
-                    placeholder={titleDescriptors(file)[0] ?? 'A Play in Two Acts'}
+                    placeholder={titleDescriptors(file)[0] ?? t('A Play in Two Acts')}
                     onChange={(descriptor) => write({ descriptor })}
                   />
                   {/* Offered from the play itself — its acts, and whether
                       the musical preset sets it — and never imposed. */}
-                  <div className="title-builder-chips" aria-label="Suggestions for what it is">
+                  <div className="title-builder-chips" aria-label={t('Suggestions for what it is')}>
                     {titleDescriptors(file).map((one) => (
                       <button
                         key={one}
@@ -246,25 +247,25 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
               {/* The page sets the credit's words on their own lines above
                   this, so the field holds the name and nothing else. */}
               <Field
-                label={play ? 'Author' : 'Written by'}
+                label={play ? t('Author') : t('Written by')}
                 value={stored.author}
                 placeholder={page.author || 'Your name'}
                 onChange={(author) => write({ author })}
               />
               {play ? (
-                <div className="title-credits" aria-label="Other credits">
+                <div className="title-credits" aria-label={t('Other credits')}>
                   {credits.map((one, at) => (
                     <div key={at} className="title-credit-row">
                       <input
                         aria-label={`Credit ${at + 1} words`}
                         value={one.role}
-                        placeholder="Music by"
+                        placeholder={t('Music by')}
                         onChange={(event) => writeCredit(at, { role: event.target.value })}
                       />
                       <input
                         aria-label={`Credit ${at + 1} name`}
                         value={one.name}
-                        placeholder="Name"
+                        placeholder={t('Name')}
                         onChange={(event) => writeCredit(at, { name: event.target.value })}
                       />
                       <button
@@ -283,7 +284,7 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
                       className="ghost small"
                       onClick={() => write({ credits: [...credits, { role: '', name: '' }] })}
                     >
-                      Add a credit
+                      {t('Add a credit')}
                     </button>
                     {isMusical(file) && missingMusicalRoles.length > 0 ? (
                       <button
@@ -293,7 +294,7 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
                           write({ credits: [...credits, ...missingMusicalRoles.map((role) => ({ role, name: '' }))] })
                         }
                       >
-                        Add book, music and lyrics
+                        {t('Add book, music and lyrics')}
                       </button>
                     ) : null}
                   </div>
@@ -302,26 +303,26 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
               <Field
                 label="Source"
                 value={stored.source}
-                placeholder="based on the novel"
+                placeholder={t('based on the novel')}
                 onChange={(source) => write({ source })}
               />
               <Field
                 label="Source author"
                 value={stored.sourceAuthor}
-                placeholder="Daniel Wallace"
+                placeholder={t('Daniel Wallace')}
                 onChange={(sourceAuthor) => write({ sourceAuthor })}
               />
               <Field
                 label="Contact"
                 value={stored.contact}
-                placeholder="Agent, telephone, email"
+                placeholder={t('Agent, telephone, email')}
                 lines={4}
                 onChange={(contact) => write({ contact })}
               />
               <Field
                 label="Draft date"
                 value={stored.draftDate}
-                placeholder="12 March 2026"
+                placeholder={t('12 March 2026')}
                 onChange={(draftDate) => write({ draftDate })}
                 action={{
                   label: 'Today',
@@ -335,18 +336,18 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
                     }),
                 }}
               />
-              <Field label="Revision" value={stored.revision} placeholder="Second draft" onChange={(revision) => write({ revision })} />
+              <Field label="Revision" value={stored.revision} placeholder={t('Second draft')} onChange={(revision) => write({ revision })} />
               <Field
                 label="Notes"
                 value={stored.notes}
-                placeholder="Final production draft"
+                placeholder={t('Final production draft')}
                 lines={3}
                 onChange={(notes) => write({ notes })}
               />
             </div>
 
             {/* The page at the shape it prints, so the layout can be judged. */}
-            <div className="title-page-preview" aria-label="The title page as it will print">
+            <div className="title-page-preview" aria-label={t('The title page as it will print')}>
               <TitleSheet page={page} />
             </div>
           </div>
@@ -355,14 +356,14 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
             <p className="muted small">
               {episode
                 ? 'Anything left empty is the series’ own. The writing screen never shows this; it prints with the episode.'
-                : 'The writing screen never shows this. It prints when Print the title page is ticked in File → Page setup.'}
+                : t('The writing screen never shows this. It prints when Print the title page is ticked in File → Page setup.')}
             </p>
             <div className="dialog-buttons">
               <button type="button" className="ghost" onClick={cancel}>
-                Cancel
+                {t('Cancel')}
               </button>
               <button type="button" className="primary" onClick={commit} disabled={clash !== null}>
-                Update page
+                {t('Update page')}
               </button>
             </div>
           </footer>

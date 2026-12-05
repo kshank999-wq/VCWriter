@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { N_, t } from '../i18n';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RoomSave } from './RoomSave';
 import { RoomFormat } from './RoomFormat';
@@ -120,20 +122,20 @@ type Tab = 'gather' | 'sort' | 'refine' | 'send';
  * spelled out in the markup twice.
  */
 const TABS: ReadonlyArray<{ key: Tab; step: string; label: string }> = [
-  { key: 'gather', step: '1', label: 'Gather' },
-  { key: 'sort', step: '2', label: 'Sort' },
-  { key: 'refine', step: '3', label: 'Refine' },
-  { key: 'send', step: '4', label: 'Send to Outliner' },
+  { key: 'gather', step: '1', label: N_('Gather') },
+  { key: 'sort', step: '2', label: N_('Sort') },
+  { key: 'refine', step: '3', label: N_('Refine') },
+  { key: 'send', step: '4', label: N_('Send to Outliner') },
 ];
 
 /** The handoff's four ways to put material in, plus the loud fifth. */
 type WayIn = 'file' | 'paste' | 'typed' | 'notes' | 'dictation';
 
 const WAYS_IN: ReadonlyArray<{ key: WayIn; glyph: string; label: string; said: string }> = [
-  { key: 'file', glyph: '⬓', label: 'Import a file', said: 'Word, text, Markdown or a PDF. Drop it here or browse.' },
-  { key: 'paste', glyph: '❐', label: 'Paste text', said: 'From an email, a web page, anywhere.' },
-  { key: 'typed', glyph: '✎', label: 'Type directly', said: 'A blank page that becomes a source.' },
-  { key: 'notes', glyph: '☰', label: 'VC Writer notes', said: 'Research notes, old outlines and scene notes, sorted again.' },
+  { key: 'file', glyph: '⬓', label: N_('Import a file'), said: N_('Word, text, Markdown or a PDF. Drop it here or browse.') },
+  { key: 'paste', glyph: '❐', label: N_('Paste text'), said: N_('From an email, a web page, anywhere.') },
+  { key: 'typed', glyph: '✎', label: N_('Type directly'), said: N_('A blank page that becomes a source.') },
+  { key: 'notes', glyph: '☰', label: N_('VC Writer notes'), said: N_('Research notes, old outlines and scene notes, sorted again.') },
 ];
 
 /** The mockup's type icon on a source row. */
@@ -175,10 +177,10 @@ const WAVE = [8, 20, 32, 16, 26, 12, 36, 22, 10, 28, 18, 6, 24, 30, 14, 20, 34, 
 type Display = 'all' | 'grey' | 'hide' | 'unsorted';
 
 const DISPLAYS: ReadonlyArray<{ key: Display; label: string; hint: string }> = [
-  { key: 'all', label: 'Everything', hint: 'The whole source, sorted and not' },
-  { key: 'grey', label: 'Grey sorted', hint: 'What is dealt with, greyed out' },
-  { key: 'hide', label: 'Hide sorted', hint: 'What is left, with a mark where the rest was' },
-  { key: 'unsorted', label: 'Unsorted only', hint: 'What is left, run together' },
+  { key: 'all', label: N_('Everything'), hint: N_('The whole source, sorted and not') },
+  { key: 'grey', label: N_('Grey sorted'), hint: N_('What is dealt with, greyed out') },
+  { key: 'hide', label: N_('Hide sorted'), hint: N_('What is left, with a mark where the rest was') },
+  { key: 'unsorted', label: N_('Unsorted only'), hint: N_('What is left, run together') },
 ];
 
 /** The colours a category may be given (§8). The writer's, and optional. */
@@ -336,14 +338,14 @@ export function NoteSorterWindow({
   const hits = chosen && query.trim().length > 0 ? searchSession(file, chosen.id, query) : [];
 
   return (
-    <div className="ns-room" role="dialog" aria-label="Note Sorter">
+    <div className="ns-room" role="dialog" aria-label={t('Note Sorter')}>
       <header className="ns-bar">
         {/* The handoff's lockup is `VC WRITER · NOTE SORTER`, and the first
             half is deliberately not repeated here: the application's own title
             bar is an inch above this one and already carries it, so a second
             copy inside a room would be branding the program to somebody who is
             using it. */}
-        <span className="ns-brand">Note Sorter</span>
+        <span className="ns-brand">{t('Note Sorter')}</span>
         <RoomFormat format={file.project.format} />
         {/* **The picker says what is in each one** (§17). It carried names
             alone, and the room named every sitting `<project> · notes`, so a
@@ -353,7 +355,7 @@ export function NoteSorterWindow({
             reading, and what is in a sitting is what tells it from another. */}
         {standing.length > 1 ? (
           <select
-            aria-label="Which sitting"
+            aria-label={t('Which sitting')}
             value={(chosen?.id as string) ?? ''}
             onChange={(event) => {
               setSessionId(event.target.value as NoteSessionId);
@@ -368,10 +370,10 @@ export function NoteSorterWindow({
             ))}
           </select>
         ) : (
-          <span className="ns-sitting">{chosen ? chosen.name : 'Nothing put in yet'}</span>
+          <span className="ns-sitting">{chosen ? chosen.name : t('Nothing put in yet')}</span>
         )}
 
-        <nav className="ns-tabs" role="tablist" aria-label="The four steps">
+        <nav className="ns-tabs" role="tablist" aria-label={t('The four steps')}>
           {TABS.map((one) => (
             <button
               key={one.key}
@@ -382,7 +384,7 @@ export function NoteSorterWindow({
               onClick={() => setTab(one.key)}
             >
               <i aria-hidden="true">{one.step}</i>
-              {one.label}
+              {t(one.label)}
             </button>
           ))}
         </nav>
@@ -390,7 +392,7 @@ export function NoteSorterWindow({
         <span className="toolbar-spacer" />
 
         {chosen ? (
-          <span className="ns-progress" title="How much of this sitting has been through your hands">
+          <span className="ns-progress" title={t('How much of this sitting has been through your hands')}>
             <span className="ns-progress-rail">
               <span className="ns-progress-run" style={{ width: percent(progress.share) }} />
             </span>
@@ -403,8 +405,8 @@ export function NoteSorterWindow({
         <input
           type="search"
           className="ns-search"
-          placeholder="Search notes and cards"
-          aria-label="Search every source and every card"
+          placeholder={t('Search notes and cards')}
+          aria-label={t('Search every source and every card')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -423,7 +425,7 @@ export function NoteSorterWindow({
         <button
           type="button"
           className="tool"
-          title="Start a separate batch of notes, with its own sources and folders. What is here now is kept and stays on the list at the top left."
+          title={t('Start a separate batch of notes, with its own sources and folders. What is here now is kept and stays on the list at the top left.')}
           onClick={() => {
             let made: NoteSessionId | null = null;
             let leaving: string | null = chosen?.name ?? null;
@@ -445,7 +447,7 @@ export function NoteSorterWindow({
             }
           }}
         >
-          + New batch
+          {t('+ New batch')}
         </button>
         {/* Undo, which the handoff puts on this bar (spec §13).
             **Absent rather than dead in a window of its own**: the history is
@@ -458,16 +460,16 @@ export function NoteSorterWindow({
             className="tool"
             onClick={onUndo}
             disabled={canUndo === false}
-            title={canUndo === false ? 'Nothing to take back yet' : 'Take back the last thing you did'}
+            title={canUndo === false ? t('Nothing to take back yet') : t('Take back the last thing you did')}
           >
-            ↶ Undo
+            {t('↶ Undo')}
           </button>
         ) : null}
         {onPopOut ? <PopOutButton onPopOut={onPopOut} what="the Note Sorter" /> : null}
         {onSaveAs ? <RoomSave file={file} onSaveAs={onSaveAs} /> : null}
         {standalone ? null : (
-          <button type="button" className="room-exit" onClick={onClose} aria-label="Close the Note Sorter" title="Leave the Note Sorter">
-            Exit
+          <button type="button" className="room-exit" onClick={onClose} aria-label={t('Close the Note Sorter')} title={t('Leave the Note Sorter')}>
+            {t('Exit')}
           </button>
         )}
       </header>
@@ -645,10 +647,10 @@ function GatherTab({
       }}
     >
       <section className="ns-panel">
-        <h3>Sources</h3>
+        <h3>{t('Sources')}</h3>
         {sources.length === 0 ? (
           <p className="muted small">
-            Nothing in yet. Put a file, some pasted text or a few spoken words in beside this and it appears here.
+            {t('Nothing in yet. Put a file, some pasted text or a few spoken words in beside this and it appears here.')}
           </p>
         ) : (
           <ul className="ns-sources">
@@ -661,7 +663,7 @@ function GatherTab({
                       <input
                         autoFocus
                         defaultValue={one.name}
-                        aria-label="What this source is called"
+                        aria-label={t('What this source is called')}
                         onBlur={() => setRenaming(null)}
                         onKeyDown={(event) => {
                           if (event.key === 'Escape') setRenaming(null);
@@ -701,7 +703,7 @@ function GatherTab({
                   </p>
                   <div className="ns-source-acts">
                     <button type="button" className="tool" onClick={() => onSort(one.id)}>
-                      Sort
+                      {t('Sort')}
                     </button>
                     <button
                       type="button"
@@ -709,10 +711,10 @@ function GatherTab({
                       aria-expanded={showing === (one.id as string)}
                       onClick={() => setShowing(showing === (one.id as string) ? null : (one.id as string))}
                     >
-                      {showing === (one.id as string) ? 'Hide original' : 'Show original'}
+                      {showing === (one.id as string) ? t('Hide original') : t('Show original')}
                     </button>
                     <button type="button" className="ghost" onClick={() => setRenaming(one.id as string)}>
-                      Rename
+                      {t('Rename')}
                     </button>
                   </div>
                   {showing === (one.id as string) ? (
@@ -729,18 +731,17 @@ function GatherTab({
         {/* §6's promise, said where somebody about to sort can read it. It is
             the sentence that makes the whole room safe to use quickly. */}
         <p className="ns-safe small">
-          Sorting never cuts or deletes. <strong>Show original</strong> always rebuilds a source exactly as it
-          came in.
+          {tr('Sorting never cuts or deletes. <0>Show original</0> always rebuilds a source exactly as it came in.', { 0: (s) => <strong>{s}</strong> })}
         </p>
         {sources.length > 0 ? (
           <button type="button" className="ns-go" onClick={() => onSort(sources[0]!.id)}>
-            Start sorting
+            {t('Start sorting')}
           </button>
         ) : null}
       </section>
 
       <section className="ns-panel ns-material">
-        <h3>Add material</h3>
+        <h3>{t('Add material')}</h3>
         {/* **At the top of the page** (addendum 35 §4, from Ken: *where it says
             drop files anywhere on this page, that needs to be at the top of the
             page*). It stood at the **foot**, under the four ways in and the
@@ -749,7 +750,7 @@ function GatherTab({
             others. It says what the whole panel can do, which is a heading's
             place rather than a footnote's. */}
         <div className="ns-drop" aria-hidden="true">
-          Drop files anywhere on this page
+          {t('Drop files anywhere on this page')}
         </div>
         {/* The handoff's four ways in, as tiles rather than as four boxes all
             open at once (§16b). **Paste text and Type directly are one
@@ -775,8 +776,8 @@ function GatherTab({
               <span className="ns-opt-ico" aria-hidden="true">
                 {one.glyph}
               </span>
-              <b>{one.label}</b>
-              <span>{one.said}</span>
+              <b>{t(one.label)}</b>
+              <span>{t(one.said)}</span>
             </button>
           ))}
         </div>
@@ -786,36 +787,36 @@ function GatherTab({
           multiple
           className="ns-file"
           accept={NOTE_SOURCE_ACCEPT}
-          aria-label="Import notes from a file"
+          aria-label={t('Import notes from a file')}
           onChange={(event) => void files(event.target.files)}
         />
 
         {way === 'paste' || way === 'typed' ? (
           <label className="ns-add">
-            <span>{way === 'paste' ? 'Paste text' : 'Type directly'}</span>
+            <span>{way === 'paste' ? t('Paste text') : t('Type directly')}</span>
             <textarea
               rows={7}
               value={typed}
-              placeholder={way === 'paste' ? 'Paste a page of notes' : 'Write straight in'}
+              placeholder={way === 'paste' ? t('Paste a page of notes') : t('Write straight in')}
               onChange={(event) => setTyped(event.target.value)}
             />
             <input
               type="text"
               value={name}
-              placeholder="What to call it"
-              aria-label="What to call it"
+              placeholder={t('What to call it')}
+              aria-label={t('What to call it')}
               onChange={(event) => setName(event.target.value)}
             />
             <button
               type="button"
               className="tool"
               onClick={() => {
-                put(typed, way, name.trim() || (way === 'paste' ? 'Pasted notes' : 'Typed notes'));
+                put(typed, way, name.trim() || (way === 'paste' ? t('Pasted notes') : t('Typed notes')));
                 setTyped('');
                 setName('');
               }}
             >
-              Add it
+              {t('Add it')}
             </button>
           </label>
         ) : null}
@@ -831,8 +832,8 @@ function GatherTab({
             ●
           </span>
           <span>
-            <b>Raw dictation session</b>
-            <span>Talk it out. No sorting while you speak. What you say becomes a source.</span>
+            <b>{t('Raw dictation session')}</b>
+            <span>{t('Talk it out. No sorting while you speak. What you say becomes a source.')}</span>
           </span>
         </button>
 
@@ -845,7 +846,7 @@ function GatherTab({
       />
       {session === null ? (
         <p className="ns-foot muted small">
-          A sitting starts itself the moment you put something in — nothing is made just by looking.
+          {t('A sitting starts itself the moment you put something in — nothing is made just by looking.')}
         </p>
       ) : null}
     </div>
@@ -873,13 +874,13 @@ function NotesFromProject({
 
   return (
     <label className="ns-add">
-      <span>Notes already in this project</span>
+      <span>{t('Notes already in this project')}</span>
       <select
         value={pickedId}
-        aria-label="Which research folder to take"
+        aria-label={t('Which research folder to take')}
         onChange={(event) => setPickedId(event.target.value)}
       >
-        <option value="">Choose a folder…</option>
+        <option value="">{t('Choose a folder…')}</option>
         {folders.map((one) => (
           <option key={one.id as string} value={one.id as string}>
             {one.name}
@@ -904,7 +905,7 @@ function NotesFromProject({
             )
           }
         >
-          Add {folder.name}
+          {tr('Add {name}', { name: folder.name })}
         </button>
       ) : null}
     </label>
@@ -970,7 +971,7 @@ function Dictation({
     <section className={armed ? 'ns-panel ns-dictate armed' : 'ns-panel ns-dictate'}>
       <div className="ns-dictate-head">
         <span className={running ? 'ns-rec on' : 'ns-rec'} aria-hidden="true" />
-        <h3>{running ? 'Dictating' : 'Say it out loud'}</h3>
+        <h3>{running ? t('Dictating') : t('Say it out loud')}</h3>
         <span className={running ? 'ns-clock on mono' : 'ns-clock mono'}>{clock}</span>
       </div>
       {/* The waveform the handoff draws. It is **decoration and says so**: no
@@ -985,7 +986,7 @@ function Dictation({
       </div>
       {/* The line the handoff asks for by name, and it is the point of the
           panel: capture is kept apart from organising. */}
-      <p className="ns-just-talk">Just talk. You’ll sort it later.</p>
+      <p className="ns-just-talk">{t('Just talk. You’ll sort it later.')}</p>
 
       <div className="ns-dictate-bar">
         {running ? (
@@ -998,11 +999,11 @@ function Dictation({
               setRunning(false);
             }}
           >
-            ⏸ Pause
+            {t('⏸ Pause')}
           </button>
         ) : (
           <button type="button" className="tool" onClick={begin}>
-            ● Start dictating
+            {t('● Start dictating')}
           </button>
         )}
         <button
@@ -1019,7 +1020,7 @@ function Dictation({
             setSeconds(0);
           }}
         >
-          Stop &amp; save
+          {t('Stop & save')}
         </button>
       </div>
 
@@ -1027,7 +1028,7 @@ function Dictation({
         rows={10}
         className="ns-transcript"
         value={guess.length > 0 ? `${text} ${guess}` : text}
-        aria-label="What has been heard so far"
+        aria-label={t('What has been heard so far')}
         onChange={(event) => {
           setText(event.target.value);
           setGuess('');
@@ -1036,7 +1037,7 @@ function Dictation({
       <p className="muted small">
         {kind === 'system'
           ? `This build has no speech service. ${systemDictationKey()} and it types into the box.`
-          : 'Correct anything in the box as you go — what is saved is what stands there.'}
+          : t('Correct anything in the box as you go — what is saved is what stands there.')}
       </p>
     </section>
   );
@@ -1123,9 +1124,9 @@ function SortTab({
   if (session === null || source === null) {
     return (
       <div className="ns-empty">
-        <p>Nothing to sort yet.</p>
+        <p>{t('Nothing to sort yet.')}</p>
         <button type="button" className="tool" onClick={onGather}>
-          Go to Gather and put something in
+          {t('Go to Gather and put something in')}
         </button>
       </div>
     );
@@ -1268,21 +1269,21 @@ function SortTab({
         <div className="ns-src-tabs">
           <SourcePicker file={file} sources={sources} chosen={source} onSource={onSource} />
           <button type="button" className="ns-src-tab add" onClick={onGather}>
-            + Add source
+            {t('+ Add source')}
           </button>
         </div>
 
-        <div className="ns-modes" role="group" aria-label="What to show of the source">
+        <div className="ns-modes" role="group" aria-label={t('What to show of the source')}>
           {DISPLAYS.map((one) => (
             <button
               key={one.key}
               type="button"
               className={display === one.key ? 'ns-mode on' : 'ns-mode'}
               aria-pressed={display === one.key}
-              title={one.hint}
+              title={t(one.hint)}
               onClick={() => onDisplay(one.key)}
             >
-              {one.label}
+              {t(one.label)}
             </button>
           ))}
         </div>
@@ -1361,7 +1362,7 @@ function SortTab({
           <span className="ns-foot-rule" aria-hidden="true" />
           {range ? (
             <>
-              {range.to - range.from} characters highlighted — hold <kbd>Shift</kbd> and drag them onto a category or an
+              {range.to - range.from} characters highlighted — hold <kbd>{t('Shift')}</kbd> and drag them onto a category or an
               outline row, or press one.
               {/* §15's **Suggest Destination**, which is `scoreCategories`
                   pointed at the live selection: the same engine as the panel
@@ -1375,14 +1376,14 @@ function SortTab({
                     title={looksLike.why}
                     onClick={() => file_(looksLike.categoryId, range)}
                   >
-                    Looks like {looksLike.name} →
+                    {tr('Looks like {name} →', { name: looksLike.name })}
                   </button>
                 </>
               ) : null}
             </>
           ) : (
             <>
-              Highlight a passage, then hold <kbd>Shift</kbd> and drag it with the left mouse button onto a category or an
+              Highlight a passage, then hold <kbd>{t('Shift')}</kbd> and drag it with the left mouse button onto a category or an
               outline row — or press one. Nothing is ever cut from this page.
             </>
           )}
@@ -1391,12 +1392,12 @@ function SortTab({
               the page said before anybody touched it. It is the same read
               (§6), reached from the other room. */}
           <button type="button" className="ghost small ns-see-raw" onClick={onGather}>
-            Show original source
+            {t('Show original source')}
           </button>
         </p>
       </section>
 
-      <div className="split-handle" role="separator" aria-label="Resize the raw notes" {...split.dividerProps} />
+      <div className="split-handle" role="separator" aria-label={t('Resize the raw notes')} {...split.dividerProps} />
 
       <section className="ns-panel ns-stacks">
         <div className="ns-stacks-head">
@@ -1410,7 +1411,7 @@ function SortTab({
               list of places. The switch is **absent where there is no outline
               to show**, a tab that can only be empty being one that lies. */}
           {outline.length > 0 ? (
-            <div className="ns-where" role="tablist" aria-label="Sort into">
+            <div className="ns-where" role="tablist" aria-label={t('Sort into')}>
               <button
                 type="button"
                 role="tab"
@@ -1418,7 +1419,7 @@ function SortTab({
                 className={where === 'folders' ? 'ns-where-tab on' : 'ns-where-tab'}
                 onClick={() => setWhere('folders')}
               >
-                Categories
+                {t('Categories')}
               </button>
               <button
                 type="button"
@@ -1427,17 +1428,17 @@ function SortTab({
                 className={where === 'outline' ? 'ns-where-tab on' : 'ns-where-tab'}
                 onClick={() => setWhere('outline')}
               >
-                Outline
+                {t('Outline')}
               </button>
             </div>
           ) : (
-            <h3>Categories</h3>
+            <h3>{t('Categories')}</h3>
           )}
           {naming ? (
             <input
               autoFocus
-              placeholder="What it is called"
-              aria-label="What the new category is called"
+              placeholder={t('What it is called')}
+              aria-label={t('What the new category is called')}
               onBlur={() => setNaming(false)}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') setNaming(false);
@@ -1453,7 +1454,7 @@ function SortTab({
             where === 'folders' ? (
               <span className="ns-cat-tools">
                 <button type="button" className="tool" onClick={() => setNaming(true)}>
-                  + Category
+                  {t('+ Category')}
                 </button>
                 <button
                   type="button"
@@ -1461,7 +1462,7 @@ function SortTab({
                   aria-expanded={templatesOpen}
                   onClick={() => setTemplatesOpen(!templatesOpen)}
                 >
-                  Use template
+                  {t('Use template')}
                 </button>
               </span>
             ) : null
@@ -1485,8 +1486,7 @@ function SortTab({
 
         {where === 'folders' && categories.length === 0 ? (
           <p className="muted small">
-            No categories yet. Make one and the passages you highlight have somewhere to go — you can rename and
-            rearrange them afterwards.
+            {t('No categories yet. Make one and the passages you highlight have somewhere to go — you can rename and rearrange them afterwards.')}
           </p>
         ) : where === 'folders' ? (
           <>
@@ -1536,7 +1536,7 @@ function SortTab({
                   <div className="ns-folder-cards">
                     {notes.length === 0 ? (
                       <p className="muted small">
-                        Nothing yet. Highlight a passage on the left and drop it into a folder.
+                        {t('Nothing yet. Highlight a passage on the left and drop it into a folder.')}
                       </p>
                     ) : (
                       notes.map((one) => (
@@ -1635,7 +1635,7 @@ function SortTab({
                           type="button"
                           className="ghost small"
                           aria-label={`Rename ${one.name}`}
-                          title="Rename"
+                          title={t('Rename')}
                           onClick={() => setRenamingCat(one.id as string)}
                         >
                           ✎
@@ -1644,7 +1644,7 @@ function SortTab({
                           type="button"
                           className="ghost small"
                           aria-label={`Delete ${one.name}`}
-                          title="Delete — its notes go back to Unsorted"
+                          title={t('Delete — its notes go back to Unsorted')}
                           onClick={() => setDeletingCat(one.id as string)}
                         >
                           ×
@@ -1657,7 +1657,7 @@ function SortTab({
                           Delete {one.name}?{' '}
                           {held.length > 0
                             ? `Its ${held.length === 1 ? 'note goes' : `${held.length} notes go`} back to Unsorted; nothing is lost.`
-                            : 'Nothing is filed in it.'}
+                            : t('Nothing is filed in it.')}
                         </span>
                         <button
                           type="button"
@@ -1670,17 +1670,17 @@ function SortTab({
                             setDeletingCat(null);
                           }}
                         >
-                          Delete
+                          {t('Delete')}
                         </button>
                         <button type="button" className="ghost small" onClick={() => setDeletingCat(null)}>
-                          Keep
+                          {t('Keep')}
                         </button>
                       </div>
                     ) : null}
                     {open ? (
                       <div className="ns-folder-cards">
                         {held.length === 0 ? (
-                          <p className="muted small">Nothing filed here yet.</p>
+                          <p className="muted small">{t('Nothing filed here yet.')}</p>
                         ) : (
                           held.map((held_) => (
                             <button
@@ -1705,7 +1705,7 @@ function SortTab({
                         )}
                       </div>
                     ) : null}
-                    {over === (one.id as string) ? <span className="ns-card slot">Drop to add a note</span> : null}
+                    {over === (one.id as string) ? <span className="ns-card slot">{t('Drop to add a note')}</span> : null}
                   </div>
                 );
               })}
@@ -1733,8 +1733,7 @@ function SortTab({
         {where === 'outline' && session && outline.length > 0 ? (
           <div className="ns-outline">
             <p className="field-note">
-              Drop a passage on a chapter or section to file it there. It waits in Unsorted until you give it a
-              folder.
+              {t('Drop a passage on a chapter or section to file it there. It waits in Unsorted until you give it a folder.')}
             </p>
             <div className="ns-outline-rows">
               {outline.map((row) => {
@@ -1784,7 +1783,7 @@ function SortTab({
                     {/* Said rather than hidden: a chapter the book has and one
                         that is still a plan are two different things to aim
                         research at (addendum 28 §4c). */}
-                    {row.planned ? <span className="ns-outline-plan">plan</span> : null}
+                    {row.planned ? <span className="ns-outline-plan">{t('plan')}</span> : null}
                     <span className="muted small">{row.notes.length}</span>
                   </button>
                 );
@@ -1885,7 +1884,7 @@ function Suggestions({
       setCanName(
         answer.ok && answer.data
           ? answer.data
-          : { available: false, reason: answer.error ?? 'Naming groupings is unavailable.' },
+          : { available: false, reason: answer.error ?? t('Naming groupings is unavailable.') },
       );
     });
     return () => {
@@ -1896,7 +1895,7 @@ function Suggestions({
   return (
     <div className="ns-suggest">
       <div className="ns-suggest-head">
-        <h3>Suggestions</h3>
+        <h3>{t('Suggestions')}</h3>
         <label className="ns-switch">
           {/* Named for **what it switches**, not for which way it is turned:
               *On* is not the name of a control (addendum 02 §4a's switch, whose
@@ -1904,7 +1903,7 @@ function Suggestions({
           <input
             type="checkbox"
             checked={on}
-            aria-label="Suggest where unsorted passages belong"
+            aria-label={t('Suggest where unsorted passages belong')}
             onChange={(event) => setOn(event.target.checked)}
           />
           <span className="muted small">{on ? 'On' : 'Off'}</span>
@@ -1913,7 +1912,7 @@ function Suggestions({
 
       {!on ? (
         <p className="muted small">
-          Off. Turn it on and the unsorted passages that look like one of your categories are listed here.
+          {t('Off. Turn it on and the unsorted passages that look like one of your categories are listed here.')}
         </p>
       ) : (
         <>
@@ -1926,7 +1925,7 @@ function Suggestions({
           ) : null}
           {putAside > 0 && rows.length === 0 ? (
             <button type="button" className="tool" onClick={() => setDismissed([])}>
-              Bring them back
+              {t('Bring them back')}
             </button>
           ) : null}
 
@@ -1985,7 +1984,7 @@ function Suggestions({
                 setTicked([]);
               }}
             >
-              {chosen.length === 0 ? 'Approve' : `Approve ${chosen.length}`}
+              {chosen.length === 0 ? t('Approve') : `Approve ${chosen.length}`}
             </button>
             {rows.length > 0 ? (
               <button
@@ -1996,7 +1995,7 @@ function Suggestions({
                   setTicked([]);
                 }}
               >
-                Dismiss all
+                {t('Dismiss all')}
               </button>
             ) : null}
             <button
@@ -2005,7 +2004,7 @@ function Suggestions({
               aria-pressed={ideasOpen}
               onClick={() => setIdeasOpen(!ideasOpen)}
             >
-              Suggest new categories
+              {t('Suggest new categories')}
             </button>
           </div>
 
@@ -2013,7 +2012,7 @@ function Suggestions({
             <>
               {ideas.length === 0 ? (
                 <p className="muted small">
-                  Nothing repeats often enough in what is left to be worth a category of its own.
+                  {t('Nothing repeats often enough in what is left to be worth a category of its own.')}
                 </p>
               ) : (
                 <ul className="ns-ideas">
@@ -2040,8 +2039,8 @@ function Suggestions({
                           something they can only judge, and the two are not the
                           same kind of claim (`found`, addendum 25 §2). */}
                       {idea.found === 'suggested' ? (
-                        <span className="ns-from-model" title="Named by reading the unsorted notes">
-                          suggested
+                        <span className="ns-from-model" title={t('Named by reading the unsorted notes')}>
+                          {t('suggested')}
                         </span>
                       ) : null}
                       <span className="muted small">{idea.because}</span>
@@ -2074,13 +2073,13 @@ function Suggestions({
                         .finally(() => setNaming(false));
                     }}
                   >
-                    {naming ? 'Reading the notes…' : 'Name more from the notes'}
+                    {naming ? t('Reading the notes…') : t('Name more from the notes')}
                   </button>
                   {/* Said beside the press, because a writer sending a page of
                       private notes somewhere should be told that is what it
                       does (addendum 16 §10's rule about what leaves). */}
                   <span className="muted small">
-                    Sends the unsorted passages and your category names. Nothing is filed.
+                    {t('Sends the unsorted passages and your category names. Nothing is filed.')}
                   </span>
                 </div>
               ) : canName ? (
@@ -2140,13 +2139,13 @@ function RefineTab({
   const cards = here ? cardsIn(file, here.id) : [];
 
   if (session === null) {
-    return <div className="ns-empty">Nothing to refine yet.</div>;
+    return <div className="ns-empty">{t('Nothing to refine yet.')}</div>;
   }
 
   return (
     <div className="ns-refine">
       <section className="ns-panel ns-tree">
-        <h3>Categories</h3>
+        <h3>{t('Categories')}</h3>
         <ul>
           {all.map((one) => {
             const isPile = (one.id as string) === (pile?.id as string);
@@ -2158,7 +2157,7 @@ function RefineTab({
                     <input
                       autoFocus
                       defaultValue={one.name}
-                      aria-label="What this category is called"
+                      aria-label={t('What this category is called')}
                       onBlur={() => setRenaming(null)}
                       onKeyDown={(event) => {
                         if (event.key === 'Escape') setRenaming(null);
@@ -2203,7 +2202,7 @@ function RefineTab({
                 </div>
 
                 {isPile ? (
-                  <p className="muted small row-note">Where a deleted category’s cards land. It stays.</p>
+                  <p className="muted small row-note">{t('Where a deleted category’s cards land. It stays.')}</p>
                 ) : null}
 
                 {asking === (one.id as string) ? (
@@ -2220,7 +2219,7 @@ function RefineTab({
                           onCategory(null);
                         }}
                       >
-                        Delete it
+                        {t('Delete it')}
                       </button>
                       {/* Merge into… is the same act with a different target,
                           which is why there is one function and not two. */}
@@ -2235,7 +2234,7 @@ function RefineTab({
                             setAsking(null);
                           }}
                         >
-                          <option value="">Merge into…</option>
+                          <option value="">{t('Merge into…')}</option>
                           {categories
                             .filter((other) => (other.id as string) !== (one.id as string))
                             .map((other) => (
@@ -2246,7 +2245,7 @@ function RefineTab({
                         </select>
                       ) : null}
                       <button type="button" className="ghost" onClick={() => setAsking(null)}>
-                        Keep it
+                        {t('Keep it')}
                       </button>
                     </div>
                   </div>
@@ -2258,7 +2257,7 @@ function RefineTab({
 
         {here && (here.id as string) !== (pile?.id as string) ? (
           <div className="ns-colours" role="group" aria-label={`A colour for ${here.name}`}>
-            <span className="muted small">Colour</span>
+            <span className="muted small">{t('Colour')}</span>
             {COLOURS.map((colour) => (
               <button
                 key={colour}
@@ -2274,20 +2273,20 @@ function RefineTab({
               className="ghost small"
               onClick={() => onUpdate((current) => updateResearchCategory(current, here.id, { color: null }))}
             >
-              None
+              {t('None')}
             </button>
           </div>
         ) : null}
       </section>
 
       <section className="ns-panel ns-sequence">
-        <h3>{here ? here.name : 'Cards'}</h3>
+        <h3>{here ? here.name : t('Cards')}</h3>
         {cards.length === 0 ? (
-          <p className="muted small">Nothing filed here yet.</p>
+          <p className="muted small">{t('Nothing filed here yet.')}</p>
         ) : (
           <>
             <p className="muted small">
-              The order is the order they would be written in. Drag one to move it.
+              {t('The order is the order they would be written in. Drag one to move it.')}
             </p>
             <ol className="ns-cards">
               {cards.map((one, index) => {
@@ -2347,7 +2346,7 @@ function RefineTab({
             <p className="muted small">
               {picked.length > 1
                 ? `${picked.length} marked — press Merge on the right.`
-                : 'Shift-click two or more cards to join them.'}
+                : t('Shift-click two or more cards to join them.')}
             </p>
           </>
         )}
@@ -2355,10 +2354,10 @@ function RefineTab({
 
       <section className="ns-panel ns-detail">
         {card === null ? (
-          <p className="muted small">Choose a card to work on it.</p>
+          <p className="muted small">{t('Choose a card to work on it.')}</p>
         ) : (
           <>
-            <h3>The card</h3>
+            <h3>{t('The card')}</h3>
             {/* The handoff's four acts as one row at the top, which is where
                 it draws them and where they belong: they are what you *do* to
                 the card, and the fields under them are what it *is*. */}
@@ -2369,7 +2368,7 @@ function RefineTab({
                 aria-pressed={splitting}
                 onClick={() => setSplitting(!splitting)}
               >
-                ⑂ Split
+                {t('⑂ Split')}
               </button>
               {/* Merge is the same act the sequence's shift-click performs,
                   reached from the card in hand — one act, two doors (addendum
@@ -2398,7 +2397,7 @@ function RefineTab({
                 ⋈ Merge{picked.length > 1 ? ` ${picked.length}` : ''}
               </button>
               <select
-                aria-label="Move this card to"
+                aria-label={t('Move this card to')}
                 value=""
                 onChange={(event) => {
                   const into = event.target.value as ResearchCategoryId;
@@ -2406,7 +2405,7 @@ function RefineTab({
                   onUpdate((current) => moveCard(current, card.id, into));
                 }}
               >
-                <option value="">Move to…</option>
+                <option value="">{t('Move to…')}</option>
                 {all
                   .filter((one) => (one.id as string) !== (card.categoryId as string))
                   .map((one) => (
@@ -2416,7 +2415,7 @@ function RefineTab({
                   ))}
               </select>
               <select
-                aria-label="Also show this card in"
+                aria-label={t('Also show this card in')}
                 value=""
                 onChange={(event) => {
                   const into = event.target.value as ResearchCategoryId;
@@ -2425,7 +2424,7 @@ function RefineTab({
                   onSay('It is on both lists now, and there is still one card.');
                 }}
               >
-                <option value="">Also show in…</option>
+                <option value="">{t('Also show in…')}</option>
                 {categories
                   .filter(
                     (one) =>
@@ -2460,7 +2459,7 @@ function RefineTab({
                 filed — so they stand side by side as the handoff draws them. */}
             <div className="ns-pair">
               <label className="ns-field">
-                <span>Working title</span>
+                <span>{t('Working title')}</span>
                 <input
                   type="text"
                   value={card.title}
@@ -2470,7 +2469,7 @@ function RefineTab({
                 />
               </label>
               <div className="ns-field">
-                <span>Tags</span>
+                <span>{t('Tags')}</span>
                 {/* Pills rather than a comma-separated line: the handoff draws
                     them as chips because a tag is a thing you take off, and ✕
                     on the tag is the only gesture that says so. The box below
@@ -2498,8 +2497,8 @@ function RefineTab({
                   <input
                     type="text"
                     className="ns-tag-in"
-                    placeholder="+ tag"
-                    aria-label="Add a tag"
+                    placeholder={t('+ tag')}
+                    aria-label={t('Add a tag')}
                     onKeyDown={(event) => {
                       if (event.key !== 'Enter') return;
                       const next = event.currentTarget.value.trim();
@@ -2515,7 +2514,7 @@ function RefineTab({
             </div>
 
             <label className="ns-field">
-              <span>Working text</span>
+              <span>{t('Working text')}</span>
               <textarea
                 rows={7}
                 className="ns-working"
@@ -2524,31 +2523,31 @@ function RefineTab({
                   onUpdate((current) => updateResearchItem(current, card.id, { body: event.target.value }))
                 }
               />
-              <span className="muted small">Editing this never changes the source.</span>
+              <span className="muted small">{t('Editing this never changes the source.')}</span>
             </label>
 
             <div className="ns-pair">
               <div className="ns-field">
-                <span>Source</span>
+                <span>{t('Source')}</span>
                 <div className="ns-quote">
                   <blockquote>{passageOf(file, card) || 'The source has gone.'}</blockquote>
                   <span className="muted small mono">{whereFrom(file, card)}</span>
                 </div>
               </div>
               <div className="ns-appears ns-field">
-              <span>Appears in</span>
+              <span>{t('Appears in')}</span>
               <ul>
                 <li>
-                  {all.find((one) => (one.id as string) === (card.categoryId as string))?.name ?? 'Nowhere'}{' '}
-                  <span className="muted small">home</span>
+                  {all.find((one) => (one.id as string) === (card.categoryId as string))?.name ?? t('Nowhere')}{' '}
+                  <span className="muted small">{t('home')}</span>
                 </li>
                 {card.alsoIn.map((ref) => (
                   <li key={ref as string}>
-                    {all.find((one) => (one.id as string) === (ref as string))?.name ?? 'A category that has gone'}
+                    {all.find((one) => (one.id as string) === (ref as string))?.name ?? t('A category that has gone')}
                     <button
                       type="button"
                       className="ghost item-x"
-                      aria-label="Stop showing it there"
+                      aria-label={t('Stop showing it there')}
                       onClick={() => onUpdate((current) => unreferenceCard(current, card.id, ref))}
                     >
                       ✕
@@ -2564,11 +2563,11 @@ function RefineTab({
                 is where it came from, and this is *pair with the Hans Gruber
                 example?* — which belongs in neither. */}
             <label className="ns-field">
-              <span>Comment</span>
+              <span>{t('Comment')}</span>
               <input
                 type="text"
                 value={card.comment}
-                placeholder="A note to yourself about this card"
+                placeholder={t('A note to yourself about this card')}
                 onChange={(event) =>
                   onUpdate((current) => updateResearchItem(current, card.id, { comment: event.target.value }))
                 }
@@ -2588,13 +2587,13 @@ function SplitHere({ card, onSplit }: { card: ResearchItem; onSplit(at: number):
   const [at, setAt] = useState(() => Math.floor(card.body.length / 2));
   return (
     <div className="ns-split">
-      <p className="muted small">Put the line where the second card should begin.</p>
+      <p className="muted small">{t('Put the line where the second card should begin.')}</p>
       <input
         type="range"
         min={1}
         max={Math.max(1, card.body.length - 1)}
         value={at}
-        aria-label="Where to split the card"
+        aria-label={t('Where to split the card')}
         onChange={(event) => setAt(Number(event.target.value))}
       />
       <p className="ns-split-text">
@@ -2608,9 +2607,9 @@ function SplitHere({ card, onSplit }: { card: ResearchItem; onSplit(at: number):
         disabled={card.body.slice(0, at).trim().length === 0 || card.body.slice(at).trim().length === 0}
         onClick={() => onSplit(at)}
       >
-        Cut it here
+        {t('Cut it here')}
       </button>
-      <p className="muted small">Both halves keep the source.</p>
+      <p className="muted small">{t('Both halves keep the source.')}</p>
     </div>
   );
 }
@@ -2634,13 +2633,13 @@ function ToTheShelf({
 
   return (
     <div className="ns-shelf">
-      <span className="muted small">Send it somewhere else as well</span>
+      <span className="muted small">{t('Send it somewhere else as well')}</span>
       <select
         value={pickedId}
-        aria-label="A research folder to file this card in"
+        aria-label={t('A research folder to file this card in')}
         onChange={(event) => setPickedId(event.target.value)}
       >
-        <option value="">A research folder…</option>
+        <option value="">{t('A research folder…')}</option>
         {folders.map((one) => (
           <option key={one.id as string} value={one.id as string}>
             {one.name}
@@ -2658,7 +2657,7 @@ function ToTheShelf({
             setPickedId('');
           }}
         >
-          File it in {folder!.name}
+          {tr('File it in {name}', { name: folder!.name })}
         </button>
       ) : null}
     </div>
@@ -2711,7 +2710,7 @@ function SendTab({
   };
 
   if (session === null) {
-    return <div className="ns-empty">Nothing to send yet.</div>;
+    return <div className="ns-empty">{t('Nothing to send yet.')}</div>;
   }
 
   const ladder = sendLadder(format);
@@ -2725,48 +2724,48 @@ function SendTab({
   return (
     <div className="ns-send">
       <section className="ns-panel ns-picker">
-        <h3>What goes</h3>
+        <h3>{t('What goes')}</h3>
         {/* The handoff's *Writing mode* block. There is **no mode to choose**:
             the project has had a format since the first migration, so a
             second claim about what is being written would be a second answer,
             and the block says what the format decided rather than asking. */}
         <dl className="ns-rules">
           <div>
-            <dt>This is a</dt>
+            <dt>{t('This is a')}</dt>
             <dd>
               <b>{nouns.work}</b>
             </dd>
           </div>
           <div>
-            <dt>Top categories</dt>
+            <dt>{t('Top categories')}</dt>
             <dd>
               become <b>{nameOf(ladder.top, true)}</b>
             </dd>
           </div>
           <div>
-            <dt>One inside it</dt>
+            <dt>{t('One inside it')}</dt>
             <dd>
               becomes a <b>{nameOf(ladder.sub, false)}</b>
             </dd>
           </div>
           <div>
-            <dt>Cards</dt>
+            <dt>{t('Cards')}</dt>
             <dd>
               become <b>{nameOf(ladder.card, true)}</b>
-              <span className="muted small"> — change any row with its own control</span>
+              <span className="muted small"> {t('— change any row with its own control')}</span>
             </dd>
           </div>
         </dl>
 
         {rows.length === 0 ? (
           <p className="muted small">
-            Nothing is filed yet. <button type="button" className="ghost" onClick={onRefine}>Go and sort some cards</button>
+            Nothing is filed yet. <button type="button" className="ghost" onClick={onRefine}>{t('Go and sort some cards')}</button>
           </p>
         ) : (
           <ul className="ns-plan">
             <li className="ns-plan-head">
-              <span className="lbl">In this order</span>
-              <span className="lbl">Becomes</span>
+              <span className="lbl">{t('In this order')}</span>
+              <span className="lbl">{t('Becomes')}</span>
             </li>
             {rows.map((row) => (
               <li key={row.id} style={{ paddingLeft: `${row.depth * 18}px` }}>
@@ -2804,7 +2803,7 @@ function SendTab({
                       ))}
                     </select>
                   ) : (
-                    <span className="muted small">not sent</span>
+                    <span className="muted small">{t('not sent')}</span>
                   )}
                   {row.kind === 'category' ? (
                     <span className="muted small">{row.cards === 1 ? '1 card' : `${row.cards} cards`}</span>
@@ -2815,14 +2814,12 @@ function SendTab({
           </ul>
         )}
         <p className="muted small">
-          Unsorted cards are not sent — file them into a category first, and they come with it. A category with
-          nothing in it is not listed here: it is a shelf waiting for something, and an empty chapter is a
-          heading nobody wrote.
+          {t('Unsorted cards are not sent — file them into a category first, and they come with it. A category with nothing in it is not listed here: it is a shelf waiting for something, and an empty chapter is a heading nobody wrote.')}
         </p>
       </section>
 
       <section className="ns-panel ns-preview">
-        <h3>In the Outliner</h3>
+        <h3>{t('In the Outliner')}</h3>
         <p className="ns-tally">{count.says}</p>
         <ol className="ns-preview-rows">
           {numberRows(rows.filter((one) => one.sent)).map(({ row, number }) => (
@@ -2849,7 +2846,7 @@ function SendTab({
         </ol>
         <div className="ns-send-acts">
           <button type="button" className="ghost" onClick={onRefine}>
-            Back to refining
+            {t('Back to refining')}
           </button>
           <button
             type="button"
@@ -2867,11 +2864,11 @@ function SendTab({
               );
             }}
           >
-            Send to Outliner
+            {t('Send to Outliner')}
           </button>
         </div>
         <p className="muted small">
-          The cards stay in the sorter. A row reads its card, so renaming one here renames the row too.
+          {t('The cards stay in the sorter. A row reads its card, so renaming one here renames the row too.')}
         </p>
       </section>
     </div>
@@ -2940,7 +2937,7 @@ function SourcePicker({
           role="option"
           aria-selected={on}
           className={['ns-src-option', on ? 'on' : '', done ? 'archived' : ''].filter(Boolean).join(' ')}
-          title={done ? 'Every word sorted — kept whole in Research, in Sorted notes' : undefined}
+          title={done ? t('Every word sorted — kept whole in Research, in Sorted notes') : undefined}
           onClick={() => {
             onSource(one.id);
             setOpen(false);
@@ -2948,7 +2945,7 @@ function SourcePicker({
           }}
         >
           <span className="ns-src-name">{one.name}</span>
-          <span className="ns-src-share">{done ? 'Sorted' : sorted(share)}</span>
+          <span className="ns-src-share">{done ? t('Sorted') : sorted(share)}</span>
           <span className="ns-src-bar" aria-hidden="true">
             <span style={{ width: `${Math.round(share * 100)}%` }} />
           </span>
@@ -2982,14 +2979,14 @@ function SourcePicker({
             <input
               type="search"
               className="ns-src-find"
-              placeholder="Find a source"
-              aria-label="Find a source"
+              placeholder={t('Find a source')}
+              aria-label={t('Find a source')}
               autoFocus
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
           ) : null}
-          <ul role="listbox" aria-label="Sources">
+          <ul role="listbox" aria-label={t('Sources')}>
             {working.map((one) => option(one, false))}
             {finished.length > 0 ? (
               <li className="ns-src-archive-head">
@@ -2999,7 +2996,7 @@ function SourcePicker({
               </li>
             ) : null}
             {showArchive || wanted ? finished.map((one) => option(one, true)) : null}
-            {matching.length === 0 ? <li className="muted small ns-src-none">No source by that name.</li> : null}
+            {matching.length === 0 ? <li className="muted small ns-src-none">{t('No source by that name.')}</li> : null}
           </ul>
         </div>
       ) : null}
@@ -3046,7 +3043,7 @@ function TemplatePanel({
           type="button"
           className="ghost small"
           aria-label={`Delete the template ${template.name}`}
-          title="Delete this template"
+          title={t('Delete this template')}
           onClick={() => setMine(mine.filter((one) => one.name !== template.name))}
         >
           ×
@@ -3055,28 +3052,28 @@ function TemplatePanel({
     </li>
   );
   return (
-    <section className="ns-templates" aria-label="Category templates">
+    <section className="ns-templates" aria-label={t('Category templates')}>
       <header className="ns-templates-head">
-        <h4>Use a template</h4>
-        <button type="button" className="ghost small" aria-label="Close the templates" onClick={onClose}>
+        <h4>{t('Use a template')}</h4>
+        <button type="button" className="ghost small" aria-label={t('Close the templates')} onClick={onClose}>
           ×
         </button>
       </header>
-      <p className="muted small">Adds the template&rsquo;s categories that are not here yet. Those already here stay, with their notes.</p>
+      <p className="muted small">{t('Adds the template’s categories that are not here yet. Those already here stay, with their notes.')}</p>
       {mine.length > 0 ? (
         <>
-          <h5>Your templates</h5>
+          <h5>{t('Your templates')}</h5>
           <ul>{mine.map((one) => row(one, true))}</ul>
         </>
       ) : null}
-      <h5>For each kind of project</h5>
+      <h5>{t('For each kind of project')}</h5>
       <ul>{built.map((one) => row(one, false))}</ul>
       {saving ? (
         <input
           autoFocus
           className="ns-template-name"
-          placeholder="Name this template"
-          aria-label="Name this template"
+          placeholder={t('Name this template')}
+          aria-label={t('Name this template')}
           onBlur={() => setSaving(false)}
           onKeyDown={(event) => {
             if (event.key === 'Escape') setSaving(false);
@@ -3095,7 +3092,7 @@ function TemplatePanel({
         />
       ) : (
         <button type="button" className="tool" onClick={() => setSaving(true)}>
-          Save these categories as a template…
+          {t('Save these categories as a template…')}
         </button>
       )}
     </section>

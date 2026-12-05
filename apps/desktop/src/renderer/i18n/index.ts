@@ -110,5 +110,20 @@ export const useLanguage = (): LanguageId => {
  */
 export const N_ = (english: string): string => english;
 
+/**
+ * **A name the domain made** — a page kind, a division with its number — in
+ * the writer's language. A phrase the pack has is translated; *Chapter 3*
+ * is the pack's word for *Chapter* with its number; anything else (a title
+ * the writer typed) is shown as it is.
+ */
+export const td = (english: string, language: LanguageId = currentLanguage()): string => {
+  if (language === 'en') return english;
+  const pack = PACKS[language];
+  if (pack[english]) return pack[english]!;
+  const numbered = /^(.*\S) (\d+|[IVXLCDM]+)$/.exec(english);
+  if (numbered && pack[numbered[1]!]) return `${pack[numbered[1]!]} ${numbered[2]}`;
+  return english;
+};
+
 /** Which phrases a pack has: for the completeness test. */
 export const packFor = (language: Exclude<LanguageId, 'en'>): Readonly<Record<string, string>> => PACKS[language];

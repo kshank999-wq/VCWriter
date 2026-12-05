@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   findInManuscript,
@@ -90,17 +92,17 @@ export function FindPanel({ file, open, replacing, onClose, onUpdate, onGoTo, st
       count = done.replaced;
       return done.file;
     });
-    setSaid(count === 0 ? 'Nothing to replace.' : `Replaced ${count}.`);
+    setSaid(count === 0 ? t('Nothing to replace.') : t('Replaced {count}.', { count }));
   };
 
   return (
-    <div className="find-panel" role="search" aria-label="Find in the manuscript">
+    <div className="find-panel" role="search" aria-label={t('Find in the manuscript')}>
       <div className="find-row">
         <input
           ref={box}
           type="search"
-          aria-label="Find"
-          placeholder="Find in the manuscript"
+          aria-label={t('Find')}
+          placeholder={t('Find in the manuscript')}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -112,23 +114,23 @@ export function FindPanel({ file, open, replacing, onClose, onUpdate, onGoTo, st
           }}
         />
         <span className="find-count muted" aria-live="polite">
-          {query.length === 0 ? '' : matches.length === 0 ? 'No matches' : `${at + 1} of ${matches.length}`}
+          {query.length === 0 ? '' : matches.length === 0 ? t('No matches') : `${at + 1} of ${matches.length}`}
         </span>
-        <button type="button" className="ghost" aria-label="Previous match" disabled={matches.length === 0} onClick={() => go(at - 1)}>
+        <button type="button" className="ghost" aria-label={t('Previous match')} disabled={matches.length === 0} onClick={() => go(at - 1)}>
           ◀
         </button>
-        <button type="button" className="ghost" aria-label="Next match" disabled={matches.length === 0} onClick={() => go(at + 1)}>
+        <button type="button" className="ghost" aria-label={t('Next match')} disabled={matches.length === 0} onClick={() => go(at + 1)}>
           ▶
         </button>
         <label className="check">
-          <input type="checkbox" aria-label="Match case" checked={matchCase} onChange={(event) => setMatchCase(event.target.checked)} />
-          <span>Aa</span>
+          <input type="checkbox" aria-label={t('Match case')} checked={matchCase} onChange={(event) => setMatchCase(event.target.checked)} />
+          <span>{t('Aa')}</span>
         </label>
         <label className="check">
-          <input type="checkbox" aria-label="Whole words" checked={wholeWord} onChange={(event) => setWholeWord(event.target.checked)} />
-          <span>Word</span>
+          <input type="checkbox" aria-label={t('Whole words')} checked={wholeWord} onChange={(event) => setWholeWord(event.target.checked)} />
+          <span>{t('Word')}</span>
         </label>
-        <button type="button" className="ghost" aria-label="Close find" onClick={onClose}>
+        <button type="button" className="ghost" aria-label={t('Close find')} onClick={onClose}>
           ×
         </button>
       </div>
@@ -136,8 +138,8 @@ export function FindPanel({ file, open, replacing, onClose, onUpdate, onGoTo, st
       {replacing ? (
         <div className="find-row">
           <input
-            aria-label="Replace with"
-            placeholder="Replace with"
+            aria-label={t('Replace with')}
+            placeholder={t('Replace with')}
             value={replacement}
             onChange={(event) => {
               setReplacement(event.target.value);
@@ -148,10 +150,10 @@ export function FindPanel({ file, open, replacing, onClose, onUpdate, onGoTo, st
             }}
           />
           <button type="button" className="ghost" disabled={!current} onClick={replaceOne}>
-            Replace
+            {t('Replace')}
           </button>
           <button type="button" className="ghost" disabled={matches.length === 0} onClick={replaceEvery}>
-            Replace all
+            {t('Replace all')}
           </button>
           <span className="muted" aria-live="polite">
             {said ?? ''}
@@ -162,7 +164,7 @@ export function FindPanel({ file, open, replacing, onClose, onUpdate, onGoTo, st
       {/* The line each match is on, so a writer can pick the right one
           rather than stepping through forty of them. */}
       {matches.length > 0 ? (
-        <ul className="find-hits" aria-label="Matches">
+        <ul className="find-hits" aria-label={t('Matches')}>
           {matches.slice(0, 40).map((match, index) => (
             <li key={`${match.elementId}-${match.start}`}>
               <button
@@ -176,7 +178,7 @@ export function FindPanel({ file, open, replacing, onClose, onUpdate, onGoTo, st
               </button>
             </li>
           ))}
-          {matches.length > 40 ? <li className="muted find-more">…and {matches.length - 40} more</li> : null}
+          {matches.length > 40 ? <li className="muted find-more">{tr('…and {length} more', { length: matches.length - 40 })}</li> : null}
         </ul>
       ) : null}
     </div>

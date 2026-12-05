@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CHAPTER_LAYOUTS,
@@ -177,14 +179,14 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
     >
       <div className="chl-head">
         <div className="chl-head-words">
-          <h2>{unit} opening layout</h2>
+          <h2>{tr('{unit} opening layout', { unit: unit })}</h2>
           <p className="muted small">
             {placed ? `${placed.label || unit} · ${marker?.title.trim() || 'Untitled'}` : `This project has no ${unit.toLowerCase()} yet.`}
           </p>
         </div>
         {chapters.length > 1 ? (
           <label className="field chl-which">
-            <span className="visually-hidden">Which {unit.toLowerCase()}</span>
+            <span className="visually-hidden">{tr('Which {unit}', { unit: unit.toLowerCase() })}</span>
             <select
               aria-label={`Which ${unit.toLowerCase()}`}
               value={(marker?.id as string) ?? ''}
@@ -198,7 +200,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
             </select>
           </label>
         ) : null}
-        <button type="button" className="ghost chl-x" aria-label="Close" onClick={onClose}>
+        <button type="button" className="ghost chl-x" aria-label={t('Close')} onClick={onClose}>
           ×
         </button>
       </div>
@@ -207,7 +209,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
         <div className="chl-controls">
           <section className="chl-section">
             <div className="chl-section-head">
-              <h3>Layout</h3>
+              <h3>{t('Layout')}</h3>
               <span className="muted small">{layout.name}</span>
             </div>
             <div className="chl-thumbs">
@@ -230,16 +232,16 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
 
           <div className="chl-two">
             <section className="chl-section">
-              <h3>{unit} title</h3>
+              <h3>{tr('{unit} title', { unit: unit })}</h3>
               {layout.hideTitle ? (
-                <p className="muted small">This layout shows the number only.</p>
+                <p className="muted small">{t('This layout shows the number only.')}</p>
               ) : (
                 <input
                   type="text"
                   aria-label={`${unit} title`}
                   value={marker?.title ?? ''}
                   disabled={!marker}
-                  placeholder="Untitled"
+                  placeholder={t('Untitled')}
                   onChange={(event) => {
                     const text = event.target.value;
                     if (marker) onUpdate((current) => updateMarker(current, marker.id, { title: text }));
@@ -249,7 +251,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
             </section>
 
             <section className="chl-section">
-              <h3>{unit} number</h3>
+              <h3>{tr('{unit} number', { unit: unit })}</h3>
               {/* The book's own numbering (§14). It has decided what a chapter
                   prints since the markers were built, so this **is** that
                   setting rather than a second one beside it. */}
@@ -275,9 +277,9 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
             </section>
 
             <section className="chl-section">
-              <h3>Opening sink</h3>
+              <h3>{t('Opening sink')}</h3>
               {layout.ignoresSink ? (
-                <p className="muted small">The picture sets the depth on this layout.</p>
+                <p className="muted small">{t('The picture sets the depth on this layout.')}</p>
               ) : (
                 <>
                   <div className="chl-pills">
@@ -305,7 +307,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
             </section>
 
             <section className="chl-section">
-              <h3>First line</h3>
+              <h3>{t('First line')}</h3>
               <div className="chl-pills">
                 {FIRST_LINES.map((one) => (
                   <button
@@ -322,25 +324,25 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
               </div>
               {/* The book's, never a chapter's: a book where chapter four
                   alone has a drop cap has a mistake in it. */}
-              <p className="muted small">The whole book’s, so every chapter opens the same way.</p>
+              <p className="muted small">{t('The whole book’s, so every chapter opens the same way.')}</p>
             </section>
           </div>
 
           <section className="chl-section">
-            <h3>Graphic</h3>
+            <h3>{t('Graphic')}</h3>
             {layout.graphic === null ? (
               <p className="muted small">
-                This layout has no graphic. Pick one of the layouts with a gold block to give the page a picture.
+                {t('This layout has no graphic. Pick one of the layouts with a gold block to give the page a picture.')}
               </p>
             ) : (
               <div className="chl-graphic">
                 <span className="muted small">
                   {marker?.page.assetId || marker?.page.image
                     ? marker.page.image?.name || 'A picture from the library'
-                    : 'No picture yet — the page holds its space.'}
+                    : t('No picture yet — the page holds its space.')}
                 </span>
                 {layout.ignoresGraphicSize ? (
-                  <span className="muted small">The picture is the width of the page on this layout.</span>
+                  <span className="muted small">{t('The picture is the width of the page on this layout.')}</span>
                 ) : (
                   <div className="chl-pills">
                     {GRAPHIC_SIZES.map((one) => (
@@ -365,9 +367,9 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
 
         <div className="chl-preview">
           <div className="chl-section-head">
-            <h3>Preview</h3>
+            <h3>{t('Preview')}</h3>
             <span className="muted small">
-              {geometry.trim.width} × {geometry.trim.height} in
+              {tr('{width} × {height} in', { width: geometry.trim.width, height: geometry.trim.height })}
             </span>
           </div>
           <div className="chl-sheet-well">
@@ -380,7 +382,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
                     overleaf, and drawing them here would be a lie about the
                     page. */}
                 {marker?.page.include ? (
-                  <p className="chl-overleaf">The words begin on the page after this one.</p>
+                  <p className="chl-overleaf">{t('The words begin on the page after this one.')}</p>
                 ) : (
                   <div className="chl-words">
                     {words.map((text, at) => (
@@ -399,14 +401,14 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
                 )}
               </div>
             ) : (
-              <p className="muted small">Nothing to show yet.</p>
+              <p className="muted small">{t('Nothing to show yet.')}</p>
             )}
           </div>
         </div>
       </div>
 
       <div className="chl-foot">
-        <span className="muted small">Apply to</span>
+        <span className="muted small">{t('Apply to')}</span>
         <div className="chl-pills">
           <button
             type="button"
@@ -417,7 +419,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
               setAsking(null);
             }}
           >
-            This {unit.toLowerCase()}
+            {tr('This {unit}', { unit: unit.toLowerCase() })}
           </button>
           <button
             type="button"
@@ -443,10 +445,10 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
                 onUpdate((current) => setChapterLayout(current, null, wanted));
               }}
             >
-              Set every opening
+              {t('Set every opening')}
             </button>
             <button type="button" className="ghost small" onClick={() => setAsking(null)}>
-              Leave them
+              {t('Leave them')}
             </button>
           </>
         ) : null}

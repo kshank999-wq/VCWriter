@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import {
   castInPageOrder,
@@ -84,12 +85,12 @@ export function CastPageDialog({ file, open, onClose, onUpdate }: CastPageDialog
   };
 
   return (
-    <dialog ref={dialog} className="track-dialog title-page-dialog cast-page-dialog" aria-label="Cast page" onClose={cancel}>
+    <dialog ref={dialog} className="track-dialog title-page-dialog cast-page-dialog" aria-label={t('Cast page')} onClose={cancel}>
       {open ? (
         <>
           <header className="track-dialog-title">
-            <span className="bar-title">Cast page</span>
-            <button type="button" className="ghost" aria-label="Close without saving" onClick={cancel}>
+            <span className="bar-title">{t('Cast page')}</span>
+            <button type="button" className="ghost" aria-label={t('Close without saving')} onClick={cancel}>
               ×
             </button>
           </header>
@@ -97,18 +98,18 @@ export function CastPageDialog({ file, open, onClose, onUpdate }: CastPageDialog
           <div className="title-page-layout">
             <div className="title-page-fields">
               <label className="field-row">
-                <span>Heading</span>
+                <span>{t('Heading')}</span>
                 <div className="field-input">
                   <input
-                    aria-label="Heading"
+                    aria-label={t('Heading')}
                     value={page.heading}
-                    placeholder="Characters"
+                    placeholder={t('Characters')}
                     onChange={(event) => writePage({ heading: event.target.value })}
                   />
                 </div>
               </label>
-              <div className="field-row" role="radiogroup" aria-label="Order">
-                <span>Order</span>
+              <div className="field-row" role="radiogroup" aria-label={t('Order')}>
+                <span>{t('Order')}</span>
                 <div className="field-input cast-order">
                   <label>
                     <input
@@ -131,10 +132,10 @@ export function CastPageDialog({ file, open, onClose, onUpdate }: CastPageDialog
                 </div>
               </div>
 
-              <div className="cast-roles-edit" aria-label="The roles">
+              <div className="cast-roles-edit" aria-label={t('The roles')}>
                 {people.length === 0 ? (
                   <p className="muted small">
-                    Nobody yet. Everyone who speaks in the play joins the cast, and is listed here.
+                    {t('Nobody yet. Everyone who speaks in the play joins the cast, and is listed here.')}
                   </p>
                 ) : null}
                 {people.map((person) => {
@@ -155,21 +156,21 @@ export function CastPageDialog({ file, open, onClose, onUpdate }: CastPageDialog
                       <input
                         aria-label={`${person.name}: the line under the name`}
                         value={casting.description}
-                        placeholder="her brother, a schoolteacher"
+                        placeholder={t('her brother, a schoolteacher')}
                         onChange={(event) => writeCasting(person.id, { description: event.target.value })}
                       />
                       <div className="cast-role-facts">
                         <input
                           aria-label={`${person.name}: playing age`}
                           value={casting.playingAge}
-                          placeholder="Playing age: 40s"
+                          placeholder={t('Playing age: 40s')}
                           onChange={(event) => writeCasting(person.id, { playingAge: event.target.value })}
                         />
                         {musical ? (
                           <input
                             aria-label={`${person.name}: vocal range`}
                             value={casting.vocalRange}
-                            placeholder="Range: mezzo-soprano"
+                            placeholder={t('Range: mezzo-soprano')}
                             onChange={(event) => writeCasting(person.id, { vocalRange: event.target.value })}
                           />
                         ) : null}
@@ -182,7 +183,7 @@ export function CastPageDialog({ file, open, onClose, onUpdate }: CastPageDialog
                             })
                           }
                         >
-                          <option value="">Not doubled</option>
+                          <option value="">{t('Not doubled')}</option>
                           {people
                             .filter((other) => other.id !== person.id)
                             .map((other) => (
@@ -198,56 +199,56 @@ export function CastPageDialog({ file, open, onClose, onUpdate }: CastPageDialog
               </div>
 
               <label className="field-row">
-                <span>Time</span>
+                <span>{t('Time')}</span>
                 <div className="field-input">
                   <input
-                    aria-label="Time"
+                    aria-label={t('Time')}
                     value={page.time}
-                    placeholder="The present. Late autumn."
+                    placeholder={t('The present. Late autumn.')}
                     onChange={(event) => writePage({ time: event.target.value })}
                   />
                 </div>
               </label>
               <label className="field-row">
-                <span>Place</span>
+                <span>{t('Place')}</span>
                 <div className="field-input">
                   <input
-                    aria-label="Place"
+                    aria-label={t('Place')}
                     value={page.place}
-                    placeholder="A kitchen in Duluth."
+                    placeholder={t('A kitchen in Duluth.')}
                     onChange={(event) => writePage({ place: event.target.value })}
                   />
                 </div>
               </label>
               <label className="field-row">
-                <span>Notes</span>
+                <span>{t('Notes')}</span>
                 <div className="field-input">
                   <textarea
                     rows={2}
-                    aria-label="Notes"
+                    aria-label={t('Notes')}
                     value={page.notes}
-                    placeholder="The play runs without an interval."
+                    placeholder={t('The play runs without an interval.')}
                     onChange={(event) => writePage({ notes: event.target.value })}
                   />
                 </div>
               </label>
             </div>
 
-            <div className="title-page-preview" aria-label="The cast page as it will print">
+            <div className="title-page-preview" aria-label={t('The cast page as it will print')}>
               <CastSheet page={sheet} />
             </div>
           </div>
 
           <footer className="track-dialog-foot">
             <p className="muted small">
-              It prints after the title page when Print the cast page is ticked in File → Page setup.
+              {t('It prints after the title page when Print the cast page is ticked in File → Page setup.')}
             </p>
             <div className="dialog-buttons">
               <button type="button" className="ghost" onClick={cancel}>
-                Cancel
+                {t('Cancel')}
               </button>
               <button type="button" className="primary" onClick={commit}>
-                Update page
+                {t('Update page')}
               </button>
             </div>
           </footer>

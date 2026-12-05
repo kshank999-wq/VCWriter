@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useMemo, useRef, useState } from 'react';
 import {
   MARKER_NUMBERINGS,
@@ -58,7 +59,7 @@ export function MarkerDialog({ file, markerId, onClose, onUpdate }: MarkerDialog
   const dialog = useModal(Boolean(placed));
 
   return (
-    <dialog ref={dialog} className="track-dialog marker-dialog" aria-label="Marker" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog marker-dialog" aria-label={t('Marker')} onClose={onClose}>
       {placed ? <Body file={file} placed={placed} onClose={onClose} onUpdate={onUpdate} /> : null}
     </dialog>
   );
@@ -118,13 +119,13 @@ function Body({
         <span className="muted">{placed.label}</span>
         <input
           className="bar-title"
-          aria-label="Marker name"
-          placeholder={leaves ? 'Name this chapter' : 'Name this act'}
+          aria-label={t('Marker name')}
+          placeholder={leaves ? t('Name this chapter') : t('Name this act')}
           value={marker.title}
           onChange={(event) => onUpdate((current) => updateMarker(current, marker.id, { title: event.target.value }))}
         />
         <select
-          aria-label="Marker kind"
+          aria-label={t('Marker kind')}
           value={marker.kind}
           onChange={(event) =>
             onUpdate((current) => updateMarker(current, marker.id, { kind: event.target.value as StoryMarkerKind }))
@@ -136,7 +137,7 @@ function Body({
             </option>
           ))}
         </select>
-        <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+        <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
           ×
         </button>
       </header>
@@ -146,7 +147,7 @@ function Body({
           <label className="field">
             Numbering
             <select
-              aria-label="Numbering"
+              aria-label={t('Numbering')}
               value={numbering}
               onChange={(event) =>
                 onUpdate((current) => ({
@@ -167,7 +168,7 @@ function Body({
             <label className="field">
               Symbol
               <input
-                aria-label="Symbol"
+                aria-label={t('Symbol')}
                 value={file.settings.markerSymbol}
                 onChange={(event) =>
                   onUpdate((current) => ({
@@ -178,45 +179,45 @@ function Body({
               />
             </label>
           ) : null}
-          <p className="muted">Numbering is the whole project’s: every marker counts the same way.</p>
+          <p className="muted">{t('Numbering is the whole project’s: every marker counts the same way.')}</p>
 
           {leaves ? (
             <>
               <label className="check">
                 <input
                   type="checkbox"
-                  aria-label="Give this chapter a page of its own"
+                  aria-label={t('Give this chapter a page of its own')}
                   checked={marker.page.include}
                   onChange={(event) => patchPage({ include: event.target.checked })}
                 />
-                <span>Give this chapter a page of its own</span>
+                <span>{t('Give this chapter a page of its own')}</span>
               </label>
 
               <fieldset className="marker-page-fields" disabled={!marker.page.include}>
                 <label className="check">
                   <input
                     type="checkbox"
-                    aria-label="Show the number"
+                    aria-label={t('Show the number')}
                     checked={marker.page.showNumber}
                     onChange={(event) => patchPage({ showNumber: event.target.checked })}
                   />
-                  <span>Show the number</span>
+                  <span>{t('Show the number')}</span>
                 </label>
                 <label className="check">
                   <input
                     type="checkbox"
-                    aria-label="Show the name"
+                    aria-label={t('Show the name')}
                     checked={marker.page.showTitle}
                     onChange={(event) => patchPage({ showTitle: event.target.checked })}
                   />
-                  <span>Show the name</span>
+                  <span>{t('Show the name')}</span>
                 </label>
                 <label className="field">
                   Epigraph
                   <textarea
-                    aria-label="Epigraph"
+                    aria-label={t('Epigraph')}
                     rows={4}
-                    placeholder="A line under the title: a quotation, a date, a place"
+                    placeholder={t('A line under the title: a quotation, a date, a place')}
                     value={marker.page.epigraph}
                     onChange={(event) => patchPage({ epigraph: event.target.value })}
                   />
@@ -224,12 +225,12 @@ function Body({
                 <label className="field">
                   On the page
                   <select
-                    aria-label="Alignment"
+                    aria-label={t('Alignment')}
                     value={marker.page.align}
                     onChange={(event) => patchPage({ align: event.target.value as 'left' | 'center' })}
                   >
-                    <option value="center">Centred</option>
-                    <option value="left">Ranged left</option>
+                    <option value="center">{t('Centred')}</option>
+                    <option value="left">{t('Ranged left')}</option>
                   </select>
                 </label>
 
@@ -238,32 +239,32 @@ function Body({
                     ref={picker}
                     type="file"
                     accept={PICTURE_ACCEPT}
-                    aria-label="Graphic"
+                    aria-label={t('Graphic')}
                     hidden
                     onChange={(event) => chooseImage(event.target.files)}
                   />
                   <button type="button" className="ghost" onClick={() => picker.current?.click()}>
-                    {marker.page.image ? 'Change the graphic' : 'Add a graphic'}
+                    {marker.page.image ? t('Change the graphic') : t('Add a graphic')}
                   </button>
                   {/* The page as a piece of art, brought in whole (addendum 19 §7). */}
                   <input
                     ref={artPicker}
                     type="file"
                     accept={PICTURE_ACCEPT}
-                    aria-label="Full page art file"
+                    aria-label={t('Full page art file')}
                     hidden
                     onChange={(event) => {
                       chooseImage(event.target.files, 'full_page');
                       event.target.value = '';
                     }}
                   />
-                  <button type="button" className="ghost" title="A picture that is the whole page, edge to edge" onClick={() => artPicker.current?.click()}>
-                    Import full page art…
+                  <button type="button" className="ghost" title={t('A picture that is the whole page, edge to edge')} onClick={() => artPicker.current?.click()}>
+                    {t('Import full page art…')}
                   </button>
                   {marker.page.image ? (
                     <>
                       <button type="button" className="ghost danger" onClick={() => patchPage({ image: null })}>
-                        Remove
+                        {t('Remove')}
                       </button>
                       <label className="field">
                         How wide
@@ -271,7 +272,7 @@ function Body({
                           type="range"
                           min={5}
                           max={100}
-                          aria-label="Graphic width"
+                          aria-label={t('Graphic width')}
                           value={marker.page.image.width}
                           onChange={(event) =>
                             patchPage({
@@ -297,9 +298,9 @@ function Body({
                   carries here is what the writer wants to remember about
                   this point in the story. */}
               <textarea
-                aria-label="Notes"
+                aria-label={t('Notes')}
                 rows={12}
-                placeholder="What this act is for, what has to land in it, what it costs"
+                placeholder={t('What this act is for, what has to land in it, what it costs')}
                 value={marker.notes}
                 onChange={(event) => onUpdate((current) => updateMarker(current, marker.id, { notes: event.target.value }))}
               />
@@ -314,12 +315,12 @@ function Body({
               onClose();
             }}
           >
-            Remove this marker
+            {t('Remove this marker')}
           </button>
         </div>
 
         {leaves ? (
-          <aside className="marker-page-preview" aria-label="The page">
+          <aside className="marker-page-preview" aria-label={t('The page')}>
             {/* The same component the preview and the printed page draw, in
                 the book's own type — a second copy of this markup was a second
                 answer to *what will it look like*. */}
@@ -327,7 +328,7 @@ function Body({
               {marker.page.include ? (
                 <ChapterLeaf chapter={preview} style={chapterPageStyleOf(file)} face={bookFaceOf(file)} />
               ) : (
-                <p className="muted">This chapter runs straight on from the last one.</p>
+                <p className="muted">{t('This chapter runs straight on from the last one.')}</p>
               )}
             </div>
           </aside>

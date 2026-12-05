@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   bookFontsOf,
@@ -110,7 +112,7 @@ interface ChapterPageDialogProps {
 export function ChapterPageDialog({ file, open, initialMarkerId = null, onClose, onUpdate, onDrawBox, laying = null }: ChapterPageDialogProps) {
   const dialog = useModal(open);
   return (
-    <dialog ref={dialog} className="track-dialog chapter-page-dialog" aria-label="Chapter page" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog chapter-page-dialog" aria-label={t('Chapter page')} onClose={onClose}>
       {open ? (
         <Body
           file={file}
@@ -232,7 +234,7 @@ function Body({
     void bridge.learningAidStatus().then((result) => {
       if (!current) return;
       setOffer(
-        result.ok && result.data ? result.data : { available: false, reason: result.error ?? 'Suggestions are unavailable.' },
+        result.ok && result.data ? result.data : { available: false, reason: result.error ?? t('Suggestions are unavailable.') },
       );
     });
     return () => {
@@ -323,14 +325,13 @@ function Body({
     return (
       <>
         <header className="track-dialog-title">
-          <span className="bar-title">Chapter page</span>
+          <span className="bar-title">{t('Chapter page')}</span>
           <button type="button" className="ghost" onClick={onClose}>
-            Close
+            {t('Close')}
           </button>
         </header>
         <p className="muted">
-          There are no chapters yet. Mark a scene as a chapter on the timeline, and the leaf it opens
-          with is designed here.
+          {t('There are no chapters yet. Mark a scene as a chapter on the timeline, and the leaf it opens with is designed here.')}
         </p>
       </>
     );
@@ -339,11 +340,11 @@ function Body({
   return (
     <>
       <header className="track-dialog-title">
-        <span className="bar-title">Chapter page</span>
+        <span className="bar-title">{t('Chapter page')}</span>
         {/* Done rather than Update: everything here saves as it is typed, and
             a button that said Update would be claiming otherwise. */}
         <button type="button" className="ghost" onClick={onClose}>
-          Done
+          {t('Done')}
         </button>
       </header>
 
@@ -351,21 +352,21 @@ function Body({
         {/* Which chapter. The number beside each name is worked out from where
             it falls, which is the thing this list is really for: a writer can
             see that nobody typed it. */}
-        <aside className="chapter-page-list" aria-label="Chapters">
+        <aside className="chapter-page-list" aria-label={t('Chapters')}>
           <div className="chapter-page-bulk">
             <button
               type="button"
               className="ghost small"
               onClick={() => onUpdate((current) => chapterPagesEverywhere(current, true))}
             >
-              Give every chapter a page
+              {t('Give every chapter a page')}
             </button>
             <button
               type="button"
               className="ghost small"
               onClick={() => onUpdate((current) => chapterPagesEverywhere(current, false))}
             >
-              None of them
+              {t('None of them')}
             </button>
           </div>
           <ul>
@@ -379,7 +380,7 @@ function Body({
                 >
                   <span className="chapter-page-number">{chapter.label}</span>
                   <span className="chapter-page-name">{chapter.title || '—'}</span>
-                  {chapter.hasPage ? <span className="chapter-page-dot" title="Has a page" /> : null}
+                  {chapter.hasPage ? <span className="chapter-page-dot" title={t('Has a page')} /> : null}
                 </button>
               </li>
             ))}
@@ -389,21 +390,21 @@ function Body({
         <div className="chapter-page-form">
           {marker ? (
             <section>
-              <h3>This chapter’s page</h3>
+              <h3>{t('This chapter’s page')}</h3>
               <label className="check">
                 <input
                   type="checkbox"
                   checked={marker.page.include}
                   onChange={(event) => patchPage({ include: event.target.checked })}
                 />
-                <span>Open this chapter with a page of its own</span>
+                <span>{t('Open this chapter with a page of its own')}</span>
               </label>
 
               <label className="field">
-                <span>Its name</span>
+                <span>{t('Its name')}</span>
                 <input
-                  aria-label="Chapter name"
-                  placeholder="The Drowned Bell"
+                  aria-label={t('Chapter name')}
+                  placeholder={t('The Drowned Bell')}
                   value={marker.title}
                   onChange={(event) =>
                     onUpdate((current) => updateMarker(current, marker.id, { title: event.target.value }))
@@ -426,22 +427,21 @@ function Body({
                     checked={marker.page.showTitle}
                     onChange={(event) => patchPage({ showTitle: event.target.checked })}
                   />
-                  <span>Show the name</span>
+                  <span>{t('Show the name')}</span>
                 </label>
               </div>
               {/* Said plainly, because a writer looking for somewhere to type a
                   number should find out here rather than hunt for the box. */}
               <p className="muted small">
-                The number is worked out from where the chapter falls in the story — move it and this
-                page renumbers itself.
+                {t('The number is worked out from where the chapter falls in the story — move it and this page renumbers itself.')}
               </p>
 
               <label className="field">
-                <span>A few lines under it</span>
+                <span>{t('A few lines under it')}</span>
                 <textarea
-                  aria-label="Epigraph"
+                  aria-label={t('Epigraph')}
                   rows={3}
-                  placeholder="An epigraph, a date, a dedication"
+                  placeholder={t('An epigraph, a date, a dedication')}
                   value={marker.page.epigraph}
                   onChange={(event) => patchPage({ epigraph: event.target.value })}
                 />
@@ -452,11 +452,11 @@ function Body({
                   covers, set in the reading face. A book's alone. */}
               {book ? (
                 <label className="field">
-                  <span>What this chapter covers</span>
+                  <span>{t('What this chapter covers')}</span>
                   <textarea
-                    aria-label="Summary"
+                    aria-label={t('Summary')}
                     rows={5}
-                    placeholder="A paragraph on what the reader will find in it"
+                    placeholder={t('A paragraph on what the reader will find in it')}
                     value={marker.page.summary}
                     onChange={(event) => patchPage({ summary: event.target.value })}
                   />
@@ -473,19 +473,19 @@ function Body({
                     type="button"
                     className="ghost small"
                     disabled={asking || summaryRefusal(file, marker.id) !== null}
-                    title={summaryRefusal(file, marker.id) ?? 'Read every section under this chapter and suggest a summary'}
+                    title={summaryRefusal(file, marker.id) ?? t('Read every section under this chapter and suggest a summary')}
                     onClick={() => void askForSummary(marker.id)}
                   >
                     {asking
                       ? 'Reading the chapter…'
                       : marker.page.summary.trim().length > 0
                         ? 'Suggest another summary'
-                        : 'Suggest a summary'}
+                        : t('Suggest a summary')}
                   </button>
                   {summaryRefusal(file, marker.id) ? (
                     <span className="muted small">{summaryRefusal(file, marker.id)}</span>
                   ) : chapterTextIsCut(file, marker.id) ? (
-                    <span className="muted small">A long chapter: only its first part is read.</span>
+                    <span className="muted small">{t('A long chapter: only its first part is read.')}</span>
                   ) : null}
                 </div>
               ) : null}
@@ -498,7 +498,7 @@ function Body({
               {/* The machine's, in its own box and never in the author's. */}
               {book && marker.page.suggestedSummary.trim().length > 0 ? (
                 <div className="aid-offer">
-                  <h5>Suggested</h5>
+                  <h5>{t('Suggested')}</h5>
                   <p className="aid-offer-text">{marker.page.suggestedSummary}</p>
                   <div className="aid-actions">
                     <button
@@ -512,24 +512,24 @@ function Body({
                         })
                       }
                     >
-                      Use this
+                      {t('Use this')}
                     </button>
                     <button
                       type="button"
                       className="ghost small"
                       onClick={() => onUpdate((current) => discardSummary(current, marker.id))}
                     >
-                      Discard
+                      {t('Discard')}
                     </button>
                     {marker.page.summary.trim().length > 0 ? (
-                      <span className="muted small">Replaces what you wrote. You can put it back.</span>
+                      <span className="muted small">{t('Replaces what you wrote. You can put it back.')}</span>
                     ) : null}
                   </div>
                 </div>
               ) : null}
               {book && undo && undo.length > 0 ? (
                 <div className="aid-undo">
-                  <span className="muted small">Your earlier wording is still here.</span>
+                  <span className="muted small">{t('Your earlier wording is still here.')}</span>
                   <button
                     type="button"
                     className="ghost small"
@@ -538,10 +538,10 @@ function Body({
                       setUndo(null);
                     }}
                   >
-                    Put it back
+                    {t('Put it back')}
                   </button>
                   <button type="button" className="ghost small" onClick={() => setUndo(null)}>
-                    Keep the new one
+                    {t('Keep the new one')}
                   </button>
                 </div>
               ) : null}
@@ -570,11 +570,10 @@ function Body({
                         onUpdate((current) => setChapterPageStyle(current, { showContents: event.target.checked }))
                       }
                     />
-                    <span>List what each {nouns.division.toLowerCase()} covers</span>
+                    <span>{tr('List what each {division} covers', { division: nouns.division.toLowerCase() })}</span>
                   </label>
                   <p className="field-note">
-                    {describeChapterContents(file, marker.id)} Every {nouns.division.toLowerCase()} opening lists
-                    them, not this one alone.
+                    {tr('{describeChapterContents} Every {division} opening lists them, not this one alone.', { describeChapterContents: describeChapterContents(file, marker.id), division: nouns.division.toLowerCase() })}
                   </p>
                   {/* **The words over the list are the writer's** (§10, from
                       Ken: *add the "In this chapter" heading*). §3 refused one
@@ -594,7 +593,7 @@ function Body({
                           )
                         }
                       />
-                      <span>A heading over it</span>
+                      <span>{t('A heading over it')}</span>
                     </label>
                   ) : null}
                   {/* **The words are absent rather than greyed where there is
@@ -605,10 +604,10 @@ function Body({
                       copyright page). */}
                   {style.showContents && style.showContentsHead ? (
                     <label className="field">
-                      <span>The words over it</span>
+                      <span>{t('The words over it')}</span>
                       <input
                         type="text"
-                        aria-label="The words over the list"
+                        aria-label={t('The words over the list')}
                         placeholder={defaultContentsHeading(file.project.format)}
                         value={style.contentsWords}
                         onChange={(event) =>
@@ -626,14 +625,14 @@ function Body({
                   to *where does the graphic go*. */}
 
               <label className="field">
-                <span>On the page</span>
+                <span>{t('On the page')}</span>
                 <select
-                  aria-label="Alignment"
+                  aria-label={t('Alignment')}
                   value={marker.page.align}
                   onChange={(event) => patchPage({ align: event.target.value as 'left' | 'center' })}
                 >
-                  <option value="center">Centred</option>
-                  <option value="left">Ranged left</option>
+                  <option value="center">{t('Centred')}</option>
+                  <option value="left">{t('Ranged left')}</option>
                 </select>
               </label>
 
@@ -643,15 +642,15 @@ function Body({
                     diagram replaced there is replaced here. */}
                 {book ? (
                   <label className="field">
-                    <span>The graphic, from the library</span>
+                    <span>{t('The graphic, from the library')}</span>
                     <select
-                      aria-label="Graphic from the library"
+                      aria-label={t('Graphic from the library')}
                       value={(marker.page.assetId as string | null) ?? ''}
                       onChange={(event) =>
                         patchPage({ assetId: event.target.value ? (event.target.value as AssetId) : null })
                       }
                     >
-                      <option value="">{library.length === 0 ? 'The library is empty' : 'None'}</option>
+                      <option value="">{library.length === 0 ? t('The library is empty') : t('None')}</option>
                       {library.map((asset) => (
                         <option key={asset.id as string} value={asset.id as string}>
                           {asset.name || 'Untitled picture'}
@@ -662,10 +661,10 @@ function Body({
                 ) : null}
                 {book && marker.page.assetId && templateOf(file, marker) !== 'full_page' ? (
                   <label className="field">
-                    <span>How wide — {marker.page.graphicWidth}% of the page</span>
+                    <span>{tr('How wide — {graphicWidth}% of the page', { graphicWidth: marker.page.graphicWidth })}</span>
                     <input
                       type="range"
-                      aria-label="Graphic width"
+                      aria-label={t('Graphic width')}
                       min={5}
                       max={100}
                       value={marker.page.graphicWidth}
@@ -684,7 +683,7 @@ function Body({
                   ref={artPicker}
                   type="file"
                   accept={PICTURE_ACCEPT}
-                  aria-label="Full page art file"
+                  aria-label={t('Full page art file')}
                   hidden
                   onChange={(event) => {
                     takeFullPageArt(event.target.files?.[0]);
@@ -695,21 +694,21 @@ function Body({
                 <button
                   type="button"
                   className="raised small"
-                  title="A picture that is the whole page, edge to edge: the number and the name are in the art, and nothing is set over it"
+                  title={t('A picture that is the whole page, edge to edge: the number and the name are in the art, and nothing is set over it')}
                   onClick={() => artPicker.current?.click()}
                 >
-                  Import full page art…
+                  {t('Import full page art…')}
                 </button>
                 {templateOf(file, marker) === 'full_page' ? (
                   <p className="muted small">
                     {chapterLeafContent(file, placed!).image
                       ? 'This page is its art, edge to edge; the number and the name are whatever the art carries.'
-                      : 'Full-page art, with no picture yet: the page draws as the middle template until one is imported.'}
+                      : t('Full-page art, with no picture yet: the page draws as the middle template until one is imported.')}
                   </p>
                 ) : null}
                 {book && marker.page.assetId ? null : (
                   <button type="button" className="ghost small" onClick={() => picker.current?.click()}>
-                    {marker.page.image ? 'Change the illustration' : book ? 'Or add a picture of its own' : 'Add an illustration'}
+                    {marker.page.image ? t('Change the illustration') : book ? t('Or add a picture of its own') : t('Add an illustration')}
                   </button>
                 )}
                 {marker.page.image && !(book && marker.page.assetId) ? (
@@ -717,10 +716,10 @@ function Body({
                     {/* Width means nothing on a page that is its art. */}
                     {templateOf(file, marker) !== 'full_page' ? (
                     <label className="field">
-                      <span>How wide — {marker.page.image.width}% of the page</span>
+                      <span>{tr('How wide — {width}% of the page', { width: marker.page.image.width })}</span>
                       <input
                         type="range"
-                        aria-label="Illustration width"
+                        aria-label={t('Illustration width')}
                         min={5}
                         max={100}
                         value={marker.page.image.width}
@@ -731,7 +730,7 @@ function Body({
                     </label>
                     ) : null}
                     <button type="button" className="ghost small danger" onClick={() => patchPage({ image: null })}>
-                      Remove it
+                      {t('Remove it')}
                     </button>
                   </>
                 ) : null}
@@ -763,7 +762,7 @@ function Body({
 
         {/* The sheet, at the shape it will print. The same component the
             preview and the printed page use, so this is not a likeness. */}
-        <aside className="chapter-page-preview" aria-label="The page">
+        <aside className="chapter-page-preview" aria-label={t('The page')}>
           {/* Said once at the foot rather than beside an absent button: why
               a summary cannot be suggested is a fact about the account. */}
           {book && offer && !offer.available && offer.reason ? (
@@ -773,7 +772,7 @@ function Body({
             {marker && marker.page.include ? (
               <ChapterLeaf chapter={chapterLeafContent(file, placed!)} style={style} face={leafFace} />
             ) : (
-              <p className="muted">This chapter runs straight on from the last one.</p>
+              <p className="muted">{t('This chapter runs straight on from the last one.')}</p>
             )}
           </div>
         </aside>
@@ -814,14 +813,13 @@ export function ChapterStyleFields({
   const unit = nouns.division.toLowerCase();
   return (
     <section>
-      <h3>How every {unit} page is set</h3>
+      <h3>{tr('How every {unit} page is set', { unit: unit })}</h3>
       <p className="muted small">
-        One look for the whole book — a {unit} whose heading is in a different face reads as a mistake
-        rather than as a design.
+        {tr('One look for the whole book — a {unit} whose heading is in a different face reads as a mistake rather than as a design.', { unit: unit })}
       </p>
 
       <label className="field">
-        <span>Face</span>
+        <span>{t('Face')}</span>
         <select
           aria-label={`${nouns.division} page face`}
           value={style.face}
@@ -908,8 +906,7 @@ export function ChapterStyleFields({
           would be a sentence telling somebody to go where they are. */}
       {onPage ? null : (
         <p className="muted small">
-          Where the picture sits on a {unit} page, how far down the heading falls and how much air stands over the
-          first paragraph belong to <em>that</em> page — double-click it in the book to set them.
+          {tr('Where the picture sits on a {unit} page, how far down the heading falls and how much air stands over the first paragraph belong to <0>that</0> page — double-click it in the book to set them.', { unit: unit, 0: (s) => <em>{s}</em> })}
         </p>
       )}
     </section>
@@ -966,11 +963,11 @@ export function PagePlacementFields({
   const patch = (page: Parameters<typeof setChapterPage>[2]) => onUpdate((current) => setChapterPage(current, marker.id, page));
   return (
     <section>
-      <h3>This page</h3>
+      <h3>{t('This page')}</h3>
 
       {/* The four templates as tiles. The page's own where it has chosen one,
           the book's otherwise — `minimumSetups`' shape (addendum 19 §7). */}
-      <div className="chapter-template-tiles" role="radiogroup" aria-label="Template">
+      <div className="chapter-template-tiles" role="radiogroup" aria-label={t('Template')}>
         {CHAPTER_TEMPLATES.map((one) => (
           <button
             key={one}
@@ -997,14 +994,14 @@ export function PagePlacementFields({
           checked={placement.rule}
           onChange={(event) => patch({ rule: event.target.checked })}
         />
-        <span>A rule under the heading</span>
+        <span>{t('A rule under the heading')}</span>
       </label>
 
       <label className="field">
-        <span>How far down the page — {placement.dropInches.toFixed(1)}″</span>
+        <span>{tr('How far down the page — {dropInches}″', { dropInches: placement.dropInches.toFixed(1) })}</span>
         <input
           type="range"
-          aria-label="How far down the page"
+          aria-label={t('How far down the page')}
           min={0}
           max={6}
           step={0.1}
@@ -1018,7 +1015,7 @@ export function PagePlacementFields({
         </span>
         <input
           type="range"
-          aria-label="Above the first paragraph"
+          aria-label={t('Above the first paragraph')}
           min={0}
           max={16}
           step={1}
@@ -1027,9 +1024,7 @@ export function PagePlacementFields({
         />
       </label>
       <p className="muted small">
-        The first is the page a {unit} opens on with a leaf of its own, in inches; the second is a {unit} that
-        opens above its first paragraph, in lines of the body — what it has to look right against is the text
-        under it.
+        {tr('The first is the page a {unit} opens on with a leaf of its own, in inches; the second is a {unit} that opens above its first paragraph, in lines of the body — what it has to look right against is the text under it.', { unit: unit })}
       </p>
 
       {/* **The leaves around this page** (§9s, from Ken: *there still needs
@@ -1048,14 +1043,13 @@ export function PagePlacementFields({
           cannot see it reads the feature as missing (§16c). */}
       {standsAlone === false ? (
         <p className="muted small">
-          This {unit} opens above its own first paragraph, so there is no back to leave blank — what follows it is
-          the rest of the {unit}.
+          {tr('This {unit} opens above its own first paragraph, so there is no back to leave blank — what follows it is the rest of the {unit}.', { unit: unit })}
         </p>
       ) : (
         <>
           <label className="check">
             <input type="checkbox" checked={own?.backBlank === true} onChange={(event) => patch({ backBlank: event.target.checked })} />
-            <span>Leave the back of this page blank</span>
+            <span>{t('Leave the back of this page blank')}</span>
           </label>
           <label className="check">
             <input
@@ -1063,11 +1057,10 @@ export function PagePlacementFields({
               checked={own?.blankBefore === true}
               onChange={(event) => patch({ blankBefore: event.target.checked })}
             />
-            <span>A blank page before this one</span>
+            <span>{t('A blank page before this one')}</span>
           </label>
           <p className="muted small">
-            Both leaves are counted with the rest of the book and print no page number. A {unit} that opens on a
-            right-hand page may already have a blank in front of it, and asking for another changes nothing.
+            {tr('Both leaves are counted with the rest of the book and print no page number. A {unit} that opens on a right-hand page may already have a blank in front of it, and asking for another changes nothing.', { unit: unit })}
           </p>
         </>
       )}
@@ -1077,10 +1070,10 @@ export function PagePlacementFields({
           <button
             type="button"
             className="raised small"
-            title="Draw a box on the page where the picture goes; the text runs round it, and you can slide it until it is right."
+            title={t('Draw a box on the page where the picture goes; the text runs round it, and you can slide it until it is right.')}
             onClick={onDrawBox}
           >
-            Add custom graphic…
+            {t('Add custom graphic…')}
           </button>
         </div>
       ) : null}
@@ -1096,13 +1089,12 @@ export function PagePlacementFields({
             className="ghost link"
             onClick={() => patch({ template: 'book', rule: null, dropInches: null, openingLines: null })}
           >
-            Follow the book again
+            {t('Follow the book again')}
           </button>
         </p>
       ) : (
         <p className="muted small">
-          This page follows the book — {CHAPTER_TEMPLATE_WORDS[book.template].name.toLowerCase()}, {book.dropInches.toFixed(1)}″
-          down. Changing anything here sets this page alone.
+          {tr('This page follows the book — {name}, {dropInches}″ down. Changing anything here sets this page alone.', { name: CHAPTER_TEMPLATE_WORDS[book.template].name.toLowerCase(), dropInches: book.dropInches.toFixed(1) })}
         </p>
       )}
     </section>

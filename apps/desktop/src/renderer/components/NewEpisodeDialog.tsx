@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import {
   addEpisode,
@@ -66,12 +68,12 @@ export function NewEpisodeDialog({ file, open, onClose, onCreate, onGo }: NewEpi
   };
 
   return (
-    <dialog ref={dialog} className="track-dialog new-episode" aria-label="New episode" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog new-episode" aria-label={t('New episode')} onClose={onClose}>
       {open ? (
         <>
           <header className="track-dialog-title">
-            <span className="bar-title">Episode {next}</span>
-            <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+            <span className="bar-title">{tr('Episode {next}', { next: next })}</span>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
             </button>
           </header>
@@ -81,8 +83,8 @@ export function NewEpisodeDialog({ file, open, onClose, onCreate, onGo }: NewEpi
               What is it called
               <input
                 autoFocus
-                aria-label="Episode name"
-                placeholder="Pilot"
+                aria-label={t('Episode name')}
+                placeholder={t('Pilot')}
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 onKeyDown={(event) => {
@@ -91,11 +93,10 @@ export function NewEpisodeDialog({ file, open, onClose, onCreate, onGo }: NewEpi
               />
             </label>
 
-            <h4>What comes over</h4>
+            <h4>{t('What comes over')}</h4>
             {headings.length === 0 ? (
               <p className="muted small">
-                No character headings yet. Research → Characters is where the cast is filed, and the headings there
-                are what an episode carries over.
+                {t('No character headings yet. Research → Characters is where the cast is filed, and the headings there are what an episode carries over.')}
               </p>
             ) : (
               headings.map((heading) => (
@@ -114,32 +115,32 @@ export function NewEpisodeDialog({ file, open, onClose, onCreate, onGo }: NewEpi
             <label className="check">
               <input
                 type="checkbox"
-                aria-label="Whoever spoke last episode"
+                aria-label={t('Whoever spoke last episode')}
                 checked={carry.castWhoSpoke}
                 onChange={(event) => setCarry({ ...carry, castWhoSpoke: event.target.checked })}
               />
-              <span>Whoever actually spoke in the last episode</span>
+              <span>{t('Whoever actually spoke in the last episode')}</span>
             </label>
 
             <label className="check">
               <input
                 type="checkbox"
-                aria-label="Open setups"
+                aria-label={t('Open setups')}
                 checked={carry.openSetups}
                 onChange={(event) => setCarry({ ...carry, openSetups: event.target.checked })}
               />
-              <span>The setups still unpaid, noted on the episode</span>
+              <span>{t('The setups still unpaid, noted on the episode')}</span>
             </label>
 
             <label className="field">
               Where it is plotted
               <select
-                aria-label="Where it is plotted"
+                aria-label={t('Where it is plotted')}
                 value={carry.tracks}
                 onChange={(event) => setCarry({ ...carry, tracks: event.target.value as EpisodeCarry['tracks'] })}
               >
                 <option value="series">On the series&rsquo; own plot tracks</option>
-                <option value="fresh">On a fresh track for this episode</option>
+                <option value="fresh">{t('On a fresh track for this episode')}</option>
               </select>
             </label>
 
@@ -153,10 +154,10 @@ export function NewEpisodeDialog({ file, open, onClose, onCreate, onGo }: NewEpi
 
           <footer className="page-setup-actions">
             <button type="button" className="ghost" onClick={onClose}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button type="button" className="primary" onClick={create}>
-              Start episode {next}
+              {tr('Start episode {next}', { next: next })}
             </button>
           </footer>
         </>

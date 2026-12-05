@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { ReactNode } from 'react';
 import {
   hasBookIndex,
@@ -158,18 +159,18 @@ export function PageSetup({
   const set = (patch: Partial<PrintSetup>) => onSetup({ ...setup, ...patch });
 
   return (
-    <dialog ref={dialog} className="track-dialog page-setup" aria-label="Page setup" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog page-setup" aria-label={t('Page setup')} onClose={onClose}>
       {open ? (
         <>
           <header className="track-dialog-title">
-            <span className="bar-title">Page setup</span>
-            <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+            <span className="bar-title">{t('Page setup')}</span>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
             </button>
           </header>
 
           <div className="page-setup-body">
-            <h4>The document</h4>
+            <h4>{t('The document')}</h4>
             <Check
               label="Print the title page"
               on={setup.includeTitlePage}
@@ -186,7 +187,7 @@ export function PageSetup({
                   onEditTitlePage();
                 }}
               >
-                What it says…
+                {t('What it says…')}
               </button>
             </Check>
 
@@ -208,7 +209,7 @@ export function PageSetup({
                       onEditCastPage();
                     }}
                   >
-                    Who is in it…
+                    {t('Who is in it…')}
                   </button>
                 ) : null}
               </Check>
@@ -222,7 +223,7 @@ export function PageSetup({
               >
                 {prose
                   ? 'Contents — the chapters and the page each opens on'
-                  : 'Contents — what is in the stack, at the front of it'}
+                  : t('Contents — what is in the stack, at the front of it')}
               </Check>
             ) : null}
 
@@ -267,8 +268,8 @@ export function PageSetup({
                 the other — a page that carries both says it twice. */}
             {prose ? (
               <>
-                <h4>Paragraphs</h4>
-                <div className="paragraph-style" role="radiogroup" aria-label="Paragraph style">
+                <h4>{t('Paragraphs')}</h4>
+                <div className="paragraph-style" role="radiogroup" aria-label={t('Paragraph style')}>
                   <Style
                     label="Indented"
                     on={paragraphStyle !== 'blocked'}
@@ -293,7 +294,7 @@ export function PageSetup({
                 Courier, laid out for two different jobs. */}
             {prose ? null : (
               <>
-                <h4>Script format</h4>
+                <h4>{t('Script format')}</h4>
                 {/* **The list is the format's and the copy is the screen's**
                     (addendum 37, from Ken: *when you select stage play, you
                     need a dropdown or some type of preference that can select
@@ -304,7 +305,7 @@ export function PageSetup({
                     each is called and shows the page it makes. A second list
                     of ids written out here would be a second answer about
                     what a play may be set in. */}
-                <div className="paragraph-style" role="radiogroup" aria-label="Script format">
+                <div className="paragraph-style" role="radiogroup" aria-label={t('Script format')}>
                   {scriptFormatsFor(file.project.format).map((id) => (
                     <Style
                       key={id}
@@ -324,7 +325,7 @@ export function PageSetup({
                   <p className="format-customised small">
                     {hasFormatOverrides(file)
                       ? `Set as ${formatOverridesOf(file).templateName || `${SCRIPT_FORMAT_WORDS[scriptFormat].label}, with your changes`}. Choosing another preset keeps the changes over it.`
-                      : 'Exactly as bundled.'}{' '}
+                      : t('Exactly as bundled.')}{' '}
                     <button
                       type="button"
                       className="ghost small"
@@ -333,7 +334,7 @@ export function PageSetup({
                         onCustomiseFormat();
                       }}
                     >
-                      Customise…
+                      {t('Customise…')}
                     </button>
                   </p>
                 ) : null}
@@ -368,7 +369,7 @@ export function PageSetup({
                 somebody to hunt for one. */}
             {numberable ? (
               <>
-                <h4>Numbering</h4>
+                <h4>{t('Numbering')}</h4>
                 <Check
                   label={`${nouns.unitPlural} are numbered`}
                   on={numbersDivisions(file)}
@@ -383,9 +384,9 @@ export function PageSetup({
             {/* §5.3, §19: none of this is the writing. It is what the writer
                 keeps beside it, and it prints only for a copy they are
                 reading themselves. */}
-            <h4>Notes to yourself</h4>
+            <h4>{t('Notes to yourself')}</h4>
             <p className="muted small">
-              A reference copy, not the delivered draft. None of this is the manuscript.
+              {t('A reference copy, not the delivered draft. None of this is the manuscript.')}
             </p>
 
             <Check
@@ -420,12 +421,12 @@ export function PageSetup({
               The day and time it was printed
             </Check>
 
-            <h4>Marking</h4>
+            <h4>{t('Marking')}</h4>
             <label className="field">
               Watermark
               <input
-                aria-label="Watermark"
-                placeholder="Nothing, or DRAFT — NOT FOR CIRCULATION"
+                aria-label={t('Watermark')}
+                placeholder={t('Nothing, or DRAFT — NOT FOR CIRCULATION')}
                 value={setup.watermark}
                 onChange={(event) => set({ watermark: event.target.value })}
               />
@@ -439,13 +440,13 @@ export function PageSetup({
 
           <footer className="page-setup-actions">
             <button type="button" className="ghost" onClick={onClose}>
-              Done
+              {t('Done')}
             </button>
             <button type="button" onClick={onPrint} disabled={busy}>
-              Print…
+              {t('Print…')}
             </button>
             <button type="button" className="primary" onClick={onExportPdf} disabled={busy}>
-              {busy ? 'Working…' : 'Export PDF'}
+              {busy ? t('Working…') : t('Export PDF')}
             </button>
           </footer>
         </>

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   beatsForUnit,
@@ -43,19 +44,19 @@ export function TrackDialog({ file, trackId, onClose, onUpdate }: TrackDialogPro
   const scene = scenes.find((unit) => unit.id === chosen) ?? null;
 
   return (
-    <dialog ref={dialog} className="track-dialog" aria-label="Plot" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog" aria-label={t('Plot')} onClose={onClose}>
       {track ? (
         <>
           <header style={{ borderLeftColor: track.color }}>
             <div className="track-dialog-title">
               <input
                 className="bar-title"
-                aria-label="Plot name"
+                aria-label={t('Plot name')}
                 value={track.name}
                 onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { name: event.target.value || 'Track' }))}
               />
               <select
-                aria-label="Plot kind"
+                aria-label={t('Plot kind')}
                 value={track.kind}
                 onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { kind: event.target.value as typeof track.kind }))}
               >
@@ -68,12 +69,12 @@ export function TrackDialog({ file, trackId, onClose, onUpdate }: TrackDialogPro
               <input
                 type="color"
                 className="swatch"
-                aria-label="Plot colour"
+                aria-label={t('Plot colour')}
                 value={track.color}
                 onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { color: event.target.value }))}
               />
             </div>
-            <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
             </button>
           </header>
@@ -83,7 +84,7 @@ export function TrackDialog({ file, trackId, onClose, onUpdate }: TrackDialogPro
               Summary
               <textarea
                 rows={4}
-                placeholder="What this thread of the story is about"
+                placeholder={t('What this thread of the story is about')}
                 value={track.description}
                 onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { description: event.target.value }))}
               />
@@ -92,7 +93,7 @@ export function TrackDialog({ file, trackId, onClose, onUpdate }: TrackDialogPro
               Arc
               <textarea
                 rows={10}
-                placeholder="How it develops: where it starts, what turns it, where it ends"
+                placeholder={t('How it develops: where it starts, what turns it, where it ends')}
                 value={track.arc}
                 onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { arc: event.target.value }))}
               />
@@ -111,7 +112,7 @@ export function TrackDialog({ file, trackId, onClose, onUpdate }: TrackDialogPro
             <aside className="scene-rail" aria-label={`${nounsFor(file.project.format).unitPlural} in this plot`}>
               <h4>{nounsFor(file.project.format).unitPlural}</h4>
               {scenes.length === 0 ? (
-                <p className="muted small">Nothing on this plot yet.</p>
+                <p className="muted small">{t('Nothing on this plot yet.')}</p>
               ) : (
                 <ul className="scene-rail-list">
                   {scenes.map((unit, index) => (
@@ -156,10 +157,10 @@ function SceneFacts({ file, unitId }: { file: ProjectFile; unitId: StructuralUni
       {unit && unit.summary.trim().length > 0 ? <p className="scene-facts-summary">{unit.summary}</p> : null}
 
       <dl>
-        <dt>Characters</dt>
-        <dd>{cast.length > 0 ? cast.join(' · ') : <span className="muted">Nobody speaks in it yet</span>}</dd>
+        <dt>{t('Characters')}</dt>
+        <dd>{cast.length > 0 ? cast.join(' · ') : <span className="muted">{t('Nobody speaks in it yet')}</span>}</dd>
 
-        <dt>Setups &amp; payoffs</dt>
+        <dt>{t('Setups & payoffs')}</dt>
         <dd>
           {promises.length > 0 ? (
             <ul>
@@ -171,11 +172,11 @@ function SceneFacts({ file, unitId }: { file: ProjectFile; unitId: StructuralUni
               ))}
             </ul>
           ) : (
-            <span className="muted">Nothing set up or paid here</span>
+            <span className="muted">{t('Nothing set up or paid here')}</span>
           )}
         </dd>
 
-        <dt>Linked to</dt>
+        <dt>{t('Linked to')}</dt>
         <dd>
           {links.length > 0 ? (
             <ul>
@@ -186,7 +187,7 @@ function SceneFacts({ file, unitId }: { file: ProjectFile; unitId: StructuralUni
               ))}
             </ul>
           ) : (
-            <span className="muted">Not linked to anything</span>
+            <span className="muted">{t('Not linked to anything')}</span>
           )}
         </dd>
       </dl>

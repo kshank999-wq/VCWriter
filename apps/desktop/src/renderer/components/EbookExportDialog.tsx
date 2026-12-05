@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   EBOOK_RULES,
@@ -165,7 +167,7 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
     const opener = window.vcwriter.openInKindlePreviewer;
     if (!opener || !done?.epubPath) return;
     const result = await opener(done.epubPath);
-    setOpened(result.ok ? 'Opened in Kindle Previewer.' : (result.error ?? 'Kindle Previewer could not be opened.'));
+    setOpened(result.ok ? t('Opened in Kindle Previewer.') : (result.error ?? t('Kindle Previewer could not be opened.')));
   };
 
   const close = () => {
@@ -207,22 +209,22 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
   const bodyCount = pkg?.sections.filter((section) => section.kind === 'chapter' || section.kind === 'body').length ?? 0;
 
   return (
-    <dialog ref={dialog} className="track-dialog ebook-dialog" aria-label="Export as an eBook" onClose={close}>
+    <dialog ref={dialog} className="track-dialog ebook-dialog" aria-label={t('Export as an eBook')} onClose={close}>
       {open && pkg && report ? (
         <>
           <header className="track-dialog-title">
-            <span className="bar-title">Export as an eBook</span>
+            <span className="bar-title">{t('Export as an eBook')}</span>
             {done ? null : (
               <span className="ebook-views" role="tablist">
                 <button type="button" role="tab" aria-selected={view === 'settings'} className={view === 'settings' ? 'tool active' : 'tool'} onClick={() => setView('settings')}>
-                  The book
+                  {t('The book')}
                 </button>
                 <button type="button" role="tab" aria-selected={view === 'preview'} className={view === 'preview' ? 'tool active' : 'tool'} onClick={() => setView('preview')}>
-                  Preview
+                  {t('Preview')}
                 </button>
               </span>
             )}
-            <button type="button" className="ghost" aria-label="Close" onClick={close}>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={close}>
               ×
             </button>
           </header>
@@ -230,7 +232,7 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
           <div className="page-setup-body ebook-body">
             {done ? (
               <div className="ebook-done">
-                <h4>Written to {done.folder}</h4>
+                <h4>{tr('Written to {folder}', { folder: done.folder })}</h4>
                 <ul className="import-list">
                   {done.files.map((one) => (
                     <li key={one.name}>
@@ -244,26 +246,22 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                     <li key={finding.text}>{finding.text}</li>
                   ))}
                 </ul>
-                <h4>Reading it on your own devices</h4>
+                <h4>{t('Reading it on your own devices')}</h4>
                 <ul className="ebook-checklist">
                   <li>
-                    <strong>Kindle</strong> (the device, or the Kindle app on a phone or tablet): send the .epub to your
-                    Kindle with Amazon’s Send to Kindle — the Send to Kindle app on your computer, the page at
-                    amazon.com/sendtokindle, or an email to your Kindle’s address. Amazon converts it and it appears in
-                    your library within a few minutes.
+                    {tr('<0>Kindle</0> (the device, or the Kindle app on a phone or tablet): send the .epub to your Kindle with Amazon’s Send to Kindle — the Send to Kindle app on your computer, the page at amazon.com/sendtokindle, or an email to your Kindle’s address. Amazon converts it and it appears in your library within a few minutes.', { 0: (s) => <strong>{s}</strong> })}
                   </li>
                   <li>
-                    <strong>Apple Books</strong>: on a Mac, double-click the .epub and it opens in Books. On an iPhone or
-                    iPad, AirDrop it to yourself or open it from the Files app and choose Books.
+                    {tr('<0>Apple Books</0>: on a Mac, double-click the .epub and it opens in Books. On an iPhone or iPad, AirDrop it to yourself or open it from the Files app and choose Books.', { 0: (s) => <strong>{s}</strong> })}
                   </li>
                   <li>
-                    <strong>Kobo</strong>: plug the reader into your computer and copy the .epub onto it.
+                    {tr('<0>Kobo</0>: plug the reader into your computer and copy the .epub onto it.', { 0: (s) => <strong>{s}</strong> })}
                   </li>
                   <li>
-                    <strong>Google Play Books</strong> (Android): upload it at play.google.com/books, under Upload files.
+                    {tr('<0>Google Play Books</0> (Android): upload it at play.google.com/books, under Upload files.', { 0: (s) => <strong>{s}</strong> })}
                   </li>
                 </ul>
-                <h4>At {rules.name}</h4>
+                <h4>{tr('At {name}', { name: rules.name })}</h4>
                 <ul className="ebook-checklist">
                   {rules.checklist.map((step) => (
                     <li key={step}>{step}</li>
@@ -273,11 +271,11 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                   <p className="ebook-previewer">
                     {previewer?.installed && done.epubPath && window.vcwriter.openInKindlePreviewer ? (
                       <button type="button" className="tool" onClick={() => void openPreviewer()}>
-                        Open in Kindle Previewer
+                        {t('Open in Kindle Previewer')}
                       </button>
                     ) : (
                       <span className="muted small">
-                        KDP recommends checking the book in Kindle Previewer before uploading; it is not installed on this computer, or this is the browser.
+                        {t('KDP recommends checking the book in Kindle Previewer before uploading; it is not installed on this computer, or this is the browser.')}
                       </span>
                     )}
                     {opened ? <span className="muted small"> {opened}</span> : null}
@@ -290,7 +288,7 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
               <>
                 <label className="field">
                   Where it is going
-                  <select aria-label="Store" value={target} onChange={(event) => write({ target: event.target.value })}>
+                  <select aria-label={t('Store')} value={target} onChange={(event) => write({ target: event.target.value })}>
                     {EBOOK_TARGETS.map((one) => (
                       <option key={one} value={one}>
                         {EBOOK_RULES[one].name}
@@ -298,29 +296,29 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                     ))}
                   </select>
                 </label>
-                <p className="muted small">{rules.about} One EPUB 3.3 is made whichever store is chosen; the store decides what is checked.</p>
+                <p className="muted small">{tr('{about} One EPUB 3.3 is made whichever store is chosen; the store decides what is checked.', { about: rules.about })}</p>
 
                 <fieldset className="ebook-layout">
-                  <legend>Layout</legend>
+                  <legend>{t('Layout')}</legend>
                   <label>
-                    <input type="radio" name="ebook-layout" aria-label="Reflowable" checked={layout === 'reflowable'} onChange={() => write({ layout: 'reflowable' })} />
+                    <input type="radio" name="ebook-layout" aria-label={t('Reflowable')} checked={layout === 'reflowable'} onChange={() => write({ layout: 'reflowable' })} />
                     Reflowable — the reader sets the page and the type size; what every store expects of a novel.
                   </label>
                   <label>
-                    <input type="radio" name="ebook-layout" aria-label="Fixed layout" disabled={!laid} checked={layout === 'fixed'} onChange={() => write({ layout: 'fixed' })} />
+                    <input type="radio" name="ebook-layout" aria-label={t('Fixed layout')} disabled={!laid} checked={layout === 'fixed'} onChange={() => write({ layout: 'fixed' })} />
                     Fixed layout — every page as the Layout room laid it, for an illustrated book.{laid ? '' : ' Available once the room has laid the pages.'}
                   </label>
                 </fieldset>
 
                 {/* The print's page numbers in a reflowable book (addendum 43 §28). */}
                 {pkg.layout === 'reflowable' ? (
-                  <p className="muted small" aria-label="Page numbers">
+                  <p className="muted small" aria-label={t('Page numbers')}>
                     {laid?.pageStarts?.length
                       ? `Page numbers: the printed book's ${laid.pageStarts.length} pages are marked where they turn, and listed, so a reader can go to a page as it is in print. The reading app shows the chapter's title at the top of its own pages.`
-                      : 'Page numbers: open the Layout room first, and the printed book’s pages are marked in the eBook so a reader can go to a page as it is in print.'}
+                      : t('Page numbers: open the Layout room first, and the printed book’s pages are marked in the eBook so a reader can go to a page as it is in print.')}
                   </p>
                 ) : null}
-                <h4>The book</h4>
+                <h4>{t('The book')}</h4>
                 <p className="muted small">
                   {pkg.metadata.title}
                   {pkg.metadata.authors.length > 0 ? ` — ${pkg.metadata.authors.join(', ')}` : ''} ·{' '}
@@ -329,8 +327,8 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                 </p>
                 <label className="field">
                   Cover
-                  <select aria-label="Cover" value={own.coverAssetId ?? ''} onChange={(event) => write({ coverAssetId: event.target.value || null })}>
-                    <option value="">{file.project.posterAssetId ? 'The project’s key art' : 'None'}</option>
+                  <select aria-label={t('Cover')} value={own.coverAssetId ?? ''} onChange={(event) => write({ coverAssetId: event.target.value || null })}>
+                    <option value="">{file.project.posterAssetId ? t('The project’s key art') : t('None')}</option>
                     {pictures.map((asset) => (
                       <option key={asset.id} value={asset.id}>
                         {asset.name || 'picture'} — {asset.width} × {asset.height}
@@ -339,16 +337,16 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                   </select>
                 </label>
                 <div className="ebook-cover">
-                  {pkg.cover ? <img src={pkg.cover.dataUrl} alt="The cover" className="ebook-cover-thumb" /> : null}
+                  {pkg.cover ? <img src={pkg.cover.dataUrl} alt={t('The cover')} className="ebook-cover-thumb" /> : null}
                   <div>
                     <button type="button" className="tool" onClick={() => coverPicker.current?.click()}>
-                      Choose a cover picture…
+                      {t('Choose a cover picture…')}
                     </button>
                     <input
                       ref={coverPicker}
                       type="file"
                       accept={PICTURE_ACCEPT}
-                      aria-label="Choose a cover picture"
+                      aria-label={t('Choose a cover picture')}
                       style={{ display: 'none' }}
                       onChange={(event) => {
                         void takeCover(event.target.files);
@@ -379,7 +377,7 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                 {field('Rights', 'rights', `Copyright © ${pkg.metadata.authors.join(', ')}. All rights reserved.`)}
                 {pkg.images.length > 0 ? (
                   <>
-                    <h4>Pictures</h4>
+                    <h4>{t('Pictures')}</h4>
                     <p className="muted small">
                       {owed === 0
                         ? 'Every picture is described for a reader who cannot see it, or marked decorative.'
@@ -394,7 +392,7 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                             {image.assetId ? (
                               <input
                                 aria-label={`Description of ${image.name}`}
-                                placeholder="What a reader who cannot see it should know"
+                                placeholder={t('What a reader who cannot see it should know')}
                                 value={file.assets.find((asset) => asset.id === image.assetId)?.altText ?? ''}
                                 onChange={(event) => onUpdate((current) => updateGraphic(current, image.assetId as never, { altText: event.target.value }))}
                               />
@@ -419,7 +417,7 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                   </>
                 ) : null}
 
-                <h4>Preflight</h4>
+                <h4>{t('Preflight')}</h4>
                 <p className="muted small">
                   {report.errors === 0 && report.warnings === 0
                     ? 'Nothing stands in the way.'
@@ -441,11 +439,11 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
 
           <footer className="page-setup-actions">
             <button type="button" className="ghost" onClick={close}>
-              {done ? 'Done' : 'Cancel'}
+              {done ? t('Done') : t('Cancel')}
             </button>
             {done ? null : (
               <button type="button" className="primary" disabled={busy || report.blocking} onClick={() => void exportNow()}>
-                {busy ? 'Writing…' : `Write the eBook`}
+                {busy ? t('Writing…') : `Write the eBook`}
               </button>
             )}
           </footer>

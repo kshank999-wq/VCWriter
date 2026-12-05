@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SheetInk } from './SheetInk';
 import {
@@ -181,7 +183,7 @@ export function DesignedPageDialog({
   }, [openOn]);
 
   return (
-    <dialog ref={dialog} className="designed-page-dialog" aria-label={part ? PART_INFO[part.kind].name : 'Page'} onClose={onClose}>
+    <dialog ref={dialog} className="designed-page-dialog" aria-label={part ? t(PART_INFO[part.kind].name) : t('Page')} onClose={onClose}>
       {part ? (
         <Body
           file={file}
@@ -366,16 +368,16 @@ function Body({
       if (mode === 'logo') {
         return (
           <div className="dp-element-pair">
-            <p className="dp-reads">A logotype stands here. The words are not set.</p>
+            <p className="dp-reads">{t('A logotype stands here. The words are not set.')}</p>
             <button type="button" className="ghost small" onClick={() => onPickLogo(partId)}>
-              Another logotype…
+              {t('Another logotype…')}
             </button>
             <button
               type="button"
               className="ghost small"
               onClick={() => onUpdate((current) => updatePart(current, partId, { logoAssetId: null }))}
             >
-              Set the title instead
+              {t('Set the title instead')}
             </button>
           </div>
         );
@@ -383,7 +385,7 @@ function Body({
       return (
         <input
           className="dp-serif-input"
-          aria-label="Book title"
+          aria-label={t('Book title')}
           placeholder={file.project.title}
           value={typed.title}
           onChange={(event) => onUpdate((current) => setTitlePage(current, { title: event.target.value }))}
@@ -393,8 +395,8 @@ function Body({
     if (id === 'subtitle') {
       return (
         <input
-          aria-label="Subtitle"
-          placeholder="A novel, Stories — or nothing"
+          aria-label={t('Subtitle')}
+          placeholder={t('A novel, Stories — or nothing')}
           value={typed.subtitle}
           onChange={(event) => onUpdate((current) => setTitlePage(current, { episode: event.target.value }))}
         />
@@ -403,7 +405,7 @@ function Body({
     if (id === 'author') {
       return (
         <input
-          aria-label="Author’s name"
+          aria-label={t('Author’s name')}
           placeholder={file.project.author}
           value={typed.author}
           onChange={(event) => onUpdate((current) => setTitlePage(current, { author: event.target.value }))}
@@ -413,7 +415,7 @@ function Body({
     if (id === 'contributor') {
       return (
         <div className="dp-element-pair">
-          <div className="dp-seg" role="group" aria-label="Which contributor">
+          <div className="dp-seg" role="group" aria-label={t('Which contributor')}>
             {(['translator', 'editor'] as const).map((role) => (
               <button
                 key={role}
@@ -422,13 +424,13 @@ function Body({
                 aria-pressed={fields.contributorRole === role}
                 onClick={() => writeFields({ contributorRole: role })}
               >
-                {role === 'translator' ? 'Translator' : 'Editor'}
+                {role === 'translator' ? t('Translator') : t('Editor')}
               </button>
             ))}
           </div>
           <input
-            aria-label="Translator or editor"
-            placeholder="Name"
+            aria-label={t('Translator or editor')}
+            placeholder={t('Name')}
             value={fields.contributor}
             onChange={(event) => writeFields({ contributor: event.target.value })}
           />
@@ -438,8 +440,8 @@ function Body({
     if (id === 'edition') {
       return (
         <input
-          aria-label="Edition"
-          placeholder="Second Edition"
+          aria-label={t('Edition')}
+          placeholder={t('Second Edition')}
           value={typedHouse.edition}
           onChange={(event) => writeHouse({ edition: event.target.value })}
         />
@@ -449,26 +451,26 @@ function Body({
       const asMark = fields.imprintAssetId !== null;
       return (
         <div className="dp-element-pair">
-          <div className="dp-seg" role="group" aria-label="The publisher as a name or a mark">
+          <div className="dp-seg" role="group" aria-label={t('The publisher as a name or a mark')}>
             <button
               type="button"
               className={asMark ? '' : 'on'}
               aria-pressed={!asMark}
               onClick={() => writeFields({ imprintAssetId: null })}
             >
-              Name
+              {t('Name')}
             </button>
             <button type="button" className={asMark ? 'on' : ''} aria-pressed={asMark} onClick={() => onPickImprint(partId)}>
-              Logo
+              {t('Logo')}
             </button>
           </div>
           {asMark ? (
             <button type="button" className="ghost small dp-grow" onClick={() => onPickImprint(partId)}>
-              Another mark… <span className="muted">SVG, PNG or PDF</span>
+              {tr('Another mark… <0>SVG, PNG or PDF</0>', { 0: (s) => <span className="muted">{s}</span> })}
             </button>
           ) : (
             <input
-              aria-label="Publisher or imprint name"
+              aria-label={t('Publisher or imprint name')}
               placeholder={bookSettingsOf(file).imprint || 'Imprint name'}
               value={typedHouse.name}
               onChange={(event) => writeHouse({ publisher: event.target.value })}
@@ -479,8 +481,8 @@ function Body({
     }
     return (
       <input
-        aria-label="Publisher location"
-        placeholder="City, State"
+        aria-label={t('Publisher location')}
+        placeholder={t('City, State')}
         value={typedHouse.place}
         onChange={(event) => writeHouse({ publisherPlace: event.target.value })}
       />
@@ -563,7 +565,7 @@ function Body({
     <>
       <header className="dp-head">
         <div className="dp-title">
-          <strong>{PART_INFO[part.kind].name}</strong>
+          <strong>{t(PART_INFO[part.kind].name)}</strong>
           <span className="muted small">
             {half} · {here ? `page ${here.counted}` : 'not laid yet'} · {here && here.sheet % 2 === 1 ? 'right-hand page' : 'left-hand page'}
           </span>
@@ -572,7 +574,7 @@ function Body({
           <button
             type="button"
             className="ghost"
-            aria-label="The page before"
+            aria-label={t('The page before')}
             disabled={!here || here.sheet <= 1}
             onClick={() => here && onTurn(here.sheet - 1)}
           >
@@ -583,19 +585,19 @@ function Body({
               two numbering systems in one sentence. What it prints is on the
               chip beside the page and in the line under the name. */}
           <span className="muted small">
-            {here ? `Page ${here.sheet} of ${rows.length}` : 'Page —'} · {half}
+            {here ? `Page ${here.sheet} of ${rows.length}` : t('Page —')} · {half}
           </span>
           <button
             type="button"
             className="ghost"
-            aria-label="The page after"
+            aria-label={t('The page after')}
             disabled={!here || here.sheet >= rows.length}
             onClick={() => here && onTurn(here.sheet + 1)}
           >
             ›
           </button>
         </div>
-        <button type="button" className="ghost dp-x" aria-label="Close" onClick={onClose}>
+        <button type="button" className="ghost dp-x" aria-label={t('Close')} onClick={onClose}>
           ×
         </button>
       </header>
@@ -604,12 +606,12 @@ function Body({
         <div className="dp-fields">
           <section className="dp-card">
             <h3>
-              <span className="dp-num">{step('what')}</span> {isTitle ? 'What’s on the page' : 'What goes on the page'}
+              <span className="dp-num">{step('what')}</span> {isTitle ? t('What’s on the page') : t('What goes on the page')}
               {/* Its own class: `dp-says` names **what is in force** — the
                   arrangement, the template — and a tally is not that. Two
                   things under one name is a second answer waiting to be
                   read. */}
-              {showElements ? <span className="muted small dp-tally">{titlePageShown(part)} of 7 shown</span> : null}
+              {showElements ? <span className="muted small dp-tally">{tr('{titlePageShown} of 7 shown', { titlePageShown: titlePageShown(part) })}</span> : null}
             </h3>
             <div className="dp-tiles">
               {modes.map((one) => (
@@ -630,7 +632,7 @@ function Body({
                 {/* The handoff's own line. It is the argument for the two
                     boxes below being real: the title and the author are one
                     value with two doors, not two answers. */}
-                <p className="muted small dp-sync">Title and author stay in sync with Book settings.</p>
+                <p className="muted small dp-sync">{t('Title and author stay in sync with Book settings.')}</p>
                 <ul className="dp-elements">
                   {TITLE_ELEMENTS.map((one) => {
                     const required = one.id === 'title' || one.id === 'author';
@@ -639,7 +641,7 @@ function Body({
                       <li key={one.id} className={on ? 'dp-element' : 'dp-element off'}>
                         <div className="dp-element-head">
                           {required ? (
-                            <span className="dp-required">REQUIRED</span>
+                            <span className="dp-required">{t('REQUIRED')}</span>
                           ) : (
                             <button
                               type="button"
@@ -681,7 +683,7 @@ function Body({
                 <CitableText
                   file={file}
                   onUpdate={onUpdate}
-                  aria-label="The words on this page"
+                  aria-label={t('The words on this page')}
                   rows={4}
                   /* **A placeholder names its own page's question** (§9ar).
                      This was a pair written when two kinds reached it, and a
@@ -710,7 +712,7 @@ function Body({
                     to place. */}
                 {part.kind === 'leaf' && logo ? (
                   <div className="dp-element-pair">
-                    <div className="chips" role="group" aria-label="Where the picture stands">
+                    <div className="chips" role="group" aria-label={t('Where the picture stands')}>
                       {[
                         { below: false, label: 'Above the words' },
                         { below: true, label: 'Below the words' },
@@ -727,14 +729,14 @@ function Body({
                       ))}
                     </div>
                     <button type="button" className="ghost small" onClick={() => onPickLogo(partId)}>
-                      Another picture…
+                      {t('Another picture…')}
                     </button>
                     <button
                       type="button"
                       className="ghost small"
                       onClick={() => onUpdate((current) => updatePart(current, partId, { logoAssetId: null }))}
                     >
-                      Take the picture off
+                      {t('Take the picture off')}
                     </button>
                   </div>
                 ) : null}
@@ -742,7 +744,7 @@ function Body({
             ) : mode === 'text' ? (
               <div className="dp-slot">
                 <div>
-                  <span className="dp-label">Title from the book</span>
+                  <span className="dp-label">{t('Title from the book')}</span>
                   <p className="dp-serif">{titlePage.title || names.title}</p>
                 </div>
                 {/* The title is read-only here because it is the **book's**
@@ -750,7 +752,7 @@ function Body({
                     prints it asks that, so a second box would be a second
                     answer. */}
                 <button type="button" className="raised small" onClick={onOpenBookSettings}>
-                  Edit in Book settings
+                  {t('Edit in Book settings')}
                 </button>
               </div>
             ) : (
@@ -766,7 +768,7 @@ function Body({
                       : 'No logotype yet.'
                     : isTitle
                       ? 'The picture is the page, edge to edge. None of the seven elements print — the title, the author and the publisher are all in the artwork — so there is nothing here to set. Choose Title text or Logotype to set them.'
-                      : 'The picture is the page, edge to edge. Nothing is set over it.'}
+                      : t('The picture is the page, edge to edge. Nothing is set over it.')}
                 </p>
                 <button type="button" className="raised small" onClick={() => (mode === 'logo' ? onPickLogo(partId) : onPickArt(partId))}>
                   {mode === 'logo' ? (logo ? 'Another logotype…' : 'Choose a logotype…') : part.assetId ? 'Another picture…' : 'Choose a picture…'}
@@ -788,7 +790,7 @@ function Body({
                       : 'Custom · placed by hand'
                     : template
                       ? PART_TEMPLATE_WORDS[template].name
-                      : 'Custom · placed by hand'}
+                      : t('Custom · placed by hand')}
                 </span>
               </h3>
               {/* The title page's arrangements are a **pair** of heights
@@ -838,22 +840,22 @@ function Body({
               )}
               <label className="field dp-slider">
                 <span>
-                  {isTitle ? 'Title height' : 'Height on the page'} <strong>{style.drop}% down</strong>
+                  {isTitle ? t('Title height') : t('Height on the page')} <strong>{tr('{drop}% down', { drop: style.drop })}</strong>
                 </span>
                 <input
                   type="range"
                   min={10}
                   max={80}
                   step={1}
-                  aria-label="Height on the page"
+                  aria-label={t('Height on the page')}
                   value={style.drop}
                   onChange={(event) => write({ drop: Number(event.target.value) })}
                 />
               </label>
               <div className="dp-marks" aria-hidden="true">
-                <span>Top</span>
-                <span>Middle</span>
-                <span>Bottom</span>
+                <span>{t('Top')}</span>
+                <span>{t('Middle')}</span>
+                <span>{t('Bottom')}</span>
               </div>
               {/* **One field, both answers** (§16): a height means the author
                   stands there, and nothing means directly under the title, so
@@ -862,15 +864,15 @@ function Body({
               {isTitle ? (
                 <>
                   <div className="dp-row">
-                    <span className="dp-row-label">Author</span>
-                    <div className="dp-seg" role="group" aria-label="Where the author stands">
+                    <span className="dp-row-label">{t('Author')}</span>
+                    <div className="dp-seg" role="group" aria-label={t('Where the author stands')}>
                       <button
                         type="button"
                         className={style.authorDrop !== null ? 'on' : ''}
                         aria-pressed={style.authorDrop !== null}
                         onClick={() => write({ authorDrop: style.authorDrop ?? 52 })}
                       >
-                        Placed separately
+                        {t('Placed separately')}
                       </button>
                       <button
                         type="button"
@@ -878,7 +880,7 @@ function Body({
                         aria-pressed={style.authorDrop === null}
                         onClick={() => write({ authorDrop: null })}
                       >
-                        Right under the title
+                        {t('Right under the title')}
                       </button>
                     </div>
                   </div>
@@ -887,14 +889,14 @@ function Body({
                   {style.authorDrop !== null ? (
                     <label className="field dp-slider">
                       <span>
-                        Author height <strong>{style.authorDrop}% down</strong>
+                        Author height <strong>{tr('{authorDrop}% down', { authorDrop: style.authorDrop })}</strong>
                       </span>
                       <input
                         type="range"
                         min={10}
                         max={85}
                         step={1}
-                        aria-label="Author height"
+                        aria-label={t('Author height')}
                         value={style.authorDrop}
                         onChange={(event) => write({ authorDrop: Number(event.target.value) })}
                       />
@@ -903,8 +905,8 @@ function Body({
                 </>
               ) : null}
               <div className="dp-row">
-                <span className="dp-row-label">Alignment</span>
-                <div className="dp-seg" role="group" aria-label="Alignment">
+                <span className="dp-row-label">{t('Alignment')}</span>
+                <div className="dp-seg" role="group" aria-label={t('Alignment')}>
                   {ALIGNS.map((one) => (
                     <button
                       key={one.id}
@@ -932,11 +934,11 @@ function Body({
                   that group was written first. */}
               <div className="dp-pair">
                 <label className="field">
-                  <span>Typeface</span>
-                  <select aria-label="Typeface" value={style.face} onChange={(event) => write({ face: event.target.value as PartStyle['face'] })}>
+                  <span>{t('Typeface')}</span>
+                  <select aria-label={t('Typeface')} value={style.face} onChange={(event) => write({ face: event.target.value as PartStyle['face'] })}>
                     {PART_FACES.map((one) => (
                       <option key={one} value={one}>
-                        {one === 'book' ? 'The book’s own face' : `${FACE_NAMES[one]} — ${FACE_NOTES[one]}`}
+                        {one === 'book' ? t('The book’s own face') : `${FACE_NAMES[one]} — ${FACE_NOTES[one]}`}
                       </option>
                     ))}
                   </select>
@@ -989,14 +991,13 @@ function Body({
                       so — which is how both of them being settable reads as
                       neither. */}
                   <p className="field-note">
-                    The first line and the lines under it are set separately — a heading and the words
-                    under it, as big or as small as you like.
+                    {t('The first line and the lines under it are set separately — a heading and the words under it, as big or as small as you like.')}
                   </p>
                 </>
               ) : null}
               {ownWords ? null : (
                 <>
-              <p className="dp-line-head">The title</p>
+              <p className="dp-line-head">{t('The title')}</p>
               <div className="dp-pair">
                 {/* **The first group is named too** (§18). Looking at the real
                     card caught this room's own finding one room over
@@ -1015,19 +1016,19 @@ function Body({
                     down had been reading `isTitle ? 'Title case' : 'Case'`
                     all along; this is the same rule on the row above it. */}
                 <div className="field">
-                  <span>{isTitle ? 'Title size' : 'Size'}</span>
+                  <span>{isTitle ? t('Title size') : t('Size')}</span>
                   <div className="dp-step">
                     <button
                       type="button"
                       className="raised small"
-                      aria-label={isTitle ? 'Smaller title' : 'Smaller'}
+                      aria-label={isTitle ? t('Smaller title') : t('Smaller')}
                       onClick={() => write({ title: { ...style.title, size: Math.max(10, style.title.size - 1) } })}
                     >
                       −
                     </button>
                     <input
                       type="number"
-                      aria-label={isTitle ? 'Title size in points' : 'Size in points'}
+                      aria-label={isTitle ? t('Title size in points') : t('Size in points')}
                       min={10}
                       max={72}
                       value={style.title.size}
@@ -1038,7 +1039,7 @@ function Body({
                     <button
                       type="button"
                       className="raised small"
-                      aria-label={isTitle ? 'Larger title' : 'Larger'}
+                      aria-label={isTitle ? t('Larger title') : t('Larger')}
                       onClick={() => write({ title: { ...style.title, size: Math.min(72, style.title.size + 1) } })}
                     >
                       +
@@ -1046,7 +1047,7 @@ function Body({
                   </div>
                 </div>
               </div>
-              {isTitle ? <p className="muted small">The subtitle is set from the title’s size, so it grows with it.</p> : null}
+              {isTitle ? <p className="muted small">{t('The subtitle is set from the title’s size, so it grows with it.')}</p> : null}
               {/* The **author's** own size (§16). It was `line`, shared with
                   the subtitle and the publisher, so setting the author set
                   all three — §7a's running heads on the page in front of
@@ -1055,19 +1056,19 @@ function Body({
               {isTitle ? (
                 <div className="dp-pair">
                   <div className="field">
-                    <span>Author size</span>
+                    <span>{t('Author size')}</span>
                     <div className="dp-step">
                       <button
                         type="button"
                         className="raised small"
-                        aria-label="Smaller author"
+                        aria-label={t('Smaller author')}
                         onClick={() => write({ line: { ...style.line, size: Math.max(8, style.line.size - 1) } })}
                       >
                         −
                       </button>
                       <input
                         type="number"
-                        aria-label="Author size in points"
+                        aria-label={t('Author size in points')}
                         min={8}
                         max={36}
                         value={style.line.size}
@@ -1078,7 +1079,7 @@ function Body({
                       <button
                         type="button"
                         className="raised small"
-                        aria-label="Larger author"
+                        aria-label={t('Larger author')}
                         onClick={() => write({ line: { ...style.line, size: Math.min(36, style.line.size + 1) } })}
                       >
                         +
@@ -1088,8 +1089,8 @@ function Body({
                 </div>
               ) : null}
               <div className="dp-row">
-                <span className="dp-row-label">{isTitle ? 'Title case' : 'Case'}</span>
-                <div className="dp-seg" role="group" aria-label={isTitle ? 'Title case' : 'Case'}>
+                <span className="dp-row-label">{isTitle ? t('Title case') : t('Case')}</span>
+                <div className="dp-seg" role="group" aria-label={isTitle ? t('Title case') : t('Case')}>
                   {CASES.map((one) => (
                     <button
                       key={one.id}
@@ -1105,8 +1106,8 @@ function Body({
               </div>
               {isTitle ? (
                 <div className="dp-row">
-                  <span className="dp-row-label">Author case</span>
-                  <div className="dp-seg" role="group" aria-label="Author case">
+                  <span className="dp-row-label">{t('Author case')}</span>
+                  <div className="dp-seg" role="group" aria-label={t('Author case')}>
                     {CASES.map((one) => (
                       <button
                         key={one.id}
@@ -1122,11 +1123,11 @@ function Body({
                 </div>
               ) : null}
               <div className="dp-row">
-                <span className="dp-row-label">Style</span>
+                <span className="dp-row-label">{t('Style')}</span>
                 <button
                   type="button"
                   className={style.title.bold ? 'dp-mark on' : 'dp-mark'}
-                  aria-label="Bold"
+                  aria-label={t('Bold')}
                   aria-pressed={style.title.bold}
                   onClick={() => write({ title: { ...style.title, bold: !style.title.bold } })}
                 >
@@ -1135,7 +1136,7 @@ function Body({
                 <button
                   type="button"
                   className={style.title.italic ? 'dp-mark dp-italic on' : 'dp-mark dp-italic'}
-                  aria-label="Italic"
+                  aria-label={t('Italic')}
                   aria-pressed={style.title.italic}
                   onClick={() => write({ title: { ...style.title, italic: !style.title.italic } })}
                 >
@@ -1144,14 +1145,14 @@ function Body({
               </div>
               <label className="field dp-slider">
                 <span>
-                  Letter spacing <strong>{(style.title.tracking / 100).toFixed(2)} em</strong>
+                  Letter spacing <strong>{tr('{tracking} em', { tracking: (style.title.tracking / 100).toFixed(2) })}</strong>
                 </span>
                 <input
                   type="range"
                   min={0}
                   max={40}
                   step={1}
-                  aria-label="Letter spacing"
+                  aria-label={t('Letter spacing')}
                   value={style.title.tracking}
                   onChange={(event) => write({ title: { ...style.title, tracking: Number(event.target.value) } })}
                 />
@@ -1162,7 +1163,7 @@ function Body({
                   className="dp-switch"
                   role="switch"
                   aria-checked={style.subtitleItalic}
-                  aria-label="Italic subtitle"
+                  aria-label={t('Italic subtitle')}
                   onClick={() => write({ subtitleItalic: !style.subtitleItalic })}
                 >
                   <span className={style.subtitleItalic ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
@@ -1178,7 +1179,7 @@ function Body({
                 className="dp-switch"
                 role="switch"
                 aria-checked={style.rule}
-                aria-label="Rule under the title"
+                aria-label={t('Rule under the title')}
                 onClick={() => write({ rule: !style.rule })}
               >
                 <span className={style.rule ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
@@ -1275,7 +1276,7 @@ function Body({
                   className="dp-switch"
                   role="switch"
                   aria-checked={part.backBlank}
-                  aria-label="Leave the back of this page blank"
+                  aria-label={t('Leave the back of this page blank')}
                   onClick={() => onUpdate((current) => updatePart(current, part.id, { backBlank: !part.backBlank }))}
                 >
                   <span className={part.backBlank ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
@@ -1311,24 +1312,23 @@ function Body({
               recto and the folio are the plan's, not this screen's. */}
           {isTitle ? (
             <p className="dp-locked muted small">
-              Set by publishing convention: always a right-hand page, counted in the page total but printed with no page number or
-              running head.
+              {t('Set by publishing convention: always a right-hand page, counted in the page total but printed with no page number or running head.')}
             </p>
           ) : null}
         </div>
 
         <div className="dp-preview">
           <div className="dp-preview-head">
-            <span className="dp-label">Preview</span>
-            <span className="dp-chip">{here && here.folio ? `Page ${here.folio}` : 'Unnumbered'}</span>
-            <span className="dp-chip">{here && here.sheet % 2 === 1 ? 'Recto' : 'Verso'}</span>
+            <span className="dp-label">{t('Preview')}</span>
+            <span className="dp-chip">{here && here.folio ? `Page ${here.folio}` : t('Unnumbered')}</span>
+            <span className="dp-chip">{here && here.sheet % 2 === 1 ? t('Recto') : t('Verso')}</span>
             <button
               type="button"
               className={guides ? 'dp-chip dp-chip-on' : 'dp-chip'}
               aria-pressed={guides}
               onClick={() => onGuides(!guides)}
             >
-              Guides
+              {t('Guides')}
             </button>
           </div>
           <Sheet laying={laying} partId={partId} guides={guides} drop={style.drop} />
@@ -1344,7 +1344,7 @@ function Body({
             what most title pages carry rather than something to fix. */}
         {isTitle && said.publisher.trim().length === 0 && fields.imprintAssetId === null ? (
           <span className="dp-status dp-status-warn">
-            No publisher name or mark — fine for self-publishing, but most title pages carry one
+            {t('No publisher name or mark — fine for self-publishing, but most title pages carry one')}
           </span>
         ) : (
           <span className="dp-status dp-status-on">
@@ -1366,13 +1366,13 @@ function Body({
         )}
         <span className="dp-spacer" />
         <button type="button" className="ghost" onClick={() => onUpdate((current) => updatePart(current, partId, { style: {} }))}>
-          Reset to page style
+          {t('Reset to page style')}
         </button>
         <button type="button" className="raised" onClick={onCancel}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button type="button" className="raised dp-done" onClick={onClose}>
-          Done
+          {t('Done')}
         </button>
       </footer>
     </>
@@ -1396,7 +1396,7 @@ function Sheet({ laying, partId, guides, drop }: { laying: Laying | null; partId
       return block !== undefined && (block.id === partId || block.partId === partId);
     }),
   );
-  if (!laying || !page) return <div className="dp-sheet-box muted small">Setting the page…</div>;
+  if (!laying || !page) return <div className="dp-sheet-box muted small">{t('Setting the page…')}</div>;
   const { pageWidthPx, pageHeightPx } = bookMetrics(laying.geometry);
   const scale = Math.min(1, 570 / pageHeightPx, 420 / pageWidthPx);
   const vars = {

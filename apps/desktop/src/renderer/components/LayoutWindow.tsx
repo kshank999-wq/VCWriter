@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { N_, currentLanguage, t, td } from '../i18n';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { RoomSave } from './RoomSave';
 import { RoomFormat } from './RoomFormat';
@@ -17,6 +19,7 @@ import {
   HEAD_PLACES,
   HEAD_PLACE_WORDS,
   describeHeadTops,
+  headTextFor,
   runningHeadStyleOf,
   OPENINGS,
   PART_INFO,
@@ -330,9 +333,9 @@ const OPEN_LAYOUT = 'book';
  * middle were left over rather than the point of the book.
  */
 const AREA_NAMES: Record<'front' | 'body' | 'back', string> = {
-  front: 'Front matter',
-  body: 'The story',
-  back: 'Back matter',
+  front: N_('Front matter'),
+  body: N_('The story'),
+  back: N_('Back matter'),
 };
 
 /** A page that stands on nothing, before the book has been laid. */
@@ -972,7 +975,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
   };
   const pageDesign =
     selectedSheet === null
-      ? { leafId: null, leafAt: 0, beforeId: null, frees: null, note: '', refusal: 'No page is chosen.' }
+      ? { leafId: null, leafAt: 0, beforeId: null, frees: null, note: '', refusal: t('No page is chosen.') }
       : designOffer(place, pageRows, selectedSheet, nounPlural.toLowerCase());
   /**
    * **Whether a division may be started on the page in hand** (§9ab), which is
@@ -1329,13 +1332,13 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
              * the words, chosen first* was on the surface nobody opens for it,
              * which is §9u's lesson about a route only one surface can reach.
              */
-            label: 'Place a picture…',
+            label: t('Place a picture…'),
             disabled: pageOffer.refusal,
             onPick: () => importPicture('measure'),
           },
         ] as MenuEntry[])),
     {
-      label: 'Full page picture…',
+      label: t('Full page picture…'),
       disabled: pageOffer.refusal,
       // Where it will really land, where that is not the page in hand (§9w).
       note: pageOffer.note,
@@ -1347,7 +1350,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
           {
             // Named for the one thing only it can do (§9at): hold the space
             // before there is a picture, which is why §9ak kept it.
-            label: 'Hold space for a picture…',
+            label: t('Hold space for a picture…'),
             disabled: laying ? null : 'The book is still being set',
             onPick: () => setDrawing(true),
           },
@@ -1385,7 +1388,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
      * panel refuses, and its note is the panel's own sentence.
      */
     {
-      label: 'Design this page…',
+      label: t('Design this page…'),
       disabled: pageDesign.refusal,
       note: pageDesign.refusal ? null : pageDesign.note,
       onPick: () => {
@@ -1448,10 +1451,10 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
     },
     'rule',
     ...(isCollection(file.project.format)
-      ? [{ label: 'New story', onPick: () => onUpdate((current) => beginStory(current, { title: 'New story' }).file) }]
+      ? [{ label: t('New story'), onPick: () => onUpdate((current) => beginStory(current, { title: t('New story') }).file) }]
       : []),
     ...ADDABLE_KINDS.filter((kind) => kind !== 'plate' && mayAdd(file, kind)).map((kind) => ({
-      label: PART_INFO[kind].name,
+      label: t(PART_INFO[kind].name),
       onPick: () =>
         onUpdate((current) => {
           /**
@@ -1663,7 +1666,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
       // renders too, so the two cannot disagree about how a chapter opens.
       openings={
         pageFormat(page).label && !pageFormat(page).markerId ? (
-          <Fold id="page-openings" title="How openings look">
+          <Fold id="page-openings" title={t('How openings look')}>
             {/* The **arrangement** is the layout dialog's (§14) and the type
                 is here: two questions, and the one that is answered by
                 looking at pictures of pages has a screen of its own. */}
@@ -1676,7 +1679,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
                   setLayoutDialogId(pageMarker(page) ?? OPEN_LAYOUT);
                 }}
               >
-                Choose the layout…
+                {t('Choose the layout…')}
               </button>
             </div>
             <ChapterStyleFields file={file} onUpdate={onUpdate} marker={null} onPage />
@@ -1722,7 +1725,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
       };
     }
     if (page.says !== 'Chapter opens') return { label: null, markerId: null };
-    return { label: 'How openings look', markerId: null };
+    return { label: t('How openings look'), markerId: null };
   };
 
   const figureControls = (figure: BookFigure) => (
@@ -1880,7 +1883,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
   };
 
   return (
-    <div className="layout-room" role="dialog" aria-label="Layout">
+    <div className="layout-room" role="dialog" aria-label={t('Layout')}>
       <style>{BOOK_STYLES}</style>
       {/* The measuring box (§4): the browser sets each block here, out of
           sight, and the domain reads the count of lines back. */}
@@ -1889,7 +1892,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
         ref={artPicker}
         type="file"
         accept={PICTURE_ACCEPT}
-        aria-label="Art page file"
+        aria-label={t('Art page file')}
         hidden
         onChange={(event) => {
           void takeArt(event.target.files?.[0]);
@@ -2055,14 +2058,14 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
       />
 
       <header className="sculptor-bar">
-        <h2>Layout</h2>
+        <h2>{t('Layout')}</h2>
         <RoomFormat format={file.project.format} />
         <span className="muted small">{bookNames(file).title}</span>
         <span className="toolbar-spacer" />
         {laying ? (
           <span className="muted small layout-count">
-            {laying.laid.pages.length} {laying.laid.pages.length === 1 ? 'page' : 'pages'} · {laying.laid.arabic} in the
-            story
+            {laying.laid.pages.length === 1 ? t('1 page') : t('{count} pages', { count: laying.laid.pages.length })} ·{' '}
+            {t('{count} in the story', { count: laying.laid.arabic })}
           </span>
         ) : null}
         {/* The whole book at once (§9, from Ken): the trim, the margins, the
@@ -2073,10 +2076,10 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
           type="button"
           className="tool"
           disabled={!laying}
-          title="The trim, the margins and the spine, the type, the running heads and the page numbers: the whole book at once"
+          title={t('The trim, the margins and the spine, the type, the running heads and the page numbers: the whole book at once')}
           onClick={() => setBookSettingsOpen(true)}
         >
-          Book settings…
+          {t('Book settings…')}
         </button>
         {/* How a chapter opens (§14, from Ken's handoff). On the bar rather
             than inside Book settings, because picking a layout is looking at
@@ -2086,38 +2089,38 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
           type="button"
           className="tool"
           disabled={!laying}
-          title="Where the graphic goes, how the number is shown, how far down the page the chapter starts"
+          title={t('Where the graphic goes, how the number is shown, how far down the page the chapter starts')}
           onClick={() => setLayoutDialogId(OPEN_LAYOUT)}
         >
-          Chapter openings…
+          {t('Chapter openings…')}
         </button>
         <button
           type="button"
           className="tool"
           disabled={!laying || busy}
-          title="The book as a PDF at the trim size, every page as it stands here"
+          title={t('The book as a PDF at the trim size, every page as it stands here')}
           onClick={() => void exportBook()}
         >
-          {busy ? 'Exporting…' : 'Export the book…'}
+          {busy ? t('Exporting…') : t('Export the book…')}
         </button>
         {/* The same blocks as a reflowable EPUB for the stores (addendum 23):
             nothing about a page survives, and the dialog says what does. */}
-        <button type="button" className="tool" title="The book as an EPUB for the eBook stores, checked against the store's rules" onClick={() => setEbookOpen(true)}>
-          Export as eBook…
+        <button type="button" className="tool" title={t('The book as an EPUB for the eBook stores, checked against the store\'s rules')} onClick={() => setEbookOpen(true)}>
+          {t('Export as eBook…')}
         </button>
         <button
           type="button"
           className="tool"
           disabled={busy}
-          title="The book as a Word manuscript, its citations as Word footnotes and its bibliography at the back"
+          title={t('The book as a Word manuscript, its citations as Word footnotes and its bibliography at the back')}
           onClick={() => void exportWord()}
         >
-          Export as Word…
+          {t('Export as Word…')}
         </button>
         {onPopOut ? <PopOutButton what="the Layout room" onPopOut={onPopOut} /> : null}
         {onSaveAs ? <RoomSave file={file} onSaveAs={onSaveAs} /> : null}
-        <button type="button" className="room-exit" onClick={onClose} aria-label="Close the Layout room" title="Leave Layout">
-          Exit
+        <button type="button" className="room-exit" onClick={onClose} aria-label={t('Close the Layout room')} title={t('Leave Layout')}>
+          {t('Exit')}
         </button>
       </header>
 
@@ -2142,12 +2145,12 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
               title={pageOffer.refusal ?? `A picture at the top of ${chosenPage}. The words move down.`}
               onClick={() => importPicture('measure')}
             >
-              + Picture
+              {t('+ Picture')}
             </button>
             <button
               type="button"
               className="raised layout-add"
-              aria-label="Add to the book"
+              aria-label={t('Add to the book')}
               aria-haspopup="menu"
               /**
                * **And the rail keeps its place** (§9ac). This button stands at
@@ -2166,14 +2169,14 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
                 setAddMenu({ x: box.left, y: box.bottom + 4 });
               }}
             >
-              + Add <span aria-hidden="true">▾</span>
+              {tr('+ Add <0>▾</0>', { 0: (s) => <span aria-hidden="true">{s}</span> })}
             </button>
           </div>
           {addMenu ? <ContextMenu x={addMenu.x} y={addMenu.y} label="Add to the book" entries={addEntries} onClose={() => setAddMenu(null)} /> : null}
 
           {/* The book as one list, in the order it is bound (§9a). No
               headings, no notes: a row is its name and its page. */}
-          <ul className="layout-parts layout-tree" aria-label="The book">
+          <ul className="layout-parts layout-tree" aria-label={t('The book')}>
             {shown.map((row, index) => {
               /*
                * The three areas of the book (§9k, from Ken: *I want to add the
@@ -2191,7 +2194,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
                * place a writer drops something into.
                */
               const opens = index === 0 || shown[index - 1]?.half !== row.half;
-              const area = opens ? AREA_NAMES[row.half] : null;
+              const area = opens ? t(AREA_NAMES[row.half]) : null;
               // The page it lands on, read off the laid page rather than off
               // `where`: a picture cut into a paragraph rides inside it, so
               // `where` has no entry of its own for it.
@@ -2360,10 +2363,10 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
               to what sets a page, so it is the one thing on this screen that
               has to be told rather than seen. */}
           <p className="muted small layout-rail-note">
-            A double-click opens what sets a page — here, or on the spread.
+            {t('A double-click opens what sets a page — here, or on the spread.')}
           </p>
         </aside>
-        <div className="divider vertical" role="separator" aria-label="Rail width" aria-orientation="vertical" title="Drag to widen the rail" {...rail.dividerProps} />
+        <div className="divider vertical" role="separator" aria-label={t('Rail width')} aria-orientation="vertical" title={t('Drag to widen the rail')} {...rail.dividerProps} />
 
         <div className="layout-stage">
           {/* A big arrow either side of the spread, the way pictures are
@@ -2375,7 +2378,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
             <button
               type="button"
               className="layout-turn"
-              aria-label="Previous spread"
+              aria-label={t('Previous spread')}
               disabled={spread === 0}
               onClick={() => setSpread((current) => Math.max(0, current - 1))}
             >
@@ -2566,12 +2569,12 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
               }}
             />
           ) : (
-            <p className="muted empty-state">Setting the book…</p>
+            <p className="muted empty-state">{t('Setting the book…')}</p>
           )}
             <button
               type="button"
               className="layout-turn"
-              aria-label="Next spread"
+              aria-label={t('Next spread')}
               disabled={spread >= spreadCount - 1}
               onClick={() => setSpread((current) => Math.min(spreadCount - 1, current + 1))}
             >
@@ -2581,7 +2584,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
           <div className="layout-foot">
             <input
               type="range"
-              aria-label="Which spread"
+              aria-label={t('Which spread')}
               min={0}
               max={Math.max(0, spreadCount - 1)}
               value={Math.min(spread, spreadCount - 1)}
@@ -2589,14 +2592,14 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
             />
             <span className="muted small">{describeSpread(pages, spread)}</span>
             <label className="zoom">
-              <span className="muted">Zoom</span>
+              <span className="muted">{t('Zoom')}</span>
               <input
                 type="range"
                 min={Math.round(PAGE_ZOOM.min * 100)}
                 max={Math.round(PAGE_ZOOM.max * 100)}
                 step={1}
                 value={Math.round(zoom * 100)}
-                aria-label="Page zoom"
+                aria-label={t('Page zoom')}
                 onChange={(event) => setChosenZoom(Number(event.target.value) / 100)}
               />
             </label>
@@ -2605,12 +2608,12 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
                 the same place is the way back. Absent rather than greyed: a
                 button that can only refuse is one that lies. */}
             {chosenZoom === null ? (
-              <span className="muted small">Fit</span>
+              <span className="muted small">{t('Fit')}</span>
             ) : (
               // Raised, because a flat one reads as the same word in the other
               // state and the two states would look alike.
               <button type="button" className="small" onClick={() => setChosenZoom(null)}>
-                Fit
+                {t('Fit')}
               </button>
             )}
             {message ? <span className="small layout-message">{message}</span> : null}
@@ -2630,13 +2633,35 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
   );
 }
 
+/**
+ * `describeHeadTops` in the writer's language (addendum 49): the domain says
+ * it in English, so another language builds the same sentence from the same
+ * words the two tops will print.
+ */
+const sayHeadTops = (settings: BookSettings, names: Parameters<typeof headTextFor>[2], divisionTitle: string, format: ProjectFile['project']['format']): string => {
+  if (currentLanguage() === 'en') return describeHeadTops(settings, names, divisionTitle, format);
+  const division = t(nounsFor(format).division).toLowerCase();
+  const phrase = (side: 'verso' | 'recto'): string | null => {
+    const what = side === 'verso' ? settings.runningHeads.verso : settings.runningHeads.recto;
+    if (what === 'chapter' && !divisionTitle.trim()) return t('each {division}’s own title', { division });
+    const words = headTextFor(side, settings, names, divisionTitle).trim();
+    return words ? t('“{words}”', { words: td(words) }) : null;
+  };
+  const left = phrase('verso');
+  const right = phrase('recto');
+  if (left === null && right === null) return t('Nothing is printed along the top of either page.');
+  const said = t('{left} on the left, {right} on the right.', { left: left ?? t('nothing'), right: right ?? t('nothing') });
+  const capital = said.charAt(0).toUpperCase() + said.slice(1);
+  return left === right ? `${capital} ${t('Both tops read the same words.')}` : capital;
+};
+
 const describeSpread = (pages: BookPage[], spread: number): string => {
   if (pages.length === 0) return '';
-  if (spread === 0) return `Sheet 1 of ${pages.length}`;
+  if (spread === 0) return t('Sheet 1 of {count}', { count: pages.length });
   const left = pages[spread * 2 - 1];
   const right = pages[spread * 2];
-  const say = (page: BookPage | undefined) => (page ? page.folio || (page.blank ? 'blank' : '—') : '');
-  return `Sheets ${spread * 2}–${Math.min(spread * 2 + 1, pages.length)} of ${pages.length} · ${say(left)} · ${say(right)}`;
+  const say = (page: BookPage | undefined) => (page ? page.folio || (page.blank ? t('blank') : '—') : '');
+  return `${t('Sheets {from}–{to} of {count}', { from: spread * 2, to: Math.min(spread * 2 + 1, pages.length), count: pages.length })} · ${say(left)} · ${say(right)}`;
 };
 
 /**
@@ -2675,7 +2700,7 @@ function Help({ label, children }: { label: string; children: ReactNode }) {
         <span className="layout-help-box" role="note">
           {children}
           <button type="button" className="ghost small" onClick={() => setOpen(false)}>
-            Close
+            {t('Close')}
           </button>
         </span>
       ) : null}
@@ -2782,7 +2807,7 @@ function RailRow({
           type="button"
           className="ghost small layout-rail-fold"
           aria-expanded={open === true}
-          aria-label={`${open ? 'Hide' : 'Show'} what is under ${row.title}`}
+          aria-label={open ? t('Hide what is under {title}', { title: row.title }) : t('Show what is under {title}', { title: row.title })}
           title={row.kind === 'chapter' ? 'What is under it, one row each' : 'Its pages, one row each'}
           onClick={onToggle}
         >
@@ -2809,7 +2834,7 @@ function RailRow({
           {row.draggable ? '⠿' : ''}
         </span>
         {row.label ? <span className="muted layout-rail-label">{row.label}</span> : null}
-        <span className="layout-part-name">{row.title}</span>
+        <span className="layout-part-name">{td(row.title)}</span>
         <span className="muted layout-page-no">{page}</span>
       </button>
       {/* × comes off every row (§9a, from Ken: *I added a new story on
@@ -2820,10 +2845,10 @@ function RailRow({
         <span className="layout-ask">
           <span className="muted small layout-ask-why">{comfort}</span>
           <button type="button" className="ghost small danger" onClick={onRemove}>
-            Remove
+            {t('Remove')}
           </button>
           <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-            Keep
+            {t('Keep')}
           </button>
         </span>
       ) : (
@@ -2834,9 +2859,9 @@ function RailRow({
         <button
           type="button"
           className="ghost small layout-part-remove"
-          aria-label={`Remove ${row.title}`}
+          aria-label={t('Remove {title}', { title: td(row.title) })}
           disabled={refusal !== null}
-          title={refusal ?? 'Take it out of the book'}
+          title={refusal ?? t('Take it out of the book')}
           onClick={() => setAsking(true)}
         >
           ×
@@ -2953,7 +2978,7 @@ function PageRow({
             folio left both of them nameless. What stands on the page follows,
             and a page of plain text needs no word: that is what a page of a
             book is. */}
-        <span className="layout-rail-title">Page {page.counted}</span>
+        <span className="layout-rail-title">{tr('Page {counted}', { counted: page.counted })}</span>
         {page.says === 'Text' ? null : <span className="muted small layout-rail-says">{page.says}</span>}
       </button>
       {asking ? (
@@ -2971,10 +2996,10 @@ function PageRow({
               onRemove();
             }}
           >
-            Remove
+            {t('Remove')}
           </button>
           <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-            Keep
+            {t('Keep')}
           </button>
         </span>
       ) : (
@@ -3333,7 +3358,7 @@ function Spreads({
         }}
         onPointerUp={finish}
         onPointerCancel={finish}
-        title={drawing ? 'Drag a box where the picture goes; the text will run round it' : 'Choose this page; double-click to open what it belongs to'}
+        title={drawing ? t('Drag a box where the picture goes; the text will run round it') : t('Choose this page; double-click to open what it belongs to')}
       >
         {/* The page's own markup, from the one builder the export reads too. */}
         <SheetInk page={page} blocks={blocks} context={laying.context} className="layout-sheet-ink" />
@@ -3409,7 +3434,7 @@ function TrimSection({ laying, write }: { laying: Laying; write(patch: Partial<B
     return (
       <label className="field layout-margin" key={edge}>
         <span>
-          {label} <span className="muted">{typed === null ? 'worked out' : 'typed'}</span>
+          {label} <span className="muted">{typed === null ? t('worked out') : t('typed')}</span>
         </span>
         <span className="layout-margin-row">
           <input
@@ -3429,7 +3454,7 @@ function TrimSection({ laying, write }: { laying: Laying; write(patch: Partial<B
             <button
               type="button"
               className="ghost small"
-              title="Work it out from the trim again"
+              title={t('Work it out from the trim again')}
               aria-label={`Work out the ${label.toLowerCase()} margin again`}
               onClick={() => write({ margins: { ...settings.margins, [edge]: null } })}
             >
@@ -3443,9 +3468,9 @@ function TrimSection({ laying, write }: { laying: Laying; write(patch: Partial<B
   return (
     <>
       <label className="field">
-        <span>Trim size</span>
+        <span>{t('Trim size')}</span>
         <select
-          aria-label="Trim size"
+          aria-label={t('Trim size')}
           value={custom ? 'custom' : preset?.id ?? 'custom'}
           onChange={(event) => {
             const chosen = TRIM_PRESETS.find((one) => one.id === event.target.value);
@@ -3459,34 +3484,34 @@ function TrimSection({ laying, write }: { laying: Laying; write(patch: Partial<B
         >
           {TRIM_PRESETS.map((one) => (
             <option key={one.id} value={one.id}>
-              {one.name} — {one.note}
+              {one.name} — {t(one.note)}
             </option>
           ))}
-          <option value="custom">Custom…</option>
+          <option value="custom">{t('Custom…')}</option>
         </select>
       </label>
       {custom ? (
         <div className="layout-two">
           <label className="field">
-            <span>Width, in</span>
+            <span>{t('Width, in')}</span>
             <input
               type="number"
               step={0.125}
               min={3}
               max={14}
-              aria-label="Trim width in inches"
+              aria-label={t('Trim width in inches')}
               value={geometry.trim.width}
               onChange={(event) => write({ trim: { ...geometry.trim, width: Number(event.target.value) || geometry.trim.width } })}
             />
           </label>
           <label className="field">
-            <span>Height, in</span>
+            <span>{t('Height, in')}</span>
             <input
               type="number"
               step={0.125}
               min={4}
               max={20}
-              aria-label="Trim height in inches"
+              aria-label={t('Trim height in inches')}
               value={geometry.trim.height}
               onChange={(event) => write({ trim: { ...geometry.trim, height: Number(event.target.value) || geometry.trim.height } })}
             />
@@ -3494,10 +3519,10 @@ function TrimSection({ laying, write }: { laying: Laying; write(patch: Partial<B
         </div>
       ) : null}
       <div className="layout-two">
-        {margin('inside', 'Inside')}
-        {margin('outside', 'Outside')}
-        {margin('top', 'Top')}
-        {margin('bottom', 'Bottom')}
+        {margin('inside', t('Inside'))}
+        {margin('outside', t('Outside'))}
+        {margin('top', t('Top|margin'))}
+        {margin('bottom', t('Bottom|margin'))}
       </div>
       <p className="small layout-geometry">{describeGeometry(geometry, settings.face, settings.fonts)}</p>
       {/* The spine (§3, from Ken): what the binding takes is worked out from
@@ -3549,15 +3574,15 @@ function BookSettingsDialog({
    * in *The book* and the pair in *Running heads*: one sentence in two places
    * rather than two sentences that could disagree about one page.
    */
-  const tops = describeHeadTops(settings, bookNames(file), firstDivisionTitle(divisions), file.project.format);
+  const tops = sayHeadTops(settings, bookNames(file), firstDivisionTitle(divisions), file.project.format);
   return (
-    <dialog ref={dialog} className="track-dialog layout-book-dialog" aria-label="Book settings" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog layout-book-dialog" aria-label={t('Book settings')} onClose={onClose}>
       <header>
         <div className="track-dialog-title">
-          <strong>Book settings</strong>
-          <span className="muted small">{bookNames(file).title} · the whole book, all the way through</span>
+          <strong>{t('Book settings')}</strong>
+          <span className="muted small">{tr('{bookNames} · the whole book, all the way through', { bookNames: bookNames(file).title })}</span>
         </div>
-        <button type="button" className="ghost" aria-label="Close book settings" onClick={onClose}>
+        <button type="button" className="ghost" aria-label={t('Close book settings')} onClick={onClose}>
           ×
         </button>
       </header>
@@ -3570,11 +3595,11 @@ function BookSettingsDialog({
               exported file all read it — so it belongs here and nowhere
               else; empty means the project's name, which an import took
               from the file on disk, and that is the placeholder. */}
-          <Fold id="names" title="The book">
+          <Fold id="names" title={t('The book')}>
             <label className="field">
-              <span>Book title</span>
+              <span>{t('Book title')}</span>
               <input
-                aria-label="Book title"
+                aria-label={t('Book title')}
                 placeholder={file.project.title}
                 value={file.settings.titlePage.title}
                 onChange={(event) => onUpdate((current) => setTitlePage(current, { title: event.target.value }))}
@@ -3605,19 +3630,19 @@ function BookSettingsDialog({
               onUpdate={onUpdate}
             />
             <label className="field">
-              <span>Author</span>
+              <span>{t('Author')}</span>
               <input
-                aria-label="Author"
+                aria-label={t('Author')}
                 placeholder={file.project.author || 'Nobody yet'}
                 value={file.settings.titlePage.author}
                 onChange={(event) => onUpdate((current) => setTitlePage(current, { author: event.target.value }))}
               />
             </label>
             <label className="field">
-              <span>Publisher</span>
+              <span>{t('Publisher')}</span>
               <input
-                aria-label="Publisher"
-                placeholder="Nothing under the author"
+                aria-label={t('Publisher')}
+                placeholder={t('Nothing under the author')}
                 value={settings.imprint}
                 onChange={(event) => write({ imprint: event.target.value })}
               />
@@ -3632,24 +3657,25 @@ function BookSettingsDialog({
                 furniture fold rather than copied into a second place. */}
             <HeadTopsRow settings={settings} write={write} noun={noun} tops={tops} />
             <p className="muted small">
-              The <em>book’s</em> title is on the contents page, the title page, the eBook and the exported file. Empty means the
-              project’s own name,{' '}
-              <em>{file.project.title}</em>, which an imported book took from its file.
+              {tr('The <0>book’s</0> title is on the contents page, the title page, the eBook and the exported file. Empty means the project’s own name, <1>{title}</1>, which an imported book took from its file.', {
+                0: (s) => <em>{s}</em>,
+                1: () => <em>{file.project.title}</em>,
+              })}
             </p>
           </Fold>
-          <Fold id="trim" title="Trim, margins & spine">
+          <Fold id="trim" title={t('Trim, margins & spine')}>
             <TrimSection laying={laying} write={write} />
           </Fold>
-          <Fold id="type" title="Type">
+          <Fold id="type" title={t('Type')}>
             <TypeSection settings={settings} write={write} noun={noun} />
           </Fold>
           {/* The writer's own fonts (§6b, from Ken). Its own fold rather than
               a corner of Type: importing a face is a thing done once and the
               list of them is a thing to look at, while Type is set often. */}
-          <Fold id="fonts" title="Your fonts">
+          <Fold id="fonts" title={t('Your fonts')}>
             <FontsSection file={file} onUpdate={onUpdate} />
           </Fold>
-          <Fold id="furniture" title="Running heads & page numbers">
+          <Fold id="furniture" title={t('Running heads & page numbers')}>
             <FurnitureSection
               settings={settings}
               write={write}
@@ -3681,9 +3707,9 @@ function BookSettingsDialog({
                 It applies to every division, so §9's own rule puts it where
                 the whole book is set. */}
             <label className="field">
-              <span>How they are numbered</span>
+              <span>{t('How they are numbered')}</span>
               <select
-                aria-label="How divisions are numbered"
+                aria-label={t('How divisions are numbered')}
                 value={markerNumbering(file)}
                 onChange={(event) =>
                   onUpdate((current) => ({
@@ -3702,12 +3728,11 @@ function BookSettingsDialog({
             </label>
             <ChapterStyleFields file={file} onUpdate={onUpdate} marker={null} />
             <p className="muted small">
-              A {noun.toLowerCase()} page carrying a device, a summary or an epigraph opens on a leaf of its own; one
-              carrying only its number and name opens above its first paragraph.
+              {tr('A {noun} page carrying a device, a summary or an epigraph opens on a leaf of its own; one carrying only its number and name opens above its first paragraph.', { noun: noun.toLowerCase() })}
             </p>
             {onOpenChapterPage && divisions[0] ? (
               <button type="button" className="ghost small" onClick={() => onOpenChapterPage(divisions[0]!.marker.id as string)}>
-                Open one {noun.toLowerCase()}’s own page…
+                {tr('Open one {noun}’s own page…', { noun: noun.toLowerCase() })}
               </button>
             ) : null}
           </Fold>
@@ -3747,7 +3772,7 @@ function PageDialog({
 }) {
   const dialog = useModal(Boolean(page));
   return (
-    <dialog ref={dialog} className="layout-page-dialog" aria-label="Page" onClose={onClose}>
+    <dialog ref={dialog} className="layout-page-dialog" aria-label={t('Page')} onClose={onClose}>
       {page ? (
         <>
           {/* The bar carries the way out and nothing else: the section below
@@ -3755,7 +3780,7 @@ function PageDialog({
               of them explaining nothing. */}
           <header className="layout-page-dialog-bar">
             <span className="toolbar-spacer" />
-            <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
             </button>
           </header>
@@ -3801,15 +3826,15 @@ function PartDialog({
   const [touched, setTouched] = useState<string | null>(null);
   const focus = touched === 'newest' ? (part?.insets[part.insets.length - 1]?.id ?? null) : touched;
   return (
-    <dialog ref={dialog} className="track-dialog layout-part-dialog" aria-label="Part" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog layout-part-dialog" aria-label={t('Part')} onClose={onClose}>
       {part ? (
         <>
           <header>
             <div className="track-dialog-title">
               <strong>{partTitle(part)}</strong>
-              <span className="muted small">{PART_INFO[part.kind].note}</span>
+              <span className="muted small">{t(PART_INFO[part.kind].note)}</span>
             </div>
-            <button type="button" className="ghost" aria-label="Close the part" onClick={onClose}>
+            <button type="button" className="ghost" aria-label={t('Close the part')} onClick={onClose}>
               ×
             </button>
           </header>
@@ -3876,9 +3901,9 @@ function ContentsPicker({
   const off = rows.filter((row) => !row.listed).length;
   return (
     <section className="layout-section layout-contents-picker">
-      <h3>What it lists</h3>
+      <h3>{t('What it lists')}</h3>
       {rows.length === 0 ? (
-        <p className="muted small">Nothing to list yet.</p>
+        <p className="muted small">{t('Nothing to list yet.')}</p>
       ) : (
         <>
           <p className="muted small">
@@ -3895,7 +3920,7 @@ function ContentsPicker({
                     checked={row.listed}
                     onChange={(event) => onUpdate((current) => setInContents(current, row.id, event.target.checked))}
                   />
-                  <span className="layout-contents-name">{row.label ? `${row.label} ${row.title}`.trim() : row.title}</span>
+                  <span className="layout-contents-name">{row.label ? `${td(row.label)} ${td(row.title)}`.trim() : td(row.title)}</span>
                   <span className="muted layout-contents-page">{row.page > 0 ? row.page : ''}</span>
                 </label>
               </li>
@@ -3959,16 +3984,15 @@ function PartPictures({
   const nothingToCutInto = paragraphs.length === 0;
   return (
     <section className="layout-section layout-part-pictures">
-      <h3>Pictures cut into the text</h3>
+      <h3>{t('Pictures cut into the text')}</h3>
       <p className="muted small">
-        A picture beside a paragraph, the words running round it — not the whole page, which is an art page. It cuts in at the
-        left or the right, at a fraction of the measure.
+        {t('A picture beside a paragraph, the words running round it — not the whole page, which is an art page. It cuts in at the left or the right, at a fraction of the measure.')}
       </p>
       <input
         ref={picker}
         type="file"
         accept={PICTURE_ACCEPT}
-        aria-label="Part picture file"
+        aria-label={t('Part picture file')}
         hidden
         onChange={(event) => {
           void takeFile(event.target.files?.[0]);
@@ -3976,19 +4000,19 @@ function PartPictures({
         }}
       />
       {part.insets.length > 0 ? (
-        <ul className="layout-insets" aria-label="Pictures cut into the text">
+        <ul className="layout-insets" aria-label={t('Pictures cut into the text')}>
           {part.insets.map((inset, index) => {
             const asset = inset.assetId ? pictures.get(inset.assetId) : undefined;
             return (
               <li key={inset.id} className="layout-inset-row">
                 <span className="layout-inset-thumb" aria-hidden="true">
-                  {asset ? <img src={asset.data} alt="" /> : <span className="muted small">no picture</span>}
+                  {asset ? <img src={asset.data} alt="" /> : <span className="muted small">{t('no picture')}</span>}
                 </span>
                 <span className="layout-inset-fields">
                   <label className="field">
-                    <span>Picture</span>
+                    <span>{t('Picture')}</span>
                     <select aria-label={`Picture ${index + 1}`} value={inset.assetId ?? ''} onChange={(event) => patchInset(inset.id, { assetId: event.target.value || null })}>
-                      <option value="">None</option>
+                      <option value="">{t('None')}</option>
                       {library.map((one) => (
                         <option key={one.id as string} value={one.id as string}>
                           {one.name || one.caption || 'Untitled'}
@@ -3997,7 +4021,7 @@ function PartPictures({
                     </select>
                   </label>
                   <label className="field">
-                    <span>Beside paragraph</span>
+                    <span>{t('Beside paragraph')}</span>
                     <select
                       aria-label={`Picture ${index + 1} paragraph`}
                       value={Math.min(inset.paragraph, Math.max(0, paragraphs.length - 1))}
@@ -4013,14 +4037,14 @@ function PartPictures({
                   </label>
                   <span className="layout-two">
                     <label className="field">
-                      <span>Side</span>
+                      <span>{t('Side')}</span>
                       <select aria-label={`Picture ${index + 1} side`} value={inset.place} onChange={(event) => patchInset(inset.id, { place: event.target.value as 'left' | 'right' })}>
-                        <option value="left">Left</option>
-                        <option value="right">Right</option>
+                        <option value="left">{t('Left')}</option>
+                        <option value="right">{t('Right')}</option>
                       </select>
                     </label>
                     <label className="field">
-                      <span>Width · {Math.round(inset.span * 100)}% of the measure</span>
+                      <span>{tr('Width · {percent}% of the measure', { percent: Math.round(inset.span * 100) })}</span>
                       <input
                         type="range"
                         min={Math.round(INSET_SPAN.min * 100)}
@@ -4033,7 +4057,7 @@ function PartPictures({
                     </label>
                   </span>
                   <label className="field">
-                    <span>Caption</span>
+                    <span>{t('Caption')}</span>
                     <input aria-label={`Picture ${index + 1} caption`} value={inset.caption} onChange={(event) => patchInset(inset.id, { caption: event.target.value })} />
                   </label>
                 </span>
@@ -4041,7 +4065,7 @@ function PartPictures({
                   type="button"
                   className="ghost small layout-part-remove"
                   aria-label={`Take picture ${index + 1} out`}
-                  title="Take this picture out of the text; it stays in the library"
+                  title={t('Take this picture out of the text; it stays in the library')}
                   onClick={() => onUpdate((current) => removePartInset(current, partId, inset.id))}
                 >
                   ×
@@ -4052,15 +4076,15 @@ function PartPictures({
         </ul>
       ) : null}
       {nothingToCutInto ? (
-        <p className="muted small">Write a paragraph first: a picture cuts into the text beside it.</p>
+        <p className="muted small">{t('Write a paragraph first: a picture cuts into the text beside it.')}</p>
       ) : (
         <div className="layout-plate-pick">
-          <button type="button" className="raised small" title="A picture from a file on this computer; it joins the book's pictures under Research ▸ Graphics" onClick={() => picker.current?.click()}>
-            + Picture from a file…
+          <button type="button" className="raised small" title={t('A picture from a file on this computer; it joins the book\'s pictures under Research ▸ Graphics')} onClick={() => picker.current?.click()}>
+            {t('+ Picture from a file…')}
           </button>
           {library.length > 0 ? (
             <select
-              aria-label="Picture already in the book"
+              aria-label={t('Picture already in the book')}
               value=""
               onChange={(event) => {
                 const assetId = event.target.value;
@@ -4069,7 +4093,7 @@ function PartPictures({
                 onTouched('newest');
               }}
             >
-              <option value="">+ One already in the book…</option>
+              <option value="">{t('+ One already in the book…')}</option>
               {library.map((one) => (
                 <option key={one.id as string} value={one.id as string}>
                   {one.name || one.caption || 'Untitled'}
@@ -4114,7 +4138,7 @@ function PagePreview({ laying, partId, focus }: { laying: Laying | null; partId:
     const index = pages.findIndex((page) => page.pieces.some((piece) => blocks.get(piece.blockId)?.inset?.figureId === focus));
     if (index >= 0) setAt(index);
   }, [focus, pages, blocks]);
-  if (!laying) return <div className="layout-page-preview muted small">Setting the page…</div>;
+  if (!laying) return <div className="layout-page-preview muted small">{t('Setting the page…')}</div>;
   const { pageWidthPx, pageHeightPx } = bookMetrics(laying.geometry);
   const scale = Math.min(1, 540 / pageHeightPx, 420 / pageWidthPx);
   const page = pages[Math.min(at, Math.max(0, pages.length - 1))];
@@ -4124,7 +4148,7 @@ function PagePreview({ laying, partId, focus }: { laying: Laying | null; partId:
     '--bk-page-height': `${pageHeightPx}px`,
   } as React.CSSProperties;
   return (
-    <div className="layout-page-preview" aria-label="The page as set">
+    <div className="layout-page-preview" aria-label={t('The page as set')}>
       {page ? (
         <>
           <div className="layout-page-preview-box" style={{ width: pageWidthPx * scale, height: pageHeightPx * scale }}>
@@ -4133,18 +4157,18 @@ function PagePreview({ laying, partId, focus }: { laying: Laying | null; partId:
             </div>
           </div>
           <div className="layout-page-preview-foot">
-            <button type="button" className="ghost small" aria-label="Previous page of the part" disabled={at <= 0} onClick={() => setAt((current) => Math.max(0, current - 1))}>
+            <button type="button" className="ghost small" aria-label={t('Previous page of the part')} disabled={at <= 0} onClick={() => setAt((current) => Math.max(0, current - 1))}>
               ←
             </button>
             <span className="muted small">
-              {page.folio ? `Page ${page.folio}` : 'Unnumbered page'} · {pages.length === 1 ? 'the whole part' : `${Math.min(at, pages.length - 1) + 1} of ${pages.length} pages`}
+              {page.folio ? t('Page {folio}', { folio: page.folio }) : t('Unnumbered page')} · {pages.length === 1 ? t('the whole part') : t('{at} of {count} pages', { at: Math.min(at, pages.length - 1) + 1, count: pages.length })}
               {' · '}
               {page.side === 'recto' ? 'a right-hand page' : 'a left-hand page'}
             </span>
             <button
               type="button"
               className="ghost small"
-              aria-label="Next page of the part"
+              aria-label={t('Next page of the part')}
               disabled={at >= pages.length - 1}
               onClick={() => setAt((current) => Math.min(pages.length - 1, current + 1))}
             >
@@ -4153,7 +4177,7 @@ function PagePreview({ laying, partId, focus }: { laying: Laying | null; partId:
           </div>
         </>
       ) : (
-        <p className="muted small">This part has no page yet: it is set once it has something on it.</p>
+        <p className="muted small">{t('This part has no page yet: it is set once it has something on it.')}</p>
       )}
     </div>
   );
@@ -4364,7 +4388,7 @@ function PlacingHandle({
          words it stands in front of down the book, and taking it away brings
          them back — *when I delete the box, all the text comes back*, which
          he worked out for himself with nothing on the screen saying it. */
-      title="Drag to slide the box; the text runs round it as you go. Drag a corner to resize it. The words it stands in front of move down the book, and ✗ brings them back."
+      title={t('Drag to slide the box; the text runs round it as you go. Drag a corner to resize it. The words it stands in front of move down the book, and ✗ brings them back.')}
     >
       {/* What it measures, on the box (§9m, from Ken: *it should give you the
           specifications of its dimensions, so you can match your picture to
@@ -4394,17 +4418,17 @@ function PlacingHandle({
           <button
             type="button"
             className="layout-placing-mark pick"
-            aria-label="Put a picture in this box"
-            title="Choose a picture from a file. It joins the graphics library and goes in this box."
+            aria-label={t('Put a picture in this box')}
+            title={t('Choose a picture from a file. It joins the graphics library and goes in this box.')}
             onClick={act(onPick)}
           >
             ＋
           </button>
         ) : null}
-        <button type="button" className="layout-placing-mark keep" aria-label="Keep the box here" title="Keep the box here" onClick={act(onKeep)}>
+        <button type="button" className="layout-placing-mark keep" aria-label={t('Keep the box here')} title={t('Keep the box here')} onClick={act(onKeep)}>
           ✓
         </button>
-        <button type="button" className="layout-placing-mark drop" aria-label="Take the box away" title="Take the box away" onClick={act(onDrop)}>
+        <button type="button" className="layout-placing-mark drop" aria-label={t('Take the box away')} title={t('Take the box away')} onClick={act(onDrop)}>
           ✗
         </button>
       </div>
@@ -4563,7 +4587,7 @@ function StoryPageSection({
                   }`
                 : page.says === 'Chapter opens'
                   ? 'The chapter opens on it. A picture put here goes in before it, and the chapter moves down.'
-                  : 'Story text. A picture put here goes in before the words on it, and they move down.'}{' '}
+                  : t('Story text. A picture put here goes in before the words on it, and they move down.')}{' '}
             The pictures here are this page’s alone.
           </span>
         </Help>
@@ -4617,7 +4641,7 @@ function StoryPageSection({
               rule. */}
           {design.refusal === null ? (
             <button type="button" className="small" onClick={onDesign}>
-              Design this page…
+              {t('Design this page…')}
             </button>
           ) : null}
           {/* **Printed once where the two agree** (§9aq). Both acts meet the
@@ -4639,7 +4663,7 @@ function StoryPageSection({
           {!offer.refusal ? (
             <>
               <button type="button" className="small" onClick={onPut}>
-                Full page picture…
+                {t('Full page picture…')}
               </button>
               {/* **A leaf takes a page of its own and nothing else** (§9aa).
                   A box is cut into the words and a graphic is set over them,
@@ -4670,7 +4694,7 @@ function StoryPageSection({
                       of the page with the handle already in hand, which is the
                       *then you can resize it with the corner pins* half. */}
                   <button type="button" className="small" onClick={onPlacePicture}>
-                    Place a picture…
+                    {t('Place a picture…')}
                   </button>
                   {/* **Named for the one thing only it can do** (§9at). It made
                       an empty box and was called *Draw a box for a picture…*,
@@ -4681,13 +4705,13 @@ function StoryPageSection({
                       route deliberately, for holding space before there is a
                       picture; its name says that now. */}
                   <button type="button" className={drawing ? 'small on' : 'small'} onClick={onDraw}>
-                    {drawing ? 'Drawing the box…' : 'Hold space for a picture…'}
+                    {drawing ? t('Drawing the box…') : t('Hold space for a picture…')}
                   </button>
                   {/* A vector graphic (§8c, from Ken: *add a vector graphic …
                       anywhere on the page, and then they can resize that also.
                       But it has a transparent background*). */}
                   <button type="button" className="small" onClick={onVector}>
-                    Add a vector graphic…
+                    {t('Add a vector graphic…')}
                   </button>
                 </>
               )}
@@ -4813,11 +4837,11 @@ function StoryPageSection({
             <label className="field field-check layout-page-check">
               <input
                 type="checkbox"
-                aria-label="Leave the back of this page blank"
+                aria-label={t('Leave the back of this page blank')}
                 checked={chapterBack}
                 onChange={(event) => onChapterBack(place.opensMarkerId as string, event.target.checked)}
               />
-              <span>Leave the back of this page blank</span>
+              <span>{t('Leave the back of this page blank')}</span>
             </label>
           ) : null}
         </div>
@@ -4842,10 +4866,10 @@ function StoryPageSection({
               <span className="layout-ask">
                 <span className="muted small layout-ask-why">{remove.comfort}</span>
                 <button type="button" className="ghost small danger" onClick={onRemovePage}>
-                  Remove
+                  {t('Remove')}
                 </button>
                 <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-                  Keep
+                  {t('Keep')}
                 </button>
               </span>
             ) : (
@@ -4902,7 +4926,7 @@ function FigureSection({
           actual picture — I don't know if that's necessary*). What it said
           that the screen does not is behind the **?**. */}
       <h3>
-        {empty ? 'An empty box' : figure.caption.trim() || figure.assetName || 'Picture'}
+        {empty ? t('An empty box') : figure.caption.trim() || figure.assetName || 'Picture'}
         <Help label="About this picture">
           <span>
             {empty
@@ -4912,17 +4936,17 @@ function FigureSection({
         </Help>
       </h3>
       <label className="field">
-        <span>Place</span>
+        <span>{t('Place')}</span>
         <select
-          aria-label="Figure place"
+          aria-label={t('Figure place')}
           value={place}
           onChange={(event) => onPlace({ ...figure.placement, place: event.target.value as BookFigurePlacement['place'] })}
         >
-          <option value="measure">Across the measure</option>
-          <option value="left">Cut into the text, at the left</option>
-          <option value="right">Cut into the text, at the right</option>
-          <option value="page">A page of its own, inside the story</option>
-          <option value="free">Set over the page, anywhere</option>
+          <option value="measure">{t('Across the measure')}</option>
+          <option value="left">{t('Cut into the text, at the left')}</option>
+          <option value="right">{t('Cut into the text, at the right')}</option>
+          <option value="page">{t('A page of its own, inside the story')}</option>
+          <option value="free">{t('Set over the page, anywhere')}</option>
         </select>
       </label>
       {/*
@@ -4945,21 +4969,20 @@ function FigureSection({
       {(place === 'measure' || cut) && boxHeight > 0 ? (
         <>
           <label className="field">
-            <span>Height</span>
+            <span>{t('Height')}</span>
             <select
-              aria-label="Figure height"
+              aria-label={t('Figure height')}
               value="box"
               onChange={(event) => {
                 if (event.target.value === 'picture') onPlace({ ...figure.placement, boxHeight: 0 });
               }}
             >
-              <option value="box">The box you drew — the picture fits inside it</option>
-              <option value="picture">The picture’s own shape — the box grows to it</option>
+              <option value="box">{t('The box you drew — the picture fits inside it')}</option>
+              <option value="picture">{t('The picture’s own shape — the box grows to it')}</option>
             </select>
           </label>
           <p className="field-note">
-            The box is {(boxHeight * measureInches).toFixed(2)} in tall. A picture that is not that shape sits inside it
-            with the rest left clear; nothing of it is cut off.
+            {tr('The box is {measureInches} in tall. A picture that is not that shape sits inside it with the rest left clear; nothing of it is cut off.', { measureInches: (boxHeight * measureInches).toFixed(2) })}
           </p>
         </>
       ) : null}
@@ -4970,10 +4993,10 @@ function FigureSection({
       {place === 'free' ? (
         <>
           <label className="field">
-            <span>Width, {Math.round(span * 100)}% of the page</span>
+            <span>{tr('Width, {percent}% of the page', { percent: Math.round(span * 100) })}</span>
             <input
               type="range"
-              aria-label="Graphic width"
+              aria-label={t('Graphic width')}
               min={Math.round(FREE_SPAN.min * 100)}
               max={Math.round(FREE_SPAN.max * 100)}
               step={1}
@@ -4982,8 +5005,7 @@ function FigureSection({
             />
           </label>
           <p className="muted small">
-            It stands over the page and moves nothing: no line is given up for it, and whatever the file leaves clear stays
-            clear. Press <em>Move and resize it…</em> to drag it and take its corner.
+            {tr('It stands over the page and moves nothing: no line is given up for it, and whatever the file leaves clear stays clear. Press <0>Move and resize it…</0> to drag it and take its corner.', { 0: (s) => <em>{s}</em> })}
           </p>
         </>
       ) : null}
@@ -5008,17 +5030,17 @@ function FigureSection({
             before this stores, so no book moves.
           */}
           <label className="field">
-            <span>Side of the leaf</span>
+            <span>{t('Side of the leaf')}</span>
             <select
-              aria-label="Which side of the leaf"
+              aria-label={t('Which side of the leaf')}
               value={side}
               onChange={(event) =>
                 onPlace({ ...figure.placement, side: event.target.value as BookFigurePlacement['side'] })
               }
             >
-              <option value="either">Wherever it falls</option>
-              <option value="verso">A left-hand page</option>
-              <option value="recto">A right-hand page</option>
+              <option value="either">{t('Wherever it falls')}</option>
+              <option value="verso">{t('A left-hand page')}</option>
+              <option value="recto">{t('A right-hand page')}</option>
             </select>
           </label>
           {/* The leaf behind it (§9i, from Ken: *you need to have an option
@@ -5028,11 +5050,11 @@ function FigureSection({
           <label className="field field-check">
             <input
               type="checkbox"
-              aria-label="Leave the back of the page blank"
+              aria-label={t('Leave the back of the page blank')}
               checked={backBlank}
               onChange={(event) => onBackBlank(event.target.checked)}
             />
-            <span>Leave the back of the page blank</span>
+            <span>{t('Leave the back of the page blank')}</span>
           </label>
           <p className="muted small">
             The picture fills the page, edge to edge, where it stands in the writing — no running head over it and no page number
@@ -5053,10 +5075,10 @@ function FigureSection({
       {cut ? (
         <>
           <label className="field">
-            <span>Width, {Math.round(span * 100)}% of the measure</span>
+            <span>{tr('Width, {percent}% of the measure', { percent: Math.round(span * 100) })}</span>
             <input
               type="range"
-              aria-label="Figure width"
+              aria-label={t('Figure width')}
               min={Math.round(INSET_SPAN.min * 100)}
               max={Math.round(INSET_SPAN.max * 100)}
               step={5}
@@ -5066,10 +5088,10 @@ function FigureSection({
           </label>
           {/* The border the text keeps around it (§8a, from Ken). */}
           <label className="field">
-            <span>Border, {standoff.toFixed(1)} ems of clear space</span>
+            <span>{tr('Border, {standoff} ems of clear space', { standoff: standoff.toFixed(1) })}</span>
             <input
               type="range"
-              aria-label="Border round the picture"
+              aria-label={t('Border round the picture')}
               min={Math.round(INSET_STANDOFF.min * 10)}
               max={Math.round(INSET_STANDOFF.max * 10)}
               step={1}
@@ -5089,11 +5111,10 @@ function FigureSection({
               width and the writer was left to conclude the side had not
               taken. */}
           {cutsInto ? (
-            <p className="muted small">The text after it runs round the picture; a paragraph carrying one is never split across a page.</p>
+            <p className="muted small">{t('The text after it runs round the picture; a paragraph carrying one is never split across a page.')}</p>
           ) : (
             <p className="muted small">
-              Nothing follows it for the words to run round, so it stands across the measure where it is. Move it up into the
-              writing and the text will cut round it.
+              {t('Nothing follows it for the words to run round, so it stands across the measure where it is. Move it up into the writing and the text will cut round it.')}
             </p>
           )}
         </>
@@ -5108,10 +5129,10 @@ function FigureSection({
       {place === 'measure' ? (
         <>
           <label className="field">
-            <span>Width, {Math.round(span * 100)}% of the measure</span>
+            <span>{tr('Width, {percent}% of the measure', { percent: Math.round(span * 100) })}</span>
             <input
               type="range"
-              aria-label="Picture width"
+              aria-label={t('Picture width')}
               min={Math.round(MEASURE_SPAN.min * 100)}
               max={Math.round(MEASURE_SPAN.max * 100)}
               step={5}
@@ -5120,8 +5141,7 @@ function FigureSection({
             />
           </label>
           <p className="muted small">
-            The words stand above it and below it, never beside it, so nothing runs round it whatever its width. Narrower than
-            the measure it is centred.
+            {t('The words stand above it and below it, never beside it, so nothing runs round it whatever its width. Narrower than the measure it is centred.')}
           </p>
         </>
       ) : null}
@@ -5129,10 +5149,10 @@ function FigureSection({
         <button
           type="button"
           className="raised small"
-          title="Choose a picture from a file. It joins the graphics library and goes in this box."
+          title={t('Choose a picture from a file. It joins the graphics library and goes in this box.')}
           onClick={onFill}
         >
-          {empty ? 'Choose a picture…' : 'Another picture…'}
+          {empty ? t('Choose a picture…') : t('Another picture…')}
         </button>
         {/* **One gesture for every picture** (§9ak, from Ken). Where this
             read *Draw the box…* on a picture in the text, it reads what a
@@ -5144,10 +5164,10 @@ function FigureSection({
           type="button"
           className={holding ? 'raised small selected' : 'raised small'}
           aria-pressed={holding}
-          title="Drag it where it goes and take a corner to resize it; the picture keeps its proportions. Dropped in the white under the words it stands there and the text is left alone."
+          title={t('Drag it where it goes and take a corner to resize it; the picture keeps its proportions. Dropped in the white under the words it stands there and the text is left alone.')}
           onClick={onHandle}
         >
-          {holding ? 'Moving it — drag on the page' : 'Move and resize it…'}
+          {holding ? t('Moving it — drag on the page') : t('Move and resize it…')}
         </button>
       </div>
       <div className="layout-part-actions">
@@ -5158,10 +5178,10 @@ function FigureSection({
         <button
           type="button"
           className="ghost small danger"
-          title="Take this picture out of the book. The file stays in the graphics library."
+          title={t('Take this picture out of the book. The file stays in the graphics library.')}
           onClick={onRemove}
         >
-          Delete
+          {t('Delete')}
         </button>
       </div>
     </section>
@@ -5191,14 +5211,13 @@ function FontsSection({ file, onUpdate }: { file: ProjectFile; onUpdate: LayoutW
   return (
     <>
       <p className="muted small">
-        A font you have downloaded and are licensed to use. It is kept in the project, so the book prints the same on
-        another machine — which a font merely installed here cannot promise.
+        {t('A font you have downloaded and are licensed to use. It is kept in the project, so the book prints the same on another machine — which a font merely installed here cannot promise.')}
       </p>
       <label className="field">
-        <span>Import a font file</span>
+        <span>{t('Import a font file')}</span>
         <input
           type="file"
-          aria-label="Font file"
+          aria-label={t('Font file')}
           accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"
           onChange={async (event) => {
             const chosen = event.target.files?.[0];
@@ -5229,7 +5248,7 @@ function FontsSection({ file, onUpdate }: { file: ProjectFile; onUpdate: LayoutW
       {trouble ? <p className="layout-message small">{trouble}</p> : null}
 
       {fonts.length === 0 ? (
-        <p className="muted small">None yet. A .ttf, .otf, .woff or .woff2 file.</p>
+        <p className="muted small">{t('None yet. A .ttf, .otf, .woff or .woff2 file.')}</p>
       ) : (
         <ul className="layout-parts">
           {fonts.map((font) => {
@@ -5252,16 +5271,16 @@ function FontsSection({ file, onUpdate }: { file: ProjectFile; onUpdate: LayoutW
                   type="button"
                   className="ghost small"
                   disabled={inUse}
-                  title={inUse ? 'The book is set in this one' : 'Set the book’s body text in this font'}
+                  title={inUse ? t('The book is set in this one') : t('Set the book’s body text in this font')}
                   onClick={() => onUpdate((current) => setBookSettings(current, { face: faceOfFont(font) }))}
                 >
-                  {inUse ? 'In use' : 'Use it'}
+                  {inUse ? t('In use') : t('Use it')}
                 </button>
                 <button
                   type="button"
                   className="layout-part-remove"
                   aria-label={`Remove ${font.family}`}
-                  title="Take it out of the project. Anything set in it falls back to the book’s serif."
+                  title={t('Take it out of the project. Anything set in it falls back to the book’s serif.')}
                   onClick={() => onUpdate((current) => removeBookFont(current, font.id))}
                 >
                   ×
@@ -5273,7 +5292,7 @@ function FontsSection({ file, onUpdate }: { file: ProjectFile; onUpdate: LayoutW
       )}
       {fonts.length > 0 ? (
         <p className="muted small">
-          {fonts.length === 1 ? 'One font' : `${fonts.length} fonts`}, {kb(fontBytes(fonts))} of the project. They are in
+          {fonts.length === 1 ? t('One font') : `${fonts.length} fonts`}, {kb(fontBytes(fonts))} of the project. They are in
           the face lists above as well, for a heading or a running head. Embedding a font in a book you sell is a
           licensing question, and the licence is yours rather than ours.
         </p>
@@ -5290,9 +5309,9 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
           is read back from the fields rather than stored, so a change by
           hand reads as custom by itself. */}
       <label className="field">
-        <span>Style</span>
+        <span>{t('Style')}</span>
         <select
-          aria-label="Type style"
+          aria-label={t('Type style')}
           value={preset ?? 'custom'}
           onChange={(event) => {
             const chosen = event.target.value;
@@ -5304,12 +5323,12 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
               {PRESET_INFO[name].name} — {PRESET_INFO[name].about}
             </option>
           ))}
-          {preset === null ? <option value="custom">Custom — set by hand below</option> : null}
+          {preset === null ? <option value="custom">{t('Custom — set by hand below')}</option> : null}
         </select>
       </label>
       <label className="field">
-        <span>Face</span>
-        <select aria-label="Body face" value={settings.face} onChange={(event) => write({ face: event.target.value })}>
+        <span>{t('Face')}</span>
+        <select aria-label={t('Body face')} value={settings.face} onChange={(event) => write({ face: event.target.value })}>
           {BOOK_FACES.map((face) => (
             <option key={face} value={face}>
               {FACE_NAMES[face]} — {FACE_NOTES[face]}
@@ -5325,13 +5344,13 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
       </label>
       <div className="layout-two">
         <label className="field">
-          <span>Size, pt</span>
+          <span>{t('Size, pt')}</span>
           <input
             type="number"
             step={0.5}
             min={8}
             max={14}
-            aria-label="Body size in points"
+            aria-label={t('Body size in points')}
             value={settings.size}
             onChange={(event) => write({ size: Number(event.target.value) || settings.size })}
           />
@@ -5346,7 +5365,7 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
               step={0.5}
               min={8}
               max={30}
-              aria-label="Leading in points"
+              aria-label={t('Leading in points')}
               placeholder={String(Math.round(settings.size * 1.35 * 2) / 2)}
               value={settings.leading ?? ''}
               onChange={(event) => {
@@ -5355,7 +5374,7 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
               }}
             />
             {settings.leading !== null ? (
-              <button type="button" className="ghost small" aria-label="Propose the leading again" onClick={() => write({ leading: null })}>
+              <button type="button" className="ghost small" aria-label={t('Propose the leading again')} onClick={() => write({ leading: null })}>
                 ×
               </button>
             ) : null}
@@ -5363,7 +5382,7 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
         </label>
       </div>
       <label className="field">
-        <span>A {noun.toLowerCase()}’s first paragraph</span>
+        <span>{tr('A {noun}’s first paragraph', { noun: noun.toLowerCase() })}</span>
         <select aria-label={`${noun} opening paragraph`} value={settings.opening} onChange={(event) => write({ opening: event.target.value as BookSettings['opening'] })}>
           {OPENINGS.map((opening) => (
             <option key={opening} value={opening}>
@@ -5373,11 +5392,11 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
         </select>
       </label>
       <label className="field">
-        <span>Scene break ornament</span>
+        <span>{t('Scene break ornament')}</span>
         <span className="layout-margin-row">
           <input
-            aria-label="Scene break ornament"
-            placeholder="a blank line"
+            aria-label={t('Scene break ornament')}
+            placeholder={t('a blank line')}
             value={settings.ornament}
             onChange={(event) => write({ ornament: event.target.value })}
           />
@@ -5466,20 +5485,20 @@ function DivisionTitleRow({
   return (
     <>
       <label className="field">
-        <span>{`The ${word}’s title`}</span>
+        <span>{t('The {division}’s title', { division: t(noun).toLowerCase() })}</span>
         <input
           aria-label={`${noun} title`}
-          placeholder="Untitled"
+          placeholder={t('Untitled')}
           value={marker.title}
           onChange={(event) => onUpdate((current) => updateMarker(current, marker.id, { title: event.target.value }))}
         />
       </label>
       <p className="field-note">
         {divisions.length < 2
-          ? `The title this ${word} prints on its own page, lists on the contents page and carries along the top.`
+          ? t('The title this {word} prints on its own page, lists on the contents page and carries along the top.', { word: t(noun).toLowerCase() })
           : inHand
-            ? `Names “${named}”, the ${word} the page in hand is in. Each ${word} carries its own title — turn to another and this names that one.`
-            : `Names “${named}”, the first ${word}. Each ${word} carries its own title — choose a page in another and this names that one.`}
+            ? t('Names “{named}”, the {word} the page in hand is in. Each {word} carries its own title — turn to another and this names that one.', { named: td(named), word: t(noun).toLowerCase() })
+            : t('Names “{named}”, the first {word}. Each {word} carries its own title — choose a page in another and this names that one.', { named: td(named), word: t(noun).toLowerCase() })}
       </p>
     </>
   );
@@ -5514,17 +5533,17 @@ function HeadTopsRow({
   const setHeads = (patch: Partial<BookSettings['runningHeads']>) => write({ runningHeads: { ...settings.runningHeads, ...patch } });
   /** The words a side carries, named for the format rather than for a novel. */
   const contentWords = (one: (typeof HEAD_CONTENTS)[number]) =>
-    one === 'chapter' ? `The ${noun.toLowerCase()}’s title` : HEAD_CONTENT_WORDS[one];
+    one === 'chapter' ? t('The {division}’s title', { division: t(noun).toLowerCase() }) : t(HEAD_CONTENT_WORDS[one]);
   const side = (which: 'verso' | 'recto') => {
     const carries = which === 'verso' ? settings.runningHeads.verso : settings.runningHeads.recto;
     const typed = which === 'verso' ? settings.runningHeads.versoText : settings.runningHeads.rectoText;
-    const name = which === 'verso' ? 'Verso' : 'Recto';
+    const name = which === 'verso' ? t('Verso') : t('Recto');
     return (
       <div className="layout-head-side">
         <label className="field">
-          <span>{which === 'verso' ? 'Top of left-hand pages' : 'Top of right-hand pages'}</span>
+          <span>{which === 'verso' ? t('Top of left-hand pages') : t('Top of right-hand pages')}</span>
           <select
-            aria-label={`${name} running head`}
+            aria-label={t('{side} running head', { side: name })}
             value={carries}
             onChange={(event) => setHeads({ [which]: event.target.value } as Partial<BookSettings['runningHeads']>)}
           >
@@ -5539,12 +5558,12 @@ function HeadTopsRow({
             is a control that lies about what it does. */}
         {carries === 'custom' ? (
           <label className="field">
-            <span className="muted small">The words</span>
+            <span className="muted small">{t('The words')}</span>
             <input
               type="text"
-              aria-label={`${name} running head words`}
+              aria-label={t('{side} running head words', { side: name })}
               value={typed}
-              placeholder="What these pages should say"
+              placeholder={t('What these pages should say')}
               onChange={(event) => setHeads({ [`${which}Text`]: event.target.value } as Partial<BookSettings['runningHeads']>)}
             />
             <FieldChips
@@ -5579,10 +5598,10 @@ function HeadTopsRow({
  */
 function FieldChips({ noun, onField }: { noun: string; onField(field: string): void }) {
   return (
-    <span className="layout-field-chips" aria-label="Insert a field">
+    <span className="layout-field-chips" aria-label={t('Insert a field')}>
       {HEAD_FIELDS.map((one) => (
         <button key={one.field} type="button" className="ghost small" title={`Put ${one.field} in: printed as ${one.words.toLowerCase()}`} onClick={() => onField(one.field)}>
-          {one.field === '{chapter}' ? `${noun}’s title` : one.words}
+          {one.field === '{chapter}' ? t('The {division}’s title', { division: t(noun).toLowerCase() }) : t(one.words)}
         </button>
       ))}
     </span>
@@ -5608,7 +5627,7 @@ function SectionsSection({
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const set = (id: string, patch: Partial<Omit<SectionLayout, 'id'>>) => onUpdate((current) => setSectionLayout(current, id, patch));
-  if (rows.length === 0) return <p className="muted small">The book has no {noun.toLowerCase()}s or pages of its own yet.</p>;
+  if (rows.length === 0) return <p className="muted small">{tr('The book has no {noun}s or pages of its own yet.', { noun: noun.toLowerCase() })}</p>;
   /**
    * **A head or the foot set to print nothing** (addendum 43 §21). Null is the
    * book's, empty words are nothing, and anything else is the division's own.
@@ -5628,7 +5647,7 @@ function SectionsSection({
   return (
     <div className="layout-sections">
       <p className="muted small">
-        Each {noun.toLowerCase()} takes the book’s heads, foot and numbering unless it is given its own here. An opening page stands clear of the heads and foot unless it asks for them.
+        {tr('Each {noun} takes the book’s heads, foot and numbering unless it is given its own here. An opening page stands clear of the heads and foot unless it asks for them.', { noun: noun.toLowerCase() })}
       </p>
       {rows.map((row) => {
         const own = sectionLayoutOf(settings, row.id);
@@ -5686,9 +5705,9 @@ function SectionsSection({
                           }
                         }}
                       >
-                        <option value="book">As the book</option>
-                        <option value="nothing">Nothing</option>
-                        <option value="own">Its own words</option>
+                        <option value="book">{t('As the book')}</option>
+                        <option value="nothing">{t('Nothing')}</option>
+                        <option value="own">{t('Its own words')}</option>
                       </select>
                       {mode === 'own' ? (
                         <input
@@ -5711,15 +5730,15 @@ function SectionsSection({
                   <input type="checkbox" checked={own?.restart ?? false} onChange={(event) => set(row.id, { restart: event.target.checked })} /> Page numbers start again at its opening
                 </label>
                 <label className="field">
-                  <span>Numbered</span>
+                  <span>{t('Numbered')}</span>
                   <select
-                    aria-label="This division’s numbering"
+                    aria-label={t('This division’s numbering')}
                     value={own?.numbering ?? 'book'}
                     onChange={(event) => set(row.id, { numbering: event.target.value === 'book' ? null : (event.target.value as 'roman' | 'arabic') })}
                   >
-                    <option value="book">As the book</option>
+                    <option value="book">{t('As the book')}</option>
                     <option value="arabic">1, 2, 3</option>
-                    <option value="roman">i, ii, iii</option>
+                    <option value="roman">{t('i, ii, iii')}</option>
                   </select>
                 </label>
               </div>
@@ -5773,29 +5792,29 @@ function FurnitureSection({
           annotating a control, so it wears the lead-in's class and not
           `.field-note`, which is tucked against the field above it. */}
       <p className="muted small">
-        {tops} Which title each side carries is chosen in <em>The book</em>, above.
+        {tr('{tops} Which title each side carries is chosen in <0>The book</0>, above.', { tops: tops, 0: (s) => <em>{s}</em> })}
       </p>
       <div className="layout-two">
         <label className="field">
-          <span>Running heads sit</span>
+          <span>{t('Running heads sit')}</span>
           <select
-            aria-label="Running head place"
+            aria-label={t('Running head place')}
             value={heads.place}
             onChange={(event) => setHeads({ place: event.target.value as BookSettings['runningHeads']['place'] })}
           >
             {HEAD_PLACES.map((place) => (
               <option key={place} value={place}>
-                {HEAD_PLACE_WORDS[place]}
+                {t(HEAD_PLACE_WORDS[place])}
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          <span>Page number</span>
-          <select aria-label="Page number place" value={settings.folio} onChange={(event) => write({ folio: event.target.value as BookSettings['folio'] })}>
+          <span>{t('Page number')}</span>
+          <select aria-label={t('Page number place')} value={settings.folio} onChange={(event) => write({ folio: event.target.value as BookSettings['folio'] })}>
             {FOLIO_PLACES.map((place) => (
               <option key={place} value={place}>
-                {FOLIO_PLACE_WORDS[place]}
+                {t(FOLIO_PLACE_WORDS[place])}
               </option>
             ))}
           </select>
@@ -5805,21 +5824,21 @@ function FurnitureSection({
           foot of every text page, typed with the fields the chips put in. */}
       <div className="layout-two">
         <label className="field">
-          <span>Running foot</span>
+          <span>{t('Running foot')}</span>
           <input
             type="text"
-            aria-label="Running foot"
+            aria-label={t('Running foot')}
             value={heads.foot}
             placeholder="Nothing, or e.g. {title} · page {page} of {pages}"
             onChange={(event) => setHeads({ foot: event.target.value })}
           />
         </label>
         <label className="field">
-          <span>The foot sits</span>
-          <select aria-label="Running foot place" value={heads.footPlace} onChange={(event) => setHeads({ footPlace: event.target.value as BookSettings['runningHeads']['footPlace'] })}>
+          <span>{t('The foot sits')}</span>
+          <select aria-label={t('Running foot place')} value={heads.footPlace} onChange={(event) => setHeads({ footPlace: event.target.value as BookSettings['runningHeads']['footPlace'] })}>
             {HEAD_PLACES.map((place) => (
               <option key={place} value={place}>
-                {HEAD_PLACE_WORDS[place]}
+                {t(HEAD_PLACE_WORDS[place])}
               </option>
             ))}
           </select>
@@ -5827,15 +5846,15 @@ function FurnitureSection({
       </div>
       <FieldChips noun={noun} onField={(field) => setHeads({ foot: `${heads.foot}${heads.foot && !heads.foot.endsWith(' ') ? ' ' : ''}${field}` })} />
       <label className="field">
-        <span>Set in</span>
+        <span>{t('Set in')}</span>
         <select
-          aria-label="Running head face"
+          aria-label={t('Running head face')}
           value={style.face}
           onChange={(event) => write({ runningHeadStyle: { ...style, face: event.target.value as (typeof PART_FACES)[number] } })}
         >
           {PART_FACES.map((face) => (
             <option key={face} value={face}>
-              {face === 'book' ? 'The book’s face' : FACE_NAMES[face]}
+              {face === 'book' ? t('The book’s face') : FACE_NAMES[face]}
             </option>
           ))}
         </select>
@@ -5874,8 +5893,7 @@ function FurnitureSection({
             A blank sheet between {nounPlural.toLowerCase()}
           </label>
           <p className="field-note">
-            Both sides of one leaf, so the reader turns a page with nothing on it. The first {noun.toLowerCase()} gets none — the front
-            matter already stands in front of it.
+            {tr('Both sides of one leaf, so the reader turns a page with nothing on it. The first {noun} gets none — the front matter already stands in front of it.', { noun: noun.toLowerCase() })}
           </p>
           {/*
             **And one at the end of the last** (§9ao, from Ken: *yes, make that
@@ -5888,14 +5906,12 @@ function FurnitureSection({
             A blank sheet after the last {noun.toLowerCase()}
           </label>
           <p className="field-note">
-            Between the {nounPlural.toLowerCase()} and the back matter, so the reader knows the last one has ended. There is none where the
-            book has no back matter — a blank sheet at the very end separates nothing.
+            {tr('Between the {nounPlural} and the back matter, so the reader knows the last one has ended. There is none where the book has no back matter — a blank sheet at the very end separates nothing.', { nounPlural: nounPlural.toLowerCase() })}
           </p>
         </>
       ) : null}
       <p className="muted small">
-        A head carrying the book or its {nounPlural.toLowerCase()} reads its words from them; what the book is called, and by whom, is under{' '}
-        <em>The book</em> above. A head keeps a quarter inch clear of the paper’s edge whatever is set here, or the printer’s trim would take it off.
+        {tr('A head carrying the book or its {nounPlural} reads its words from them; what the book is called, and by whom, is under <0>The book</0> above. A head keeps a quarter inch clear of the paper’s edge whatever is set here, or the printer’s trim would take it off.', { nounPlural: nounPlural.toLowerCase(), 0: (s) => <em>{s}</em> })}
       </p>
     </>
   );
@@ -5951,8 +5967,8 @@ function PartFields({
   };
   return (
     <section className="layout-section layout-part-fields">
-      <h3>{info.name}</h3>
-      <p className="muted small">{info.note}.</p>
+      <h3>{t(info.name)}</h3>
+      <p className="muted small">{t(info.note)}.</p>
       {/* **A blank leaf before this page** (§9r, from Ken: *you should be
           able to enter a blank page wherever you want*). Here as well as on
           the page's own screen, because this is the panel a part shows when
@@ -6018,8 +6034,8 @@ function PartFields({
           the two-answers fault that screen was built to end. It was the
           column that kept them alive; the column is gone. */}
       <label className="field">
-        <span>Heading</span>
-        <input aria-label="The part's heading" placeholder={partHeading({ ...part, title: '' }, file)} value={part.title} onChange={(event) => patch({ title: event.target.value })} />
+        <span>{t('Heading')}</span>
+        <input aria-label={t('The part\'s heading')} placeholder={partHeading({ ...part, title: '' }, file)} value={part.title} onChange={(event) => patch({ title: event.target.value })} />
       </label>
       {/* A copyright page never arrives here (§15c): it opens its own screen,
           and with the inspector gone (§9u) this panel is `PartDialog`'s alone,
@@ -6027,11 +6043,11 @@ function PartFields({
           screen went with the column that held the only route to it. */}
       {info.carries === 'text' && !(part.kind === 'copyright' && copyrightOf(part)) ? (
         <label className="field">
-          <span>Text</span>
+          <span>{t('Text')}</span>
           <CitableText
             file={file}
             onUpdate={onUpdate}
-            aria-label="The part's text"
+            aria-label={t('The part\'s text')}
             rows={part.kind === 'dedication' || part.kind === 'epigraph' || part.kind === 'copyright' ? 6 : 14}
             placeholder={part.kind === 'copyright' ? `Copyright © ${file.project.author}` : 'A blank line between paragraphs.'}
             value={part.text}
@@ -6050,7 +6066,7 @@ function PartFields({
             ref={picturePicker}
             type="file"
             accept={PICTURE_ACCEPT}
-            aria-label="Title art file"
+            aria-label={t('Title art file')}
             hidden
             onChange={(event) => {
               void takePicture(event.target.files?.[0]);
@@ -6058,12 +6074,12 @@ function PartFields({
             }}
           />
           <div className="layout-plate-pick">
-            <button type="button" className="raised small" title="A picture that is the whole page, edge to edge, with the words in it; it joins the book's pictures under Research ▸ Graphics" onClick={() => picturePicker.current?.click()}>
-              {part.assetId ? 'Import other full page art…' : 'Import full page art…'}
+            <button type="button" className="raised small" title={t('A picture that is the whole page, edge to edge, with the words in it; it joins the book\'s pictures under Research ▸ Graphics')} onClick={() => picturePicker.current?.click()}>
+              {part.assetId ? t('Import other full page art…') : t('Import full page art…')}
             </button>
             {part.assetId ? (
               <button type="button" className="ghost small danger" onClick={() => patch({ assetId: null })}>
-                Set the words instead
+                {t('Set the words instead')}
               </button>
             ) : null}
             {pictureError ? (
@@ -6072,12 +6088,12 @@ function PartFields({
               </span>
             ) : null}
           </div>
-          {part.assetId ? <p className="muted small">The art is the page: nothing is set over it, the words being in the picture.</p> : null}
+          {part.assetId ? <p className="muted small">{t('The art is the page: nothing is set over it, the words being in the picture.')}</p> : null}
         </>
       ) : null}
       {partHasStyle(part.kind) ? <PageStyle part={part} file={file} onUpdate={onUpdate} /> : null}
       {info.carries === 'reading' && part.kind !== 'half_title' && part.kind !== 'title_page' ? (
-        <p className="muted small">Read from the book every time; there is nothing to type on it.</p>
+        <p className="muted small">{t('Read from the book every time; there is nothing to type on it.')}</p>
       ) : null}
       {info.carries === 'plate' ? (
         <>
@@ -6085,7 +6101,7 @@ function PartFields({
             ref={picturePicker}
             type="file"
             accept={PICTURE_ACCEPT}
-            aria-label="Plate picture file"
+            aria-label={t('Plate picture file')}
             hidden
             onChange={(event) => {
               void takePicture(event.target.files?.[0]);
@@ -6093,8 +6109,8 @@ function PartFields({
             }}
           />
           <div className="layout-plate-pick">
-            <button type="button" className="raised small" title="A picture from a file on this computer; it joins the book's pictures under Research ▸ Graphics" onClick={() => picturePicker.current?.click()}>
-              {part.assetId ? 'Choose another picture…' : 'Choose a picture…'}
+            <button type="button" className="raised small" title={t('A picture from a file on this computer; it joins the book\'s pictures under Research ▸ Graphics')} onClick={() => picturePicker.current?.click()}>
+              {part.assetId ? t('Choose another picture…') : t('Choose a picture…')}
             </button>
             {pictureError ? (
               <span className="error small" role="alert">
@@ -6103,9 +6119,9 @@ function PartFields({
             ) : null}
           </div>
           <label className="field">
-            <span>{library.length > 0 ? 'Or one already in the book' : 'Pictures already in the book'}</span>
-            <select aria-label="Plate picture" value={part.assetId ?? ''} onChange={(event) => patch({ assetId: event.target.value || null })}>
-              <option value="">{library.length === 0 ? 'None yet — choose a picture above' : 'Choose one…'}</option>
+            <span>{library.length > 0 ? t('Or one already in the book') : t('Pictures already in the book')}</span>
+            <select aria-label={t('Plate picture')} value={part.assetId ?? ''} onChange={(event) => patch({ assetId: event.target.value || null })}>
+              <option value="">{library.length === 0 ? t('None yet — choose a picture above') : t('Choose one…')}</option>
               {library.map((asset) => (
                 <option key={asset.id as string} value={asset.id as string}>
                   {asset.name || asset.caption || 'Untitled'}
@@ -6114,24 +6130,23 @@ function PartFields({
             </select>
           </label>
           <p className="muted small">
-            The picture is the page, edge to edge: a title page or an index made as a piece of art carries its own words. The book’s pictures are kept under
-            Research ▸ Graphics.
+            {t('The picture is the page, edge to edge: a title page or an index made as a piece of art carries its own words. The book’s pictures are kept under Research ▸ Graphics.')}
           </p>
           <label className="field">
-            <span>Description</span>
+            <span>{t('Description')}</span>
             <input
-              aria-label="Art page description"
-              placeholder="For a reader who cannot see it; prints nowhere"
+              aria-label={t('Art page description')}
+              placeholder={t('For a reader who cannot see it; prints nowhere')}
               value={part.caption}
               onChange={(event) => patch({ caption: event.target.value })}
             />
           </label>
           <label className="field">
-            <span>Where</span>
+            <span>{t('Where')}</span>
             {/* Three places, one control: the front matter, the back, or
                 facing a chapter — the same page wherever it goes. */}
             <select
-              aria-label="Plate place"
+              aria-label={t('Plate place')}
               value={part.beforeMarkerId ?? (part.inFront ? 'front' : 'back')}
               onChange={(event) => {
                 const value = event.target.value;
@@ -6140,8 +6155,8 @@ function PartFields({
                 else patch({ beforeMarkerId: value });
               }}
             >
-              <option value="front">In the front matter</option>
-              <option value="back">At the back</option>
+              <option value="front">{t('In the front matter')}</option>
+              <option value="back">{t('At the back')}</option>
               {chapters.map((placed) => (
                 <option key={placed.marker.id as string} value={placed.marker.id as string}>
                   Before {placed.label}
@@ -6153,15 +6168,15 @@ function PartFields({
         </>
       ) : null}
       <div className="layout-part-tools">
-        <button type="button" className="ghost small" aria-label="Move the part up" onClick={() => onUpdate((current) => movePart(current, part.id, -1))}>
+        <button type="button" className="ghost small" aria-label={t('Move the part up')} onClick={() => onUpdate((current) => movePart(current, part.id, -1))}>
           ↑
         </button>
-        <button type="button" className="ghost small" aria-label="Move the part down" onClick={() => onUpdate((current) => movePart(current, part.id, 1))}>
+        <button type="button" className="ghost small" aria-label={t('Move the part down')} onClick={() => onUpdate((current) => movePart(current, part.id, 1))}>
           ↓
         </button>
         {asking ? (
           <span className="layout-ask">
-            <span className="small">Remove {partTitle(part)}?</span>
+            <span className="small">{tr('Remove {partTitle}?', { partTitle: partTitle(part) })}</span>
             <button
               type="button"
               className="ghost small danger"
@@ -6170,20 +6185,20 @@ function PartFields({
                 onDone();
               }}
             >
-              Remove
+              {t('Remove')}
             </button>
             <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-              Keep
+              {t('Keep')}
             </button>
           </span>
         ) : (
           <button type="button" className="ghost small" onClick={() => setAsking(true)}>
-            Remove…
+            {t('Remove…')}
           </button>
         )}
         <span className="toolbar-spacer" />
         <button type="button" className="ghost small" onClick={onDone}>
-          Done
+          {t('Done')}
         </button>
       </div>
     </section>
@@ -6234,9 +6249,9 @@ export function PageStyle({ part, file, onUpdate }: { part: BookPart; file: Proj
     });
   return (
     <section className="layout-section layout-page-style">
-      <h3>Page style</h3>
+      <h3>{t('Page style')}</h3>
       {atFoot ? (
-        <p className="muted small">This page hangs at the foot, where a copyright page goes. Everything else about it is set here.</p>
+        <p className="muted small">{t('This page hangs at the foot, where a copyright page goes. Everything else about it is set here.')}</p>
       ) : null}
       {flows ? (
         <p className="muted small">
@@ -6246,8 +6261,7 @@ export function PageStyle({ part, file, onUpdate }: { part: BookPart; file: Proj
       ) : null}
       {prose ? (
         <p className="muted small">
-          The heading stands at the head of the page and the words run on under it, for as many pages as they take — so there is
-          nowhere to place a block. This page starts as the book’s own; anything set here is this page’s alone.
+          {t('The heading stands at the head of the page and the words run on under it, for as many pages as they take — so there is nowhere to place a block. This page starts as the book’s own; anything set here is this page’s alone.')}
         </p>
       ) : null}
       {/* The **title page's** placement is a pair of heights (§16) — where
@@ -6257,16 +6271,15 @@ export function PageStyle({ part, file, onUpdate }: { part: BookPart; file: Proj
           than greyed, with the way through said. */}
       {part.kind === 'title_page' ? (
         <p className="muted small">
-          Where the title and the author sit is set on the page’s own screen: the two heights are one arrangement, and half of
-          one here could only disagree with it.
+          {t('Where the title and the author sit is set on the page’s own screen: the two heights are one arrangement, and half of one here could only disagree with it.')}
         </p>
       ) : null}
       {atFoot || flows || prose || part.kind === 'title_page' ? null : (
       <>
       <label className="field">
-        <span>Template</span>
+        <span>{t('Template')}</span>
         <select
-          aria-label="Page template"
+          aria-label={t('Page template')}
           value={template ?? 'custom'}
           onChange={(event) => {
             const chosen = event.target.value as PartTemplate | 'custom';
@@ -6278,36 +6291,36 @@ export function PageStyle({ part, file, onUpdate }: { part: BookPart; file: Proj
               {PART_TEMPLATE_WORDS[one].name}
             </option>
           ))}
-          {template === null ? <option value="custom">Custom — placed by hand</option> : null}
+          {template === null ? <option value="custom">{t('Custom — placed by hand')}</option> : null}
         </select>
       </label>
-      <p className="muted small">{template ? PART_TEMPLATE_WORDS[template].says : 'Where the block sits was set by hand below; choose a template to place it again.'}</p>
+      <p className="muted small">{template ? PART_TEMPLATE_WORDS[template].says : t('Where the block sits was set by hand below; choose a template to place it again.')}</p>
       <label className="field">
-        <span>Down the page · {style.drop}%</span>
-        <input type="range" min={0} max={80} step={2} aria-label="How far down the page" value={style.drop} onChange={(event) => write({ drop: Number(event.target.value) })} />
+        <span>{tr('Down the page · {drop}%', { drop: style.drop })}</span>
+        <input type="range" min={0} max={80} step={2} aria-label={t('How far down the page')} value={style.drop} onChange={(event) => write({ drop: Number(event.target.value) })} />
       </label>
       </>
       )}
       <label className="field">
-        <span>{flows || prose ? 'The heading, ranged' : 'Ranged'}</span>
-        <select aria-label="Page alignment" value={style.align} onChange={(event) => write({ align: event.target.value as PartStyle['align'] })}>
-          <option value="left">Left</option>
-          <option value="center">Centred</option>
-          <option value="right">Right</option>
+        <span>{flows || prose ? t('The heading, ranged') : t('Ranged')}</span>
+        <select aria-label={t('Page alignment')} value={style.align} onChange={(event) => write({ align: event.target.value as PartStyle['align'] })}>
+          <option value="left">{t('Left')}</option>
+          <option value="center">{t('Centred')}</option>
+          <option value="right">{t('Right')}</option>
         </select>
       </label>
       <label className="field">
-        <span>Face</span>
-        <select aria-label="Page face" value={style.face} onChange={(event) => write({ face: event.target.value as PartStyle['face'] })}>
+        <span>{t('Face')}</span>
+        <select aria-label={t('Page face')} value={style.face} onChange={(event) => write({ face: event.target.value as PartStyle['face'] })}>
           {PART_FACES.map((one) => (
             <option key={one} value={one}>
-              {one === 'book' ? 'The book’s own face' : `${FACE_NAMES[one]} — ${FACE_NOTES[one]}`}
+              {one === 'book' ? t('The book’s own face') : `${FACE_NAMES[one]} — ${FACE_NOTES[one]}`}
             </option>
           ))}
         </select>
       </label>
       <Line
-        label={atFoot ? 'The small print' : flows || prose ? 'The heading' : words ? 'The first line' : 'Title'}
+        label={atFoot ? t('The small print') : flows || prose ? t('The heading') : words ? t('The first line') : t('Title')}
         style={style.title}
         onPatch={(patch) => write({ title: { ...style.title, ...patch } })}
       />
@@ -6332,7 +6345,7 @@ export function PageStyle({ part, file, onUpdate }: { part: BookPart; file: Proj
       {part.kind === 'title_page' || words || flows || prose ? (
         <>
           <Line
-            label={flows ? 'The entries' : prose ? 'The words' : 'Lines under it'}
+            label={flows ? t('The entries') : prose ? t('The words') : t('Lines under it')}
             style={style.line}
             align
             fonts={bookFontsOf(file)}
@@ -6349,13 +6362,13 @@ export function PageStyle({ part, file, onUpdate }: { part: BookPart; file: Proj
       {partHasDividers(part.kind) ? (
         <Line label="The letter dividers" style={style.divider} onPatch={(patch) => write({ divider: { ...style.divider, ...patch } })} />
       ) : null}
-      {words ? <p className="muted small">The first line of the text is the words; anything under it — an attribution, a second line — is set by the pair above.</p> : null}
+      {words ? <p className="muted small">{t('The first line of the text is the words; anything under it — an attribution, a second line — is set by the pair above.')}</p> : null}
       <label className="check">
-        <input type="checkbox" aria-label="A rule under the title" checked={style.rule} onChange={(event) => write({ rule: event.target.checked })} />
+        <input type="checkbox" aria-label={t('A rule under the title')} checked={style.rule} onChange={(event) => write({ rule: event.target.checked })} />
         <span>A rule under the {atFoot ? 'small print' : flows || prose ? 'heading' : words ? 'words' : 'title'}</span>
       </label>
       <button type="button" className="ghost small" onClick={() => onUpdate((current) => updatePart(current, partId, { style: {} }))}>
-        Back to the page’s own look
+        {t('Back to the page’s own look')}
       </button>
     </section>
   );

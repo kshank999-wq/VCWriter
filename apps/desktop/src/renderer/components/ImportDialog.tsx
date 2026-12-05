@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useMemo, useRef, useState } from 'react';
 import {
   ALL_CHAPTER_MARKS,
@@ -358,7 +360,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
       }
     }
     if (read.length === 0) {
-      setStage({ kind: 'failed', message: failed[0] ?? 'That file could not be read.' });
+      setStage({ kind: 'failed', message: failed[0] ?? t('That file could not be read.') });
       return;
     }
     setStage({ kind: 'read', parts: read, failed });
@@ -478,7 +480,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
         <>
           <header className="track-dialog-title">
             <span className="bar-title">{words.title}</span>
-            <button type="button" className="ghost" aria-label="Close" onClick={close}>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={close}>
               ×
             </button>
           </header>
@@ -523,7 +525,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                 <p className="muted small">
                   {ready
                     ? `Another ${partNoun ?? 'document'} goes on the end, after what is already here. Nothing already in the ${wholeNoun} is touched.`
-                    : 'Opening it…'}
+                    : t('Opening it…')}
                 </p>
               </div>
             ) : null}
@@ -544,7 +546,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
 
             {script ? (
               <>
-                <h4>What to make of it</h4>
+                <h4>{t('What to make of it')}</h4>
                 {/*
                   **What it is called, first** (§10a, from Ken: *it's not
                   maintaining the name that I give it when I create the
@@ -569,7 +571,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                   <label className="field">
                     Project name
                     <input
-                      aria-label="Project name"
+                      aria-label={t('Project name')}
                       value={given}
                       placeholder={wouldCall}
                       onChange={(event) => setGiven(event.target.value)}
@@ -595,7 +597,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                   <label className="field">
                     Format
                     <select
-                      aria-label="Format"
+                      aria-label={t('Format')}
                       value={format}
                       onChange={(event) => {
                         const next = event.target.value as ProjectFormat;
@@ -619,7 +621,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                 {prose ? (
                   <>
                     <fieldset className="import-marks">
-                      <legend>Divide it at</legend>
+                      <legend>{t('Divide it at')}</legend>
                       {CHAPTER_MARKS.map((mark) => (
                         <label className="check" key={mark.id}>
                           <input
@@ -670,13 +672,13 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                     each. Asked here, where it is decided. */}
                 {asksOneOrMany ? (
                   <fieldset className="import-stories">
-                    <legend>What the document is</legend>
+                    <legend>{t('What the document is')}</legend>
                     <label>
-                      <input type="radio" name="import-stories" aria-label="One story" checked={stories === 'one'} onChange={() => setStories('one')} />
+                      <input type="radio" name="import-stories" aria-label={t('One story')} checked={stories === 'one'} onChange={() => setStories('one')} />
                       One story — its headings divide it into sections, and the first names it.
                     </label>
                     <label>
-                      <input type="radio" name="import-stories" aria-label="A collection" checked={stories === 'many'} onChange={() => setStories('many')} />
+                      <input type="radio" name="import-stories" aria-label={t('A collection')} checked={stories === 'many'} onChange={() => setStories('many')} />
                       A collection — each named heading begins a story ({storyHeads.length} of{' '}
                       {storyHeads.length === 1 ? 'it' : 'them'} here: {storyHeads.slice(0, 3).join(', ')}
                       {storyHeads.length > 3 ? '…' : ''}). A numeral on its own divides a story rather than
@@ -689,9 +691,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                   // which is how a short story divides inside itself — so it
                   // comes in as one and there is no question to put.
                   <p className="muted small">
-                    This document is one story. Nothing in it is a heading that would begin another — a numeral on
-                    its own divides a story rather than beginning one. Add the next from File ▸ Add stories to the
-                    collection…
+                    {t('This document is one story. Nothing in it is a heading that would begin another — a numeral on its own divides a story rather than beginning one. Add the next from File ▸ Add stories to the collection…')}
                   </p>
                 ) : null}
                 {/* **Said before the press**, because the room that opens is
@@ -700,7 +700,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                     reorder how the stories are*). */}
                 {landsInLayout(format) ? (
                   <p className="muted small">
-                    The Layout room opens on them, where the order is dragged and the chapter pages are set.
+                    {t('The Layout room opens on them, where the order is dragged and the chapter pages are set.')}
                   </p>
                 ) : null}
                 {/* A book has no cast list to file and no sluglines to write
@@ -710,20 +710,20 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                     <label className="check">
                       <input
                         type="checkbox"
-                        aria-label="File the cast"
+                        aria-label={t('File the cast')}
                         checked={fileCast}
                         onChange={(event) => setFileCast(event.target.checked)}
                       />
-                      <span>File the cast under main, recurring and minor by how much they speak</span>
+                      <span>{t('File the cast under main, recurring and minor by how much they speak')}</span>
                     </label>
                     <label className="check">
                       <input
                         type="checkbox"
-                        aria-label="Keep the locations"
+                        aria-label={t('Keep the locations')}
                         checked={keepLocations}
                         onChange={(event) => setKeepLocations(event.target.checked)}
                       />
-                      <span>Write each location up under Research → Locations</span>
+                      <span>{t('Write each location up under Research → Locations')}</span>
                     </label>
                   </>
                 )}
@@ -735,8 +735,8 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                   <div className="import-more">
                     {partNoun ? (
                       <>
-                        <h4>{parts.length} files, in order</h4>
-                        <ol className="import-list import-order" aria-label="Files in order">
+                        <h4>{tr('{length} files, in order', { length: parts.length })}</h4>
+                        <ol className="import-list import-order" aria-label={t('Files in order')}>
                           {parts.map((part, index) => {
                             const one = scriptOf(part, format, marks);
                             const counted = countOf(one);
@@ -772,13 +772,13 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                           })}
                         </ol>
                         <p className="muted small">
-                          The first makes the {wholeNoun}; each after it is the next {partNoun}, on a page of its own.
+                          {tr('The first makes the {wholeNoun}; each after it is the next {partNoun}, on a page of its own.', { wholeNoun: wholeNoun, partNoun: partNoun })}
                         </p>
                       </>
                     ) : (
                       <p className="muted small" role="note">
-                        {parts.length - 1 === 1 ? 'One more file was chosen and' : `${parts.length - 1} more files were chosen and`} will be left out: a{' '}
-                        {nouns.work.toLowerCase()} is one document. Choose <em>Series or episodic</em> or <em>Short stories and collections</em> to
+                        {parts.length - 1 === 1 ? t('One more file was chosen and') : `${parts.length - 1} more files were chosen and`} will be left out: a{' '}
+                        {nouns.work.toLowerCase()} is one document. Choose <em>{t('Series or episodic')}</em> or <em>{t('Short stories and collections')}</em> to
                         bring them in one after another.
                       </p>
                     )}
@@ -789,7 +789,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
 
             {stage.kind === 'read' && stage.failed.length > 0 ? (
               <>
-                <h4>Not read</h4>
+                <h4>{t('Not read')}</h4>
                 <ul className="import-warnings">
                   {stage.failed.map((reason) => (
                     <li key={reason}>{reason}</li>
@@ -803,7 +803,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
             {showLanded ? (
               <>
                 <button type="button" className="ghost" onClick={close}>
-                  Done
+                  {t('Done')}
                 </button>
                 <button
                   type="button"
@@ -811,19 +811,19 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                   disabled={!ready}
                   onClick={() => picker.current?.click()}
                 >
-                  {partNoun === 'episode' ? 'Import another episode…' : 'Import another story…'}
+                  {partNoun === 'episode' ? t('Import another episode…') : t('Import another story…')}
                 </button>
               </>
             ) : (
               <>
                 <button type="button" className="ghost" onClick={close}>
-                  {landed ? 'Done' : 'Cancel'}
+                  {landed ? t('Done') : t('Cancel')}
                 </button>
                 <button type="button" className="ghost" onClick={() => picker.current?.click()}>
-                  {script ? 'Choose others…' : 'Choose files…'}
+                  {script ? t('Choose others…') : t('Choose files…')}
                 </button>
                 <button type="button" className="primary" disabled={!script} onClick={finish}>
-                  {landed || adding ? 'Add to the end' : 'Import'}
+                  {landed || adding ? t('Add to the end') : t('Import')}
                 </button>
               </>
             )}
@@ -862,7 +862,7 @@ function Found({
             a book's are read off the noun table, so an instructional import
             counts Sections and a novel Chapters rather than one literal word
             for both (addendum 16 §6c). */}
-        <Figure label={prose ? divisionWord : 'Scenes'} value={String(divisions)} />
+        <Figure label={prose ? divisionWord : t('Scenes')} value={String(divisions)} />
         {prose ? (
           <>
             <Figure label="Paragraphs" value={String(count('paragraph') + count('blockquote'))} />
@@ -898,7 +898,7 @@ function Found({
       */}
       {prose ? (
         <>
-          <h4>The {divisionWord.toLowerCase()}</h4>
+          <h4>{tr('The {divisionWord}', { divisionWord: divisionWord.toLowerCase() })}</h4>
           <ul className="import-list">
             {script.scenes
               .filter((scene: ImportedScene) => scene.heading.trim().length > 0)
@@ -911,14 +911,14 @@ function Found({
                   </span>
                 </li>
               ))}
-            {divisions > 12 ? <li className="muted">and {divisions - 12} more</li> : null}
+            {divisions > 12 ? <li className="muted">{tr('and {divisions} more', { divisions: divisions - 12 })}</li> : null}
           </ul>
         </>
       ) : null}
 
       {script.characters.length > 0 ? (
         <>
-          <h4>Who is in it</h4>
+          <h4>{t('Who is in it')}</h4>
           <ul className="import-list">
             {script.characters.slice(0, 12).map((person: ImportedCharacter) => (
               <li key={person.name}>
@@ -935,7 +935,7 @@ function Found({
               </li>
             ))}
             {script.characters.length > 12 ? (
-              <li className="muted">and {script.characters.length - 12} more</li>
+              <li className="muted">{tr('and {length} more', { length: script.characters.length - 12 })}</li>
             ) : null}
           </ul>
         </>
@@ -943,7 +943,7 @@ function Found({
 
       {!prose && script.locations.length > 0 ? (
         <>
-          <h4>Where it happens</h4>
+          <h4>{t('Where it happens')}</h4>
           <ul className="import-list">
             {script.locations.slice(0, 8).map((place: ImportedLocation) => (
               <li key={place.name}>
@@ -954,14 +954,14 @@ function Found({
                 </span>
               </li>
             ))}
-            {script.locations.length > 8 ? <li className="muted">and {script.locations.length - 8} more</li> : null}
+            {script.locations.length > 8 ? <li className="muted">{tr('and {length} more', { length: script.locations.length - 8 })}</li> : null}
           </ul>
         </>
       ) : null}
 
       {script.warnings.length > 0 ? (
         <>
-          <h4>Worth a look</h4>
+          <h4>{t('Worth a look')}</h4>
           <ul className="import-warnings">
             {script.warnings.map((warning: string) => (
               <li key={warning}>{warning}</li>
