@@ -42,3 +42,10 @@ export const sendFeedback = async (
     );
   }
 };
+
+/** What is sent with a message, said in the dialog before it is (from Ken, 5 December). */
+export const feedbackContext = (): { appVersion: string; platform: string; osVersion: string } => ({
+  appVersion: app.getVersion(),
+  platform: devicePlatform() ?? process.platform,
+  osVersion: process.getSystemVersion?.() ?? '',
+});

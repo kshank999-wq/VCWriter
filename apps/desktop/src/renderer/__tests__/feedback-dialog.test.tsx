@@ -21,7 +21,10 @@ afterEach(() => {
 });
 
 const open = (sendFeedback: ReturnType<typeof vi.fn>, signedIn = true) => {
-  (window as unknown as { vcwriter: unknown }).vcwriter = { sendFeedback };
+  (window as unknown as { vcwriter: unknown }).vcwriter = {
+    sendFeedback,
+    feedbackContext: async () => ({ ok: true, data: { appVersion: '1.0.69', platform: 'macos', osVersion: '15.1' } }),
+  };
   render(<FeedbackDialog open onClose={() => undefined} screen="write" format="novel" signedIn={signedIn} accountEmail={signedIn ? 'me@example.com' : null} />);
 };
 
@@ -63,5 +66,15 @@ describe('comments and suggestions', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'vc-writer.com could not be reached.');
     await waitFor(() => expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Keep this please'));
+  });
+
+  it('says what it sends by itself — the version, Mac or Windows, the language, the screen, the time (from Ken)', async () => {
+    open(vi.fn(async () => ({ ok: true, data: true })));
+    const line = await screen.findByLabelText('Sent with your message');
+    await waitFor(() => expect(line.textContent).toContain('VC Writer 1.0.69'));
+    expect(line.textContent).toContain('Mac 15.1');
+    expect(line.textContent).toContain('English');
+    expect(line.textContent).toContain('the Write screen');
+    expect(line.textContent).toMatch(/\d{4}/);
   });
 });

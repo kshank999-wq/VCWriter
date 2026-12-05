@@ -74,7 +74,7 @@ import {
   type UpdateState,
   type UpdateStatus,
 } from './updater';
-import { sendFeedback } from './feedback';
+import { feedbackContext, sendFeedback } from './feedback';
 import { reportError, reportingSettings, setReportingEnabled } from './reporting';
 import { kindlePreviewerStatus, openInKindlePreviewer } from './kindle-previewer';
 import {
@@ -1216,6 +1216,8 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
   });
 
   // --- comments and suggestions (addendum 50) ------------------------------
+
+  ipcMain.handle('feedback:context', (): DesktopApiResult<ReturnType<typeof feedbackContext>> => ok(feedbackContext()));
 
   ipcMain.handle('feedback:send', async (_event, input: Parameters<typeof sendFeedback>[0]): Promise<DesktopApiResult<true>> => {
     try {

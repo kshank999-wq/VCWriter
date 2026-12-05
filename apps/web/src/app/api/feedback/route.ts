@@ -47,8 +47,10 @@ export async function POST(request: Request): Promise<Response> {
   // Where an answer goes: the address they gave, else their account's.
   const replyTo = body.mayContact ? body.contactEmail || user?.email || null : null;
   const details = [
+    // When it was sent, in the time VC Writer's inbox reads (from Ken, 5 December).
+    new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Los_Angeles' }) + ' Pacific',
     body.appVersion && `VC Writer ${body.appVersion}`,
-    body.platform && `${body.platform}${body.osVersion ? ` ${body.osVersion}` : ''}`,
+    body.platform && `${body.platform === 'macos' ? 'Mac' : body.platform === 'windows' ? 'Windows' : body.platform}${body.osVersion ? ` ${body.osVersion}` : ''}`,
     body.language && `language ${body.language}`,
     body.screen && `on ${body.screen}`,
     body.format && `in a ${body.format}`,

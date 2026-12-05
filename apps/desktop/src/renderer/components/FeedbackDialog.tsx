@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEEDBACK_KIND_NAMES, FEEDBACK_KINDS, FEEDBACK_MAX, type FeedbackKind } from '@vcwriter/domain';
-import { N_, currentLanguage, t, useLanguage } from '../i18n';
+import { LANGUAGES, LOCALE_TAG, N_, currentLanguage, t, useLanguage } from '../i18n';
+import { VIEWS } from './PageBar';
 
 /**
  * **Help → Comments and suggestions** (addendum 50; from Ken, 4 December: *a
@@ -45,6 +46,19 @@ export function FeedbackDialog({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  /** The program's own facts, read when the window opens and shown before they are sent (from Ken, 5 December). */
+  const [context, setContext] = useState<{ appVersion: string; platform: string; osVersion: string } | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    void window.vcwriter?.feedbackContext?.().then((result) => {
+      if (result.ok && result.data) setContext(result.data);
+    });
+  }, [open]);
+  const system = context
+    ? `${context.platform === 'macos' ? 'Mac' : context.platform === 'windows' ? 'Windows' : context.platform}${context.osVersion ? ` ${context.osVersion}` : ''}`
+    : null;
+  const language = LANGUAGES.find((one) => one.id === currentLanguage())?.name ?? currentLanguage();
+  const stamp = new Date().toLocaleString(LOCALE_TAG[currentLanguage()], { dateStyle: 'medium', timeStyle: 'short' });
 
   useEffect(() => {
     const node = dialog.current;
@@ -157,8 +171,22 @@ export function FeedbackDialog({
               <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" />
             </label>
           ) : null}
-          <p className="muted small">
-            {t('Sent with it: the VC Writer version, your computer’s system, the language, and which screen you were on. Never your writing.')}
+          {/* Gathered by itself, so the message can be just the words (from Ken,
+              5 December: *it should … log the version, time and date … whether
+              it's Mac or Windows … the language, so they can describe the
+              problem without having to go through these steps*). */}
+          <p className="feedback-context muted small" aria-label={t('Sent with your message')}>
+            {t('Sent with it, by itself:')}{' '}
+            {[
+              context ? `VC Writer ${context.appVersion}` : null,
+              system,
+              language,
+              t('the {screen} screen', { screen: t(VIEWS.find((one) => one.id === screen)?.label ?? screen) }),
+              stamp,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+            . {t('Never your writing.')}
           </p>
           {error ? (
             <p className="error" role="alert">

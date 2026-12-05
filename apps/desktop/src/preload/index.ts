@@ -478,6 +478,8 @@ export interface VcWriterApi {
     expectedSha256: string;
     version: string;
   }): Promise<DesktopApiResult<{ path: string; version: string; verified: boolean }>>;
+  /** What is sent with a comment: the version and the computer (addendum 50). */
+  feedbackContext?(): Promise<DesktopApiResult<{ appVersion: string; platform: string; osVersion: string }>>;
   /** Help → Comments and suggestions (addendum 50). */
   sendFeedback?(input: {
     kind: 'feature' | 'workflow' | 'comment' | 'problem';
@@ -680,6 +682,7 @@ const api: VcWriterApi = {
   downloadUpdate: (input) => ipcRenderer.invoke('update:download', input),
   installUpdate: () => ipcRenderer.invoke('update:install'),
   sendFeedback: (input) => ipcRenderer.invoke('feedback:send', input),
+  feedbackContext: () => ipcRenderer.invoke('feedback:context'),
   updateState: () => ipcRenderer.invoke('update:state'),
   setAutomaticUpdates: (on) => ipcRenderer.invoke('update:setAutomatic', on),
   openUpdateInstaller: () => ipcRenderer.invoke('update:openInstaller'),
