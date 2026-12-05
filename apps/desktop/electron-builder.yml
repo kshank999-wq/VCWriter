@@ -30,6 +30,11 @@ files:
 extraResources:
   - from: licenses
     to: licenses
+  # The natural voices, packed in (addendum 45 §12, from Ken: *it needs to be
+  # incorporated in the download package*): fetched and checked before
+  # packaging by scripts/fetch-voices.mjs, read by the app from here first.
+  - from: voices
+    to: natural-voices
 
 asarUnpack:
   - '**/node_modules/onnxruntime-node/**'

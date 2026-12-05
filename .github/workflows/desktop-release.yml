@@ -59,6 +59,12 @@ jobs:
       - name: Build shared packages
         run: pnpm --filter @vcwriter/domain build
 
+      # The natural voices go inside the installer (addendum 45 §12), each file
+      # checked on the way in; a set that will not fetch whole stops the build.
+      - name: Fetch the natural voices
+        working-directory: apps/desktop
+        run: node scripts/fetch-voices.mjs
+
       # **The tag is the version** (addendum 41 §2). package.json says 0.1.0
       # and always will; a release tagged v1.2.0 is packaged as 1.2.0, so the
       # installer's name, the app's About box, the catalogue row and the

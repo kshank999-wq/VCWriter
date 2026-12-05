@@ -36,3 +36,6 @@ coverage/
 supabase/.temp/
 
 apps/web/scripts/deep-check/results-*.json
+
+# The natural voices fetched for the installer (scripts/fetch-voices.mjs).
+apps/desktop/voices/

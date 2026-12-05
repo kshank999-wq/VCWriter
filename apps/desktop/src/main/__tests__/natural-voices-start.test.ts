@@ -12,12 +12,13 @@ import { NATURAL_MODEL, naturalModelFiles } from '@vcwriter/domain';
  */
 
 let userData = '';
+let packaged = false;
 const sent: string[] = [];
 const fetchMock = vi.fn(async () => {
   throw new Error('offline');
 });
 vi.mock('electron', () => ({
-  app: { getPath: () => userData, on: () => undefined },
+  app: { getPath: () => userData, on: () => undefined, get isPackaged() { return packaged; } },
   ipcMain: { handle: () => undefined },
   net: { fetch: (...args: unknown[]) => fetchMock(...(args as [])) },
   utilityProcess: { fork: () => undefined },
@@ -82,5 +83,24 @@ describe('the voices at start-up', () => {
     await mkdir(old, { recursive: true });
     await ensureNaturalVoices();
     expect(existsSync(old)).toBe(false);
+  });
+
+  it('reads the voices packed in the installer, and fetches nothing (from Ken)', async () => {
+    const { ensureNaturalVoices, naturalVoicesStatus } = await load();
+    const resources = await mkdtemp(join(tmpdir(), 'vcw-resources-'));
+    const inside = join(resources, 'natural-voices', NATURAL_MODEL.id);
+    await mkdir(inside, { recursive: true });
+    await writeFile(join(inside, 'manifest.json'), '{}');
+    const was = process.resourcesPath;
+    Object.defineProperty(process, 'resourcesPath', { value: resources, configurable: true });
+    packaged = true;
+    try {
+      expect(naturalVoicesStatus().installed).toBe(true);
+      await ensureNaturalVoices();
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      packaged = false;
+      Object.defineProperty(process, 'resourcesPath', { value: was, configurable: true });
+    }
   });
 });

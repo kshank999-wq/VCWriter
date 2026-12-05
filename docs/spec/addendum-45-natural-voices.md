@@ -236,3 +236,23 @@ unless there's some type of update to it.*
   away and fetched again. And a damaged model met while speaking is thrown away
   and fetched again at once, rather than leaving the writer to choose the voice
   again.
+
+## 12. In the installer
+
+From Ken, 5 December 2026: *the read out loud function still isn't working …
+we have the voices, but it needs to be incorporated in the download package.*
+A download made after install kept going wrong on real machines — a damaged
+file under the right name, then an empty folder once the damage was thrown
+away — so the voices now ship inside the app:
+
+- `scripts/fetch-voices.mjs` runs in the release workflow before packaging:
+  every file of the model, checked as a download is (`whyNotTheModel`, the
+  model at least 60 MB), three tries each, the manifest last; a set that will
+  not fetch whole stops the build. About 96 MB more in each installer.
+- electron-builder puts it beside the program (`Resources/natural-voices`).
+  The app reads the voices from there; a set downloaded into the data folder
+  (a repair) takes precedence, and if the packed set itself will not load, a
+  download takes over. Nothing is fetched at start while the packed set is
+  there.
+- Checked here: the packed model loads and speaks a line in onnxruntime-node
+  (`natural-voices-engine.test.ts` with `VCW_NATURAL_MODEL`).

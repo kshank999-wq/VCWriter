@@ -42,8 +42,25 @@ export interface NaturalVoicesProgress {
   file: string;
 }
 
+/** Where a downloaded set goes: the app's own data folder. */
 const folder = (): string => join(app.getPath('userData'), 'natural-voices', NATURAL_MODEL.id);
 const manifest = (): string => join(folder(), 'manifest.json');
+
+/**
+ * **The set packed in the installer** (addendum 45 §12; from Ken, 5 December:
+ * *it needs to be incorporated in the download package*). Beside the program,
+ * read-only, checked when it was built. Absent in a development run.
+ */
+const packed = (): string | null =>
+  app.isPackaged && process.resourcesPath ? join(process.resourcesPath, 'natural-voices', NATURAL_MODEL.id) : null;
+/** Set when the packed set failed to load: a downloaded one takes over. */
+let packedBad = false;
+const packedReady = (): boolean => {
+  const at = packed();
+  return Boolean(at) && !packedBad && existsSync(join(at!, 'manifest.json'));
+};
+/** The set the voices are read from: a downloaded one (a repair), else the packed one. */
+const inUse = (): string => (existsSync(manifest()) || !packedReady() ? folder() : packed()!);
 
 let installing: Promise<void> | null = null;
 let worker: UtilityProcess | null = null;
@@ -51,7 +68,7 @@ let nextId = 1;
 const waiting = new Map<number, { resolve(samples: Float32Array): void; reject(error: Error): void }>();
 
 export const naturalVoicesStatus = (): NaturalVoicesStatus => ({
-  installed: existsSync(manifest()),
+  installed: existsSync(manifest()) || packedReady(),
   installing: installing !== null,
 });
 
@@ -139,7 +156,7 @@ const stopWorker = (): void => {
 
 const ensureWorker = (): UtilityProcess => {
   if (worker) return worker;
-  const child = utilityProcess.fork(join(__dirname, 'natural-voices-worker.js'), [folder()], {
+  const child = utilityProcess.fork(join(__dirname, 'natural-voices-worker.js'), [inUse()], {
     serviceName: 'VC Writer natural voices',
   });
   child.on('message', (message: { id: number; samples?: Float32Array; error?: string }) => {
@@ -162,7 +179,14 @@ const ensureWorker = (): UtilityProcess => {
       // Thrown away and fetched again at once (from Ken, 4 December: *the
       // voices aren't working for read aloud*): nobody should have to delete a
       // folder by hand, or know to choose the voice again.
-      void discard().then(() => fetchVoices().catch(() => undefined));
+      if (inUse() !== folder()) {
+        // The packed set itself would not load: a download takes over.
+        packedBad = true;
+        stopWorker();
+        void fetchVoices().catch(() => undefined);
+      } else {
+        void discard().then(() => fetchVoices().catch(() => undefined));
+      }
       return;
     }
     pending.reject(new Error(reason));
@@ -212,6 +236,8 @@ export const ensureNaturalVoices = async (): Promise<void> => {
   for (const name of await readdir(root).catch(() => [] as string[])) {
     if (name !== NATURAL_MODEL.id) await rm(join(root, name), { recursive: true, force: true }).catch(() => undefined);
   }
+  // Packed in the installer and nothing downloaded over it: nothing to fetch.
+  if (!existsSync(manifest()) && packedReady()) return;
   if (naturalVoicesStatus().installed) {
     // Installed is not the same as sound: a set fetched before the download
     // was checked can be a web page or a cut-off file under the right name,
