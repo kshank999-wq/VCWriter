@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PopOutButton } from './PopOutButton';
 import { RoomFormat } from './RoomFormat';
@@ -211,69 +212,69 @@ export function NarrativeMapWindow({
   };
 
   return (
-    <div className="narrmap" role="dialog" aria-label="Narrative map">
+    <div className="narrmap" role="dialog" aria-label={t('Narrative map')}>
       <header className="sculptor-bar">
-        <h2>Narrative map</h2>
+        <h2>{t('Narrative map')}</h2>
         <RoomFormat format={file.project.format} />
         <span className="muted small">{describeGraph(file, map)}</span>
 
         <span className="toolbar-spacer" />
 
-        <button type="button" className="tool" onClick={add} title="Add a node to the graph">
-          + Node
+        <button type="button" className="tool" onClick={add} title={t('Add a node to the graph')}>
+          {t('+ Node')}
         </button>
         <button
           type="button"
           className={worldOpen ? 'tool on' : 'tool'}
           aria-pressed={worldOpen}
-          title="The states and resources every rule asks about"
+          title={t('The states and resources every rule asks about')}
           onClick={() => setWorldOpen(!worldOpen)}
         >
-          ⚙ States &amp; resources
+          {t('⚙ States & resources')}
         </button>
         <button
           type="button"
           className={playOpen ? 'tool on' : 'tool'}
           aria-pressed={playOpen}
-          title="Walk the game as a player, and keep the path"
+          title={t('Walk the game as a player, and keep the path')}
           onClick={() => setPlayOpen(!playOpen)}
         >
-          ▶ Play it
+          {t('▶ Play it')}
         </button>
         <button
           type="button"
           className={endingsOpen ? 'tool on' : 'tool'}
           aria-pressed={endingsOpen}
-          title="What decides each ending, side by side"
+          title={t('What decides each ending, side by side')}
           onClick={() => setEndingsOpen(!endingsOpen)}
         >
-          ⌁ Endings
+          {t('⌁ Endings')}
         </button>
         <label className="sculpt-view">
-          <span className="muted small">Zoom</span>
+          <span className="muted small">{t('Zoom')}</span>
           <input
             type="range"
             min={50}
             max={140}
             step={10}
             value={Math.round(zoom * 100)}
-            aria-label="Canvas zoom"
+            aria-label={t('Canvas zoom')}
             onChange={(event) => setZoom(Number(event.target.value) / 100)}
           />
         </label>
         {onPopOut ? <PopOutButton onPopOut={onPopOut} what="the narrative map" /> : null}
         {standalone ? null : (
-          <button type="button" className="room-exit" onClick={onClose} aria-label="Close the narrative map" title="Leave the narrative map">
-            Exit
+          <button type="button" className="room-exit" onClick={onClose} aria-label={t('Close the narrative map')} title={t('Leave the narrative map')}>
+            {t('Exit')}
           </button>
         )}
       </header>
 
       <div className="sculpt-views">
         <label className="sculpt-view">
-          <span className="muted small">Kind</span>
-          <select value={kind} aria-label="Only one kind of node" onChange={(event) => setKind(event.target.value as NarrativeKind | '')}>
-            <option value="">Every kind</option>
+          <span className="muted small">{t('Kind')}</span>
+          <select value={kind} aria-label={t('Only one kind of node')} onChange={(event) => setKind(event.target.value as NarrativeKind | '')}>
+            <option value="">{t('Every kind')}</option>
             {KINDS.map((one) => (
               <option key={one} value={one}>
                 {KIND_WORDS[one]}
@@ -283,11 +284,11 @@ export function NarrativeMapWindow({
         </label>
 
         <label className="sculpt-view sculpt-search">
-          <span className="muted small">Find</span>
+          <span className="muted small">{t('Find')}</span>
           <input
             value={search}
-            placeholder="a name or a note"
-            aria-label="Find a node by its name or note"
+            placeholder={t('a name or a note')}
+            aria-label={t('Find a node by its name or note')}
             onChange={(event) => setSearch(event.target.value)}
           />
         </label>
@@ -299,29 +300,29 @@ export function NarrativeMapWindow({
             disabled={!selectedId}
             onChange={(event) => setFocusOn(event.target.checked)}
           />
-          <span className="muted small">Just this one and what it touches</span>
+          <span className="muted small">{t('Just this one and what it touches')}</span>
         </label>
         {focusOn ? (
           <label className="sculpt-view">
-            <span className="muted small">Out to</span>
-            <select value={within} aria-label="How far from the selected node" onChange={(event) => setWithin(Number(event.target.value))}>
-              <option value={1}>1 step</option>
-              <option value={2}>2 steps</option>
-              <option value={3}>3 steps</option>
+            <span className="muted small">{t('Out to')}</span>
+            <select value={within} aria-label={t('How far from the selected node')} onChange={(event) => setWithin(Number(event.target.value))}>
+              <option value={1}>{t('1 step')}</option>
+              <option value={2}>{t('2 steps')}</option>
+              <option value={3}>{t('3 steps')}</option>
             </select>
           </label>
         ) : null}
 
         <label className="sculpt-view">
           <input type="checkbox" checked={showStranded} onChange={(event) => setShowStranded(event.target.checked)} />
-          <span className="muted small" title="A node nothing leads to is drawn rather than hidden">
-            Show what nothing reaches
+          <span className="muted small" title={t('A node nothing leads to is drawn rather than hidden')}>
+            {t('Show what nothing reaches')}
           </span>
         </label>
 
         {/* Said out loud, because somebody will look for the handle. */}
         <span className="muted small narrmap-note">
-          The layout is read from the graph — draw a connection and a node moves by itself.
+          {t('The layout is read from the graph — draw a connection and a node moves by itself.')}
         </span>
       </div>
 
@@ -363,7 +364,7 @@ export function NarrativeMapWindow({
               height={height * zoom}
               viewBox={`0 0 ${width} ${height}`}
               role="img"
-              aria-label="The narrative graph"
+              aria-label={t('The narrative graph')}
             >
               <defs>
                 <marker id="narr-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -394,21 +395,21 @@ export function NarrativeMapWindow({
           )}
         </div>
 
-        <aside className="narrmap-side" aria-label="The selected node">
+        <aside className="narrmap-side" aria-label={t('The selected node')}>
           {selected ? (
             <>
               <input
                 className="narrmap-name"
                 value={selected.name}
-                placeholder="Untitled node"
-                aria-label="The node's name"
+                placeholder={t('Untitled node')}
+                aria-label={t('The node\'s name')}
                 onChange={(event) => onUpdate((current) => updateElement(current, selected.id, { name: event.target.value }))}
               />
               <label className="sculpt-view">
-                <span className="muted small">Kind</span>
+                <span className="muted small">{t('Kind')}</span>
                 <select
                   value={selected.kind}
-                  aria-label="What kind of node this is"
+                  aria-label={t('What kind of node this is')}
                   onChange={(event) => onUpdate((current) => updateElement(current, selected.id, { kind: event.target.value as NarrativeKind }))}
                 >
                   {KINDS.map((one) => (
@@ -421,8 +422,8 @@ export function NarrativeMapWindow({
               <textarea
                 className="narrmap-note-field"
                 value={selected.note}
-                placeholder="What happens here"
-                aria-label="The node's note"
+                placeholder={t('What happens here')}
+                aria-label={t('The node\'s note')}
                 onChange={(event) => onUpdate((current) => updateElement(current, selected.id, { note: event.target.value }))}
               />
 
@@ -433,7 +434,7 @@ export function NarrativeMapWindow({
                     checked={selected.entry}
                     onChange={(event) => onUpdate((current) => updateElement(current, selected.id, { entry: event.target.checked }))}
                   />
-                  <span>The player can start here</span>
+                  <span>{t('The player can start here')}</span>
                 </label>
                 <label>
                   <input
@@ -441,7 +442,7 @@ export function NarrativeMapWindow({
                     checked={selected.endsHere}
                     onChange={(event) => onUpdate((current) => updateElement(current, selected.id, { endsHere: event.target.checked }))}
                   />
-                  <span title="A path that stops here is meant to stop here">Stopping here is meant</span>
+                  <span title={t('A path that stops here is meant to stop here')}>{t('Stopping here is meant')}</span>
                 </label>
                 <label>
                   <input
@@ -449,14 +450,14 @@ export function NarrativeMapWindow({
                     checked={selected.mandatory}
                     onChange={(event) => onUpdate((current) => updateElement(current, selected.id, { mandatory: event.target.checked }))}
                   />
-                  <span title="The story does not work without it">On the spine, and mandatory</span>
+                  <span title={t('The story does not work without it')}>{t('On the spine, and mandatory')}</span>
                 </label>
               </div>
 
               {/* The node's own rule: what must be true to be here, and what
                   arriving changes. There is no GO TO, because it *is* the
                   destination. */}
-              <h3>Being here</h3>
+              <h3>{t('Being here')}</h3>
               <ConditionGroupEditor
                 file={file}
                 group={selected.conditions}
@@ -466,7 +467,7 @@ export function NarrativeMapWindow({
               />
               <RuleSentence file={file} group={selected.conditions} empty="Anybody who gets here may be here." />
 
-              <h3>On arrival</h3>
+              <h3>{t('On arrival')}</h3>
               <EffectList
                 file={file}
                 effects={selected.effects}
@@ -480,7 +481,7 @@ export function NarrativeMapWindow({
                   a scene has no ending to weigh. */}
               {isEnding(selected) ? (
                 <>
-                  <h3>What earns it</h3>
+                  <h3>{t('What earns it')}</h3>
                   <ContributorList
                     file={file}
                     contributors={selected.contributors}
@@ -490,11 +491,11 @@ export function NarrativeMapWindow({
                   />
                   {selected.contributors.length > 0 ? (
                     <label className="rule-row">
-                      <span className="muted small">Needs a score of</span>
+                      <span className="muted small">{t('Needs a score of')}</span>
                       <input
                         type="number"
                         value={selected.threshold}
-                        aria-label="The score this ending needs"
+                        aria-label={t('The score this ending needs')}
                         onChange={(event) =>
                           onUpdate((current) =>
                             updateElement(current, selected.id, { threshold: Number(event.target.value) || 0 }),
@@ -506,8 +507,8 @@ export function NarrativeMapWindow({
                 </>
               ) : null}
 
-              <h3>Choices</h3>
-              {rows.length === 0 ? <p className="muted small">Nothing is offered here yet.</p> : null}
+              <h3>{t('Choices')}</h3>
+              {rows.length === 0 ? <p className="muted small">{t('Nothing is offered here yet.')}</p> : null}
               <ul className="narrmap-choices">
                 {rows.map((row) => {
                   const id = row.choice.id as string;
@@ -517,8 +518,8 @@ export function NarrativeMapWindow({
                       <div className="rule-row">
                         <input
                           value={row.choice.name}
-                          placeholder="What the player does"
-                          aria-label="What the choice is called"
+                          placeholder={t('What the player does')}
+                          aria-label={t('What the choice is called')}
                           onChange={(event) =>
                             onUpdate((current) => updateChoice(current, row.choice.id, { name: event.target.value }))
                           }
@@ -549,7 +550,7 @@ export function NarrativeMapWindow({
 
                       {open ? (
                         <div className="rule-open">
-                          <h4>WHEN</h4>
+                          <h4>{t('WHEN')}</h4>
                           <ConditionGroupEditor
                             file={file}
                             group={row.choice.conditions}
@@ -557,7 +558,7 @@ export function NarrativeMapWindow({
                               onUpdate((current) => updateChoice(current, row.choice.id, { conditions: next }))
                             }
                           />
-                          <h4>DO</h4>
+                          <h4>{t('DO')}</h4>
                           <EffectList
                             file={file}
                             effects={row.choice.effects}
@@ -565,10 +566,10 @@ export function NarrativeMapWindow({
                               onUpdate((current) => updateChoice(current, row.choice.id, { effects: next }))
                             }
                           />
-                          <h4>GO TO</h4>
+                          <h4>{t('GO TO')}</h4>
                           <select
                             value={(row.choice.toElementId as string) ?? ''}
-                            aria-label="Where this choice leads"
+                            aria-label={t('Where this choice leads')}
                             onChange={(event) =>
                               onUpdate((current) =>
                                 updateChoice(current, row.choice.id, {
@@ -577,7 +578,7 @@ export function NarrativeMapWindow({
                               )
                             }
                           >
-                            <option value="">stay here</option>
+                            <option value="">{t('stay here')}</option>
                             {map.nodes.map((node) => (
                               <option key={node.element.id as string} value={node.element.id as string}>
                                 {node.name || 'Untitled'}
@@ -596,16 +597,16 @@ export function NarrativeMapWindow({
                   className="tool"
                   onClick={() => onUpdate((current) => addChoice(current, { elementId: selected.id, name: '' }).file)}
                 >
-                  + Choice
+                  {t('+ Choice')}
                 </button>
                 <button
                   type="button"
                   className={joining ? 'tool on' : 'tool'}
                   aria-pressed={joining !== null}
-                  title="Draw a connection: press this, then the node it leads to"
+                  title={t('Draw a connection: press this, then the node it leads to')}
                   onClick={() => setJoining(joining ? null : selected.id)}
                 >
-                  {joining ? 'Pick where it goes…' : '⇢ Connect to…'}
+                  {joining ? t('Pick where it goes…') : '⇢ Connect to…'}
                 </button>
               </div>
 
@@ -613,7 +614,7 @@ export function NarrativeMapWindow({
                   only find in a list elsewhere is one they do not find. */}
               {notes.length > 0 ? (
                 <>
-                  <h3>What the checks say</h3>
+                  <h3>{t('What the checks say')}</h3>
                   <ul className="narrmap-findings">
                     {notes.map((one, index) => (
                       <li key={`${one.check}-${index}`}>{one.says}</li>
@@ -630,14 +631,14 @@ export function NarrativeMapWindow({
                   setSelectedId(null);
                 }}
               >
-                Remove this node
+                {t('Remove this node')}
               </button>
             </>
           ) : (
             <p className="muted small">
               {wouldBeEntry(file)
                 ? 'Nothing here yet. The first node you add is where the player starts.'
-                : 'Pick a node to see what is offered there.'}
+                : t('Pick a node to see what is offered there.')}
             </p>
           )}
         </aside>

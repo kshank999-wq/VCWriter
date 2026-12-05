@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t, N_ } from '../i18n';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { CharacterMap } from './CharacterMap.js';
 import {
@@ -285,7 +287,7 @@ export function CharacterCreator({
   if (!person) {
     return (
       <div className="creator">
-        <p className="muted empty-state">That character is not in the project any more.</p>
+        <p className="muted empty-state">{t('That character is not in the project any more.')}</p>
       </div>
     );
   }
@@ -324,16 +326,16 @@ export function CharacterCreator({
             tab, read off the usage links every time. `characterStanding` says
             the same thing in a sentence and stays as the title, so a reader
             who cannot tell a green dot from a red one still has the words. */}
-        <span className="creator-pills" title={characterStanding(board)}>
+        <span className="creator-pills" title={sayStanding(board)}>
           <span className="creator-pill is-in">
             <i className="creator-dot is-in" />
-            {pills.used}
+            {t('{count} used', { count: glance.moments.used })}
           </span>
           <span className="creator-pill is-deck">
             <i className="creator-dot is-deck" />
-            {pills.onDeck}
+            {t('{count} on deck', { count: glance.moments.onDeck })}
           </span>
-          {pills.arc ? <span className="creator-pill">{pills.arc}</span> : null}
+          {pills.arc ? <span className="creator-pill">{t('Arc {placed} / {total} placed', { placed: glance.arc.placed, total: glance.arc.total })}</span> : null}
         </span>
       </header>
 
@@ -344,15 +346,15 @@ export function CharacterCreator({
           showing. `role="tablist"` with `aria-selected` is the §4a switch's
           argument: the same statement the ink makes, made to a screen
           reader. */}
-      <div className="creator-tabs" role="tablist" aria-label="Character">
+      <div className="creator-tabs" role="tablist" aria-label={t('Character')}>
         {(
           [
-            ['overview', 'Overview'],
+            ['overview', N_('Overview')],
             // The handoff's own name for the tab, and the sweep's point: a
             // trait is the folder and a **moment** is the work (§8).
-            ['traits', 'Traits & Moments'],
-            ['arc', 'Arc'],
-            ['relationships', 'Relationships'],
+            ['traits', N_('Traits & Moments')],
+            ['arc', N_('Arc')],
+            ['relationships', N_('Relationships')],
           ] as ReadonlyArray<[Tab, string]>
         ).map(([key, label]) => (
           <button
@@ -363,7 +365,7 @@ export function CharacterCreator({
             className={tab === key ? 'creator-tab selected' : 'creator-tab'}
             onClick={() => setTab(key)}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -409,7 +411,7 @@ export function CharacterCreator({
                 what the writer is choosing between, and a bar whose own figures
                 changed as it was pressed would be unreadable. */}
             <div className="creator-filter-bar">
-            <nav className="creator-filter" aria-label="Which moments">
+            <nav className="creator-filter" aria-label={t('Which moments')}>
               {MOMENT_FILTERS.map((key) => (
                 <button
                   key={key}
@@ -501,6 +503,26 @@ export function CharacterCreator({
  * a moment. `creator-vocabulary.test.tsx` allows the word here and nowhere
  * else, so the sweep still holds everywhere it was about.
  */
+
+/** `characterStanding`, said in the writer's language (addendum 49). */
+const sayStanding = (board: Parameters<typeof characterStanding>[0]): string => {
+  const { shown, onDeck, setAside } = board.counts;
+  if (shown + onDeck + setAside === 0) return t('Nothing written down for them yet.');
+  const parts = [
+    shown > 0 ? t('{count} in the writing', { count: shown }) : '',
+    onDeck > 0 ? t('{count} on deck', { count: onDeck }) : '',
+    setAside > 0 ? t('{count} set aside', { count: setAside }) : '',
+  ].filter(Boolean);
+  return `${parts.join(', ')}.`;
+};
+
+/** `railStanding`, said in the writer's language. */
+const sayRailStanding = (blocks: Parameters<typeof railStanding>[0]): string => {
+  const owed = blocks.reduce((total, block) => total + block.onDeck, 0);
+  if (blocks.length === 0) return t('Nothing made for them yet');
+  return owed === 0 ? t('All of it is in the writing') : t('{count} still on deck', { count: owed });
+};
+
 function Rail({
   blocks,
   onOpen,
@@ -509,15 +531,15 @@ function Rail({
   onOpen(row: RailRow): void;
 }) {
   return (
-    <aside className="creator-rail" aria-label="Everything for this character">
+    <aside className="creator-rail" aria-label={t('Everything for this character')}>
       <header className="creator-rail-head">
-        <h4>Characterizations</h4>
-        <span className="muted small">{railStanding(blocks)}</span>
+        <h4>{t('Characterizations')}</h4>
+        <span className="muted small">{sayRailStanding(blocks)}</span>
       </header>
 
       {blocks.length === 0 ? (
         <p className="muted small creator-rail-empty">
-          Nothing yet. A trait, an arc point or a note will turn up here.
+          {t('Nothing yet. A trait, an arc point or a note will turn up here.')}
         </p>
       ) : null}
 
@@ -528,14 +550,14 @@ function Rail({
             {/* What it owes, not how much is in it: a count of rows says
                 nothing a writer is short of. */}
             {block.onDeck > 0 ? (
-              <span className="creator-rail-owed" title="Still on deck">
+              <span className="creator-rail-owed" title={t('Still on deck')}>
                 {block.onDeck}
               </span>
             ) : null}
           </h5>
 
           {block.empty ? (
-            <p className="muted small">Nothing shows it yet.</p>
+            <p className="muted small">{t('Nothing shows it yet.')}</p>
           ) : (
             <ul>
               {block.rows.map((row, position) => {
@@ -643,18 +665,18 @@ function Overview({
         {/* The same field the header edits (§16d: one value, two doors). A
             writer reading the record expects the name in it. */}
         <label className="field">
-          <span>Name</span>
+          <span>{t('Name')}</span>
           <input
-            aria-label="Name"
+            aria-label={t('Name')}
             value={person.name}
             onChange={(event) => patch({ name: event.target.value })}
           />
         </label>
         <label className="field">
-          <span>Also called</span>
+          <span>{t('Also called')}</span>
           <input
-            aria-label="Aliases"
-            placeholder="Separated by commas — MAE, Detective Rourke"
+            aria-label={t('Aliases')}
+            placeholder={t('Separated by commas — MAE, Detective Rourke')}
             value={person.aliases.join(', ')}
             onChange={(event) =>
               patch({
@@ -669,7 +691,7 @@ function Overview({
       </div>
 
       <div className="field">
-        <span>Role in the story</span>
+        <span>{t('Role in the story')}</span>
         <div className="creator-chips">
           {CHARACTER_ROLES.map((role) => (
             <button
@@ -682,14 +704,14 @@ function Overview({
                 patch({ role: person.role === role ? '' : role });
               }}
             >
-              {role}
+              {t(role)}
             </button>
           ))}
           {named || ownRole ? (
             <input
               className="creator-chip-own"
-              aria-label="Your own role"
-              placeholder="Your own"
+              aria-label={t('Your own role')}
+              placeholder={t('Your own')}
               autoFocus={ownRole && !named}
               value={named ? person.role : ''}
               onChange={(event) => patch({ role: event.target.value })}
@@ -697,7 +719,7 @@ function Overview({
             />
           ) : (
             <button type="button" className="creator-chip ghost-chip" onClick={() => setOwnRole(true)}>
-              + Your own
+              {t('+ Your own')}
             </button>
           )}
         </div>
@@ -713,15 +735,15 @@ function Overview({
           writer's words: a new project starts with Ken's three and any of
           them can be renamed in the cast panel. */}
       <label className="field">
-        <span>Character type</span>
+        <span>{t('Character type')}</span>
         <select
-          aria-label="Character type"
+          aria-label={t('Character type')}
           value={(person.categoryId as string) ?? ''}
           onChange={(event) =>
             patch({ categoryId: event.target.value === '' ? null : (event.target.value as CharacterCategoryId) })
           }
         >
-          <option value="">Not filed</option>
+          <option value="">{t('Not filed')}</option>
           {headings.map((heading) => (
             <option key={heading.id} value={heading.id}>
               {heading.name}
@@ -731,12 +753,12 @@ function Overview({
       </label>
 
       <label className="field">
-        <span>Who they are</span>
+        <span>{t('Who they are')}</span>
         <textarea
-          aria-label="Who they are"
+          aria-label={t('Who they are')}
           rows={5}
           className="creator-prose"
-          placeholder="What a reader would say about them after the first scene."
+          placeholder={t('What a reader would say about them after the first scene.')}
           value={person.description}
           onChange={(event) => patch({ description: event.target.value })}
         />
@@ -752,8 +774,8 @@ function Overview({
           aria-expanded={look}
           onClick={() => setLook(!look)}
         >
-          <span>Character description</span>
-          <span className="muted small">optional</span>
+          <span>{t('Character description')}</span>
+          <span className="muted small">{t('optional')}</span>
           <span className="creator-fold-arrow" aria-hidden="true">
             {look ? '▾' : '▸'}
           </span>
@@ -786,7 +808,7 @@ function Overview({
           Who somebody is to the story is the role above, and what *type* they
           are is the select above that. */}
       <div className="field">
-        <span>Links</span>
+        <span>{t('Links')}</span>
         <div className="creator-tags">
           {person.tags.map((word) => (
             <span key={word} className="creator-tag">
@@ -808,8 +830,8 @@ function Overview({
             }}
           >
             <input
-              aria-label="Add a link"
-              placeholder="money, grief, the Christmas thread"
+              aria-label={t('Add a link')}
+              placeholder={t('money, grief, the Christmas thread')}
               value={tag}
               onChange={(event) => setTag(event.target.value)}
               onBlur={addTag}
@@ -821,14 +843,14 @@ function Overview({
       {/* The writer's own fields (§3). A list rather than a map, so renaming
           one is an edit rather than losing what is in it. */}
       <div className="field">
-        <span>Your own fields</span>
+        <span>{t('Your own fields')}</span>
         <ul className="creator-own-fields">
           {person.customFields.map((one) => (
             <li key={one.id}>
               <input
                 className="creator-own-name"
-                aria-label="Field name"
-                placeholder="Voice"
+                aria-label={t('Field name')}
+                placeholder={t('Voice')}
                 value={one.name}
                 onChange={(event) =>
                   onUpdate((current) => updateCustomField(current, person.id, one.id, { name: event.target.value }))
@@ -836,7 +858,7 @@ function Overview({
               />
               <input
                 aria-label={one.name.trim() || 'Field value'}
-                placeholder="Clipped. Answers questions with prices."
+                placeholder={t('Clipped. Answers questions with prices.')}
                 value={one.value}
                 onChange={(event) =>
                   onUpdate((current) => updateCustomField(current, person.id, one.id, { value: event.target.value }))
@@ -854,12 +876,12 @@ function Overview({
           ))}
         </ul>
         <button type="button" className="ghost small" onClick={() => onUpdate((current) => addCustomField(current, person.id))}>
-          + Add field
+          {t('+ Add field')}
         </button>
       </div>
       </div>
 
-      <aside className="creator-cards" aria-label="At a glance">
+      <aside className="creator-cards" aria-label={t('At a glance')}>
         <AtAGlance glance={glance} />
         <UpNext steps={steps} onGo={onGo} />
         {/* **Routes to readings that already exist** (addendum 25 §3): both
@@ -869,10 +891,10 @@ function Overview({
         {onReview ? (
           <div className="creator-card-acts">
             <button type="button" className="small" onClick={() => onReview('story')}>
-              Review in story order
+              {t('Review in story order')}
             </button>
             <button type="button" className="small" onClick={() => onReview('deck')}>
-              Unused material report
+              {t('Unused material report')}
             </button>
           </div>
         ) : null}
@@ -890,11 +912,11 @@ function AtAGlance({ glance }: { glance: Glance }) {
   const share = total === 0 ? 0 : Math.round((glance.moments.used / total) * 100);
   return (
     <section className="creator-card">
-      <h3>At a glance</h3>
+      <h3>{t('At a glance')}</h3>
       <div className="creator-card-row">
-        <span className="creator-card-label">Moments</span>
+        <span className="creator-card-label">{t('Moments')}</span>
         <span className="muted small">
-          {total === 0 ? 'None yet' : `${glance.moments.used} used · ${glance.moments.onDeck} on deck`}
+          {total === 0 ? t('None yet') : `${t('{count} used', { count: glance.moments.used })} · ${t('{count} on deck', { count: glance.moments.onDeck })}`}
         </span>
       </div>
       {/* A bar with nothing in it is a bar that lies about being measured. */}
@@ -904,9 +926,9 @@ function AtAGlance({ glance }: { glance: Glance }) {
         </div>
       )}
       <div className="creator-card-row">
-        <span className="creator-card-label">Arc points in the story</span>
+        <span className="creator-card-label">{t('Arc points in the story')}</span>
         <span className="muted small">
-          {glance.arc.total === 0 ? 'No arc yet' : `${glance.arc.placed} of ${glance.arc.total}`}
+          {glance.arc.total === 0 ? t('No arc yet') : `${glance.arc.placed} of ${glance.arc.total}`}
         </span>
       </div>
       {glance.arc.total === 0 ? null : (
@@ -917,9 +939,9 @@ function AtAGlance({ glance }: { glance: Glance }) {
         </div>
       )}
       <div className="creator-card-row">
-        <span className="creator-card-label">Relationships</span>
+        <span className="creator-card-label">{t('Relationships')}</span>
         {glance.people.length === 0 ? (
-          <span className="muted small">Nobody yet</span>
+          <span className="muted small">{t('Nobody yet')}</span>
         ) : (
           <span className="creator-faces">
             {glance.people.map((one) => (
@@ -952,10 +974,10 @@ const initials = (name: string): string =>
  */
 function UpNext({ steps, onGo }: { steps: readonly NextStep[]; onGo(where: NextWhere): void }) {
   const shown = steps.slice(0, UP_NEXT_LIMIT);
-  const more = describeUpNext(steps);
+  const more = steps.length === 0 ? t('Nothing waiting. Everything planned for them is in the writing.') : describeUpNext(steps) && t('{count} more.', { count: steps.length - UP_NEXT_LIMIT });
   return (
     <section className="creator-card">
-      <h3>Up next</h3>
+      <h3>{t('Up next')}</h3>
       {shown.length === 0 ? (
         <p className="muted small">{more}</p>
       ) : (
@@ -1006,16 +1028,16 @@ function StoryPanel({
 
   if (rows.length === 0) {
     return (
-      <aside className="creator-story" aria-label="Story">
-        <h4>Story</h4>
-        <p className="muted small">Nothing written yet to put anything in.</p>
+      <aside className="creator-story" aria-label={t('Story')}>
+        <h4>{t('Story')}</h4>
+        <p className="muted small">{t('Nothing written yet to put anything in.')}</p>
       </aside>
     );
   }
 
   return (
-    <aside className="creator-story" aria-label="Story">
-      <h4>Story</h4>
+    <aside className="creator-story" aria-label={t('Story')}>
+      <h4>{t('Story')}</h4>
       <p className="muted small">{describeStoryPanel(file, name)}</p>
       <ul className="creator-story-list">
         {rows.map((row) => {
@@ -1063,10 +1085,10 @@ function StoryPanel({
                   ))}
                 </span>
               ) : row.appears ? null : (
-                <span className="muted creator-story-note">not in scene</span>
+                <span className="muted creator-story-note">{t('not in scene')}</span>
               )}
               {over === (row.unitId as string) ? (
-                <span className="creator-story-drop">Drop to use it here</span>
+                <span className="creator-story-drop">{t('Drop to use it here')}</span>
               ) : null}
             </li>
           );
@@ -1115,13 +1137,13 @@ function AddTrait({
       }}
     >
       <input
-        aria-label="New trait"
-        placeholder="Another trait"
+        aria-label={t('New trait')}
+        placeholder={t('Another trait')}
         value={adding}
         onChange={(event) => setAdding(event.target.value)}
       />
       <button type="submit" className="small">
-        + Add trait
+        {t('+ Add trait')}
       </button>
     </form>
   );
@@ -1230,14 +1252,13 @@ function TraitStack({
   const nothingShown = board.traits.length === 0 && board.unfiled.length === 0;
 
   return (
-    <div className="creator-stack" aria-label="Traits and moments">
+    <div className="creator-stack" aria-label={t('Traits and moments')}>
       {nothingAtAll ? (
         <p className="muted empty-state">
-          A trait is a folder — <em>greedy</em>, <em>never asks for help</em>. What goes in it is the
-          moments that show it.
+          {tr('A trait is a folder — <0>greedy</0>, <1>never asks for help</1>. What goes in it is the moments that show it.', { 0: (s) => <em>{s}</em>, 1: (s) => <em>{s}</em> })}
         </p>
       ) : nothingShown ? (
-        <p className="muted empty-state">Nothing under that filter.</p>
+        <p className="muted empty-state">{t('Nothing under that filter.')}</p>
       ) : null}
 
       {board.traits.map((entry) => (
@@ -1273,7 +1294,7 @@ function TraitStack({
       {board.unfiled.length > 0 ? (
         <section
           className="creator-card"
-          aria-label="Noticed, not filed"
+          aria-label={t('Noticed, not filed')}
           ref={(node) => {
             if (node) cards.current.set('unfiled', node);
             else cards.current.delete('unfiled');
@@ -1284,18 +1305,18 @@ function TraitStack({
               type="button"
               className="creator-card-fold"
               aria-expanded={!shut.has('unfiled')}
-              aria-label={`${shut.has('unfiled') ? 'Open' : 'Fold'} Noticed, not filed`}
+              aria-label={`${shut.has('unfiled') ? t('Open') : t('Fold')} Noticed, not filed`}
               onClick={() => toggle('unfiled')}
             >
               {shut.has('unfiled') ? '›' : '⌄'}
             </button>
-            <span className="creator-trait-name">Noticed, not filed</span>
+            <span className="creator-trait-name">{t('Noticed, not filed')}</span>
             <Counts rows={whole.unfiled} />
           </header>
           {shut.has('unfiled') ? null : (
             <>
               <p className="muted small creator-card-why">
-                Caught while writing, before anybody decided what it was an example of.
+                {t('Caught while writing, before anybody decided what it was an example of.')}
               </p>
               <ul className="creator-items">
                 {board.unfiled.map((row) => (
@@ -1324,8 +1345,7 @@ function TraitStack({
           </span>
         ))}
         <p className="muted small">
-          On deck is the ordinary state — most of this waits for the right scene, and nothing here is a
-          reproach.
+          {t('On deck is the ordinary state — most of this waits for the right scene, and nothing here is a reproach.')}
         </p>
       </div>
     </div>
@@ -1342,7 +1362,7 @@ function Counts({ rows }: { rows: readonly CharacterizationRow[] }) {
   return (
     <span
       className="creator-card-counts creator-row-counts"
-      title={`${used} in the writing, ${waiting} on deck`}
+      title={t('{used} in the writing, {waiting} on deck', { used, waiting })}
     >
       {used > 0 ? (
         <span className="creator-count is-in">
@@ -1413,7 +1433,7 @@ function TraitCard({
           type="button"
           className="creator-card-fold"
           aria-expanded={open}
-          aria-label={`${open ? 'Fold' : 'Open'} ${trait.name}`}
+          aria-label={`${open ? t('Fold') : t('Open')} ${trait.name}`}
           onClick={onToggle}
         >
           {open ? '⌄' : '›'}
@@ -1461,7 +1481,7 @@ function TraitCard({
           className="creator-card-more"
           aria-expanded={settings}
           aria-label={`Settings for ${trait.name}`}
-          title="When it shows, how much of them it is, how it reads, what it pulls against"
+          title={t('When it shows, how much of them it is, how it reads, what it pulls against')}
           onClick={onSettings}
         >
           ⋯
@@ -1470,7 +1490,7 @@ function TraitCard({
           type="button"
           className="item-x"
           aria-label={`Remove the trait ${trait.name}`}
-          title="Removes the trait. What you wrote under it is unfiled, not deleted."
+          title={t('Removes the trait. What you wrote under it is unfiled, not deleted.')}
           onClick={() => onUpdate((current) => removeTrait(current, trait.id))}
         >
           ×
@@ -1480,10 +1500,10 @@ function TraitCard({
       {settings ? (
         <div className="creator-card-settings">
           <label className="creator-inline-field">
-            <span className="muted small">When</span>
+            <span className="muted small">{t('When')}</span>
             <input
-              aria-label="When this shows"
-              placeholder="Under pressure, at home"
+              aria-label={t('When this shows')}
+              placeholder={t('Under pressure, at home')}
               value={trait.kind}
               onChange={(event) =>
                 onUpdate((current) => updateTrait(current, trait.id, { kind: event.target.value }))
@@ -1491,9 +1511,9 @@ function TraitCard({
             />
           </label>
           <label className="creator-inline-field">
-            <span className="muted small">How much of them</span>
+            <span className="muted small">{t('How much of them')}</span>
             <select
-              aria-label="How much of them this is"
+              aria-label={t('How much of them this is')}
               value={trait.prominence}
               onChange={(event) =>
                 onUpdate((current) =>
@@ -1511,9 +1531,9 @@ function TraitCard({
           {/* §4: the reading of a trait stays optional, and "Not saying" is the
               default, so the software never has an opinion about a character. */}
           <label className="creator-inline-field">
-            <span className="muted small">Read as</span>
+            <span className="muted small">{t('Read as')}</span>
             <select
-              aria-label="Read as"
+              aria-label={t('Read as')}
               value={trait.tone}
               onChange={(event) =>
                 onUpdate((current) => updateTrait(current, trait.id, { tone: event.target.value as TraitTone }))
@@ -1535,9 +1555,9 @@ function TraitCard({
               there is nobody to pull against. */}
           {others.length > 0 ? (
             <label className="creator-inline-field">
-              <span className="muted small">Pulls against</span>
+              <span className="muted small">{t('Pulls against')}</span>
               <select
-                aria-label="Pulls against"
+                aria-label={t('Pulls against')}
                 value=""
                 onChange={(event) => {
                   const other = event.target.value as CharacterTraitId;
@@ -1545,7 +1565,7 @@ function TraitCard({
                   onUpdate((current) => setConflict(current, trait.id, other, true));
                 }}
               >
-                <option value="">Add one…</option>
+                <option value="">{t('Add one…')}</option>
                 {others
                   .filter((one) => !against.some((pair) => pair.id === one.id))
                   .map((one) => (
@@ -1563,8 +1583,8 @@ function TraitCard({
         <>
           <input
             className="creator-why"
-            aria-label="Why it matters"
-            placeholder="Why it matters — the thing that makes it worth dramatising"
+            aria-label={t('Why it matters')}
+            placeholder={t('Why it matters — the thing that makes it worth dramatising')}
             value={trait.notes}
             onChange={(event) =>
               onUpdate((current) => updateTrait(current, trait.id, { notes: event.target.value }))
@@ -1611,7 +1631,7 @@ function TraitCard({
             }}
           >
             <input
-              aria-label="The moment"
+              aria-label={t('The moment')}
               placeholder={
                 whole.items.length === 0
                   ? 'What shows it — an action, a habit, a choice, a prop'
@@ -1621,7 +1641,7 @@ function TraitCard({
               onChange={(event) => setAdding(event.target.value)}
             />
             <button type="submit" className="ghost small">
-              + Moment
+              {t('+ Moment')}
             </button>
           </form>
         </>
@@ -1689,8 +1709,8 @@ function MomentRow({
               never a status: it is used or on deck by the same rule as
               everything else here. */}
           {row.item.found ? (
-            <span className="creator-found" title="It came out of the manuscript">
-              found while writing
+            <span className="creator-found" title={t('It came out of the manuscript')}>
+              {t('found while writing')}
             </span>
           ) : null}
         </span>
@@ -1700,7 +1720,7 @@ function MomentRow({
           type="button"
           className={where === row.item.id ? 'creator-item-state open' : 'creator-item-state'}
           aria-expanded={where === row.item.id}
-          title="Where it turns up in the script"
+          title={t('Where it turns up in the script')}
           onClick={() => onWhere(where === row.item.id ? null : row.item.id)}
         >
           {USAGE_WORDS[row.colour]}
@@ -1718,7 +1738,7 @@ function MomentRow({
             )
           }
         >
-          <option value="">Not filed</option>
+          <option value="">{t('Not filed')}</option>
           {traits.map((one) => (
             <option key={one.id} value={one.id}>
               {one.name}
@@ -1730,7 +1750,7 @@ function MomentRow({
         <button
           type="button"
           className="ghost small"
-          aria-label={row.item.retired ? 'Put it back on deck' : 'Set it aside'}
+          aria-label={row.item.retired ? t('Put it back on deck') : t('Set it aside')}
           title={
             row.item.retired
               ? 'Back on deck — still to place.'
@@ -1748,7 +1768,7 @@ function MomentRow({
           type="button"
           className="ghost small"
           aria-label={`Delete ${row.item.text}`}
-          title="Delete it outright."
+          title={t('Delete it outright.')}
           onClick={() => onUpdate((current) => removeCharacterization(current, row.item.id))}
         >
           ×
@@ -1830,7 +1850,7 @@ function Where({
   return (
     <div className="creator-where">
       {seen.length === 0 ? (
-        <p className="muted small">Not in the writing yet. Say where it lands and it turns green.</p>
+        <p className="muted small">{t('Not in the writing yet. Say where it lands and it turns green.')}</p>
       ) : (
         <ul className="creator-where-list">
           {seen.map((one) => (
@@ -1844,8 +1864,8 @@ function Where({
               <button
                 type="button"
                 className="ghost small"
-                aria-label="Unpin it from here"
-                title="Takes the pin. The writing itself is not touched."
+                aria-label={t('Unpin it from here')}
+                title={t('Takes the pin. The writing itself is not touched.')}
                 onClick={() => onUpdate((current) => unpinUsage(current, one.link.id))}
               >
                 ×
@@ -1862,19 +1882,19 @@ function Where({
             className="ghost small"
             onClick={() => pin(writingNow.id, null)}
           >
-            + Pin to the beat I am writing
+            {t('+ Pin to the beat I am writing')}
           </button>
         ) : null}
 
         <select
-          aria-label="Scene and beat"
+          aria-label={t('Scene and beat')}
           value={beatId as string}
           onChange={(event) => {
             setBeatId(event.target.value as BeatId | '');
             setLineId('');
           }}
         >
-          <option value="">Where does it land…</option>
+          <option value="">{t('Where does it land…')}</option>
           {places.map((place) => (
             <optgroup
               key={place.unit.id}
@@ -1893,8 +1913,8 @@ function Where({
             a perfectly good answer, and the line is for when somebody wants the
             row to read without opening the scene (§3.2). */}
         {lines.length > 0 ? (
-          <select aria-label="A line, or the whole beat" value={lineId} onChange={(event) => setLineId(event.target.value)}>
-            <option value="">The whole beat</option>
+          <select aria-label={t('A line, or the whole beat')} value={lineId} onChange={(event) => setLineId(event.target.value)}>
+            <option value="">{t('The whole beat')}</option>
             {lines.map((one) => (
               <option key={one.id} value={one.id}>
                 {one.text.length > 70 ? `${one.text.slice(0, 70)}…` : one.text}
@@ -1912,7 +1932,7 @@ function Where({
             pin(beatId, lineId === '' ? null : (lineId as ManuscriptElementId));
           }}
         >
-          Pin it
+          {t('Pin it')}
         </button>
       </div>
     </div>
@@ -1998,7 +2018,7 @@ function ArcGraph({
 
   return (
     <div className="arc-graph">
-      <svg viewBox={`0 0 ${GRAPH.w} ${height}`} role="img" aria-label="The arc against the chapters">
+      <svg viewBox={`0 0 ${GRAPH.w} ${height}`} role="img" aria-label={t('The arc against the chapters')}>
         {/* The ruler: the divisions of the work, where each one falls. */}
         <line className="arc-rule" x1={GRAPH.left} y1={GRAPH.ruler} x2={GRAPH.w - GRAPH.right} y2={GRAPH.ruler} />
         {graph.ruler.ticks.map((tick) => (
@@ -2077,7 +2097,7 @@ function ArcGraph({
               className="small arc-open-other"
               onClick={() => onOpenArc(other.characterId)}
             >
-              Open {other.name}’s arc
+              {tr('Open {name}’s arc', { name: other.name })}
             </button>
           ))
         : null}
@@ -2213,7 +2233,7 @@ function ArcLine({
   };
 
   return (
-    <section className="arc-line" aria-label="The arc, from beginning to end">
+    <section className="arc-line" aria-label={t('The arc, from beginning to end')}>
       <div className="arc-line-track" ref={track}>
         {stops.map((stop, at) => (
           <Fragment key={stop.key}>
@@ -2231,8 +2251,8 @@ function ArcLine({
                     }}
                   >
                     <input
-                      aria-label="What happens here"
-                      placeholder="What happens here"
+                      aria-label={t('What happens here')}
+                      placeholder={t('What happens here')}
                       autoFocus
                       value={saying}
                       onChange={(event) => setSaying(event.target.value)}
@@ -2249,7 +2269,7 @@ function ArcLine({
                     type="button"
                     className="arc-gap-line"
                     aria-label={`Put a moment before ${stop.title}`}
-                    title="Double-click to put a moment in here"
+                    title={t('Double-click to put a moment in here')}
                     onDoubleClick={() => setOpening(at)}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter' || event.key === ' ') setOpening(at);
@@ -2344,7 +2364,7 @@ function ArcStopPanel({
     <div className="arc-stop-panel">
       <header>
         <h5>{stop.title}</h5>
-        <button type="button" className="ghost small" aria-label="Close this stop" onClick={onClose}>
+        <button type="button" className="ghost small" aria-label={t('Close this stop')} onClick={onClose}>
           ×
         </button>
       </header>
@@ -2371,8 +2391,7 @@ function ArcStopPanel({
           the thing this room keeps being reported for. */}
       {!stop.linkable ? (
         <p className="muted small">
-          Where they begin and what they become are the arc itself rather than moments in it, so
-          nothing links from here. A moment on the line can be joined to a scene, a theme or a motif.
+          {t('Where they begin and what they become are the arc itself rather than moments in it, so nothing links from here. A moment on the line can be joined to a scene, a theme or a motif.')}
         </p>
       ) : (
         <>
@@ -2407,7 +2426,7 @@ function ArcStopPanel({
             }}
           >
             <select
-              aria-label="Link it to"
+              aria-label={t('Link it to')}
               value={kind}
               onChange={(event) => {
                 setKind(event.target.value as ArcLinkKind);
@@ -2421,11 +2440,11 @@ function ArcStopPanel({
               ))}
             </select>
             <select
-              aria-label="Which one"
+              aria-label={t('Which one')}
               value={target}
               onChange={(event) => setTarget(event.target.value)}
             >
-              <option value="">Choose…</option>
+              <option value="">{t('Choose…')}</option>
               {choices.map((one) => (
                 <option key={one.id} value={one.id}>
                   {one.label}
@@ -2433,13 +2452,13 @@ function ArcStopPanel({
               ))}
             </select>
             <button type="submit" className="ghost small" disabled={!target}>
-              + Link
+              {t('+ Link')}
             </button>
           </form>
           {/* Absent rather than greyed would hide the act; a writer with no
               themes yet needs to know the control is theirs once there are. */}
           {choices.length === 0 ? (
-            <p className="muted small">Nothing of that kind in the project yet.</p>
+            <p className="muted small">{t('Nothing of that kind in the project yet.')}</p>
           ) : null}
         </>
       )}
@@ -2534,11 +2553,11 @@ function Arc({
    */
   const journey = (
     <label className="field creator-journey">
-      <span>Notes on their journey</span>
+      <span>{t('Notes on their journey')}</span>
       <textarea
-        aria-label="Notes on their journey"
+        aria-label={t('Notes on their journey')}
         rows={4}
-        placeholder="Anything about where they start and where this goes."
+        placeholder={t('Anything about where they start and where this goes.')}
         value={person?.arcNotes ?? ''}
         onChange={(event) =>
           onUpdate((current) => updateCharacter(current, characterId, { arcNotes: event.target.value }))
@@ -2575,8 +2594,7 @@ function Arc({
           onUpdate={onUpdate}
         />
         <p className="muted small">
-          Most characters do not need an arc — it is for somebody the story changes, or offers a
-          change and watches refuse it. Nothing is kept until you write in it.
+          {t('Most characters do not need an arc — it is for somebody the story changes, or offers a change and watches refuse it. Nothing is kept until you write in it.')}
         </p>
         {journey}
       </div>
@@ -2597,7 +2615,7 @@ function Arc({
       <div className="arc-point-row">
         <i className={`creator-dot ${DOT_CLASS[row.colour]}`} title={USAGE_WORDS[row.colour]} />
         <select
-          aria-label="What kind of moment"
+          aria-label={t('What kind of moment')}
           className="arc-kind"
           value={row.point.kind}
           onChange={(event) =>
@@ -2623,7 +2641,7 @@ function Arc({
           type="button"
           className={open === row.point.id ? 'creator-item-state open' : 'creator-item-state'}
           aria-expanded={open === row.point.id}
-          title="Where it turns up in the script"
+          title={t('Where it turns up in the script')}
           onClick={() => setOpen(open === row.point.id ? null : row.point.id)}
         >
           {USAGE_WORDS[row.colour]}
@@ -2634,7 +2652,7 @@ function Arc({
           className={affects === row.point.id ? 'creator-item-state open' : 'creator-item-state'}
           aria-expanded={affects === row.point.id}
           aria-label={`Arcs moved by: ${row.point.text}`}
-          title="Whose arcs this moment moves, and whose move it"
+          title={t('Whose arcs this moment moves, and whose move it')}
           onClick={() => setAffects(affects === row.point.id ? null : row.point.id)}
         >
           Moves{movesCount(row.point.id) > 0 ? ` ${movesCount(row.point.id)}` : ''}
@@ -2644,7 +2662,7 @@ function Arc({
             <button
               type="button"
               className="ghost small"
-              aria-label="Move it earlier"
+              aria-label={t('Move it earlier')}
               onClick={() => onUpdate((current) => moveArcPoint(current, row.point.id, 'up'))}
             >
               ↑
@@ -2652,7 +2670,7 @@ function Arc({
             <button
               type="button"
               className="ghost small"
-              aria-label="Move it later"
+              aria-label={t('Move it later')}
               onClick={() => onUpdate((current) => moveArcPoint(current, row.point.id, 'down'))}
             >
               ↓
@@ -2662,7 +2680,7 @@ function Arc({
         <button
           type="button"
           className="ghost small"
-          aria-label={row.point.retired ? 'Put it back on deck' : 'Set it aside'}
+          aria-label={row.point.retired ? t('Put it back on deck') : t('Set it aside')}
           title={
             row.point.retired
               ? 'Back on deck — still to place.'
@@ -2677,7 +2695,7 @@ function Arc({
         <button
           type="button"
           className="ghost small"
-          aria-label="Delete this point"
+          aria-label={t('Delete this point')}
           onClick={() => onUpdate((current) => removeArcPoint(current, row.point.id))}
         >
           ×
@@ -2708,8 +2726,8 @@ function Arc({
             points and nothing on this row can change it. Pressing the chosen
             one again unsays it, *not said* being a third state rather than a
             default. */}
-        <span className="arc-intent-label">Aiming at</span>
-        <div className="arc-intent" role="group" aria-label="What this arc is aiming at">
+        <span className="arc-intent-label">{t('Aiming at')}</span>
+        <div className="arc-intent" role="group" aria-label={t('What this arc is aiming at')}>
           {ARC_INTENTS.map((intent) => (
             <button
               key={intent}
@@ -2726,7 +2744,7 @@ function Arc({
             </button>
           ))}
         </div>
-        <span className="arc-shape" title="Read from the points, every time">
+        <span className="arc-shape" title={t('Read from the points, every time')}>
           {ARC_SHAPE_WORDS[board.shape]}
         </span>
         {/* §9: whether they were ever really given the chance is the question
@@ -2734,14 +2752,14 @@ function Arc({
             Said only when the shape has not already said it. */}
         {board.shape === 'refused' ? null : (
           <span className="muted small">
-            {board.offered ? 'Offered the change.' : 'Never offered the change.'}
+            {board.offered ? t('Offered the change.') : t('Never offered the change.')}
           </span>
         )}
         <button
           type="button"
           className="ghost small arc-drop"
-          aria-label="Remove the arc"
-          title="Removes the arc and its points. The writing is not touched."
+          aria-label={t('Remove the arc')}
+          title={t('Removes the arc and its points. The writing is not touched.')}
           onClick={() => onUpdate((current) => removeArc(current, arc.id))}
         >
           ×
@@ -2781,11 +2799,11 @@ function Arc({
       />
 
       <label className="field">
-        <span>What they need to learn, confront, accept, reject or become</span>
+        <span>{t('What they need to learn, confront, accept, reject or become')}</span>
         <textarea
-          aria-label="Need"
+          aria-label={t('Need')}
           rows={2}
-          placeholder="To stop counting."
+          placeholder={t('To stop counting.')}
           value={arc.need}
           onChange={(event) => onUpdate((current) => updateArc(current, arc.id, { need: event.target.value }))}
         />
@@ -2796,16 +2814,16 @@ function Arc({
           the picture and this is the desk: two views of one list, never two
           lists. */}
       <section className="arc-spine">
-        <h4>In the writing</h4>
+        <h4>{t('In the writing')}</h4>
         {board.placed.length === 0 ? (
-          <p className="muted small">Nothing of the arc is on the page yet.</p>
+          <p className="muted small">{t('Nothing of the arc is on the page yet.')}</p>
         ) : (
           <ul className="arc-points">{board.placed.map((row) => pointRow(row, false))}</ul>
         )}
 
-        <h4>Still to place</h4>
+        <h4>{t('Still to place')}</h4>
         {board.onDeck.length === 0 ? (
-          <p className="muted small">Nothing waiting.</p>
+          <p className="muted small">{t('Nothing waiting.')}</p>
         ) : (
           <ul className="arc-points">{board.onDeck.map((row) => pointRow(row, true))}</ul>
         )}
@@ -2818,7 +2836,7 @@ function Arc({
           }}
         >
           <select
-            aria-label="Kind of the new point"
+            aria-label={t('Kind of the new point')}
             className="arc-kind"
             value={addingKind}
             onChange={(event) => setAddingKind(event.target.value as ArcPointKind)}
@@ -2830,13 +2848,13 @@ function Arc({
             ))}
           </select>
           <input
-            aria-label="What happens"
-            placeholder="What happens"
+            aria-label={t('What happens')}
+            placeholder={t('What happens')}
             value={adding}
             onChange={(event) => setAdding(event.target.value)}
           />
           <button type="submit" className="ghost small">
-            + Point
+            {t('+ Point')}
           </button>
         </form>
       </section>
@@ -2877,13 +2895,13 @@ function HowItChanges({
   return (
     <div className="rel-change">
       <div className="rel-change-head">
-        <span>How it changes</span>
+        <span>{t('How it changes')}</span>
         <button
           type="button"
           className="ghost small"
           onClick={() => onUpdate((current) => addRelationshipStage(current, rel.id).file)}
         >
-          + Step
+          {t('+ Step')}
         </button>
       </div>
 
@@ -2894,11 +2912,11 @@ function HowItChanges({
               view the moment there is a step, which is what makes it the
               older spelling rather than a second field. */}
           <label className="field">
-            <span className="visually-hidden">How it changes, in a paragraph</span>
+            <span className="visually-hidden">{t('How it changes, in a paragraph')}</span>
             <textarea
-              aria-label="How it changes"
+              aria-label={t('How it changes')}
               rows={2}
-              placeholder="Or say it in a sentence."
+              placeholder={t('Or say it in a sentence.')}
               value={rel.evolution}
               onChange={(event) =>
                 onUpdate((current) => updateRelationship(current, rel.id, { evolution: event.target.value }))
@@ -2911,7 +2929,7 @@ function HowItChanges({
           {rows.map((row) => (
             <li key={row.stage.id} className={row.at === null ? 'rel-step planned' : 'rel-step'}>
               <select
-                aria-label="Where it turns"
+                aria-label={t('Where it turns')}
                 className="rel-step-where"
                 value={row.stage.unitId ?? ''}
                 onChange={(event) =>
@@ -2922,7 +2940,7 @@ function HowItChanges({
                   )
                 }
               >
-                <option value="">Not placed yet</option>
+                <option value="">{t('Not placed yet')}</option>
                 {units.map((unit) => (
                   <option key={unit.id} value={unit.id as string}>
                     {unit.title.trim() || `Untitled ${nouns.unit.toLowerCase()}`}
@@ -2935,7 +2953,7 @@ function HowItChanges({
               <InlineText
                 value={row.stage.state}
                 ariaLabel="What it becomes"
-                placeholder="What it becomes"
+                placeholder={t('What it becomes')}
                 className="rel-step-state"
                 onCommit={(state) =>
                   onUpdate((current) => updateRelationshipStage(current, rel.id, row.stage.id, { state }))
@@ -2944,7 +2962,7 @@ function HowItChanges({
               <button
                 type="button"
                 className="ghost small"
-                aria-label="Remove this step"
+                aria-label={t('Remove this step')}
                 onClick={() =>
                   onUpdate((current) => removeRelationshipStage(current, rel.id, row.stage.id))
                 }
@@ -3007,8 +3025,7 @@ function Relationships({
     return (
       <div className="creator-relationships">
         <p className="muted empty-state">
-          Nobody else in the cast yet. A relationship links two character records, never a name typed
-          twice.
+          {t('Nobody else in the cast yet. A relationship links two character records, never a name typed twice.')}
         </p>
       </div>
     );
@@ -3024,7 +3041,7 @@ function Relationships({
           </span>
           <span className="rel-who">{entry.otherName}</span>
           <select
-            aria-label="What kind"
+            aria-label={t('What kind')}
             className="rel-kind"
             value={rel.kind}
             onChange={(event) =>
@@ -3041,7 +3058,7 @@ function Relationships({
           </select>
           <input
             className="rel-label"
-            aria-label="What you call it"
+            aria-label={t('What you call it')}
             placeholder={RELATIONSHIP_KIND_NAMES[rel.kind]}
             value={rel.label}
             onChange={(event) =>
@@ -3052,26 +3069,26 @@ function Relationships({
             type="button"
             className={open === rel.id ? 'creator-item-state open' : 'creator-item-state'}
             aria-expanded={open === rel.id}
-            title="The history, where it stands, and how it changes"
+            title={t('The history, where it stands, and how it changes')}
             onClick={() => setOpen(open === rel.id ? null : rel.id)}
           >
-            {rel.state.trim().length > 0 ? 'Has a state' : 'Say more'}
+            {rel.state.trim().length > 0 ? t('Has a state') : t('Say more')}
           </button>
           {outward && !entry.answered ? (
             <button
               type="button"
               className="ghost small"
-              title="Opens an empty reading the other way round. It is not a copy of this one."
+              title={t('Opens an empty reading the other way round. It is not a copy of this one.')}
               onClick={() => onUpdate((current) => answerRelationship(current, rel.id).file)}
             >
-              + The other way
+              {t('+ The other way')}
             </button>
           ) : null}
           <button
             type="button"
             className="ghost small"
             aria-label={`Remove how ${outward ? 'they see' : 'they are seen by'} ${entry.otherName}`}
-            title="Removes this reading only. The other direction is untouched."
+            title={t('Removes this reading only. The other direction is untouched.')}
             onClick={() => onUpdate((current) => removeRelationship(current, rel.id))}
           >
             ×
@@ -3081,11 +3098,11 @@ function Relationships({
         {open === rel.id ? (
           <div className="rel-more">
             <label className="field">
-              <span>History</span>
+              <span>{t('History')}</span>
               <textarea
-                aria-label="History"
+                aria-label={t('History')}
                 rows={2}
-                placeholder="They came up together on the night shift."
+                placeholder={t('They came up together on the night shift.')}
                 value={rel.description}
                 onChange={(event) =>
                   onUpdate((current) => updateRelationship(current, rel.id, { description: event.target.value }))
@@ -3093,11 +3110,11 @@ function Relationships({
               />
             </label>
             <label className="field">
-              <span>Where it stands now</span>
+              <span>{t('Where it stands now')}</span>
               <textarea
-                aria-label="Where it stands now"
+                aria-label={t('Where it stands now')}
                 rows={2}
-                placeholder="Cold since the audit."
+                placeholder={t('Cold since the audit.')}
                 value={rel.state}
                 onChange={(event) =>
                   onUpdate((current) => updateRelationship(current, rel.id, { state: event.target.value }))
@@ -3120,9 +3137,9 @@ function Relationships({
   return (
     <div className="creator-relationships">
       <section>
-        <h4>How they see other people</h4>
+        <h4>{t('How they see other people')}</h4>
         {rows.outward.length === 0 ? (
-          <p className="muted small">Nothing written down yet.</p>
+          <p className="muted small">{t('Nothing written down yet.')}</p>
         ) : (
           <ul className="rel-list">{rows.outward.map((entry) => row(entry, true))}</ul>
         )}
@@ -3135,11 +3152,11 @@ function Relationships({
           }}
         >
           <select
-            aria-label="Who"
+            aria-label={t('Who')}
             value={toId as string}
             onChange={(event) => setToId(event.target.value as CharacterId)}
           >
-            <option value="">Towards whom…</option>
+            <option value="">{t('Towards whom…')}</option>
             {others.map((person) => (
               <option key={person.id} value={person.id}>
                 {person.name}
@@ -3147,7 +3164,7 @@ function Relationships({
             ))}
           </select>
           <select
-            aria-label="Kind"
+            aria-label={t('Kind')}
             className="rel-kind"
             value={kind}
             onChange={(event) => setKind(event.target.value as RelationshipKind)}
@@ -3159,7 +3176,7 @@ function Relationships({
             ))}
           </select>
           <button type="submit" className="ghost small" disabled={toId === ''}>
-            + Relationship
+            {t('+ Relationship')}
           </button>
         </form>
       </section>
@@ -3167,9 +3184,9 @@ function Relationships({
       {/* The other half of §11: what everybody else makes of them, which is
           not the same thing and is not derived from it. */}
       <section>
-        <h4>How other people see them</h4>
+        <h4>{t('How other people see them')}</h4>
         {rows.inward.length === 0 ? (
-          <p className="muted small">Nobody has a reading of them yet.</p>
+          <p className="muted small">{t('Nobody has a reading of them yet.')}</p>
         ) : (
           <ul className="rel-list">{rows.inward.map((entry) => row(entry, false))}</ul>
         )}
@@ -3181,7 +3198,7 @@ function Relationships({
           person, so the two can never disagree about who is joined to whom.
           **Absent rather than greyed** where there is nobody to go to. */}
       {onOpenCharacter ? (
-        <section className="creator-rel-map" aria-label="Map">
+        <section className="creator-rel-map" aria-label={t('Map')}>
           <CharacterMap
             file={file}
             onUpdate={onUpdate}
@@ -3242,7 +3259,7 @@ function Affects({
   return (
     <div className="arc-affects">
       {effects.length === 0 ? (
-        <p className="muted small">This moment moves nobody else’s arc yet.</p>
+        <p className="muted small">{t('This moment moves nobody else’s arc yet.')}</p>
       ) : (
         <ul className="arc-effects">
           {effects.map((effect) => (
@@ -3256,8 +3273,8 @@ function Affects({
               <button
                 type="button"
                 className="ghost small"
-                aria-label="Unlink it"
-                title="Removes the link. Both arcs are untouched."
+                aria-label={t('Unlink it')}
+                title={t('Removes the link. Both arcs are untouched.')}
                 onClick={() => onUpdate((current) => unlink(current, effect.linkId as StoryLinkId))}
               >
                 ×
@@ -3268,11 +3285,11 @@ function Affects({
       )}
 
       {offers.length === 0 ? (
-        <p className="muted small">Nobody else has an arc to join this to yet.</p>
+        <p className="muted small">{t('Nobody else has an arc to join this to yet.')}</p>
       ) : (
         <div className="creator-pin">
           <select
-            aria-label="What it does"
+            aria-label={t('What it does')}
             className="arc-kind"
             value={verb}
             onChange={(event) => setVerb(event.target.value as ArcLinkVerb)}
@@ -3286,8 +3303,8 @@ function Affects({
           {/* Grouped by person, and this character's own points are not on the
               list: an arc cannot move itself, and offering that would fill §13's
               reading with people affecting only themselves. */}
-          <select aria-label="Whose moment" value={toId} onChange={(event) => setToId(event.target.value)}>
-            <option value="">Whose moment…</option>
+          <select aria-label={t('Whose moment')} value={toId} onChange={(event) => setToId(event.target.value)}>
+            <option value="">{t('Whose moment…')}</option>
             {offers.map((group) => (
               <optgroup key={group.characterId} label={group.characterName}>
                 {group.points.map((one) => (
@@ -3299,7 +3316,7 @@ function Affects({
             ))}
           </select>
           <button type="button" className="ghost small" disabled={toId === ''} onClick={join}>
-            Join
+            {t('Join')}
           </button>
         </div>
       )}

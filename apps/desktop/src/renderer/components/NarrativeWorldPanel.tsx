@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import {
   addResource,
   addState,
@@ -82,17 +84,17 @@ export function NarrativeWorldPanel({
   const tiers = progressionTiers(file);
 
   return (
-    <aside className="narrmap-world" aria-label="States and resources">
+    <aside className="narrmap-world" aria-label={t('States and resources')}>
       <header>
-        <h3>What the player carries</h3>
-        <button type="button" className="ghost small" aria-label="Close states and resources" onClick={onClose}>
+        <h3>{t('What the player carries')}</h3>
+        <button type="button" className="ghost small" aria-label={t('Close states and resources')} onClick={onClose}>
           ✕
         </button>
       </header>
 
-      <h4>States</h4>
+      <h4>{t('States')}</h4>
       <p className="muted small">
-        Renaming one reaches every rule that reads it — a rule holds the state, not its name.
+        {t('Renaming one reaches every rule that reads it — a rule holds the state, not its name.')}
       </p>
       <ul className="world-list">
         {states.map((state) => (
@@ -100,13 +102,13 @@ export function NarrativeWorldPanel({
             <div className="rule-row">
               <input
                 value={state.key}
-                placeholder="trust_mara"
-                aria-label="The state's name"
+                placeholder={t('trust_mara')}
+                aria-label={t('The state\'s name')}
                 onChange={(event) => onUpdate((current) => updateState(current, state.id, { key: event.target.value }))}
               />
               <select
                 value={state.kind}
-                aria-label="What kind of state"
+                aria-label={t('What kind of state')}
                 onChange={(event) =>
                   onUpdate((current) => updateState(current, state.id, { kind: event.target.value as StateKind }))
                 }
@@ -119,8 +121,8 @@ export function NarrativeWorldPanel({
               </select>
               <input
                 value={state.initial}
-                placeholder="starts as"
-                aria-label="What it starts as"
+                placeholder={t('starts as')}
+                aria-label={t('What it starts as')}
                 onChange={(event) =>
                   onUpdate((current) => updateState(current, state.id, { initial: event.target.value }))
                 }
@@ -128,7 +130,7 @@ export function NarrativeWorldPanel({
               <button
                 type="button"
                 className="ghost small"
-                title="Remove it, and every rule that mentions it"
+                title={t('Remove it, and every rule that mentions it')}
                 aria-label={`Remove ${state.key || 'this state'}`}
                 onClick={() => onUpdate((current) => removeState(current, state.id))}
               >
@@ -139,8 +141,8 @@ export function NarrativeWorldPanel({
               <input
                 className="world-choices"
                 value={state.choices.join(', ')}
-                placeholder="miners, company, nobody"
-                aria-label="The values it may hold"
+                placeholder={t('miners, company, nobody')}
+                aria-label={t('The values it may hold')}
                 onChange={(event) =>
                   onUpdate((current) =>
                     updateState(current, state.id, {
@@ -157,10 +159,10 @@ export function NarrativeWorldPanel({
         ))}
       </ul>
       <button type="button" className="tool" onClick={() => onUpdate((current) => addState(current).file)}>
-        + State
+        {t('+ State')}
       </button>
 
-      <h4>Resources</h4>
+      <h4>{t('Resources')}</h4>
       <p className="muted small">{describeProgression(file)}</p>
       {/* Grouped by §7's tier, which is the one ordering the graph cannot
           give — and the heading is absent where nothing is ranked, because a
@@ -168,7 +170,7 @@ export function NarrativeWorldPanel({
       {progressionTiers(file).map((row) => (
       <div key={row.tier}>
       {tiers.length > 1 ? (
-        <p className="world-tier-head muted small">{row.tier === 0 ? 'Unranked' : `Tier ${row.tier}`}</p>
+        <p className="world-tier-head muted small">{row.tier === 0 ? t('Unranked') : `Tier ${row.tier}`}</p>
       ) : null}
       <ul className="world-list">
         {row.resources.map((resource) => (
@@ -176,15 +178,15 @@ export function NarrativeWorldPanel({
             <div className="rule-row">
               <input
                 value={resource.name}
-                placeholder="Keycard"
-                aria-label="The resource's name"
+                placeholder={t('Keycard')}
+                aria-label={t('The resource\'s name')}
                 onChange={(event) =>
                   onUpdate((current) => updateResource(current, resource.id, { name: event.target.value }))
                 }
               />
               <select
                 value={resource.kind}
-                aria-label="What kind of resource"
+                aria-label={t('What kind of resource')}
                 onChange={(event) =>
                   onUpdate((current) =>
                     updateResource(current, resource.id, { kind: event.target.value as ResourceKind }),
@@ -200,7 +202,7 @@ export function NarrativeWorldPanel({
               <input
                 type="number"
                 value={resource.initial}
-                aria-label="How many the player starts with"
+                aria-label={t('How many the player starts with')}
                 onChange={(event) =>
                   onUpdate((current) =>
                     updateResource(current, resource.id, { initial: Number(event.target.value) || 0 }),
@@ -210,7 +212,7 @@ export function NarrativeWorldPanel({
               <button
                 type="button"
                 className="ghost small"
-                title="Remove it, and every rule that mentions it"
+                title={t('Remove it, and every rule that mentions it')}
                 aria-label={`Remove ${resource.name || 'this resource'}`}
                 onClick={() => onUpdate((current) => removeResource(current, resource.id))}
               >
@@ -221,7 +223,7 @@ export function NarrativeWorldPanel({
               <select
                 className="world-choices"
                 value={resource.feeds[0] ?? ''}
-                aria-label="Which weapon it feeds"
+                aria-label={t('Which weapon it feeds')}
                 onChange={(event) =>
                   onUpdate((current) =>
                     updateResource(current, resource.id, {
@@ -230,7 +232,7 @@ export function NarrativeWorldPanel({
                   )
                 }
               >
-                <option value="">feeds nothing yet</option>
+                <option value="">{t('feeds nothing yet')}</option>
                 {resources
                   .filter((one) => one.kind === 'weapon')
                   .map((one) => (
@@ -246,7 +248,7 @@ export function NarrativeWorldPanel({
                 acquired, spent or needed is read from the graph below. */}
             <div className="rule-row">
               <label className="world-tier">
-                <span className="muted small">Tier</span>
+                <span className="muted small">{t('Tier')}</span>
                 <input
                   type="number"
                   min={0}
@@ -261,7 +263,7 @@ export function NarrativeWorldPanel({
               </label>
               <input
                 value={resource.scarcityTarget}
-                placeholder="about 30 by the reactor"
+                placeholder={t('about 30 by the reactor')}
                 aria-label={`Scarcity target for ${resource.name || 'this resource'}`}
                 onChange={(event) =>
                   onUpdate((current) => updateResource(current, resource.id, { scarcityTarget: event.target.value }))
@@ -278,7 +280,7 @@ export function NarrativeWorldPanel({
                   )
                 }
               >
-                <option value="">replaces nothing</option>
+                <option value="">{t('replaces nothing')}</option>
                 {resources
                   .filter((one) => one.id !== resource.id)
                   .map((one) => (
@@ -296,7 +298,7 @@ export function NarrativeWorldPanel({
       </div>
       ))}
       <button type="button" className="tool" onClick={() => onUpdate((current) => addResource(current).file)}>
-        + Resource
+        {t('+ Resource')}
       </button>
     </aside>
   );
@@ -333,8 +335,8 @@ function Economy({
   return (
     <div className="world-economy">
       <p className="muted small">{describeEconomy(economy)}</p>
-      {economy.sources.length > 0 ? <p className="small">From: {where(economy.sources)}</p> : null}
-      {economy.sinks.length > 0 ? <p className="small">Spent at: {where(economy.sinks)}</p> : null}
+      {economy.sources.length > 0 ? <p className="small">{tr('From: {where}', { where: where(economy.sources) })}</p> : null}
+      {economy.sinks.length > 0 ? <p className="small">{tr('Spent at: {where}', { where: where(economy.sinks) })}</p> : null}
       {economy.gates.length > 0 ? (
         <p className="small">Needed by: {economy.gates.map((one) => one.element.name || 'an unnamed node').join(', ')}</p>
       ) : null}
@@ -345,7 +347,7 @@ function Economy({
           aria-pressed={lit}
           onClick={() => onOverlay(lit ? null : (resourceId as string))}
         >
-          {lit ? 'Stop lighting it on the map' : 'Light it on the map'}
+          {lit ? t('Stop lighting it on the map') : t('Light it on the map')}
         </button>
       ) : null}
     </div>

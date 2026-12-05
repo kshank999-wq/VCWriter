@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   RELATIONSHIP_KINDS,
@@ -133,13 +134,13 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
     <div className="charmap">
       <header className="charmap-bar">
         <label>
-          <span className="muted small">Focus on</span>
+          <span className="muted small">{t('Focus on')}</span>
           <select
-            aria-label="Focus on"
+            aria-label={t('Focus on')}
             value={focusId as string}
             onChange={(event) => setFocusId(event.target.value as CharacterId)}
           >
-            <option value="">Everybody</option>
+            <option value="">{t('Everybody')}</option>
             {/* The map itself has read `workingCast` since §5d; this picker
                 beside it was still writing `!archived` for itself, so a
                 deleted person could be focused on and the map drew nobody. */}
@@ -154,22 +155,22 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
         {/* §12: expand outward through connected relationships. */}
         {focusId === '' ? null : (
           <label>
-            <span className="muted small">Out to</span>
-            <select aria-label="How far out" value={depth} onChange={(event) => setDepth(Number(event.target.value))}>
-              <option value={1}>Who they know</option>
-              <option value={2}>And who those people know</option>
+            <span className="muted small">{t('Out to')}</span>
+            <select aria-label={t('How far out')} value={depth} onChange={(event) => setDepth(Number(event.target.value))}>
+              <option value={1}>{t('Who they know')}</option>
+              <option value={2}>{t('And who those people know')}</option>
             </select>
           </label>
         )}
 
         <label>
-          <span className="muted small">Kind</span>
+          <span className="muted small">{t('Kind')}</span>
           <select
-            aria-label="Relationship kind"
+            aria-label={t('Relationship kind')}
             value={kind}
             onChange={(event) => setKind(event.target.value as RelationshipKind | '')}
           >
-            <option value="">Every kind</option>
+            <option value="">{t('Every kind')}</option>
             {RELATIONSHIP_KINDS.map((one) => (
               <option key={one} value={one}>
                 {RELATIONSHIP_KIND_NAMES[one]}
@@ -179,13 +180,13 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
         </label>
 
         <label>
-          <span className="muted small">Plot</span>
+          <span className="muted small">{t('Plot')}</span>
           <select
-            aria-label="Plot track"
+            aria-label={t('Plot track')}
             value={trackId as string}
             onChange={(event) => setTrackId(event.target.value as TrackId)}
           >
-            <option value="">Every plot</option>
+            <option value="">{t('Every plot')}</option>
             {tracks.map((track) => (
               <option key={track.id} value={track.id}>
                 {track.name}
@@ -205,9 +206,9 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
             reads as the whole script until somebody moves one. */}
         {scenes.length > 1 ? (
           <label className="charmap-range">
-            <span className="muted small">Scenes</span>
+            <span className="muted small">{t('Scenes')}</span>
             <select
-              aria-label="From which scene"
+              aria-label={t('From which scene')}
               value={range ? Math.min(range.from, range.to) : 1}
               onChange={(event) =>
                 setRange(asRange(scenes.length, Number(event.target.value), range?.to ?? scenes.length))
@@ -219,9 +220,9 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
                 </option>
               ))}
             </select>
-            <span className="muted small">to</span>
+            <span className="muted small">{t('to')}</span>
             <select
-              aria-label="To which scene"
+              aria-label={t('To which scene')}
               value={range ? Math.max(range.from, range.to) : scenes.length}
               onChange={(event) =>
                 setRange(asRange(scenes.length, range?.from ?? 1, Number(event.target.value)))
@@ -237,7 +238,7 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
               <button
                 type="button"
                 className="ghost small"
-                title="Back to the whole script"
+                title={t('Back to the whole script')}
                 onClick={() => setRange(null)}
               >
                 ×
@@ -252,7 +253,7 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
             checked={connectedOnly}
             onChange={(event) => setConnectedOnly(event.target.checked)}
           />
-          <span className="muted small">Only people with relationships</span>
+          <span className="muted small">{t('Only people with relationships')}</span>
         </label>
 
         <label className="charmap-check">
@@ -261,8 +262,8 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
             checked={fromScript}
             onChange={(event) => setFromScript(event.target.checked)}
           />
-          <span className="muted small" title="A faint line for two people who keep speaking in the same scenes">
-            Lines from the script
+          <span className="muted small" title={t('A faint line for two people who keep speaking in the same scenes')}>
+            {t('Lines from the script')}
           </span>
         </label>
       </header>
@@ -281,14 +282,14 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
 
       {map.nodes.length === 0 ? (
         <p className="muted empty-state">
-          {range ? 'Nobody speaks in those scenes.' : 'Nobody to draw yet.'}
+          {range ? t('Nobody speaks in those scenes.') : t('Nobody to draw yet.')}
         </p>
       ) : (
         <svg
           className="charmap-canvas"
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           role="img"
-          aria-label="Character relationships"
+          aria-label={t('Character relationships')}
         >
           {map.edges.map((edge) => {
             const a = where.get(edge.a as string);
@@ -413,7 +414,7 @@ function EdgeDetail({
       </h5>
       {rows.length === 0 ? (
         <>
-          <p className="muted small">No reading this way.</p>
+          <p className="muted small">{t('No reading this way.')}</p>
           <NameIt
             fromName={nameOf(from)}
             toName={nameOf(to)}
@@ -438,7 +439,7 @@ function EdgeDetail({
                 type="button"
                 className="ghost small"
                 aria-label={`Remove how ${nameOf(from)} sees ${nameOf(to)}`}
-                title="Removes this reading only. The other direction is untouched."
+                title={t('Removes this reading only. The other direction is untouched.')}
                 onClick={() => onUpdate((current) => removeRelationship(current, one.id))}
               >
                 ×
@@ -447,7 +448,7 @@ function EdgeDetail({
             <textarea
               aria-label={`Where it stands, ${nameOf(from)} to ${nameOf(to)}`}
               rows={2}
-              placeholder="Where it stands now"
+              placeholder={t('Where it stands now')}
               value={one.state}
               onChange={(event) =>
                 onUpdate((current) => updateRelationship(current, one.id, { state: event.target.value }))
@@ -460,10 +461,10 @@ function EdgeDetail({
   );
 
   return (
-    <aside className="charmap-detail" aria-label="Relationship">
+    <aside className="charmap-detail" aria-label={t('Relationship')}>
       <header>
-        <h4>The line between them</h4>
-        <button type="button" className="ghost small" aria-label="Close" onClick={onClose}>
+        <h4>{t('The line between them')}</h4>
+        <button type="button" className="ghost small" aria-label={t('Close')} onClick={onClose}>
           ×
         </button>
       </header>
@@ -519,7 +520,7 @@ function NameIt({
         ))}
       </select>
       <button type="button" className="ghost small" onClick={() => onName(kind)}>
-        Say so
+        {t('Say so')}
       </button>
     </div>
   );

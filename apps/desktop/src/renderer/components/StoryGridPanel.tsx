@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import {
   GENRE_NAMES,
   GENRE_VALUES,
@@ -55,17 +57,17 @@ export function StoryGridPanel({ file, onUpdate, onGoToUnit }: StoryGridPanelPro
   return (
     <div className="grid-panel">
       <section className="grid-global">
-        <h3>What the story is</h3>
+        <h3>{t('What the story is')}</h3>
 
         <label className="field-row">
-          <span>Genre</span>
+          <span>{t('Genre')}</span>
           <div className="field-input">
             <select
-              aria-label="Global genre"
+              aria-label={t('Global genre')}
               value={grid.genre}
               onChange={(event) => set({ genre: event.target.value as GlobalGenre | '' })}
             >
-              <option value="">Not said yet</option>
+              <option value="">{t('Not said yet')}</option>
               {GLOBAL_GENRES.map((genre) => (
                 <option key={genre} value={genre}>
                   {GENRE_NAMES[genre]}
@@ -83,44 +85,44 @@ export function StoryGridPanel({ file, onUpdate, onGoToUnit }: StoryGridPanelPro
                   onUpdate((current) => setStoryGrid(current, { genre: grid.genre }, { reseed: true }))
                 }
               >
-                Start the list again
+                {t('Start the list again')}
               </button>
             ) : null}
           </div>
         </label>
 
         <label className="field-row">
-          <span>Sub-genre</span>
+          <span>{t('Sub-genre')}</span>
           <div className="field-input">
             <input
-              aria-label="Sub-genre"
+              aria-label={t('Sub-genre')}
               value={grid.subGenre}
-              placeholder="Heist, buddy love, monster in the house — your words"
+              placeholder={t('Heist, buddy love, monster in the house — your words')}
               onChange={(event) => set({ subGenre: event.target.value })}
             />
           </div>
         </label>
 
         <label className="field-row">
-          <span>The value</span>
+          <span>{t('The value')}</span>
           <div className="field-input">
             <input
-              aria-label="Global value"
+              aria-label={t('Global value')}
               value={grid.value}
-              placeholder={grid.genre ? GENRE_VALUES[grid.genre as GlobalGenre] : 'Life / death, love / hate, truth / lie'}
+              placeholder={grid.genre ? GENRE_VALUES[grid.genre as GlobalGenre] : t('Life / death, love / hate, truth / lie')}
               onChange={(event) => set({ value: event.target.value })}
             />
           </div>
         </label>
 
         <label className="field-row">
-          <span>Controlling idea</span>
+          <span>{t('Controlling idea')}</span>
           <div className="field-input">
             <textarea
-              aria-label="Controlling idea"
+              aria-label={t('Controlling idea')}
               rows={2}
               value={grid.controllingIdea}
-              placeholder="One sentence: what the ending says"
+              placeholder={t('One sentence: what the ending says')}
               onChange={(event) => set({ controllingIdea: event.target.value })}
             />
           </div>
@@ -129,14 +131,12 @@ export function StoryGridPanel({ file, onUpdate, onGoToUnit }: StoryGridPanelPro
 
       {grid.genre === '' && status.promises.length === 0 ? (
         <p className="muted empty-state">
-          Say what the story is and this fills with what that genre owes its reader — the scenes it has to
-          deliver, and the furniture it is expected to carry. Nothing here is a rule: every line is yours to
-          reword, remove, or answer with a scene that does something else.
+          {t('Say what the story is and this fills with what that genre owes its reader — the scenes it has to deliver, and the furniture it is expected to carry. Nothing here is a rule: every line is yours to reword, remove, or answer with a scene that does something else.')}
         </p>
       ) : (
         <>
           <PromiseList
-            title="What the story owes"
+            title={t('What the story owes')}
             kind="obligatory"
             entries={owed}
             kept={status.keptObligatory}
@@ -145,7 +145,7 @@ export function StoryGridPanel({ file, onUpdate, onGoToUnit }: StoryGridPanelPro
             {...(onGoToUnit ? { onGoToUnit } : {})}
           />
           <PromiseList
-            title="What it carries"
+            title={t('What it carries')}
             kind="convention"
             entries={carried}
             kept={status.keptConventions}
@@ -184,12 +184,12 @@ function PromiseList({ title, kind, entries, kept, scenes, onUpdate, onGoToUnit 
       <h3>
         {title}
         <span className="muted small grid-count">
-          {kept} of {entries.length} answered
+          {tr('{kept} of {length} answered', { kept: kept, length: entries.length })}
         </span>
       </h3>
 
       {entries.length === 0 ? (
-        <p className="muted small">Nothing on this list.</p>
+        <p className="muted small">{t('Nothing on this list.')}</p>
       ) : (
         <ul className="grid-list">
           {entries.map((entry) => (
@@ -202,7 +202,7 @@ function PromiseList({ title, kind, entries, kept, scenes, onUpdate, onGoToUnit 
                 className="grid-text"
                 aria-label={`What is owed: ${entry.promise.text || 'unnamed'}`}
                 value={entry.promise.text}
-                placeholder="What the story owes here"
+                placeholder={t('What the story owes here')}
                 onChange={(event) =>
                   onUpdate((current) => updateGridPromise(current, entry.promise.id, { text: event.target.value }))
                 }
@@ -218,7 +218,7 @@ function PromiseList({ title, kind, entries, kept, scenes, onUpdate, onGoToUnit 
                   )
                 }
               >
-                <option value="">Not yet</option>
+                <option value="">{t('Not yet')}</option>
                 {scenes.map((unit, index) => (
                   <option key={unit.id} value={unit.id as string}>
                     {index + 1}. {unit.title || 'Untitled scene'}
@@ -233,7 +233,7 @@ function PromiseList({ title, kind, entries, kept, scenes, onUpdate, onGoToUnit 
                   aria-label={`Go to ${entry.scene.label}`}
                   onClick={() => onGoToUnit(entry.scene!.id)}
                 >
-                  Go
+                  {t('Go')}
                 </button>
               ) : null}
 
@@ -255,7 +255,7 @@ function PromiseList({ title, kind, entries, kept, scenes, onUpdate, onGoToUnit 
         className="ghost small"
         onClick={() => onUpdate((current) => addGridPromise(current, { kind }).file)}
       >
-        + One of your own
+        {t('+ One of your own')}
       </button>
     </section>
   );

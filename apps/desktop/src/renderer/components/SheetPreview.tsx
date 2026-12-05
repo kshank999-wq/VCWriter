@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useState } from 'react';
 import { avSheet, formatRt, SHOTS_PER_STRIP, type AvRow, type ProjectFile } from '@vcwriter/domain';
 
@@ -49,9 +51,9 @@ export function SheetPreview({ file, onPageSetup, onExportPdf, onPrint, busy, me
   return (
     <div className="preview sheet-preview-screen">
       <div className="panel-header">
-        <h2>{which === 'sheet' ? 'The sheet' : 'The board'}</h2>
+        <h2>{which === 'sheet' ? t('The sheet') : t('The board')}</h2>
         <div className="editor-controls">
-          <div className="tab-switch" role="tablist" aria-label="Which document">
+          <div className="tab-switch" role="tablist" aria-label={t('Which document')}>
             <button
               type="button"
               role="tab"
@@ -59,7 +61,7 @@ export function SheetPreview({ file, onPageSetup, onExportPdf, onPrint, busy, me
               className={which === 'sheet' ? 'tool active' : 'tool'}
               onClick={() => setWhich('sheet')}
             >
-              Sheet
+              {t('Sheet')}
             </button>
             <button
               type="button"
@@ -68,16 +70,16 @@ export function SheetPreview({ file, onPageSetup, onExportPdf, onPrint, busy, me
               className={which === 'board' ? 'tool active' : 'tool'}
               onClick={() => setWhich('board')}
             >
-              Board
+              {t('Board')}
             </button>
           </div>
           {onPageSetup ? (
             <button type="button" className="ghost" onClick={onPageSetup}>
-              Page setup…
+              {t('Page setup…')}
             </button>
           ) : null}
           <button type="button" disabled={busy} onClick={() => onPrint(which === 'board' ? 'board' : 'script')}>
-            Print…
+            {t('Print…')}
           </button>
           <button
             type="button"
@@ -85,7 +87,7 @@ export function SheetPreview({ file, onPageSetup, onExportPdf, onPrint, busy, me
             disabled={busy}
             onClick={() => onExportPdf(which === 'board' ? 'board' : 'script')}
           >
-            {busy ? 'Working…' : 'Export PDF…'}
+            {busy ? t('Working…') : t('Export PDF…')}
           </button>
         </div>
       </div>
@@ -111,7 +113,7 @@ export function SheetPreview({ file, onPageSetup, onExportPdf, onPrint, busy, me
             </p>
           </header>
 
-          {shots === 0 ? <p className="sheet-none">Nothing on the board yet.</p> : null}
+          {shots === 0 ? <p className="sheet-none">{t('Nothing on the board yet.')}</p> : null}
 
           {which === 'sheet'
             ? sheet.segments.map((segment) => (
@@ -127,12 +129,12 @@ export function SheetPreview({ file, onPageSetup, onExportPdf, onPrint, busy, me
                   <table className="sheet-table">
                     <thead>
                       <tr>
-                        <th className="sheet-no">Shot</th>
-                        <th>Audio</th>
-                        <th>Visual</th>
-                        <th className="sheet-image">Image</th>
-                        <th className="sheet-duration">Duration</th>
-                        <th className="sheet-words">Words +/−</th>
+                        <th className="sheet-no">{t('Shot')}</th>
+                        <th>{t('Audio')}</th>
+                        <th>{t('Visual')}</th>
+                        <th className="sheet-image">{t('Image')}</th>
+                        <th className="sheet-duration">{t('Duration')}</th>
+                        <th className="sheet-words">{t('Words +/−')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -172,7 +174,7 @@ export function SheetPreview({ file, onPageSetup, onExportPdf, onPrint, busy, me
 
                   <footer className="sheet-segment-foot">
                     <div className="sheet-foot-name">
-                      <span>End of segment {segment.position}</span>
+                      <span>{tr('End of segment {position}', { position: segment.position })}</span>
                       <strong>{segment.name || `Segment ${segment.position}`}</strong>
                     </div>
                     <dl className="sheet-figures">

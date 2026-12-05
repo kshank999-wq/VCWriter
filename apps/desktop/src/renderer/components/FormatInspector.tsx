@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   applyCustomTemplate,
@@ -125,14 +126,14 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
   };
 
   return (
-    <dialog ref={dialog} className="track-dialog format-inspector" aria-label="Customise the script format" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog format-inspector" aria-label={t('Customise the script format')} onClose={onClose}>
       {open ? (
         <>
           <header className="track-dialog-title">
             <span className="bar-title">
               Customise — {overrides.templateName || SCRIPT_FORMAT_WORDS[base].label}
             </span>
-            <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
             </button>
           </header>
@@ -146,12 +147,12 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
               <table className="format-rows">
                 <thead>
                   <tr>
-                    <th>Element</th>
-                    <th>Indent</th>
-                    <th>Width</th>
-                    <th>Capitals</th>
-                    <th>Centred</th>
-                    <th aria-label="Put back" />
+                    <th>{t('Element')}</th>
+                    <th>{t('Indent')}</th>
+                    <th>{t('Width')}</th>
+                    <th>{t('Capitals')}</th>
+                    <th>{t('Centred')}</th>
+                    <th aria-label={t('Put back')} />
                   </tr>
                 </thead>
                 <tbody>
@@ -230,14 +231,14 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
                     setSaid(`Back to ${SCRIPT_FORMAT_WORDS[base].label} as bundled.`);
                   }}
                 >
-                  Restore defaults
+                  {t('Restore defaults')}
                 </button>
               </div>
 
-              <h4>Save as custom template</h4>
+              <h4>{t('Save as custom template')}</h4>
               <div className="format-save">
                 <input
-                  aria-label="Template name"
+                  aria-label={t('Template name')}
                   value={naming}
                   placeholder={overrides.templateName || 'Lyric Theatre submissions'}
                   onChange={(event) => setNaming(event.target.value)}
@@ -246,12 +247,11 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
                   }}
                 />
                 <button type="button" className="primary" disabled={naming.trim().length === 0} onClick={save}>
-                  Save template
+                  {t('Save template')}
                 </button>
               </div>
               <p className="muted small">
-                Templates are kept on this computer, for your next play. The page itself is kept in the project, so
-                anyone opening it sees the same thing.
+                {t('Templates are kept on this computer, for your next play. The page itself is kept in the project, so anyone opening it sees the same thing.')}
               </p>
               {said ? (
                 <p className="small" role="status">
@@ -260,7 +260,7 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
               ) : null}
 
               {library.length > 0 ? (
-                <ul className="format-library" aria-label="Your templates">
+                <ul className="format-library" aria-label={t('Your templates')}>
                   {library.map((template) => {
                     const fits = templateFits(file, template);
                     return (
@@ -274,10 +274,10 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
                           type="button"
                           className="ghost small"
                           disabled={!fits}
-                          title={fits ? 'Set this project in it' : 'Made for another kind of script'}
+                          title={fits ? t('Set this project in it') : t('Made for another kind of script')}
                           onClick={() => apply(template)}
                         >
-                          Apply
+                          {t('Apply')}
                         </button>
                         <button
                           type="button"
@@ -294,7 +294,7 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
               ) : null}
             </div>
 
-            <div className="format-sample" aria-label="A sample page, set as the project is set">
+            <div className="format-sample" aria-label={t('A sample page, set as the project is set')}>
               <div className={layout.paper === 'a4' ? 'format-sheet a4' : 'format-sheet'} style={{ width: `${layout.columns}ch` }}>
                 {sample.map((line, at) => (
                   <div

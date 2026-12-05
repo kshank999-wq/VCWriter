@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   SETTINGS,
@@ -85,12 +87,12 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
           }}
         >
           <input
-            aria-label="New location"
-            placeholder="Miller House"
+            aria-label={t('New location')}
+            placeholder={t('Miller House')}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
-          <button type="submit">Add</button>
+          <button type="submit">{t('Add')}</button>
         </form>
 
         {/* Places the script already names that have no record. Offered so a
@@ -99,7 +101,7 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
             after the script has started. */}
         {unrecorded.length > 0 ? (
           <div className="locations-found">
-            <h4>Already in the script</h4>
+            <h4>{t('Already in the script')}</h4>
             <ul>
               {unrecorded.map((place) => (
                 <li key={place}>
@@ -109,7 +111,7 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
                     className="ghost small"
                     onClick={() => onUpdate((current) => addLocation(current, { name: place }).file)}
                   >
-                    Make a record
+                    {t('Make a record')}
                   </button>
                 </li>
               ))}
@@ -124,7 +126,7 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
             with everything on it. */}
         {buried.length > 0 ? (
           <div className="locations-found">
-            <h4>Deleted, but still in the script</h4>
+            <h4>{t('Deleted, but still in the script')}</h4>
             <ul>
               {buried.map((place) => (
                 <li key={place.id}>
@@ -138,7 +140,7 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
                       )
                     }
                   >
-                    Restore
+                    {t('Restore')}
                   </button>
                 </li>
               ))}
@@ -152,7 +154,7 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
           <>
             <input
               className="detail-title"
-              aria-label="Location name"
+              aria-label={t('Location name')}
               value={chosen.name}
               // Renaming carries the new name into the scenes that use it —
               // their headings are structural lines, not prose.
@@ -161,9 +163,9 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
 
             <div className="locations-defaults">
               <label className="field">
-                <span>Usually</span>
+                <span>{t('Usually')}</span>
                 <select
-                  aria-label="Default setting"
+                  aria-label={t('Default setting')}
                   value={chosen.setting}
                   onChange={(event) => onUpdate((current) => updateLocation(current, chosen.id, { setting: event.target.value }))}
                 >
@@ -175,9 +177,9 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
                 </select>
               </label>
               <label className="field">
-                <span>Usually at</span>
+                <span>{t('Usually at')}</span>
                 <select
-                  aria-label="Default time"
+                  aria-label={t('Default time')}
                   value={chosen.time}
                   onChange={(event) => onUpdate((current) => updateLocation(current, chosen.id, { time: event.target.value }))}
                 >
@@ -190,32 +192,31 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
               </label>
             </div>
             <p className="muted small">
-              Defaults for a heading, not facts about the place — a scene here at night is a scene, and
-              setting one does not change this record.
+              {t('Defaults for a heading, not facts about the place — a scene here at night is a scene, and setting one does not change this record.')}
             </p>
 
             <label className="field">
-              <span>Notes</span>
+              <span>{t('Notes')}</span>
               <textarea
-                aria-label="Location notes"
+                aria-label={t('Location notes')}
                 rows={3}
-                placeholder="Research, geography, what it smells like, production notes"
+                placeholder={t('Research, geography, what it smells like, production notes')}
                 value={chosen.notes}
                 onChange={(event) => onUpdate((current) => updateLocation(current, chosen.id, { notes: event.target.value }))}
               />
             </label>
 
-            <h3>Prepared descriptions ({chosen.descriptions.length})</h3>
+            <h3>{tr('Prepared descriptions ({length})', { length: chosen.descriptions.length })}</h3>
             <p className="muted small">
-              Written ahead, chosen in the scene. Nothing is inserted just because the place is used.
+              {t('Written ahead, chosen in the scene. Nothing is inserted just because the place is used.')}
             </p>
             <ul className="locations-descriptions">
               {chosen.descriptions.map((one) => (
                 <li key={one.id}>
                   <input
-                    aria-label="Description title"
+                    aria-label={t('Description title')}
                     value={one.title}
-                    placeholder="Initial reveal"
+                    placeholder={t('Initial reveal')}
                     onChange={(event) =>
                       onUpdate((current) => updateDescription(current, chosen.id, one.id, { title: event.target.value }))
                     }
@@ -233,7 +234,7 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
                     className="ghost small danger"
                     onClick={() => onUpdate((current) => removeDescription(current, chosen.id, one.id))}
                   >
-                    Remove
+                    {t('Remove')}
                   </button>
                 </li>
               ))}
@@ -243,22 +244,22 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
               className="ghost small"
               onClick={() => onUpdate((current) => addDescription(current, chosen.id, { title: 'Untitled' }))}
             >
-              + Another description
+              {t('+ Another description')}
             </button>
 
-            <h3>Where it is used ({scenes.length})</h3>
-            <p className="muted small">Read from the scene headings, so this follows what the script says.</p>
+            <h3>{tr('Where it is used ({length})', { length: scenes.length })}</h3>
+            <p className="muted small">{t('Read from the scene headings, so this follows what the script says.')}</p>
             {scenes.length === 0 ? (
-              <p className="muted">Not in the script yet.</p>
+              <p className="muted">{t('Not in the script yet.')}</p>
             ) : (
               <ul className="locations-scenes">
                 {scenes.map((unit, at) => (
                   <li key={unit.id}>
-                    <span className="muted small">Scene {at + 1}</span>
+                    <span className="muted small">{tr('Scene {at}', { at: at + 1 })}</span>
                     <span>{unit.title || 'Untitled'}</span>
                     {onGoToUnit ? (
                       <button type="button" className="ghost small" onClick={() => onGoToUnit(unit.id)}>
-                        Go to it
+                        {t('Go to it')}
                       </button>
                     ) : null}
                   </li>
@@ -274,12 +275,12 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
                   checked={chosen.archived}
                   onChange={(event) => onUpdate((current) => updateLocation(current, chosen.id, { archived: event.target.checked }))}
                 />
-                <span>Put away</span>
+                <span>{t('Put away')}</span>
               </label>
             </div>
           </>
         ) : (
-          <p className="muted empty">Name a place to prepare it.</p>
+          <p className="muted empty">{t('Name a place to prepare it.')}</p>
         )}
       </section>
     </div>
@@ -335,7 +336,7 @@ function LocationRow({
           <span className="muted small">
             {used > 0
               ? `${used} ${used === 1 ? 'scene names' : 'scenes name'} it, and their headings keep the name. `
-              : 'Nothing uses it. '}
+              : t('Nothing uses it. ')}
             {describeDeleting(file, { kind: 'location', id: location.id as string })}
           </span>
           <span className="row-ask-buttons">
@@ -347,10 +348,10 @@ function LocationRow({
                 setAsking(false);
               }}
             >
-              Delete
+              {t('Delete')}
             </button>
             <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-              Keep
+              {t('Keep')}
             </button>
           </span>
         </div>

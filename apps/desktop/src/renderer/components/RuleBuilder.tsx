@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   EFFECT_NAMES,
   JOIN_NAMES,
@@ -76,7 +77,7 @@ export function ConditionGroupEditor({
       <div className="rule-group-bar">
         <select
           value={here.join}
-          aria-label="How these are joined"
+          aria-label={t('How these are joined')}
           onChange={(event) => onChange(setJoin(group, path, event.target.value as ConditionGroup['join']))}
         >
           {JOINS.map((one) => (
@@ -92,14 +93,14 @@ export function ConditionGroupEditor({
             className="ghost small"
             onClick={() => onChange(addCondition(group, path, newCondition(file)!))}
           >
-            + Condition
+            {t('+ Condition')}
           </button>
         ) : null}
         <button type="button" className="ghost small" onClick={() => onChange(addSubGroup(group, path))}>
-          + Group
+          {t('+ Group')}
         </button>
         {onRemove ? (
-          <button type="button" className="ghost small" aria-label="Remove this group" onClick={onRemove}>
+          <button type="button" className="ghost small" aria-label={t('Remove this group')} onClick={onRemove}>
             ✕
           </button>
         ) : null}
@@ -109,7 +110,7 @@ export function ConditionGroupEditor({
         <p className="muted small">
           {canAdd
             ? 'Nothing asked, so this is open to everybody.'
-            : 'Nothing to ask about yet — define a state or a resource first.'}
+            : t('Nothing to ask about yet — define a state or a resource first.')}
         </p>
       ) : null}
 
@@ -161,7 +162,7 @@ function ConditionRow({
     <div className="rule-row">
       <select
         value={condition.subject}
-        aria-label="A state or a resource"
+        aria-label={t('A state or a resource')}
         onChange={(event) => {
           const subject = event.target.value as Condition['subject'];
           // The list it names changes, so the subject goes with it rather than
@@ -171,16 +172,16 @@ function ConditionRow({
           onChange({ subject, subjectId: (first as string) ?? '' });
         }}
       >
-        <option value="state">State</option>
-        <option value="resource">Resource</option>
+        <option value="state">{t('State')}</option>
+        <option value="resource">{t('Resource')}</option>
       </select>
 
       <select
         value={condition.subjectId}
-        aria-label="Which one"
+        aria-label={t('Which one')}
         onChange={(event) => onChange({ subjectId: event.target.value })}
       >
-        {subjects.length === 0 ? <option value="">nothing defined</option> : null}
+        {subjects.length === 0 ? <option value="">{t('nothing defined')}</option> : null}
         {subjects.map((one) => (
           <option key={one.id} value={one.id}>
             {one.name}
@@ -190,7 +191,7 @@ function ConditionRow({
 
       <select
         value={condition.op}
-        aria-label="The test"
+        aria-label={t('The test')}
         onChange={(event) => onChange({ op: event.target.value as Condition['op'] })}
       >
         {OPS.map((one) => (
@@ -203,7 +204,7 @@ function ConditionRow({
       {values ? (
         <select
           value={condition.value}
-          aria-label="The value"
+          aria-label={t('The value')}
           onChange={(event) => onChange({ value: event.target.value })}
         >
           <option value="">—</option>
@@ -217,12 +218,12 @@ function ConditionRow({
         <input
           value={condition.value}
           placeholder="value"
-          aria-label="The value"
+          aria-label={t('The value')}
           onChange={(event) => onChange({ value: event.target.value })}
         />
       )}
 
-      <button type="button" className="ghost small" aria-label="Remove this condition" onClick={onRemove}>
+      <button type="button" className="ghost small" aria-label={t('Remove this condition')} onClick={onRemove}>
         ✕
       </button>
     </div>
@@ -240,7 +241,7 @@ export function EffectList({
 }) {
   return (
     <div className="rule-effects">
-      {effects.length === 0 ? <p className="muted small">Nothing changes.</p> : null}
+      {effects.length === 0 ? <p className="muted small">{t('Nothing changes.')}</p> : null}
       <ol>
         {effects.map((effect, index) => (
           <li key={index}>
@@ -256,13 +257,13 @@ export function EffectList({
       </ol>
       <select
         value=""
-        aria-label="Add an effect"
+        aria-label={t('Add an effect')}
         onChange={(event) => {
           const made = newEffect(file, event.target.value as EffectKind);
           if (made) onChange(addEffect(effects, made));
         }}
       >
-        <option value="">+ Effect…</option>
+        <option value="">{t('+ Effect…')}</option>
         {EFFECT_KINDS.map((one) => (
           <option key={one} value={one} disabled={newEffect(file, one) === null}>
             {EFFECT_NAMES[one]}
@@ -300,7 +301,7 @@ function EffectRow({
     <div className="rule-row">
       <select
         value={effect.kind}
-        aria-label="What it does"
+        aria-label={t('What it does')}
         onChange={(event) => onChange({ kind: event.target.value as EffectKind })}
       >
         {EFFECT_KINDS.map((one) => (
@@ -312,10 +313,10 @@ function EffectRow({
 
       <select
         value={effect.targetId}
-        aria-label="To what"
+        aria-label={t('To what')}
         onChange={(event) => onChange({ targetId: event.target.value })}
       >
-        <option value="">choose…</option>
+        <option value="">{t('choose…')}</option>
         {targets.map((one) => (
           <option key={one.id} value={one.id}>
             {one.name}
@@ -327,20 +328,20 @@ function EffectRow({
         <input
           value={effect.value}
           placeholder="value"
-          aria-label="The value"
+          aria-label={t('The value')}
           onChange={(event) => onChange({ value: event.target.value })}
         />
       ) : null}
 
       {/* The order is the rule: stage 2 applies them one after another, so
           *give a key* then *take a key* is not the other way round. */}
-      <button type="button" className="ghost small" aria-label="Move this earlier" onClick={() => onMove(-1)}>
+      <button type="button" className="ghost small" aria-label={t('Move this earlier')} onClick={() => onMove(-1)}>
         ↑
       </button>
-      <button type="button" className="ghost small" aria-label="Move this later" onClick={() => onMove(1)}>
+      <button type="button" className="ghost small" aria-label={t('Move this later')} onClick={() => onMove(1)}>
         ↓
       </button>
-      <button type="button" className="ghost small" aria-label="Remove this effect" onClick={onRemove}>
+      <button type="button" className="ghost small" aria-label={t('Remove this effect')} onClick={onRemove}>
         ✕
       </button>
     </div>
@@ -371,7 +372,7 @@ export function ContributorList({
         <p className="muted small">
           {canAdd
             ? 'Nothing counts towards it, so reaching it is enough.'
-            : 'Nothing to weigh yet — define a state or a resource first.'}
+            : t('Nothing to weigh yet — define a state or a resource first.')}
         </p>
       ) : null}
       <ul className="rule-conditions">
@@ -390,7 +391,7 @@ export function ContributorList({
               onRemove={() => onChange(contributors.filter((_, at) => at !== index))}
             />
             <label className="rule-weight">
-              <span className="muted small">counts</span>
+              <span className="muted small">{t('counts')}</span>
               <input
                 type="number"
                 value={one.weight}
@@ -413,7 +414,7 @@ export function ContributorList({
           className="ghost small"
           onClick={() => onChange([...contributors, { condition: newCondition(file)!, weight: 10, note: '' }])}
         >
-          + Contributor
+          {t('+ Contributor')}
         </button>
       ) : null}
     </div>

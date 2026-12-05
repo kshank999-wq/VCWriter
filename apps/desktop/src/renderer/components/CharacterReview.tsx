@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   ARC_POINT_NAMES,
@@ -144,14 +146,14 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
         <input
           className="review-search"
           type="search"
-          aria-label="Search character work"
-          placeholder="Search what they do, their traits, their names"
+          aria-label={t('Search character work')}
+          placeholder={t('Search what they do, their traits, their names')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
 
         <select
-          aria-label="Character"
+          aria-label={t('Character')}
           value={characterId as string}
           onChange={(event) => {
             setCharacterId(event.target.value as CharacterId);
@@ -160,7 +162,7 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
             setTraitId('');
           }}
         >
-          <option value="">Everybody</option>
+          <option value="">{t('Everybody')}</option>
           {cast.map((person) => (
             <option key={person.id} value={person.id}>
               {person.name}
@@ -169,11 +171,11 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
         </select>
 
         <select
-          aria-label="Trait"
+          aria-label={t('Trait')}
           value={traitId as string}
           onChange={(event) => setTraitId(event.target.value as CharacterTraitId)}
         >
-          <option value="">Any trait</option>
+          <option value="">{t('Any trait')}</option>
           {traits.map((trait) => (
             <option key={trait.id} value={trait.id}>
               {trait.name}
@@ -182,11 +184,11 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
         </select>
 
         <select
-          aria-label="Standing"
+          aria-label={t('Standing')}
           value={standing}
           onChange={(event) => setStanding(event.target.value as WorkStanding | '')}
         >
-          <option value="">Anywhere</option>
+          <option value="">{t('Anywhere')}</option>
           {STANDINGS.map((one) => (
             <option key={one} value={one}>
               {WORK_STANDING_WORDS[one]}
@@ -196,11 +198,11 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
 
         {kinds.length > 0 ? (
           <select
-            aria-label="Arc stage"
+            aria-label={t('Arc stage')}
             value={arcKind}
             onChange={(event) => setArcKind(event.target.value as ArcPointKind | '')}
           >
-            <option value="">Any arc stage</option>
+            <option value="">{t('Any arc stage')}</option>
             {kinds.map((one) => (
               <option key={one} value={one}>
                 {ARC_POINT_NAMES[one]}
@@ -210,11 +212,11 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
         ) : null}
 
         <select
-          aria-label="Scene"
+          aria-label={t('Scene')}
           value={unitId as string}
           onChange={(event) => setUnitId(event.target.value as StructuralUnitId)}
         >
-          <option value="">Any scene</option>
+          <option value="">{t('Any scene')}</option>
           {unitsInStoryOrder(file).map((unit) => (
             <option key={unit.id} value={unit.id}>
               {`${unit.sequenceLabel} ${unit.title || 'Untitled'}`.trim()}
@@ -223,11 +225,11 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
         </select>
 
         <select
-          aria-label="Plot"
+          aria-label={t('Plot')}
           value={trackId as string}
           onChange={(event) => setTrackId(event.target.value as TrackId)}
         >
-          <option value="">Any plot</option>
+          <option value="">{t('Any plot')}</option>
           {tracksInOrder(file).map((track) => (
             <option key={track.id} value={track.id}>
               {track.name}
@@ -236,11 +238,11 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
         </select>
 
         <select
-          aria-label="Related to"
+          aria-label={t('Related to')}
           value={relatedTo as string}
           onChange={(event) => setRelatedTo(event.target.value as CharacterId)}
         >
-          <option value="">Anyone’s people</option>
+          <option value="">{t('Anyone’s people')}</option>
           {cast.map((person) => (
             <option key={person.id} value={person.id}>
               {person.name}’s people
@@ -249,7 +251,7 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
         </select>
       </header>
 
-      <nav className="review-modes" aria-label="Review">
+      <nav className="review-modes" aria-label={t('Review')}>
         {(
           [
             ['script', 'In the script'],
@@ -280,13 +282,13 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
           />
         ) : mode === 'story' ? (
           rows.length === 0 ? (
-            <p className="muted empty-state">Nothing matches that.</p>
+            <p className="muted empty-state">{t('Nothing matches that.')}</p>
           ) : (
             <ul className="review-list">{rows.map(row)}</ul>
           )
         ) : mode === 'deck' ? (
           report.length === 0 ? (
-            <p className="muted empty-state">Everything planned is in the writing.</p>
+            <p className="muted empty-state">{t('Everything planned is in the writing.')}</p>
           ) : (
             report.map((group) => (
               <section key={group.characterId} className="review-group">
@@ -303,7 +305,7 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
             {/* Facts, in the order the manuscript tells them — and the notes
                 above, where they will be read before the list. */}
             {continuity.notes.length === 0 ? (
-              <p className="muted small review-note-none">Nothing obviously out of order.</p>
+              <p className="muted small review-note-none">{t('Nothing obviously out of order.')}</p>
             ) : (
               <ul className="review-notes">
                 {continuity.notes.map((note, index) => (
@@ -318,7 +320,7 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
             )}
 
             {continuity.inOrder.length === 0 ? (
-              <p className="muted empty-state">No arc points yet.</p>
+              <p className="muted empty-state">{t('No arc points yet.')}</p>
             ) : (
               <ul className="review-list">{continuity.inOrder.map(row)}</ul>
             )}
@@ -353,7 +355,7 @@ function ScriptPresence({
   onOpenCreator(characterId: CharacterId): void;
 }) {
   if (presence.length === 0 && unknownCues.length === 0 && silent.length === 0) {
-    return <p className="muted empty-state">Nobody speaks in the script yet.</p>;
+    return <p className="muted empty-state">{t('Nobody speaks in the script yet.')}</p>;
   }
 
   return (
@@ -407,7 +409,7 @@ function ScriptPresence({
                 <span className="presence-counts muted small">
                   {one.speeches === 1 ? '1 speech' : `${one.speeches} speeches`}
                 </span>
-                <span className="presence-span muted small">from {one.firstUnitTitle}</span>
+                <span className="presence-span muted small">{tr('from {firstUnitTitle}', { firstUnitTitle: one.firstUnitTitle })}</span>
               </li>
             ))}
           </ul>

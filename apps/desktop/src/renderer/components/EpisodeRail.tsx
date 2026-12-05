@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import {
   castOf,
@@ -47,15 +48,15 @@ export function EpisodeRail({ file, open, onOpen, currentUnitId, onGo, onOpenTit
     : undefined;
 
   return (
-    <aside className={open ? 'episode-rail open' : 'episode-rail'} aria-label="Episodes">
+    <aside className={open ? 'episode-rail open' : 'episode-rail'} aria-label={t('Episodes')}>
       <button
         type="button"
         className="episode-tab"
         aria-expanded={open}
-        title={open ? 'Close the episode list' : 'Every episode in the series'}
+        title={open ? t('Close the episode list') : t('Every episode in the series')}
         onClick={() => onOpen(!open)}
       >
-        {open ? '›' : '‹'} <span className="episode-tab-name">Episodes</span>
+        {open ? '›' : '‹'} <span className="episode-tab-name">{t('Episodes')}</span>
         {episodes.length > 0 ? <span className="count">{episodes.length}</span> : null}
       </button>
 
@@ -63,7 +64,7 @@ export function EpisodeRail({ file, open, onOpen, currentUnitId, onGo, onOpenTit
         <div className="episode-rail-body">
           {episodes.length === 0 ? (
             <p className="muted small">
-              No episodes yet. Starting one marks where it begins in the story and gives it a scene to write in.
+              {t('No episodes yet. Starting one marks where it begins in the story and gives it a scene to write in.')}
             </p>
           ) : (
             <ul className="episode-list">
@@ -87,7 +88,7 @@ export function EpisodeRail({ file, open, onOpen, currentUnitId, onGo, onOpenTit
           )}
 
           <button type="button" className="primary episode-new" onClick={onNew}>
-            + New episode
+            {t('+ New episode')}
           </button>
         </div>
       ) : null}
@@ -150,10 +151,10 @@ function EpisodeRow({
           <p className="muted small">{comfort}</p>
           <div className="episode-ask-buttons">
             <button type="button" className="ghost small danger" onClick={onRemove}>
-              Remove
+              {t('Remove')}
             </button>
             <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-              Keep
+              {t('Keep')}
             </button>
           </div>
         </div>
@@ -167,7 +168,7 @@ function EpisodeRow({
           className="ghost small episode-remove"
           aria-label={`Remove ${episode.label}`}
           disabled={refusal !== null}
-          title={refusal ?? 'Take this episode out of the series'}
+          title={refusal ?? t('Take this episode out of the series')}
           onClick={() => setAsking(true)}
         >
           ×

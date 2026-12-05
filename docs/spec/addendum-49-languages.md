@@ -109,10 +109,21 @@ export are in Spanish.
 - The running heads' summary under the two selects is built in the renderer
   for a language other than English, from the same words the tops print.
 
+## §11 Pass 7: the Character Creator and the story panels (5 December 2026)
+
+The Character Creator (overview, traits and moments, arc, relationships),
+the Character map and review, the beat's right-click menu and its dialogs
+(index, glossary, appendix, setup and payoff, theme or motif, link, figure),
+Themes and motifs, Setups and payoffs, Locations, Links, the Story Grid, the
+Narrative map with its states, resources and playthrough, the A/V sheet,
+Reports, Read back, Script options, Graphics, the Index and the episode list
+are in Spanish. The Creator's counts and summaries, which the domain says in
+English, are built in the renderer from the same counts.
+
 ## Still English
 
 - Every other screen: the workspace's remaining panels and dialogs, the
-  Character Creator, the Narrative map, the Document workspace and its ribbon, Account. They are
+  Document workspace and its ribbon, Account. They are
   translated a pass at a time, module by module; each pass adds its phrases
   to `es.ts`, and the test holds it complete.
 - Sentences the domain writes in full (a page's offer, a blank's note, Edit

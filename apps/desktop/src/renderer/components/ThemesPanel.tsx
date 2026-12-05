@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   MOTIF_TYPES,
@@ -103,7 +105,7 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
     <div className="thematics">
       <aside className="thematics-list">
         <div className="panel-header">
-          <div className="tabs" role="tablist" aria-label="Themes or motifs">
+          <div className="tabs" role="tablist" aria-label={t('Themes or motifs')}>
             {(['theme', 'motif'] as const).map((option) => (
               <button
                 key={option}
@@ -163,8 +165,7 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
         </form>
         {alreadyBuried ? (
           <p className="muted small">
-            {alreadyBuried.name} is in the graveyard. This puts it back with everything that was
-            on it rather than starting a second one.
+            {tr('{name} is in the graveyard. This puts it back with everything that was on it rather than starting a second one.', { name: alreadyBuried.name })}
           </p>
         ) : null}
       </aside>
@@ -174,16 +175,16 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
           <>
             <input
               className="detail-title"
-              aria-label="Theme name"
+              aria-label={t('Theme name')}
               value={theme.name}
               onChange={(event) => onUpdate((current) => updateTheme(current, theme.id, { name: event.target.value }))}
             />
             <label className="field">
-              <span>What it is</span>
+              <span>{t('What it is')}</span>
               <textarea
-                aria-label="Theme description"
+                aria-label={t('Theme description')}
                 rows={2}
-                placeholder="The idea, the question, the value at issue"
+                placeholder={t('The idea, the question, the value at issue')}
                 value={theme.description}
                 onChange={(event) =>
                   onUpdate((current) => updateTheme(current, theme.id, { description: event.target.value }))
@@ -193,11 +194,11 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
             {/* A theme's own field. A motif has nowhere for this to mean
                 anything, which is why they are two kinds. */}
             <label className="field">
-              <span>Where it is meant to go</span>
+              <span>{t('Where it is meant to go')}</span>
               <textarea
-                aria-label="Intended arc"
+                aria-label={t('Intended arc')}
                 rows={2}
-                placeholder="Introduced, complicated, contradicted, paid off"
+                placeholder={t('Introduced, complicated, contradicted, paid off')}
                 value={theme.arcNotes}
                 onChange={(event) =>
                   onUpdate((current) => updateTheme(current, theme.id, { arcNotes: event.target.value }))
@@ -210,7 +211,7 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
             />
 
             {/* Its motifs, named as a relationship and never as a merge. */}
-            <h3>Its motifs</h3>
+            <h3>{t('Its motifs')}</h3>
             <ul className="thematic-related">
               {motifsOfTheme(file, theme.id).map((one) => (
                 <li key={one.id}>
@@ -222,13 +223,13 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
                     className="ghost small"
                     onClick={() => onUpdate((current) => unrelateMotifFromTheme(current, theme.id, one.id))}
                   >
-                    Unlink
+                    {t('Unlink')}
                   </button>
                 </li>
               ))}
             </ul>
             <select
-              aria-label="Add a motif to this theme"
+              aria-label={t('Add a motif to this theme')}
               value=""
               onChange={(event) => {
                 const id = event.target.value as ResearchMotifId;
@@ -236,7 +237,7 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
                 onUpdate((current) => relateMotifToTheme(current, theme.id, id));
               }}
             >
-              <option value="">Link a motif…</option>
+              <option value="">{t('Link a motif…')}</option>
               {motifs.map((one) => (
                 <option key={one.id} value={one.id as string}>
                   {one.name || 'Untitled motif'}
@@ -250,16 +251,16 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
           <>
             <input
               className="detail-title"
-              aria-label="Motif name"
+              aria-label={t('Motif name')}
               value={motif.name}
               onChange={(event) => onUpdate((current) => updateMotif(current, motif.id, { name: event.target.value }))}
             />
             <label className="field">
-              <span>What recurs</span>
+              <span>{t('What recurs')}</span>
               <textarea
-                aria-label="Motif description"
+                aria-label={t('Motif description')}
                 rows={2}
-                placeholder="The image, the object, the phrase, the sound"
+                placeholder={t('The image, the object, the phrase, the sound')}
                 value={motif.description}
                 onChange={(event) =>
                   onUpdate((current) => updateMotif(current, motif.id, { description: event.target.value }))
@@ -268,9 +269,9 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
             </label>
             {/* A motif's own field, for the same reason. */}
             <label className="field">
-              <span>What kind of thing</span>
+              <span>{t('What kind of thing')}</span>
               <select
-                aria-label="Motif type"
+                aria-label={t('Motif type')}
                 value={motif.motifType}
                 onChange={(event) =>
                   onUpdate((current) =>
@@ -290,7 +291,7 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
               onChange={(state) => onUpdate((current) => updateMotif(current, motif.id, { state }))}
             />
 
-            <h3>Themes it belongs to</h3>
+            <h3>{t('Themes it belongs to')}</h3>
             <ul className="thematic-related">
               {themesOfMotif(file, motif.id).map((one) => (
                 <li key={one.id}>
@@ -300,7 +301,7 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
                     className="ghost small"
                     onClick={() => onUpdate((current) => unrelateMotifFromTheme(current, one.id, motif.id))}
                   >
-                    Unlink
+                    {t('Unlink')}
                   </button>
                 </li>
               ))}
@@ -312,10 +313,10 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
           <>
             <h3>
               Where it appears ({count.total})
-              {count.orphans > 0 ? <span className="thematic-lost"> · {count.orphans} lost</span> : null}
+              {count.orphans > 0 ? <span className="thematic-lost">{tr('· {orphans} lost', { orphans: count.orphans })}</span> : null}
             </h3>
             <p className="muted small">
-              In story order, read off the writing every time — reorder the scenes and this follows.
+              {t('In story order, read off the writing every time — reorder the scenes and this follows.')}
             </p>
             <ul className="thematic-occurrences">
               {occurrences.map((one) => (
@@ -323,8 +324,8 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
                   <span className="thematic-where">{one.where}</span>
                   <span className="thematic-text">{one.text || one.link.quote || '—'}</span>
                   <input
-                    aria-label="What this moment does"
-                    placeholder="What it contributes"
+                    aria-label={t('What this moment does')}
+                    placeholder={t('What it contributes')}
                     value={one.link.note}
                     onChange={(event) =>
                       onUpdate((current) => noteOccurrence(current, one.link.id, event.target.value))
@@ -332,23 +333,23 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
                   />
                   {onGoTo && one.resolved ? (
                     <button type="button" className="ghost small" onClick={() => onGoTo(one.link.beatId)}>
-                      Go to it
+                      {t('Go to it')}
                     </button>
                   ) : null}
                   <button
                     type="button"
                     className="ghost small"
-                    title="Untag — the writing is untouched"
+                    title={t('Untag — the writing is untouched')}
                     onClick={() => onUpdate((current) => untagPassage(current, one.link.id))}
                   >
-                    Untag
+                    {t('Untag')}
                   </button>
                 </li>
               ))}
             </ul>
             {occurrences.length === 0 ? (
               <p className="muted">
-                Nowhere yet. Right-click a passage in the writing and choose <em>Tag a theme or a motif…</em>.
+                {tr('Nowhere yet. Right-click a passage in the writing and choose <0>Tag a theme or a motif…</0>.', { 0: (s) => <em>{s}</em> })}
               </p>
             ) : null}
           </>
@@ -373,8 +374,8 @@ function StateRow({
   return (
     <div className="thematic-state">
       <label className="field">
-        <span>How it is going</span>
-        <select aria-label="State" value={state} onChange={(event) => onChange(event.target.value as ThematicState)}>
+        <span>{t('How it is going')}</span>
+        <select aria-label={t('State')} value={state} onChange={(event) => onChange(event.target.value as ThematicState)}>
           {THEMATIC_STATES.map((one) => (
             <option key={one} value={one}>
               {STATE_WORDS[one]}
@@ -426,7 +427,7 @@ function ThematicRow({
           <span className="item-title">{name || 'Untitled'}</span>
           {/* A fact, with no opinion about whether it is enough. */}
           <span className="muted count">{met.total}</span>
-          {met.orphans > 0 ? <span className="thematic-lost">{met.orphans} lost</span> : null}
+          {met.orphans > 0 ? <span className="thematic-lost">{tr('{orphans} lost', { orphans: met.orphans })}</span> : null}
         </button>
         <button
           type="button"
@@ -450,10 +451,10 @@ function ThematicRow({
                 setAsking(false);
               }}
             >
-              Delete
+              {t('Delete')}
             </button>
             <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-              Keep
+              {t('Keep')}
             </button>
           </span>
         </div>

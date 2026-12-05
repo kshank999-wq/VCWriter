@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   asClock,
@@ -82,24 +84,24 @@ export function Reports({
   const sittingsOn = (day: string) => sessions.filter((session) => dayOf(session.startedAt) === day);
 
   return (
-    <dialog ref={dialog} className="track-dialog reports" aria-label="Reports" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog reports" aria-label={t('Reports')} onClose={onClose}>
       {open !== null ? (
         <>
           <header className="track-dialog-title">
-            <span className="bar-title">Reports</span>
-            <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+            <span className="bar-title">{t('Reports')}</span>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
             </button>
           </header>
 
-          <nav className="report-tabs" aria-label="Which report">
+          <nav className="report-tabs" aria-label={t('Which report')}>
             <button
               type="button"
               className="report-tab"
               aria-pressed={open === 'writing'}
               onClick={() => onTab('writing')}
             >
-              Writing log
+              {t('Writing log')}
             </button>
             <button
               type="button"
@@ -107,7 +109,7 @@ export function Reports({
               aria-pressed={open === 'story'}
               onClick={() => onTab('story')}
             >
-              Story statistics
+              {t('Story statistics')}
             </button>
             {/* §18's reports. Absent rather than greyed on a format with no
                 graph, like every other narrative surface. */}
@@ -118,7 +120,7 @@ export function Reports({
                 aria-pressed={open === 'narrative'}
                 onClick={() => onTab('narrative')}
               >
-                Narrative design
+                {t('Narrative design')}
               </button>
             ) : null}
           </nav>
@@ -143,22 +145,21 @@ export function Reports({
 
               {days.length === 0 ? (
                 <p className="muted">
-                  Nothing written yet. The log starts itself the moment you begin typing — it counts the time you
-                  spend writing, not the time the app is open.
+                  {t('Nothing written yet. The log starts itself the moment you begin typing — it counts the time you spend writing, not the time the app is open.')}
                 </p>
               ) : (
                 // One line per day, in a box of its own that scrolls: a year
                 // of writing is three hundred lines, and the figures above
                 // must not be pushed off the top by them.
-                <div className="report-scroll" tabIndex={0} role="group" aria-label="Day by day">
+                <div className="report-scroll" tabIndex={0} role="group" aria-label={t('Day by day')}>
                 <table className="report-table">
                   <thead>
                     <tr>
-                      <th scope="col">Day</th>
-                      <th scope="col">Date</th>
-                      <th scope="col">Sittings</th>
-                      <th scope="col">Time</th>
-                      <th scope="col">Words</th>
+                      <th scope="col">{t('Day')}</th>
+                      <th scope="col">{t('Date')}</th>
+                      <th scope="col">{t('Sittings')}</th>
+                      <th scope="col">{t('Time')}</th>
+                      <th scope="col">{t('Words')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -174,9 +175,7 @@ export function Reports({
                               title={`The sittings on ${asDay(row.day)}`}
                               onClick={() => setExpanded(showing ? null : row.day)}
                             >
-                              {/* Numbered from the first day worked, which is
-                                  how a writer counts them: day one, day two. */}
-                              Day {index + 1}
+                              {tr('Day {index}', { index: index + 1 })}
                             </button>
                           </th>
                           <td className="muted">{asDay(row.day)}</td>
@@ -195,7 +194,7 @@ export function Reports({
                                     </span>
                                     <span className="muted">{asDuration(sessionMinutes(session))}</span>
                                     <span className={sessionWords(session) < 0 ? 'report-loss' : undefined}>
-                                      {signed(sessionWords(session))} words
+                                      {tr('{signed} words', { signed: signed(sessionWords(session)) })}
                                     </span>
                                   </li>
                                 ))}
@@ -226,14 +225,13 @@ export function Reports({
                 <Figure
                   label="Research not used"
                   value={String(stats.unusedResearchCount)}
-                  title="Open the research, showing only what nothing points at"
+                  title={t('Open the research, showing only what nothing points at')}
                   onClick={onShowUnusedResearch}
                 />
                 <Figure label="Setups unpaid" value={String(stats.unresolvedSetupCount)} />
               </div>
               <p className="muted">
-                Pages are the pages this would print, with the page setup as it stands. A page is a minute of screen
-                time, which is why the two numbers agree.
+                {t('Pages are the pages this would print, with the page setup as it stands. A page is a minute of screen time, which is why the two numbers agree.')}
               </p>
             </div>
           ) : null}
@@ -301,18 +299,18 @@ function NarrativeReports({ file, onExport }: { file: ProjectFile; onExport?(): 
   return (
     <div className="report-body narrative-reports">
       <p className="muted small">
-        Every table is read from the graph as it stands. {describeNarrativeExport(file)}
+        {tr('Every table is read from the graph as it stands. {describeNarrativeExport}', { describeNarrativeExport: describeNarrativeExport(file) })}
       </p>
       <div className="narrative-export">
         <button type="button" className="tool" onClick={() => void copy('json', narrativeJson(file))}>
-          Copy the design as JSON
+          {t('Copy the design as JSON')}
         </button>
         {onExport ? (
           <button type="button" className="tool" onClick={onExport}>
-            Save the report as a PDF…
+            {t('Save the report as a PDF…')}
           </button>
         ) : null}
-        {copied === 'json' ? <span className="muted small">Copied.</span> : null}
+        {copied === 'json' ? <span className="muted small">{t('Copied.')}</span> : null}
       </div>
 
       {reports.map((report) => (
@@ -348,7 +346,7 @@ function NarrativeReports({ file, onExport }: { file: ProjectFile; onExport?(): 
                 className="ghost small"
                 onClick={() => void copy(report.id, reportToCsv(report as NarrativeReport))}
               >
-                {copied === report.id ? 'Copied as CSV' : 'Copy as CSV'}
+                {copied === report.id ? t('Copied as CSV') : t('Copy as CSV')}
               </button>
             </>
           )}

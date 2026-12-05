@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t, N_ } from '../i18n';
 import { Fragment, useCallback, useMemo, useState } from 'react';
 import {
   MAP_TRACKS,
@@ -66,9 +68,9 @@ interface LinksTimelineProps {
  * them wider.
  */
 const WIDTHS = [
-  { id: 'project', label: 'Whole story', column: null },
-  { id: 'act', label: 'Wider', column: 54 },
-  { id: 'scene', label: 'Scene by scene', column: 116 },
+  { id: 'project', label: N_('Whole story'), column: null },
+  { id: 'act', label: N_('Wider'), column: 54 },
+  { id: 'scene', label: N_('Scene by scene'), column: 116 },
 ] as const;
 type WidthId = (typeof WIDTHS)[number]['id'];
 
@@ -140,7 +142,7 @@ export function LinksTimeline({ file, onUpdate, onGoToBeat }: LinksTimelineProps
         <span className="muted small">{describeMap(map)}</span>
 
         {/* §14: a track at a time, and a way back. */}
-        <div className="links-tracks" role="group" aria-label="Tracks">
+        <div className="links-tracks" role="group" aria-label={t('Tracks')}>
           {MAP_TRACKS.map((trackId) => (
             <button
               key={trackId}
@@ -155,15 +157,15 @@ export function LinksTimeline({ file, onUpdate, onGoToBeat }: LinksTimelineProps
                   ? 'Setups & Payoffs'
                   : trackId === 'thematics'
                     ? 'Themes & Motifs'
-                    : 'Character Arcs'}
+                    : t('Character Arcs')}
             </button>
           ))}
         </div>
 
         <label className="field inline">
-          <span>Just</span>
+          <span>{t('Just')}</span>
           <select
-            aria-label="Isolate"
+            aria-label={t('Isolate')}
             value={only ? `${only.trackId}:${only.sourceId}` : ''}
             onChange={(event) => {
               const value = event.target.value;
@@ -172,7 +174,7 @@ export function LinksTimeline({ file, onUpdate, onGoToBeat }: LinksTimelineProps
               setOnly({ trackId: value.slice(0, at) as MapTrackId, sourceId: value.slice(at + 1) });
             }}
           >
-            <option value="">Everything</option>
+            <option value="">{t('Everything')}</option>
             {choices.map((choice) => (
               <option key={`${choice.trackId}:${choice.sourceId}`} value={`${choice.trackId}:${choice.sourceId}`}>
                 {choice.title}
@@ -190,7 +192,7 @@ export function LinksTimeline({ file, onUpdate, onGoToBeat }: LinksTimelineProps
             value={from}
             onChange={(event) => setFrom(event.target.value)}
           />
-          <span>to</span>
+          <span>{t('to')}</span>
           <input
             aria-label={`To ${nouns.unit.toLowerCase()}`}
             inputMode="numeric"
@@ -200,7 +202,7 @@ export function LinksTimeline({ file, onUpdate, onGoToBeat }: LinksTimelineProps
           />
         </label>
 
-        <div className="links-widths" role="group" aria-label="Width">
+        <div className="links-widths" role="group" aria-label={t('Width')}>
           {WIDTHS.map((one) => (
             <button
               key={one.id}
@@ -209,7 +211,7 @@ export function LinksTimeline({ file, onUpdate, onGoToBeat }: LinksTimelineProps
               aria-pressed={width === one.id}
               onClick={() => setWidth(one.id)}
             >
-              {one.label}
+              {t(one.label)}
             </button>
           ))}
         </div>
@@ -225,7 +227,7 @@ export function LinksTimeline({ file, onUpdate, onGoToBeat }: LinksTimelineProps
             setSelected(null);
           }}
         >
-          Clear filters
+          {t('Clear filters')}
         </button>
       </div>
 
@@ -257,7 +259,7 @@ export function LinksTimeline({ file, onUpdate, onGoToBeat }: LinksTimelineProps
             <Fragment key={track.id}>
               <h4 className="links-track-title">{track.title}</h4>
               {track.rows.length === 0 ? (
-                <p className="muted small links-empty">Nothing in this track yet.</p>
+                <p className="muted small links-empty">{t('Nothing in this track yet.')}</p>
               ) : (
                 // Each row is `display: contents`, so its head and its track
                 // are cells of the board's own two columns.
@@ -283,7 +285,7 @@ export function LinksTimeline({ file, onUpdate, onGoToBeat }: LinksTimelineProps
       <div className="links-under">
         <section className="links-threads">
           <div className="panel-header">
-            <h3>Links</h3>
+            <h3>{t('Links')}</h3>
             <span className="muted small">{describeThreads(file)}</span>
           </div>
           <form
@@ -303,22 +305,20 @@ export function LinksTimeline({ file, onUpdate, onGoToBeat }: LinksTimelineProps
             }}
           >
             <input
-              aria-label="New link"
-              placeholder="The key"
+              aria-label={t('New link')}
+              placeholder={t('The key')}
               value={newThread}
               onChange={(event) => setNewThread(event.target.value)}
             />
-            <button type="submit">{buriedNamed ? 'Put it back' : 'Add'}</button>
+            <button type="submit">{buriedNamed ? t('Put it back') : t('Add')}</button>
           </form>
           {buriedNamed ? (
             <p className="muted small">
-              {buriedNamed.name} is in the graveyard. This puts it back with its moments rather
-              than starting a second one.
+              {tr('{name} is in the graveyard. This puts it back with its moments rather than starting a second one.', { name: buriedNamed.name })}
             </p>
           ) : null}
           <p className="muted small">
-            A moment is marked from the writing: right-click a line and choose{' '}
-            <em>Add to Research ▸ Links</em>.
+            {tr('A moment is marked from the writing: right-click a line and choose <0>Add to Research ▸ Links</0>.', { 0: (s) => <em>{s}</em> })}
           </p>
 
           <ul className="links-thread-list">
@@ -336,24 +336,24 @@ export function LinksTimeline({ file, onUpdate, onGoToBeat }: LinksTimelineProps
 
         {/* §9: what the selected node belongs to, and what it is. */}
         <aside className="links-inspector">
-          <h3>Selected</h3>
+          <h3>{t('Selected')}</h3>
           {found ? (
             <>
               <p className="links-inspector-title">{found.row.title}</p>
               <p className="muted small">
-                {found.row.trackId === 'links' ? 'Link' : found.row.trackId === 'setups' ? 'Setup & payoff' : found.row.trackId === 'thematics' ? found.row.sourceKind : 'Character arc'}
+                {found.row.trackId === 'links' ? t('Link') : found.row.trackId === 'setups' ? t('Setup & payoff') : found.row.trackId === 'thematics' ? found.row.sourceKind : t('Character arc')}
                 {found.row.detail ? ` · ${found.row.detail}` : ''}
               </p>
               <p className="links-inspector-label">{found.node.label}</p>
-              <p className="muted small">Scene {found.node.index + 1}</p>
+              <p className="muted small">{tr('Scene {index}', { index: found.node.index + 1 })}</p>
               {found.node.beatId && onGoToBeat ? (
                 <button type="button" className="ghost small" onClick={() => onGoToBeat(found.node.beatId as BeatId)}>
-                  Go to it
+                  {t('Go to it')}
                 </button>
               ) : null}
             </>
           ) : (
-            <p className="muted empty">Click a moment on the timeline.</p>
+            <p className="muted empty">{t('Click a moment on the timeline.')}</p>
           )}
         </aside>
       </div>
@@ -557,10 +557,10 @@ function ThreadRow({
                 setAsking(false);
               }}
             >
-              Delete
+              {t('Delete')}
             </button>
             <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-              Keep
+              {t('Keep')}
             </button>
           </span>
         </div>
@@ -569,17 +569,17 @@ function ThreadRow({
       {open ? (
         <div className="links-thread-body">
           <label className="field">
-            <span>Name</span>
+            <span>{t('Name')}</span>
             <input
-              aria-label="Link name"
+              aria-label={t('Link name')}
               value={thread.name}
               onChange={(event) => onUpdate((current) => updateThread(current, threadId, { name: event.target.value }))}
             />
           </label>
           <label className="field">
-            <span>What it is</span>
+            <span>{t('What it is')}</span>
             <textarea
-              aria-label="Link description"
+              aria-label={t('Link description')}
               rows={2}
               value={thread.description}
               onChange={(event) =>
@@ -588,9 +588,9 @@ function ThreadRow({
             />
           </label>
           <label className="field">
-            <span>Connectors mean</span>
+            <span>{t('Connectors mean')}</span>
             <select
-              aria-label="Relationship type"
+              aria-label={t('Relationship type')}
               value={thread.relationship}
               onChange={(event) =>
                 onUpdate((current) =>
@@ -598,19 +598,19 @@ function ThreadRow({
                 )
               }
             >
-              <option value="sequence">Sequence — the order it unfolds</option>
-              <option value="dependency">Dependency — what relies on what</option>
+              <option value="sequence">{t('Sequence — the order it unfolds')}</option>
+              <option value="dependency">{t('Dependency — what relies on what')}</option>
             </select>
           </label>
 
-          <h5>Moments ({moments.length})</h5>
+          <h5>{tr('Moments ({length})', { length: moments.length })}</h5>
           <ul className="links-moments">
             {moments.map((moment) => (
               <li key={moment.node.id} className={moment.resolved ? undefined : 'gone'}>
                 <span className="links-moment-where">{moment.where}</span>
                 <input
                   aria-label={`What this moment is: ${moment.where}`}
-                  placeholder="What this moment is"
+                  placeholder={t('What this moment is')}
                   value={moment.node.note}
                   onChange={(event) =>
                     onUpdate((current) => noteMoment(current, moment.node.id as string, event.target.value))
@@ -618,7 +618,7 @@ function ThreadRow({
                 />
                 {moment.resolved && onGoToBeat ? (
                   <button type="button" className="ghost small" onClick={() => onGoToBeat(moment.node.beatId)}>
-                    Go to it
+                    {t('Go to it')}
                   </button>
                 ) : null}
                 <button
@@ -626,7 +626,7 @@ function ThreadRow({
                   className="ghost small danger"
                   onClick={() => onUpdate((current) => removeMoment(current, moment.node.id as string))}
                 >
-                  Remove
+                  {t('Remove')}
                 </button>
               </li>
             ))}
@@ -637,35 +637,35 @@ function ThreadRow({
               would be a second, different claim about the same pair. */}
           {thread.relationship === 'dependency' ? (
             <div className="links-depends">
-              <h5>Dependencies</h5>
+              <h5>{t('Dependencies')}</h5>
               <ul>
                 {declared.map((pair) => (
                   <li key={`${pair.dependent}:${pair.required}`}>
                     <span>
-                      {nameOf(pair.dependent)} <em>depends on</em> {nameOf(pair.required)}
+                      {nameOf(pair.dependent)} <em>{t('depends on')}</em> {nameOf(pair.required)}
                     </span>
                     <button
                       type="button"
                       className="ghost small danger"
                       onClick={() => onUpdate((current) => undepend(current, pair.dependent, pair.required))}
                     >
-                      Undo
+                      {t('Undo')}
                     </button>
                   </li>
                 ))}
               </ul>
               <div className="links-depends-form">
-                <select aria-label="Dependent moment" value={dependent} onChange={(event) => setDependent(event.target.value)}>
-                  <option value="">Which moment…</option>
+                <select aria-label={t('Dependent moment')} value={dependent} onChange={(event) => setDependent(event.target.value)}>
+                  <option value="">{t('Which moment…')}</option>
                   {moments.map((moment) => (
                     <option key={moment.node.id} value={moment.node.id as string}>
                       {nameOf(moment.node.id as string)}
                     </option>
                   ))}
                 </select>
-                <span className="muted small">depends on</span>
-                <select aria-label="Required moment" value={required} onChange={(event) => setRequired(event.target.value)}>
-                  <option value="">Which moment…</option>
+                <span className="muted small">{t('depends on')}</span>
+                <select aria-label={t('Required moment')} value={required} onChange={(event) => setRequired(event.target.value)}>
+                  <option value="">{t('Which moment…')}</option>
                   {moments.map((moment) => (
                     <option key={moment.node.id} value={moment.node.id as string}>
                       {nameOf(moment.node.id as string)}
@@ -682,7 +682,7 @@ function ThreadRow({
                     setRequired('');
                   }}
                 >
-                  Draw it
+                  {t('Draw it')}
                 </button>
               </div>
             </div>

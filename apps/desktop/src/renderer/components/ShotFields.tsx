@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import {
   CAMERA_MOVES,
   SHOT_TYPES,
@@ -57,13 +59,13 @@ export function ShotFields({ row, onUpdate, showNumber = true }: { row: AvRow; o
   const id = row.beatId;
   return (
     <div className="shot-fields" data-shot={id as string}>
-      {showNumber ? <h4 className="shot-fields-number">Shot {row.number}</h4> : null}
+      {showNumber ? <h4 className="shot-fields-number">{tr('Shot {number}', { number: row.number })}</h4> : null}
       <div className="shot-fields-pair">
         <label className="field">
           Shot type
           <ShotPicker
             label={`Shot type of shot ${row.number}`}
-            placeholder="Cowboy shot, Close-up…"
+            placeholder={t('Cowboy shot, Close-up…')}
             value={row.shotType}
             list={SHOT_TYPES}
             onChange={(shotType) => onUpdate((current) => setRowShot(current, id, { shotType }))}
@@ -73,7 +75,7 @@ export function ShotFields({ row, onUpdate, showNumber = true }: { row: AvRow; o
           Camera move
           <ShotPicker
             label={`Camera move of shot ${row.number}`}
-            placeholder="Static, Push in…"
+            placeholder={t('Static, Push in…')}
             value={row.cameraMove}
             list={CAMERA_MOVES}
             onChange={(cameraMove) => onUpdate((current) => setRowShot(current, id, { cameraMove }))}
@@ -85,7 +87,7 @@ export function ShotFields({ row, onUpdate, showNumber = true }: { row: AvRow; o
         <textarea
           rows={3}
           aria-label={`Description of shot ${row.number}`}
-          placeholder="What is seen"
+          placeholder={t('What is seen')}
           value={row.visual}
           onChange={(event) => onUpdate((current) => setRowVisual(current, id, event.target.value))}
         />
@@ -95,7 +97,7 @@ export function ShotFields({ row, onUpdate, showNumber = true }: { row: AvRow; o
         <textarea
           rows={3}
           aria-label={`Audio of shot ${row.number}`}
-          placeholder="What is heard"
+          placeholder={t('What is heard')}
           value={row.audioTyped}
           onChange={(event) => onUpdate((current) => setRowAudio(current, id, event.target.value))}
         />
@@ -103,12 +105,12 @@ export function ShotFields({ row, onUpdate, showNumber = true }: { row: AvRow; o
       <div className="shot-fields-times">
         <Seconds label="Header (s)" value={row.head} onSet={(seconds) => onUpdate((current) => setRowHead(current, id, seconds))} />
         <Seconds
-          label={row.estimated ? 'Dialogue (s, est.)' : 'Dialogue (s)'}
+          label={row.estimated ? t('Dialogue (s, est.)') : t('Dialogue (s)')}
           value={row.dialogue}
           onSet={(seconds) => onUpdate((current) => setRowDialogue(current, id, seconds))}
         />
         <Seconds label="Tail (s)" value={row.tail} onSet={(seconds) => onUpdate((current) => setRowTail(current, id, seconds))} />
-        <span className="muted small shot-fields-rt">Runs {formatRt(row.seconds)}</span>
+        <span className="muted small shot-fields-rt">{tr('Runs {formatRt}', { formatRt: formatRt(row.seconds) })}</span>
       </div>
     </div>
   );
@@ -129,12 +131,12 @@ export function ShotDialog({
   const row = beatId ? shotRow(file, beatId) : undefined;
   const dialog = useModal(Boolean(row));
   return (
-    <dialog ref={dialog} className="track-dialog shot-dialog" aria-label="Shot" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog shot-dialog" aria-label={t('Shot')} onClose={onClose}>
       {row ? (
         <>
           <header className="shot-dialog-head">
-            <h3>Shot {row.number}</h3>
-            <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+            <h3>{tr('Shot {number}', { number: row.number })}</h3>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
             </button>
           </header>
@@ -165,12 +167,12 @@ export function SegmentDialog({
   const segment = unit ? avSheet(file).segments.find((one) => one.unitId === unit.id) : undefined;
   const dialog = useModal(Boolean(unit));
   return (
-    <dialog ref={dialog} className="track-dialog shot-dialog segment-dialog" aria-label="Segment" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog shot-dialog segment-dialog" aria-label={t('Segment')} onClose={onClose}>
       {unit ? (
         <>
           <header className="shot-dialog-head">
             <h3>Segment {segment?.position ?? ''}</h3>
-            <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
             </button>
           </header>
@@ -179,7 +181,7 @@ export function SegmentDialog({
               Name
               <input
                 value={unit.title}
-                placeholder="Name of the segment"
+                placeholder={t('Name of the segment')}
                 onChange={(event) => onUpdate((current) => updateUnit(current, unit.id, { title: event.target.value }))}
               />
             </label>
@@ -199,11 +201,11 @@ export function SegmentDialog({
               className="ghost"
               onClick={() => onUpdate((current) => addRow(current, { unitId: unit.id }).file)}
             >
-              + Shot
+              {t('+ Shot')}
             </button>
             {segment ? (
               <p className="muted small">
-                Segment runs {formatRt(segment.seconds)} · {segment.words} words
+                {tr('Segment runs {formatRt} · {words} words', { formatRt: formatRt(segment.seconds), words: segment.words })}
               </p>
             ) : null}
           </div>

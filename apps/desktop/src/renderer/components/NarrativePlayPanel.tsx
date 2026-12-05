@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useState } from 'react';
 import {
   compareRuns,
@@ -109,13 +111,13 @@ export function NarrativePlayPanel({
   };
 
   return (
-    <aside className="narrmap-play" aria-label="Playthrough">
+    <aside className="narrmap-play" aria-label={t('Playthrough')}>
       <header>
-        <h3>Play it</h3>
+        <h3>{t('Play it')}</h3>
         <button
           type="button"
           className="ghost small"
-          aria-label="Close the playthrough"
+          aria-label={t('Close the playthrough')}
           onClick={() => {
             onWalking?.(null);
             onClose();
@@ -130,12 +132,12 @@ export function NarrativePlayPanel({
           <div className="rule-row">
             <input
               value={run.name}
-              placeholder="Name this path"
-              aria-label="What this path is called"
+              placeholder={t('Name this path')}
+              aria-label={t('What this path is called')}
               onChange={(event) => onUpdate((current) => updateRun(current, run.id, { name: event.target.value }))}
             />
             <button type="button" className="ghost small" onClick={() => openRun(null)}>
-              Done
+              {t('Done')}
             </button>
           </div>
 
@@ -145,7 +147,7 @@ export function NarrativePlayPanel({
           {played.at?.note ? <p className="small">{played.at.note}</p> : null}
           {played.at && onGoTo ? (
             <button type="button" className="ghost small" onClick={() => onGoTo(played.at!.id)}>
-              Show it on the board
+              {t('Show it on the board')}
             </button>
           ) : null}
 
@@ -156,9 +158,9 @@ export function NarrativePlayPanel({
             </p>
           ) : null}
 
-          {refused.length > 0 ? <p className="play-why">You cannot go that way: {refused.join('; ')}</p> : null}
+          {refused.length > 0 ? <p className="play-why">{tr('You cannot go that way: {refused}', { refused: refused.join('; ') })}</p> : null}
 
-          <h4>Offered here</h4>
+          <h4>{t('Offered here')}</h4>
           {played.situation && played.situation.choices.length > 0 ? (
             <ul className="play-choices">
               {played.situation.choices.map((offer) => (
@@ -180,10 +182,10 @@ export function NarrativePlayPanel({
               ))}
             </ul>
           ) : (
-            <p className="muted small">Nothing is offered here. The path ends.</p>
+            <p className="muted small">{t('Nothing is offered here. The path ends.')}</p>
           )}
 
-          <h4>Carrying</h4>
+          <h4>{t('Carrying')}</h4>
           <ul className="play-holdings">
             {holdings(file, played.state).map((one) => (
               <li key={one.subject} className={one.moved ? 'moved' : ''}>
@@ -193,19 +195,19 @@ export function NarrativePlayPanel({
             ))}
           </ul>
           {holdings(file, played.state).length === 0 ? (
-            <p className="muted small">Nothing is defined to carry yet.</p>
+            <p className="muted small">{t('Nothing is defined to carry yet.')}</p>
           ) : null}
 
           {/* §11 arriving in §13: what the state in hand would earn. Absent
               where the game has no endings, since there is nothing to say. */}
           {endingsOf(file).length > 0 ? (
             <>
-              <h4>What this earns</h4>
+              <h4>{t('What this earns')}</h4>
               <Earned file={file} state={played.state} />
             </>
           ) : null}
 
-          <h4>The path</h4>
+          <h4>{t('The path')}</h4>
           <ol className="play-path">
             {played.steps.map((step, index) => (
               <li key={index} className={step.refused.length > 0 ? 'broke' : ''}>
@@ -225,10 +227,10 @@ export function NarrativePlayPanel({
                 onUpdate((current) => stepBack(current, run.id));
               }}
             >
-              ← Step back
+              {t('← Step back')}
             </button>
           ) : (
-            <p className="muted small">Nothing walked yet.</p>
+            <p className="muted small">{t('Nothing walked yet.')}</p>
           )}
         </>
       ) : (
@@ -236,10 +238,10 @@ export function NarrativePlayPanel({
           <div className="rule-row">
             <select
               value={startAt}
-              aria-label="Where to start"
+              aria-label={t('Where to start')}
               onChange={(event) => setStartAt(event.target.value)}
             >
-              <option value="">Start where the player starts</option>
+              <option value="">{t('Start where the player starts')}</option>
               {startPoints(file).map((one) => (
                 <option key={one.id as string} value={one.id as string}>
                   {one.name || 'an unnamed node'}
@@ -247,15 +249,15 @@ export function NarrativePlayPanel({
               ))}
             </select>
             <button type="button" className="tool" onClick={begin}>
-              ▶ Walk it
+              {t('▶ Walk it')}
             </button>
           </div>
           <p className="muted small">
-            Every path you walk is kept, so you can come back to it after the game has changed.
+            {t('Every path you walk is kept, so you can come back to it after the game has changed.')}
           </p>
 
-          <h4>Kept paths</h4>
-          {runs.length === 0 ? <p className="muted small">None yet.</p> : null}
+          <h4>{t('Kept paths')}</h4>
+          {runs.length === 0 ? <p className="muted small">{t('None yet.')}</p> : null}
           <ul className="play-runs">
             {runs.map((one) => (
               <li key={one.id as string}>
@@ -277,10 +279,10 @@ export function NarrativePlayPanel({
 
           {runs.length > 1 ? (
             <>
-              <h4>Side by side</h4>
+              <h4>{t('Side by side')}</h4>
               <div className="rule-row">
-                <select value={against} aria-label="Compare the first path with" onChange={(event) => setAgainst(event.target.value)}>
-                  <option value="">Pick a path…</option>
+                <select value={against} aria-label={t('Compare the first path with')} onChange={(event) => setAgainst(event.target.value)}>
+                  <option value="">{t('Pick a path…')}</option>
                   {runs.slice(1).map((one) => (
                     <option key={one.id as string} value={one.id as string}>
                       {one.name || 'An unnamed path'}
@@ -347,7 +349,7 @@ function Comparison({
 function Earned({ file, state }: { file: ProjectFile; state: Parameters<typeof earnedEnding>[1] }) {
   const earned = earnedEnding(file, state);
   if (!earned.ending) {
-    return <p className="small play-why">Nothing is earned yet — no ending's requirements are met.</p>;
+    return <p className="small play-why">{t('Nothing is earned yet — no ending\'s requirements are met.')}</p>;
   }
   return (
     <p className="small">

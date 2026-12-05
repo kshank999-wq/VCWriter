@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   assignCharacterVoice,
@@ -134,13 +135,13 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
   return (
     <div className="readback">
       <div className="panel-header">
-        <h2>Read back</h2>
+        <h2>{t('Read back')}</h2>
         <div className="editor-controls">
           <select value={scope} onChange={(event) => setScope(event.target.value as 'scene' | 'project')}>
             <option value="scene" disabled={!currentUnitId}>
-              {unit ? `${unit.sequenceLabel || unit.kind} ${unit.title || ''}`.trim() : 'Current scene'}
+              {unit ? `${unit.sequenceLabel || unit.kind} ${unit.title || ''}`.trim() : t('Current scene')}
             </option>
-            <option value="project">Whole project</option>
+            <option value="project">{t('Whole project')}</option>
           </select>
           <label className="toggle">
             Speed
@@ -151,13 +152,13 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
               step={0.1}
               value={rate}
               onChange={(event) => setRate(Number(event.target.value))}
-              aria-label="Playback speed"
+              aria-label={t('Playback speed')}
             />
             <span className="muted">{rate.toFixed(1)}×</span>
           </label>
           {supported || !natural.available ? (
             <button type="button" className="primary" disabled={!supported || playing} onClick={() => void play(0)}>
-              Play
+              {t('Play')}
             </button>
           ) : (
             // Not a greyed-out Play: the button that makes Play possible.
@@ -165,19 +166,19 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
               type="button"
               className="primary nowrap"
               disabled={natural.progress !== null}
-              title="Read back uses VC Writer's natural voices: download them once (about 100 MB, free, works offline)"
+              title={t('Read back uses VC Writer\'s natural voices: download them once (about 100 MB, free, works offline)')}
               onClick={() => void natural.install()}
             >
               {natural.progress !== null ? `Getting voices ${Math.round(natural.progress * 100)}%` : '▶ Get the voices'}
             </button>
           )}
           <button type="button" disabled={!playing} onClick={stop}>
-            Stop
+            {t('Stop')}
           </button>
         </div>
       </div>
 
-      {failed ? <p className="notice">A line could not be read and was skipped.</p> : null}
+      {failed ? <p className="notice">{t('A line could not be read and was skipped.')}</p> : null}
 
       {/* Up here, where it is seen: until they are downloaded, this is how reading starts. */}
       <NaturalVoicesBox natural={natural} />
@@ -192,9 +193,9 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
           as it's reading so you can follow along and find your errors*). The
           line being read is lit and kept in view, and the word being spoken
           is marked inside it; a click on any line reads from there. */}
-      <div className={`readback-script${isProseFormat(file.project.format) ? ' prose' : ''}`} aria-label="The script being read">
+      <div className={`readback-script${isProseFormat(file.project.format) ? ' prose' : ''}`} aria-label={t('The script being read')}>
         {plan.steps.length === 0 ? (
-          <p className="muted">Nothing to read here yet.</p>
+          <p className="muted">{t('Nothing to read here yet.')}</p>
         ) : (
           plan.steps.map((step) => {
             const on = nowPlaying === step.index;
@@ -204,7 +205,7 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
                 key={step.index}
                 ref={on ? current : undefined}
                 className={`readback-line ${step.kind}${on ? ' reading' : ''}`}
-                title="Read from here"
+                title={t('Read from here')}
                 onClick={() => void play(step.index)}
               >
                 {step.kind === 'dialogue' && step.speaker ? <span className="readback-speaker">{step.speaker}</span> : null}
@@ -233,7 +234,7 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
       ) : null}
 
       <div className="panel-header">
-        <h3>Voices</h3>
+        <h3>{t('Voices')}</h3>
         <button
           type="button"
           className="ghost"
@@ -249,15 +250,15 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
             })
           }
         >
-          Suggest a cast
+          {t('Suggest a cast')}
         </button>
       </div>
 
       <ul className="voice-list">
         <li>
-          <span className="voice-name">Narrator (action and description)</span>
+          <span className="voice-name">{t('Narrator (action and description)')}</span>
           <select
-            aria-label="Narrator voice"
+            aria-label={t('Narrator voice')}
             value={file.settings.narratorVoice?.voiceId ?? ''}
             onChange={(event) => {
               const chosen = voices.find((voice) => voice.id === event.target.value);
@@ -267,7 +268,7 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
               }));
             }}
           >
-            <option value="">{fallback ? `Default voice — ${fallback.name}` : 'Default voice'}</option>
+            <option value="">{fallback ? `Default voice — ${fallback.name}` : t('Default voice')}</option>
             {voices.map((voice) => (
               <option key={voice.id} value={voice.id}>
                 {voice.name}
@@ -294,7 +295,7 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
                   );
                 }}
               >
-                <option value="">{fallback ? `No voice of their own — ${fallback.name}` : 'No voice — read as narration'}</option>
+                <option value="">{fallback ? `No voice of their own — ${fallback.name}` : t('No voice — read as narration')}</option>
                 {voices.map((voice) => (
                   <option key={voice.id} value={voice.id}>
                     {voice.name}
@@ -309,7 +310,7 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
       </ul>
 
       {workingCast(file).length === 0 ? (
-        <p className="muted empty">Add characters to the project to give them voices.</p>
+        <p className="muted empty">{t('Add characters to the project to give them voices.')}</p>
       ) : null}
     </div>
   );

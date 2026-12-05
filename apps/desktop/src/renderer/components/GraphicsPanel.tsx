@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useMemo, useRef, useState } from 'react';
 import {
   addGraphic,
@@ -84,16 +86,16 @@ export function GraphicsPanel({ file, onUpdate, onGoToBeat }: GraphicsPanelProps
             void take(event.dataTransfer.files);
           }}
         >
-          <p className="muted small">{busy ? 'Reading…' : 'Drop pictures here'}</p>
+          <p className="muted small">{busy ? t('Reading…') : t('Drop pictures here')}</p>
           <button type="button" className="ghost small" onClick={() => picker.current?.click()}>
-            Choose files…
+            {t('Choose files…')}
           </button>
           <input
             ref={picker}
             type="file"
             accept={PICTURE_ACCEPT}
             multiple
-            aria-label="Add graphics"
+            aria-label={t('Add graphics')}
             style={{ display: 'none' }}
             onChange={(event) => {
               void take(event.target.files);
@@ -113,11 +115,11 @@ export function GraphicsPanel({ file, onUpdate, onGoToBeat }: GraphicsPanelProps
                 <span className="item-title">{one.name || 'Untitled'}</span>
                 {/* A fact, not a fault: research may stay unassigned (§3). */}
                 {unplaced.has(one.id as string) ? (
-                  <span className="muted small">not used yet</span>
+                  <span className="muted small">{t('not used yet')}</span>
                 ) : null}
                 {one.altText.trim().length === 0 && !unplaced.has(one.id as string) ? (
-                  <span className="graphics-nodesc" title="In the book with no description">
-                    no description
+                  <span className="graphics-nodesc" title={t('In the book with no description')}>
+                    {t('no description')}
                   </span>
                 ) : null}
               </button>
@@ -133,55 +135,53 @@ export function GraphicsPanel({ file, onUpdate, onGoToBeat }: GraphicsPanelProps
             <img className="graphics-plate" src={chosen.data} alt={chosen.altText || chosen.name} />
 
             <label className="field">
-              <span>Name</span>
+              <span>{t('Name')}</span>
               <input
-                aria-label="Graphic name"
+                aria-label={t('Graphic name')}
                 value={chosen.name}
                 onChange={(event) => onUpdate((current) => updateGraphic(current, chosen.id, { name: event.target.value }))}
               />
             </label>
 
             <label className="field">
-              <span>Caption</span>
+              <span>{t('Caption')}</span>
               <textarea
-                aria-label="Caption"
+                aria-label={t('Caption')}
                 rows={2}
-                placeholder="What prints under the figure"
+                placeholder={t('What prints under the figure')}
                 value={chosen.caption}
                 onChange={(event) => onUpdate((current) => updateGraphic(current, chosen.id, { caption: event.target.value }))}
               />
             </label>
             <p className="muted small">
-              The caption is the picture&rsquo;s. A figure placed in the book starts with it and then
-              keeps its own, so the same diagram can be captioned twice without either changing the
-              other.
+              {t('The caption is the picture’s. A figure placed in the book starts with it and then keeps its own, so the same diagram can be captioned twice without either changing the other.')}
             </p>
 
             <label className="field">
-              <span>What it shows</span>
+              <span>{t('What it shows')}</span>
               <textarea
-                aria-label="Description for a reader who cannot see it"
+                aria-label={t('Description for a reader who cannot see it')}
                 rows={2}
-                placeholder="For a reader who cannot see it"
+                placeholder={t('For a reader who cannot see it')}
                 value={chosen.altText}
                 onChange={(event) => onUpdate((current) => updateGraphic(current, chosen.id, { altText: event.target.value }))}
               />
             </label>
 
-            <h3>Where it is used ({where.length})</h3>
+            <h3>{tr('Where it is used ({length})', { length: where.length })}</h3>
             {where.length === 0 ? (
-              <p className="muted">Not in the book yet. Place it from the section you want it in.</p>
+              <p className="muted">{t('Not in the book yet. Place it from the section you want it in.')}</p>
             ) : (
               <ul className="graphics-where">
                 {where.map((one) => (
                   <li key={one.elementId}>
                     <span className="muted small">
-                      Figure {one.number} · Chapter {one.unitIndex + 1}
+                      {tr('Figure {number} · Chapter {unitIndex}', { number: one.number, unitIndex: one.unitIndex + 1 })}
                     </span>
                     <span>{one.caption || 'No caption'}</span>
                     {onGoToBeat ? (
                       <button type="button" className="ghost small" onClick={() => onGoToBeat(one.beatId)}>
-                        Go to it
+                        {t('Go to it')}
                       </button>
                     ) : null}
                   </li>
@@ -206,15 +206,15 @@ export function GraphicsPanel({ file, onUpdate, onGoToBeat }: GraphicsPanelProps
                       setAsking(false);
                     }}
                   >
-                    Remove it
+                    {t('Remove it')}
                   </button>
                   <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-                    Keep it
+                    {t('Keep it')}
                   </button>
                 </span>
               ) : (
                 <button type="button" className="ghost small danger" onClick={() => setAsking(true)}>
-                  Remove this graphic
+                  {t('Remove this graphic')}
                 </button>
               )}
             </div>
@@ -223,7 +223,7 @@ export function GraphicsPanel({ file, onUpdate, onGoToBeat }: GraphicsPanelProps
           <p className="muted empty">
             {figures.length > 0
               ? 'Every picture this book used has been removed from the library.'
-              : 'Drop a picture to start the library.'}
+              : t('Drop a picture to start the library.')}
           </p>
         )}
       </section>

@@ -188,4 +188,17 @@ export const DOMAIN_TERMS: readonly string[] = [
   N_('This division’s title'),
   N_('Author'),
   N_('Page number'),
+  // The Story Grid's five commandments (story-grid.ts).
+  N_('Inciting incident'),
+  N_('Progressive complication'),
+  N_('Crisis'),
+  N_('Climax'),
+  N_('Resolution'),
+  // The roles a character is offered (CHARACTER_ROLES).
+  N_('Protagonist'),
+  N_('Antagonist'),
+  N_('Supporting'),
+  N_('Mentor'),
+  N_('Ally'),
+  N_('Rival'),
 ];

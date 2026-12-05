@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useState } from 'react';
 import {
   MINIMUM_VALID_SETUPS,
@@ -77,7 +79,7 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
     <div className="setups">
       <aside className="setups-list">
         <div className="panel-header">
-          <div className="tabs" role="tablist" aria-label="Scope">
+          <div className="tabs" role="tablist" aria-label={t('Scope')}>
             {(['active', 'archived'] as const).map((option) => (
               <button
                 key={option}
@@ -90,14 +92,14 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
                 {/* `setupsBoard` is the module's reading and the only thing
                     that may be counted: counting the collection counted the
                     deleted too (addendum 24 §5i). */}
-                {option === 'active' ? `Active (${setupsBoard(file).length})` : 'Archived'}
+                {option === 'active' ? `Active (${setupsBoard(file).length})` : t('Archived')}
               </button>
             ))}
           </div>
           <button
             type="button"
             className="ghost"
-            title="Track a new setup and payoff"
+            title={t('Track a new setup and payoff')}
             onClick={() => onUpdate((current) => addSetupPayoff(current, { title: 'New payoff' }))}
           >
             +
@@ -121,7 +123,7 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
           <p className="muted empty">
             {scope === 'active'
               ? 'Nothing outstanding. Add a payoff you owe the reader.'
-              : 'Nothing archived yet.'}
+              : t('Nothing archived yet.')}
           </p>
         ) : null}
       </aside>
@@ -131,7 +133,7 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
           <>
             <input
               className="detail-title"
-              aria-label="Payoff title"
+              aria-label={t('Payoff title')}
               value={selected.title}
               onChange={(event) =>
                 onUpdate((current) => updateSetupPayoff(current, selected.id, { title: event.target.value }))
@@ -139,9 +141,9 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
             />
             <textarea
               className="detail-body"
-              aria-label="Payoff description"
+              aria-label={t('Payoff description')}
               rows={3}
-              placeholder="What has to land, and why it matters"
+              placeholder={t('What has to land, and why it matters')}
               value={selected.description}
               onChange={(event) =>
                 onUpdate((current) => updateSetupPayoff(current, selected.id, { description: event.target.value }))
@@ -156,10 +158,10 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
                 <strong>{readiness.count}</strong>
                 <span>{readiness.says}</span>
                 <label className="setup-minimum">
-                  <span className="muted small">wants</span>
+                  <span className="muted small">{t('wants')}</span>
                   <input
                     type="number"
-                    aria-label="Setups wanted"
+                    aria-label={t('Setups wanted')}
                     min={1}
                     max={20}
                     value={readiness.needed}
@@ -176,14 +178,14 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
               </div>
             ) : null}
 
-            <h3>Setups ({selected.setups.length})</h3>
+            <h3>{tr('Setups ({length})', { length: selected.setups.length })}</h3>
             <ul className="setup-points">
               {(readiness?.setups ?? []).map((place) => {
                 const point = place.point;
                 return (
                   <li key={point.id} className={place.counts ? 'counts' : 'spent'}>
                     <input
-                      aria-label="Setup description"
+                      aria-label={t('Setup description')}
                       value={point.description}
                       onChange={(event) =>
                         onUpdate((current) =>
@@ -196,7 +198,7 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
                       }
                     />
                     <select
-                      aria-label="Setup strength"
+                      aria-label={t('Setup strength')}
                       value={point.strength}
                       onChange={(event) =>
                         onUpdate((current) =>
@@ -225,17 +227,17 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
                       <button
                         type="button"
                         className="ghost"
-                        title="Go and look at the passage"
+                        title={t('Go and look at the passage')}
                         onClick={() => onGoTo(point.location!.id as BeatId)}
                       >
-                        Go to it
+                        {t('Go to it')}
                       </button>
                     ) : null}
                     <button
                       type="button"
                       className="ghost"
                       disabled={!currentBeatId}
-                      title={locationLabel ? `Place in ${locationLabel}` : 'Open a beat to place it'}
+                      title={locationLabel ? `Place in ${locationLabel}` : t('Open a beat to place it')}
                       onClick={() => {
                         if (!currentBeatId) return;
                         onUpdate((current) =>
@@ -247,12 +249,12 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
                         );
                       }}
                     >
-                      Place here
+                      {t('Place here')}
                     </button>
                     <button
                       type="button"
                       className="ghost danger"
-                      title="Remove this setup"
+                      title={t('Remove this setup')}
                       onClick={() =>
                         onUpdate((current) =>
                           removeSetupPoint(current, { setupPayoffId: selected.id, setupPointId: point.id }),
@@ -283,15 +285,15 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
               }}
             >
               <input
-                aria-label="New setup"
-                placeholder="Where is this established?"
+                aria-label={t('New setup')}
+                placeholder={t('Where is this established?')}
                 value={draftSetup}
                 onChange={(event) => setDraftSetup(event.target.value)}
               />
-              <button type="submit">Add setup</button>
+              <button type="submit">{t('Add setup')}</button>
             </form>
 
-            <h3>Payoff</h3>
+            <h3>{t('Payoff')}</h3>
             {selected.payoff?.writtenAt ? (
               <div className="payoff-recorded">
                 <p>{selected.payoff.description}</p>
@@ -301,11 +303,11 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
                 </p>
                 {onGoTo && selected.payoff.location?.type === 'beat' ? (
                   <button type="button" className="ghost" onClick={() => onGoTo(selected.payoff!.location!.id as BeatId)}>
-                    Go to it
+                    {t('Go to it')}
                   </button>
                 ) : null}
                 <button type="button" onClick={() => onUpdate((current) => reopenPayoff(current, selected.id))}>
-                  Reopen — not written after all
+                  {t('Reopen — not written after all')}
                 </button>
               </div>
             ) : (
@@ -326,12 +328,12 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
                 }}
               >
                 <input
-                  aria-label="Payoff"
-                  placeholder="How does it land?"
+                  aria-label={t('Payoff')}
+                  placeholder={t('How does it land?')}
                   value={draftPayoff}
                   onChange={(event) => setDraftPayoff(event.target.value)}
                 />
-                <button type="submit">Record payoff</button>
+                <button type="submit">{t('Record payoff')}</button>
               </form>
             )}
 
@@ -342,13 +344,13 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
                   onUpdate((current) => setSetupPayoffArchived(current, selected.id, !selected.archived))
                 }
               >
-                {selected.archived ? 'Restore to active' : 'Archive'}
+                {selected.archived ? t('Restore to active') : t('Archive')}
               </button>
-              {locationLabel ? <span className="muted">Current beat: {locationLabel}</span> : null}
+              {locationLabel ? <span className="muted">{tr('Current beat: {locationLabel}', { locationLabel: locationLabel })}</span> : null}
             </div>
           </>
         ) : (
-          <p className="muted empty">Select a payoff to work on it.</p>
+          <p className="muted empty">{t('Select a payoff to work on it.')}</p>
         )}
       </section>
     </div>
@@ -388,7 +390,7 @@ function SetupRow({
           {/* The light, visible without opening the record (§10). */}
           <span
             className={`setup-light ${read.light}`}
-            aria-label={read.light === 'green' ? 'Prepared' : 'Under-prepared'}
+            aria-label={read.light === 'green' ? t('Prepared') : t('Under-prepared')}
           />
           <span className="item-title">{record.title}</span>
           <span className="muted count">{read.count}</span>
@@ -415,10 +417,10 @@ function SetupRow({
                 setAsking(false);
               }}
             >
-              Delete
+              {t('Delete')}
             </button>
             <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-              Keep
+              {t('Keep')}
             </button>
           </span>
         </div>

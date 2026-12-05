@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { offsetAtPoint, replaceRange, wordAt } from '../writing-edit';
 import { isMisspelled, wordEntries } from './TextMenu';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -995,24 +997,24 @@ export function BeatBody({
     };
     return (
       <div className={citation ? 'quote-source' : 'quote-source needs'}>
-        <select aria-label="Source of this quote" value={citation ? (citation.referenceId as string) : ''} onChange={(event) => choose(event.target.value)}>
-          {citation ? null : <option value="">Needs citation</option>}
+        <select aria-label={t('Source of this quote')} value={citation ? (citation.referenceId as string) : ''} onChange={(event) => choose(event.target.value)}>
+          {citation ? null : <option value="">{t('Needs citation')}</option>}
           {library.map((one) => (
             <option key={one.id} value={one.id}>
               {name(one)}
             </option>
           ))}
-          <option value={NEW_SOURCE}>New source in the library…</option>
+          <option value={NEW_SOURCE}>{t('New source in the library…')}</option>
         </select>
         {citation ? (
           <>
             <select
-              aria-label="How the citation reads"
+              aria-label={t('How the citation reads')}
               value={citation.form}
               onChange={(event) => onUpdate((current) => updateCitation(current, citation.id, { form: event.target.value as 'style' | 'author-date' }))}
             >
-              <option value="author-date">Author and date</option>
-              <option value="style">The book’s citation style</option>
+              <option value="author-date">{t('Author and date')}</option>
+              <option value="style">{t('The book’s citation style')}</option>
             </select>
             <span className="quote-reads">
               Reads:{' '}
@@ -1023,9 +1025,9 @@ export function BeatBody({
               })()}
             </span>
             <label className="quote-page">
-              <span>Page</span>
+              <span>{t('Page')}</span>
               <input
-                aria-label="Page"
+                aria-label={t('Page')}
                 placeholder="—"
                 value={citation.locator}
                 onChange={(event) => onUpdate((current) => updateCitation(current, citation.id, { locatorKind: 'page', locator: event.target.value }))}
@@ -1589,7 +1591,7 @@ export function BeatBody({
             <span
               className="element-grip"
               draggable
-              title={placedBlock.includes(element.id as string) ? 'Drag the placed text to where it belongs' : 'Drag this line somewhere else'}
+              title={placedBlock.includes(element.id as string) ? t('Drag the placed text to where it belongs') : t('Drag this line somewhere else')}
               aria-hidden="true"
               onDragStart={(event) => {
                 event.dataTransfer.setData('text/plain', element.text);
@@ -1607,7 +1609,7 @@ export function BeatBody({
           <select
             className="element-type"
             value={element.type}
-            aria-label="Element type"
+            aria-label={t('Element type')}
             disabled={readOnly}
             onChange={(event) => updateElement(element.id, { type: event.target.value as ManuscriptElementType })}
           >
@@ -1622,8 +1624,8 @@ export function BeatBody({
               type="button"
               className={isDual(element) ? 'dual-toggle on' : 'dual-toggle'}
               aria-pressed={isDual(element)}
-              aria-label="Print beside the speech above"
-              title="Print beside the speech above (Ctrl/Cmd+Alt+D)"
+              aria-label={t('Print beside the speech above')}
+              title={t('Print beside the speech above (Ctrl/Cmd+Alt+D)')}
               onClick={() => toggleDual(index)}
             >
               ⇹
@@ -1796,7 +1798,7 @@ export function BeatBody({
     const nothing = across || picked.length > 0 ? null : 'Select some words first';
     const entries: MenuEntry[] = [
       {
-        label: 'Cut',
+        label: t('Cut'),
         disabled: nothing,
         onPick: () => {
           if (across) {
@@ -1809,7 +1811,7 @@ export function BeatBody({
         },
       },
       {
-        label: 'Copy',
+        label: t('Copy'),
         disabled: nothing,
         onPick: () => {
           if (across) {
@@ -1821,7 +1823,7 @@ export function BeatBody({
         },
       },
       {
-        label: 'Paste',
+        label: t('Paste'),
         onPick: () => {
           if (across) {
             const caret = removeSpan(across);
@@ -1842,7 +1844,7 @@ export function BeatBody({
         },
       },
       {
-        label: 'Select All',
+        label: t('Select All'),
         onPick: () => {
           setFocusId(at.elementId);
           requestAnimationFrame(() => at.box?.select());
@@ -1873,7 +1875,7 @@ export function BeatBody({
     const place = locateElement(file, at.elementId as string);
     const firstOfUnit = place ? place.beatIndex === 0 && place.index === 0 : true;
     const firstOfBeat = place ? place.index === 0 : true;
-    const none = at.text.length === 0 ? 'Nothing on this line yet' : null;
+    const none = at.text.length === 0 ? t('Nothing on this line yet') : null;
     const entries: MenuEntry[] = [
       {
         label: `Split the ${nouns.unit.toLowerCase()} here`,
@@ -1894,10 +1896,10 @@ export function BeatBody({
       },
       'rule',
       {
-        label: 'Make this a character moment…',
+        label: t('Make this a character moment…'),
         // What the act does, said under the label rather than in a hover
         // nobody sees (addendum 02 §6b's note).
-        note: 'Files the passage under somebody, and marks it used here.',
+        note: t('Files the passage under somebody, and marks it used here.'),
         disabled: none,
         onPick: () => setFiling({ elementId: at.elementId, text: at.text }),
       },
@@ -1911,24 +1913,24 @@ export function BeatBody({
     // to its shape. All three are a book's, so a screenplay is offered none.
     if (cites) {
       entries.push({
-        label: 'Insert citation…',
+        label: t('Insert citation…'),
         note: 'a source from the References library, its marker here',
         onPick: () => setCiting({ elementId: at.elementId, at: at.at ?? (latest.current.find((one) => one.id === at.elementId)?.text.length ?? 0) }),
       });
     }
     if (hasBookIndex(file.project.format)) {
       entries.push(
-        { label: 'Add to the index…', disabled: none, onPick: () => setIndexing({ elementId: at.elementId, text: at.text }) },
-        { label: 'Add to the glossary…', disabled: none, note: 'the words you picked, as a term to define', onPick: () => setCollecting({ kind: 'glossary', text: at.text }) },
+        { label: t('Add to the index…'), disabled: none, onPick: () => setIndexing({ elementId: at.elementId, text: at.text }) },
+        { label: t('Add to the glossary…'), disabled: none, note: t('the words you picked, as a term to define'), onPick: () => setCollecting({ kind: 'glossary', text: at.text }) },
         // The passage rather than the word: an appendix holds material, and
         // the note says so before the press rather than after it.
-        { label: 'Add to the appendix…', disabled: none, note: 'this passage, copied — the writing stays', onPick: () => setCollecting({ kind: 'appendix', text: at.text }) },
+        { label: t('Add to the appendix…'), disabled: none, note: t('this passage, copied — the writing stays'), onPick: () => setCollecting({ kind: 'appendix', text: at.text }) },
       );
     }
     entries.push(
-      { label: 'Make this a setup or a payoff…', disabled: none, onPick: () => setPlanting({ text: at.text }) },
-      { label: 'Tag a theme or a motif…', disabled: none, onPick: () => setTagging({ elementId: at.elementId, text: at.text }) },
-      { label: 'Add to Research ▸ Links…', disabled: none, onPick: () => setThreading({ elementId: at.elementId, text: at.text }) },
+      { label: t('Make this a setup or a payoff…'), disabled: none, onPick: () => setPlanting({ text: at.text }) },
+      { label: t('Tag a theme or a motif…'), disabled: none, onPick: () => setTagging({ elementId: at.elementId, text: at.text }) },
+      { label: t('Add to Research ▸ Links…'), disabled: none, onPick: () => setThreading({ elementId: at.elementId, text: at.text }) },
     );
     // A picture belongs to any book with pictures in it — a children's book
     // as much as a textbook (addendum 20 §8a). Absent rather than greyed on
@@ -2055,11 +2057,11 @@ export function BeatBody({
               onClick={toggleDictation}
             >
               <MicrophoneGlyph listening={dictating} />
-              <span>{dictating ? 'Listening' : 'Dictate'}</span>
+              <span>{dictating ? t('Listening') : t('Dictate')}</span>
             </button>
           ) : (
             <span className="muted small dictate-instead" title={dictationHelp(kind)}>
-              To dictate, put the cursor in a line and {systemDictationKey()}.
+              {tr('To dictate, put the cursor in a line and {systemDictationKey}.', { systemDictationKey: systemDictationKey() })}
             </span>
           )}
 
@@ -2229,7 +2231,7 @@ function ExtensionMenu({ onPick, onClose }: { onPick(mark: string): void; onClos
       ref={panel}
       className="extension-menu"
       role="menu"
-      aria-label="Extension"
+      aria-label={t('Extension')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -2261,7 +2263,7 @@ function ExtensionMenu({ onPick, onClose }: { onPick(mark: string): void; onClos
       })}
       <button type="button" role="menuitem" className="extension-item ghost" onClick={() => onPick('')}>
         <span className="extension-mark">—</span>
-        <span className="extension-term">No extension</span>
+        <span className="extension-term">{t('No extension')}</span>
       </button>
     </div>
   );
@@ -2311,15 +2313,14 @@ function FigureRow({
         <img src={asset.data} alt={asset.altText || asset.name} />
       ) : (
         <p className="figure-gone">
-          The picture this figure used is no longer in the library. The writing around it is
-          untouched.
+          {t('The picture this figure used is no longer in the library. The writing around it is untouched.')}
         </p>
       )}
       <figcaption>
         <span className="figure-number">Figure {number ?? '—'}</span>
         <input
           aria-label={`Figure ${number ?? ''} caption`}
-          placeholder="What prints under it"
+          placeholder={t('What prints under it')}
           value={element.text}
           readOnly={readOnly}
           onChange={(event) => onCaption(event.target.value)}
@@ -2328,10 +2329,10 @@ function FigureRow({
           <button
             type="button"
             className="ghost small danger"
-            title="Take the figure out of the writing. The picture stays in the library."
+            title={t('Take the figure out of the writing. The picture stays in the library.')}
             onClick={onRemove}
           >
-            Remove
+            {t('Remove')}
           </button>
         ) : null}
       </figcaption>
@@ -2405,11 +2406,11 @@ function FileAsCharacterization({
 
   if (cast.length === 0) {
     return (
-      <div className="caught-dialog" role="dialog" aria-label="Make this a character moment">
-        <p className="muted small">Nobody is in the cast yet — add a character and this has somewhere to go.</p>
+      <div className="caught-dialog" role="dialog" aria-label={t('Make this a character moment')}>
+        <p className="muted small">{t('Nobody is in the cast yet — add a character and this has somewhere to go.')}</p>
         <div className="caught-actions">
           <button type="button" className="ghost small" onClick={onClose}>
-            Close
+            {t('Close')}
           </button>
         </div>
       </div>
@@ -2420,7 +2421,7 @@ function FileAsCharacterization({
     <div
       className="caught-dialog"
       role="dialog"
-      aria-label="Make this a character moment"
+      aria-label={t('Make this a character moment')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -2429,10 +2430,10 @@ function FileAsCharacterization({
       }}
     >
       <label className="field">
-        <span>Who this shows</span>
+        <span>{t('Who this shows')}</span>
         <select
           autoFocus
-          aria-label="Character"
+          aria-label={t('Character')}
           value={characterId as string}
           onChange={(event) => {
             setCharacterId(event.target.value as CharacterId);
@@ -2449,9 +2450,9 @@ function FileAsCharacterization({
       </label>
 
       <label className="field">
-        <span>What it is an example of</span>
-        <select aria-label="Trait" value={traitId} onChange={(event) => setTraitId(event.target.value)}>
-          <option value="">Not filed yet</option>
+        <span>{t('What it is an example of')}</span>
+        <select aria-label={t('Trait')} value={traitId} onChange={(event) => setTraitId(event.target.value)}>
+          <option value="">{t('Not filed yet')}</option>
           {traits.map((trait) => (
             <option key={trait.id} value={trait.id}>
               {trait.name}
@@ -2464,10 +2465,10 @@ function FileAsCharacterization({
           stop to send somebody off to make a folder first. */}
       {traitId === '' ? (
         <label className="field">
-          <span>Or name a new trait</span>
+          <span>{t('Or name a new trait')}</span>
           <input
-            aria-label="New trait"
-            placeholder="Greedy, never asks for help"
+            aria-label={t('New trait')}
+            placeholder={t('Greedy, never asks for help')}
             value={newTrait}
             onChange={(event) => setNewTrait(event.target.value)}
           />
@@ -2475,9 +2476,9 @@ function FileAsCharacterization({
       ) : null}
 
       <label className="field">
-        <span>How it shows — in your words</span>
+        <span>{t('How it shows — in your words')}</span>
         <textarea
-          aria-label="How it shows"
+          aria-label={t('How it shows')}
           rows={3}
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -2485,15 +2486,15 @@ function FileAsCharacterization({
       </label>
 
       <p className="muted small">
-        The line stays as it is. This goes in green, pinned here.
+        {t('The line stays as it is. This goes in green, pinned here.')}
       </p>
 
       <div className="caught-actions">
         <button type="button" className="ghost small" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button type="button" className="ghost small" disabled={text.trim().length === 0} onClick={save}>
-          Add it
+          {t('Add it')}
         </button>
       </div>
     </div>
@@ -2567,7 +2568,7 @@ function FileInIndex({
     <div
       className="caught-dialog"
       role="dialog"
-      aria-label="Index this passage"
+      aria-label={t('Index this passage')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -2576,12 +2577,12 @@ function FileInIndex({
       }}
     >
       <label className="field">
-        <span>Index it under</span>
+        <span>{t('Index it under')}</span>
         <input
           autoFocus
-          aria-label="Heading"
+          aria-label={t('Heading')}
           list="vcwriter-index-headings"
-          placeholder="lamp, the"
+          placeholder={t('lamp, the')}
           value={term}
           onChange={(event) => setTerm(event.target.value)}
           onKeyDown={(event) => {
@@ -2599,11 +2600,11 @@ function FileInIndex({
       </datalist>
 
       <label className="field">
-        <span>Under a sub-heading (optional)</span>
+        <span>{t('Under a sub-heading (optional)')}</span>
         <input
-          aria-label="Sub-heading"
+          aria-label={t('Sub-heading')}
           list="vcwriter-index-subheadings"
-          placeholder="cleaning of"
+          placeholder={t('cleaning of')}
           value={subTerm}
           onChange={(event) => setSubTerm(event.target.value)}
         />
@@ -2620,22 +2621,21 @@ function FileInIndex({
           checked={principal}
           onChange={(event) => setPrincipal(event.target.checked)}
         />
-        <span>This is the principal discussion — set bold in the index</span>
+        <span>{t('This is the principal discussion — set bold in the index')}</span>
       </label>
 
       <p className="index-quote">{passage}</p>
 
       <p className="muted small">
-        The page number is worked out when the book is laid out, and follows the
-        writing on its own.
+        {t('The page number is worked out when the book is laid out, and follows the writing on its own.')}
       </p>
 
       <div className="caught-actions">
         <button type="button" className="ghost small" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button type="button" className="ghost small" disabled={term.trim().length === 0} onClick={save}>
-          Index it
+          {t('Index it')}
         </button>
       </div>
     </div>
@@ -2708,10 +2708,10 @@ function CollectIntoBackMatter({
       {kind === 'glossary' ? (
         <>
           <label className="field">
-            <span>The term</span>
+            <span>{t('The term')}</span>
             <input
               autoFocus
-              aria-label="The term"
+              aria-label={t('The term')}
               value={term}
               onChange={(event) => setTerm(event.target.value)}
               onKeyDown={(event) => {
@@ -2726,9 +2726,9 @@ function CollectIntoBackMatter({
               work, and one nobody wrote would stand in the book under the
               author's name. It may be written here, or left for the page. */}
           <label className="field">
-            <span>What it means (optional — you can write it on the page)</span>
+            <span>{t('What it means (optional — you can write it on the page)')}</span>
             <textarea
-              aria-label="What it means"
+              aria-label={t('What it means')}
               rows={3}
               value={meaning}
               onChange={(event) => setMeaning(event.target.value)}
@@ -2742,8 +2742,8 @@ function CollectIntoBackMatter({
               appendix is a control with nothing to choose. */}
           {appendices.length > 1 ? (
             <label className="field">
-              <span>Into</span>
-              <select aria-label="Which appendix" value={into} onChange={(event) => setInto(event.target.value)}>
+              <span>{t('Into')}</span>
+              <select aria-label={t('Which appendix')} value={into} onChange={(event) => setInto(event.target.value)}>
                 {appendices.map((one) => (
                   <option key={one.part.id as string} value={one.part.id as string}>
                     Appendix {one.label}
@@ -2763,7 +2763,7 @@ function CollectIntoBackMatter({
 
       <div className="caught-actions">
         <button type="button" className="ghost small" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button type="button" className="ghost small" disabled={!offer.can} onClick={save}>
           {kind === 'glossary' ? 'Add the term' : 'Add the passage'}
@@ -2856,7 +2856,7 @@ export function PlantSetupOrPayoff({
     <div
       className="caught-dialog"
       role="dialog"
-      aria-label="Make this a setup or a payoff"
+      aria-label={t('Make this a setup or a payoff')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -2864,7 +2864,7 @@ export function PlantSetupOrPayoff({
         }
       }}
     >
-      <div className="plant-kind" role="radiogroup" aria-label="What this passage is">
+      <div className="plant-kind" role="radiogroup" aria-label={t('What this passage is')}>
         {(['setup', 'payoff'] as const).map((option) => (
           <button
             key={option}
@@ -2874,16 +2874,16 @@ export function PlantSetupOrPayoff({
             className={kind === option ? 'plant-choice on' : 'plant-choice'}
             onClick={() => setKind(option)}
           >
-            {option === 'setup' ? 'A setup point' : 'The payoff'}
+            {option === 'setup' ? t('A setup point') : t('The payoff')}
           </button>
         ))}
       </div>
 
       <label className="field">
-        <span>For which payoff</span>
+        <span>{t('For which payoff')}</span>
         <select
           autoFocus
-          aria-label="Payoff"
+          aria-label={t('Payoff')}
           value={recordId as string}
           onChange={(event) => setRecordId(event.target.value as SetupPayoffId | '')}
         >
@@ -2892,7 +2892,7 @@ export function PlantSetupOrPayoff({
               {row.record.title} — {row.readiness.count}
             </option>
           ))}
-          <option value="">Something new…</option>
+          <option value="">{t('Something new…')}</option>
         </select>
       </label>
 
@@ -2900,10 +2900,10 @@ export function PlantSetupOrPayoff({
           fast path must not stop to send somebody off to make a record first. */}
       {recordId === '' ? (
         <label className="field">
-          <span>What has to land</span>
+          <span>{t('What has to land')}</span>
           <input
-            aria-label="New payoff"
-            placeholder="The gun in the drawer fires"
+            aria-label={t('New payoff')}
+            placeholder={t('The gun in the drawer fires')}
             value={newTitle}
             onChange={(event) => setNewTitle(event.target.value)}
           />
@@ -2911,9 +2911,9 @@ export function PlantSetupOrPayoff({
       ) : null}
 
       <label className="field">
-        <span>What this one does — in your words</span>
+        <span>{t('What this one does — in your words')}</span>
         <input
-          aria-label="What this point does"
+          aria-label={t('What this point does')}
           placeholder={kind === 'setup' ? 'She notices the drawer is locked' : 'She fires it'}
           value={note}
           onChange={(event) => setNote(event.target.value)}
@@ -2925,12 +2925,12 @@ export function PlantSetupOrPayoff({
       <p className="muted small">
         {chosen && kind === 'setup'
           ? `${chosen.readiness.says} Whether this one counts depends on where it falls against the payoff.`
-          : 'Only setups that fall before the payoff count towards it.'}
+          : t('Only setups that fall before the payoff count towards it.')}
       </p>
 
       <div className="caught-actions">
         <button type="button" className="ghost small" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="button"
@@ -3031,7 +3031,7 @@ function TagThematic({
     <div
       className="caught-dialog"
       role="dialog"
-      aria-label="Tag a theme or a motif"
+      aria-label={t('Tag a theme or a motif')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -3039,7 +3039,7 @@ function TagThematic({
         }
       }}
     >
-      <div className="plant-kind" role="radiogroup" aria-label="Theme or motif">
+      <div className="plant-kind" role="radiogroup" aria-label={t('Theme or motif')}>
         {(['theme', 'motif'] as const).map((option) => (
           <button
             key={option}
@@ -3052,7 +3052,7 @@ function TagThematic({
               setOwnerId('');
             }}
           >
-            {option === 'theme' ? 'A theme' : 'A motif'}
+            {option === 'theme' ? t('A theme') : t('A motif')}
           </button>
         ))}
       </div>
@@ -3070,7 +3070,7 @@ function TagThematic({
               {one.name || (kind === 'theme' ? 'Untitled theme' : 'Untitled motif')}
             </option>
           ))}
-          <option value="">Something new…</option>
+          <option value="">{t('Something new…')}</option>
         </select>
       </label>
 
@@ -3088,8 +3088,7 @@ function TagThematic({
           {/* Said before the press, so the button's word is not a surprise. */}
           {alreadyBuried ? (
             <p className="muted small">
-              {alreadyBuried.name} is in the graveyard. Tagging this puts it back rather than
-              starting a second one — it comes with everything that was on it.
+              {tr('{name} is in the graveyard. Tagging this puts it back rather than starting a second one — it comes with everything that was on it.', { name: alreadyBuried.name })}
             </p>
           ) : null}
 
@@ -3098,9 +3097,9 @@ function TagThematic({
               the record already exists: its kind is not being chosen again. */}
           {kind === 'motif' && !alreadyBuried ? (
             <label className="field">
-              <span>What kind of thing</span>
+              <span>{t('What kind of thing')}</span>
               <select
-                aria-label="Motif type"
+                aria-label={t('Motif type')}
                 value={motifType}
                 onChange={(event) => setMotifType(event.target.value as MotifType)}
               >
@@ -3116,9 +3115,9 @@ function TagThematic({
       ) : null}
 
       <label className="field">
-        <span>What this moment does (optional)</span>
+        <span>{t('What this moment does (optional)')}</span>
         <input
-          aria-label="What this moment does"
+          aria-label={t('What this moment does')}
           placeholder={kind === 'theme' ? 'This is where it turns' : 'The first time it is heard'}
           value={note}
           onChange={(event) => setNote(event.target.value)}
@@ -3128,13 +3127,12 @@ function TagThematic({
       <p className="index-quote">{passage}</p>
 
       <p className="muted small">
-        The passage stays as it is. This records where it was met — cut the writing and the
-        occurrence says so rather than vanishing.
+        {t('The passage stays as it is. This records where it was met — cut the writing and the occurrence says so rather than vanishing.')}
       </p>
 
       <div className="caught-actions">
         <button type="button" className="ghost small" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="button"
@@ -3142,7 +3140,7 @@ function TagThematic({
           disabled={targetId === '' && newName.trim().length === 0}
           onClick={save}
         >
-          Tag it
+          {t('Tag it')}
         </button>
       </div>
     </div>
@@ -3211,7 +3209,7 @@ function AddToThread({
     <div
       className="caught-dialog"
       role="dialog"
-      aria-label="Add to a link"
+      aria-label={t('Add to a link')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -3220,10 +3218,10 @@ function AddToThread({
       }}
     >
       <label className="field">
-        <span>Which thread</span>
+        <span>{t('Which thread')}</span>
         <select
           autoFocus
-          aria-label="Thread"
+          aria-label={t('Thread')}
           value={threadId}
           onChange={(event) => setThreadId(event.target.value)}
         >
@@ -3232,25 +3230,24 @@ function AddToThread({
               {one.name || 'Untitled thread'}
             </option>
           ))}
-          <option value="">A new thread…</option>
+          <option value="">{t('A new thread…')}</option>
         </select>
       </label>
 
       {making ? (
         <>
           <label className="field">
-            <span>What runs through the story</span>
+            <span>{t('What runs through the story')}</span>
             <input
-              aria-label="New thread"
-              placeholder="The key"
+              aria-label={t('New thread')}
+              placeholder={t('The key')}
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
           </label>
           {alreadyBuried ? (
             <p className="muted small">
-              {alreadyBuried.name} is in the graveyard. This puts it back with its moments rather
-              than starting a second one.
+              {tr('{name} is in the graveyard. This puts it back with its moments rather than starting a second one.', { name: alreadyBuried.name })}
             </p>
           ) : null}
           {/* Only asked of a new thread, and only ever *sequence* by default:
@@ -3259,15 +3256,15 @@ function AddToThread({
               thread already exists: what its connectors mean is already
               settled, and asking again would offer to change it by accident. */}
           <label className="field" hidden={Boolean(alreadyBuried)}>
-            <span>What the connectors mean</span>
+            <span>{t('What the connectors mean')}</span>
             <select
-              aria-label="Relationship"
+              aria-label={t('Relationship')}
               value={relationship}
               onChange={(event) => setRelationship(event.target.value as ThreadRelationship)}
             >
               {THREAD_RELATIONSHIPS.map((one) => (
                 <option key={one} value={one}>
-                  {one === 'sequence' ? 'Sequence — the order it unfolds' : 'Dependency — what relies on what'}
+                  {one === 'sequence' ? t('Sequence — the order it unfolds') : t('Dependency — what relies on what')}
                 </option>
               ))}
             </select>
@@ -3278,10 +3275,10 @@ function AddToThread({
       ) : null}
 
       <label className="field">
-        <span>What this moment is (optional)</span>
+        <span>{t('What this moment is (optional)')}</span>
         <input
-          aria-label="What this moment is"
-          placeholder="The key first appears"
+          aria-label={t('What this moment is')}
+          placeholder={t('The key first appears')}
           value={note}
           onChange={(event) => setNote(event.target.value)}
         />
@@ -3290,13 +3287,12 @@ function AddToThread({
       <p className="index-quote">{passage}</p>
 
       <p className="muted small">
-        Where it sits on the timeline is read from the script, so moving the scene moves the
-        moment and there is nothing to put back in order.
+        {t('Where it sits on the timeline is read from the script, so moving the scene moves the moment and there is nothing to put back in order.')}
       </p>
 
       <div className="caught-actions">
         <button type="button" className="ghost small" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="button"
@@ -3304,7 +3300,7 @@ function AddToThread({
           disabled={making && name.trim().length === 0}
           onClick={save}
         >
-          Add it
+          {t('Add it')}
         </button>
       </div>
     </div>
@@ -3362,7 +3358,7 @@ function PutAFigureHere({
     <div
       className="caught-dialog"
       role="dialog"
-      aria-label="Put a figure here"
+      aria-label={t('Put a figure here')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -3371,10 +3367,10 @@ function PutAFigureHere({
       }}
     >
       <label className="field">
-        <span>Which picture</span>
+        <span>{t('Which picture')}</span>
         <select
           autoFocus
-          aria-label="Picture"
+          aria-label={t('Picture')}
           value={assetId}
           onChange={(event) => {
             setAssetId(event.target.value);
@@ -3397,10 +3393,10 @@ function PutAFigureHere({
       ) : null}
 
       <label className="field">
-        <span>Caption</span>
+        <span>{t('Caption')}</span>
         <input
-          aria-label="Caption"
-          placeholder="What prints under it"
+          aria-label={t('Caption')}
+          placeholder={t('What prints under it')}
           value={words}
           onChange={(event) => setCaption(event.target.value)}
         />
@@ -3408,22 +3404,20 @@ function PutAFigureHere({
 
       {chosen && chosen.altText.trim().length === 0 ? (
         <p className="muted small">
-          Nothing is written down about what this shows. A reader who cannot see it gets the
-          caption and no more — the graphics screen is where to say it.
+          {t('Nothing is written down about what this shows. A reader who cannot see it gets the caption and no more — the graphics screen is where to say it.')}
         </p>
       ) : null}
 
       <p className="muted small">
-        It goes in after the line you clicked, and is numbered by where it falls. Moving the
-        chapter renumbers it.
+        {t('It goes in after the line you clicked, and is numbered by where it falls. Moving the chapter renumbers it.')}
       </p>
 
       <div className="caught-actions">
         <button type="button" className="ghost small" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button type="button" className="ghost small" disabled={!chosen} onClick={save}>
-          Put it in
+          {t('Put it in')}
         </button>
       </div>
     </div>

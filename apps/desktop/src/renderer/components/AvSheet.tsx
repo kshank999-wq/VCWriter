@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import {
   CAMERA_MOVES,
@@ -207,7 +209,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
 
         {/* The slot it has to fit. A thirty is thirty (§4a). */}
         <div className="av-limit">
-          <span className="muted small">Time constraint</span>
+          <span className="muted small">{t('Time constraint')}</span>
           {readOnly ? (
             <span>{sheet.limit > 0 ? formatRt(sheet.limit) : 'none'}</span>
           ) : (
@@ -221,7 +223,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
           )}
           {sheet.over ? (
             <span className="av-over-note" role="status">
-              Over by {formatRt(sheet.seconds - sheet.limit)}
+              {tr('Over by {formatRt}', { formatRt: formatRt(sheet.seconds - sheet.limit) })}
             </span>
           ) : null}
 
@@ -230,7 +232,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
           <div className="av-transport">
             {player.playing ? (
               <button type="button" className="ghost small" onClick={player.stop}>
-                ■ Stop
+                {t('■ Stop')}
               </button>
             ) : (
               <button
@@ -244,14 +246,14 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
                 }
                 onClick={() => player.play(0)}
               >
-                ▶ Play
+                {t('▶ Play')}
               </button>
             )}
             {!player.supported && !player.playing ? <NaturalVoicesBox natural={player.natural} compact /> : null}
             {player.playing ? (
               <span className="av-elapsed" role="status">
                 {formatRt(player.elapsed)}
-                {player.shot ? <span className="muted"> · shot {player.shot.number}</span> : null}
+                {player.shot ? <span className="muted">{tr('· shot {number}', { number: player.shot.number })}</span> : null}
               </span>
             ) : null}
           </div>
@@ -259,7 +261,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
 
         {/* What is on screen at the playhead. The board playing, seen. */}
         {player.playing && player.shot ? (
-          <div className="av-monitor" aria-label="What is on screen now">
+          <div className="av-monitor" aria-label={t('What is on screen now')}>
             {player.shot.frame ? (
               player.shot.moving ? (
                 <video src={player.shot.frame.data} autoPlay muted playsInline />
@@ -267,7 +269,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
                 <img src={player.shot.frame.data} alt="" />
               )
             ) : (
-              <span className="muted small">No frame on shot {player.shot.number}</span>
+              <span className="muted small">{tr('No frame on shot {number}', { number: player.shot.number })}</span>
             )}
             <p className="av-monitor-line">
               {player.shot.lines.map((line) => line.text).join(' ') || <span className="muted">—</span>}
@@ -278,8 +280,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
 
       {rows === 0 && sheet.segments.length === 0 ? (
         <p className="muted empty-state av-empty">
-          Nothing on the board yet. A segment is a scene and a shot is a beat — start one and it appears here,
-          and on the timeline, because they are the same thing.
+          {t('Nothing on the board yet. A segment is a scene and a shot is a beat — start one and it appears here, and on the timeline, because they are the same thing.')}
         </p>
       ) : null}
 
@@ -289,7 +290,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
             {/* It says Segment, and the name is written beside the number
                 rather than in place of it (addendum 05 §3a). */}
             <h2 className="av-segment-heading">
-              <span className="av-segment-no">Segment {segment.position}</span>
+              <span className="av-segment-no">{tr('Segment {position}', { position: segment.position })}</span>
               {readOnly ? (
                 segment.name ? <span className="av-segment-named">— {segment.name}</span> : null
               ) : (
@@ -300,7 +301,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
                   <input
                     className="av-segment-name"
                     aria-label={`Name of segment ${segment.position}`}
-                    placeholder="name it"
+                    placeholder={t('name it')}
                     value={segment.name}
                     onChange={(event) =>
                       onUpdate((current) => updateUnit(current, segment.unitId, { title: event.target.value }))
@@ -315,7 +316,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
               <input
                 className="av-segment-line"
                 aria-label={`What segment ${segment.position} is for`}
-                placeholder="What this segment is for"
+                placeholder={t('What this segment is for')}
                 value={segment.line}
                 onChange={(event) =>
                   onUpdate((current) => updateUnit(current, segment.unitId, { summary: event.target.value }))
@@ -325,13 +326,13 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
           </header>
 
           {readOnly ? null : (
-            <div className="av-dictate" role="toolbar" aria-label="Dictate">
+            <div className="av-dictate" role="toolbar" aria-label={t('Dictate')}>
               <button
                 type="button"
                 className={listening ? 'av-dictate-go on' : 'av-dictate-go'}
                 aria-pressed={listening !== null}
                 disabled={!aimed && !listening}
-                title={listening ? 'Stop dictating' : 'Speak, and it types into the box you clicked'}
+                title={listening ? t('Stop dictating') : t('Speak, and it types into the box you clicked')}
                 onClick={toggleDictation}
               >
                 {listening ? '■ Stop' : '🎙 Dictate'}
@@ -347,8 +348,8 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
                         ? 'Listening — speak'
                         : ''}
                 {listening?.kind === 'getting-ready' ? '' : aimed
-                  ? `${listening ? ' · into' : 'Goes into'} shot ${aimedNumber} · ${aimed.field === 'audio' ? 'Audio' : 'Visual'} — click a box to choose another`
-                  : 'Add a shot first'}
+                  ? `${listening ? ' · into' : t('Goes into')} shot ${aimedNumber} · ${aimed.field === 'audio' ? t('Audio') : t('Visual')} — click a box to choose another`
+                  : t('Add a shot first')}
               </span>
               {said ? <span className="small av-tight">{said}</span> : null}
             </div>
@@ -370,20 +371,20 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
               <thead>
                 <tr>
                   <th scope="col" className="av-num">
-                    Shot
+                    {t('Shot')}
                   </th>
-                  <th scope="col">Audio</th>
-                  <th scope="col">Visual</th>
+                  <th scope="col">{t('Audio')}</th>
+                  <th scope="col">{t('Visual')}</th>
                   <th scope="col" className="av-image-head">
-                    Image
+                    {t('Image')}
                   </th>
                   <th scope="col" className="av-num">
-                    Duration
+                    {t('Duration')}
                   </th>
-                  <th scope="col" className="av-num" title="What the line's words come to, and what you did about it">
-                    Words +/−
+                  <th scope="col" className="av-num" title={t('What the line\'s words come to, and what you did about it')}>
+                    {t('Words +/−')}
                   </th>
-                  {readOnly ? null : <th scope="col" className="av-tools-head" aria-label="Close the shot" />}
+                  {readOnly ? null : <th scope="col" className="av-tools-head" aria-label={t('Close the shot')} />}
                 </tr>
               </thead>
               <tbody
@@ -433,7 +434,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
               className="ghost small av-add-row"
               onClick={() => onUpdate((current) => addRow(current, { unitId: segment.unitId }).file)}
             >
-              + Shot
+              {t('+ Shot')}
             </button>
           )}
 
@@ -441,7 +442,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
               foot of one says where it lands and where the whole stands. */}
           <footer className="av-segment-foot">
             <div className="av-foot-name">
-              <span className="muted small">End of segment {segment.position}</span>
+              <span className="muted small">{tr('End of segment {position}', { position: segment.position })}</span>
               <strong>{segment.name || `Segment ${segment.position}`}</strong>
             </div>
             <dl className="av-figures">
@@ -456,7 +457,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
               from where the last one ended rather than from the bottom. */}
           {readOnly ? null : (
             <button type="button" className="ghost small av-add-segment-here" onClick={addSegment}>
-              + Segment
+              {t('+ Segment')}
             </button>
           )}
         </section>
@@ -464,7 +465,7 @@ export function AvSheet({ file, onUpdate, onOpenRow, readOnly = false, onPlayhea
 
       {readOnly || sheet.segments.length > 0 ? null : (
         <button type="button" className="ghost av-add-segment" onClick={addSegment}>
-          + Segment
+          {t('+ Segment')}
         </button>
       )}
     </div>
@@ -567,10 +568,10 @@ function Row({
           onLift?.(null);
           onOver?.(null);
         }}
-        title={readOnly ? undefined : 'Drag to move this shot'}
+        title={readOnly ? undefined : t('Drag to move this shot')}
       >
         {onOpen ? (
-          <button type="button" className="link av-row-number" onClick={() => onOpen(row.beatId)} title="Open the row">
+          <button type="button" className="link av-row-number" onClick={() => onOpen(row.beatId)} title={t('Open the row')}>
             {row.number}
           </button>
         ) : (
@@ -589,7 +590,7 @@ function Row({
         ) : (
           <Grow
             label={`What is heard in row ${row.number}`}
-            placeholder="what is heard"
+            placeholder={t('what is heard')}
             value={row.audioTyped}
             onFocus={() => onAim?.('audio')}
             lit={aimed === 'audio'}
@@ -599,8 +600,8 @@ function Row({
         )}
         {/* The words are a check on the time and never a source for it (§4). */}
         {row.fits === false ? (
-          <p className="av-tight" title="More words than the time allows, at two and a half a second">
-            More words than {formatRt(row.seconds)} holds
+          <p className="av-tight" title={t('More words than the time allows, at two and a half a second')}>
+            {tr('More words than {formatRt} holds', { formatRt: formatRt(row.seconds) })}
           </p>
         ) : null}
       </td>
@@ -618,14 +619,14 @@ function Row({
             <div className="av-shot">
               <ShotPicker
                 label={`Shot type of shot ${row.number}`}
-                placeholder="Shot type"
+                placeholder={t('Shot type')}
                 value={row.shotType}
                 list={SHOT_TYPES}
                 onChange={(shotType) => onUpdate((current) => setRowShot(current, row.beatId, { shotType }))}
               />
               <ShotPicker
                 label={`Camera move of shot ${row.number}`}
-                placeholder="Camera move"
+                placeholder={t('Camera move')}
                 value={row.cameraMove}
                 list={CAMERA_MOVES}
                 onChange={(cameraMove) => onUpdate((current) => setRowShot(current, row.beatId, { cameraMove }))}
@@ -676,9 +677,9 @@ function Row({
             a clip's length is a fact about the clip (§4b). With no clip on
             the plate the line is still drawn, and says nothing. */}
         <span className="av-time-line av-video-line">
-          <span className="av-time-name muted">Video</span>
+          <span className="av-time-name muted">{t('Video')}</span>
           {row.video > 0 ? (
-            <span className="av-time-read" title="The clip's own length, read from the file">
+            <span className="av-time-read" title={t('The clip\'s own length, read from the file')}>
               {formatRt(row.video)}
             </span>
           ) : (
@@ -699,8 +700,8 @@ function Row({
           {/* Where the picture outlasts the sound, the shot runs to the
               picture — said quietly, in the shot, and changing nothing. */}
           {row.video > 0 && row.video > row.head + row.dialogue + row.tail ? (
-            <span className="av-holds" title="The clip runs longer than the sound, so the shot runs to the clip">
-              holds
+            <span className="av-holds" title={t('The clip runs longer than the sound, so the shot runs to the clip')}>
+              {t('holds')}
             </span>
           ) : (
             '—'
@@ -714,16 +715,16 @@ function Row({
               asks first, because it is the one control that loses work. */}
           {closing ? (
             <span className="av-sure" role="alertdialog" aria-label={`Close shot ${row.number}?`}>
-              <span className="small">Close shot {row.number}?</span>
+              <span className="small">{tr('Close shot {number}?', { number: row.number })}</span>
               <button
                 type="button"
                 className="small danger"
                 onClick={() => onUpdate((current) => removeBeat(current, row.beatId))}
               >
-                Close it
+                {t('Close it')}
               </button>
               <button type="button" className="ghost small" onClick={() => setClosing(false)}>
-                Keep it
+                {t('Keep it')}
               </button>
             </span>
           ) : (
@@ -789,7 +790,7 @@ function Time({
         <input
           className="av-time"
           aria-label={label}
-          title={estimated ? 'As long as the words take. Type over it to say otherwise.' : undefined}
+          title={estimated ? t('As long as the words take. Type over it to say otherwise.') : undefined}
           value={typing ?? formatRt(seconds)}
           onChange={(event) => setTyping(event.target.value)}
           onBlur={(event) => commit(event.target.value)}
@@ -860,7 +861,7 @@ function Plate({
         type="button"
         className={`av-plate${over ? ' over' : ''}${row.frame ? ' filled' : ''}`}
         aria-label={row.frame ? `Replace the frame for row ${row.number}` : `Add a frame to row ${row.number}`}
-        title="Drop a picture or a clip here, or click to choose one"
+        title={t('Drop a picture or a clip here, or click to choose one')}
         onClick={() => picker.current?.click()}
         onDragOver={(event) => {
           event.preventDefault();
@@ -882,7 +883,7 @@ function Plate({
             <img src={row.frame.data} alt="" />
           )
         ) : (
-          <span className="muted small">{busy ? 'Adding…' : 'Drop a frame or a clip'}</span>
+          <span className="muted small">{busy ? t('Adding…') : t('Drop a frame or a clip')}</span>
         )}
         {row.moving ? (
           <span className="av-clip-mark" aria-hidden="true">
