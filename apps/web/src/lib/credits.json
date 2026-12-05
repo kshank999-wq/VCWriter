@@ -647,6 +647,12 @@
     "url": "https://github.com/marijnh/w3c-keyname#readme"
   },
   {
+    "name": "ws",
+    "version": "8.18.3",
+    "licence": "MIT",
+    "url": "https://github.com/websockets/ws"
+  },
+  {
     "name": "yallist",
     "version": "5.0.0",
     "licence": "BlueOak-1.0.0",

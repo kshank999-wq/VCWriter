@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   noteUsed,
@@ -38,6 +39,7 @@ export function ResearchFolderView({
   onUpdate(mutate: (current: ProjectFile) => ProjectFile): void;
   onGoToBeat?(beatId: BeatId): void;
 }) {
+  useLanguage();
   const [folderId, setFolderId] = useState<ResearchCategoryId>(categoryId);
   const [chosen, setChosen] = useState<ResearchItemId | null>(null);
   const [rewriting, setRewriting] = useState<ResearchItemId | null>(null);
@@ -46,7 +48,7 @@ export function ResearchFolderView({
   const notes = useMemo(() => researchItemsIn(file, { categoryId: folderId }), [file, folderId]);
   const item = chosen ? notes.find((one) => one.id === chosen) ?? null : null;
 
-  if (!folder) return <p className="muted empty-state">This folder is no longer in the project.</p>;
+  if (!folder) return <p className="muted empty-state">{t('This folder is no longer in the project.')}</p>;
 
   const parent = folder.category.parentId;
   return (
@@ -74,9 +76,9 @@ export function ResearchFolderView({
       ) : null}
       <div className="research-folder-view-body">
         {notes.length === 0 ? (
-          <p className="muted empty-state">Nothing filed here yet.</p>
+          <p className="muted empty-state">{t('Nothing filed here yet.')}</p>
         ) : (
-          <ul className="research-folder-view-list" aria-label="Notes in this folder">
+          <ul className="research-folder-view-list" aria-label={t('Notes in this folder')}>
             {notes.map((note) => {
               const used = noteUsed(file, note);
               return (
@@ -93,7 +95,7 @@ export function ResearchFolderView({
                     <span className="research-card-title">{note.title}</span>
                     {note.body.trim() ? <span className="research-card-body">{note.body}</span> : null}
                     {used ? (
-                      <span className="used-x research-card-used" aria-label="Used in the book" title="Used in the book">
+                      <span className="used-x research-card-used" aria-label={t('Used in the book')} title={t('Used in the book')}>
                         ✕
                       </span>
                     ) : null}
@@ -103,18 +105,18 @@ export function ResearchFolderView({
             })}
           </ul>
         )}
-        <section className="research-folder-view-note-open" aria-label="The note">
+        <section className="research-folder-view-note-open" aria-label={t('The note')}>
           {item ? (
             <>
               <label className="field">
-                Title
+                {t('Title')}
                 <input
                   value={item.title}
                   onChange={(event) => onUpdate((current) => updateResearchItem(current, item.id, { title: event.target.value }))}
                 />
               </label>
               <label className="field research-folder-view-words">
-                Note
+                {t('Note')}
                 <textarea
                   value={item.body}
                   onChange={(event) => onUpdate((current) => updateResearchItem(current, item.id, { body: event.target.value }))}
@@ -122,12 +124,12 @@ export function ResearchFolderView({
               </label>
               <div className="research-actions">
                 <button type="button" onClick={() => setRewriting(item.id)}>
-                  Rewrite and place…
+                  {t('Rewrite and place…')}
                 </button>
               </div>
             </>
           ) : (
-            <p className="muted empty-state">Pick a note to read it here. Double-click one to rewrite it.</p>
+            <p className="muted empty-state">{t('Pick a note to read it here. Double-click one to rewrite it.')}</p>
           )}
         </section>
       </div>

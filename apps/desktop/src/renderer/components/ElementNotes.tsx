@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n';
 import { useState } from 'react';
 import { noteUsed, type OutlineItem, type ProjectFile, type ResearchItem } from '@vcwriter/domain';
 
@@ -64,6 +65,7 @@ export function ElementNotes({
     depthOf(row: OutlineItem): number;
   };
 }) {
+  useLanguage();
   const [ownOpen, setOwnOpen] = useState(() => read('vcw-element-notes-open', true));
   const open = shownFromOutside ?? ownOpen;
   const setOpen = (next: boolean) => {
@@ -86,18 +88,18 @@ export function ElementNotes({
 
   if (!open) {
     return (
-      <aside className="element-notes folded" aria-label="Notes">
+      <aside className="element-notes folded" aria-label={t('Notes')}>
         <button
           type="button"
           className="ghost element-notes-unfold"
-          title="Show the notes for this part"
+          title={t('Show the notes for this part')}
           aria-label={`Show notes (${waiting} not used)`}
           onClick={() => {
             setOpen(true);
             keep('vcw-element-notes-open', true);
           }}
         >
-          <span className="element-notes-strip">Notes</span>
+          <span className="element-notes-strip">{t('Notes')}</span>
           {waiting > 0 ? <span className="element-notes-badge">{waiting}</span> : null}
         </button>
       </aside>
@@ -105,7 +107,7 @@ export function ElementNotes({
   }
 
   return (
-    <aside className="element-notes" aria-label="Notes">
+    <aside className="element-notes" aria-label={t('Notes')}>
       <header className="element-notes-head">
         <h4>
           Notes <span className="muted small">{waiting} not used</span>
@@ -113,8 +115,8 @@ export function ElementNotes({
         <button
           type="button"
           className="ghost small"
-          aria-label="Hide the notes"
-          title="Fold the notes away"
+          aria-label={t('Hide the notes')}
+          title={t('Fold the notes away')}
           onClick={() => {
             setOpen(false);
             keep('vcw-element-notes-open', false);
@@ -136,13 +138,12 @@ export function ElementNotes({
       </label>
       {notes.length === 0 ? (
         <p className="muted small">
-          No notes filed here yet. Drop one on this part in Research&rsquo;s outline, or sort one here from VC Writer
-          Notes.
+          {t('No notes filed here yet. Drop one on this part in Research’s outline, or sort one here from VC Writer Notes.')}
         </p>
       ) : (
         <>
           <p className="muted small">
-            {onPick ? 'Click a note to open it beside the page. ' : ''}Double-click a note to rewrite it and {placeWord}.
+            {onPick ? `${t('Click a note to open it beside the page.')} ` : ''}{t('Double-click a note to rewrite it and {action}.', { action: placeWord })}
           </p>
           <ul className="element-notes-list">
             {shown.map(({ note, used }) => (
@@ -150,16 +151,16 @@ export function ElementNotes({
                 <button
                   type="button"
                   className={`element-note${used ? ' used' : ' waiting'}`}
-                  title={used ? 'Used — click to open it beside the page, double-click to rewrite it again' : 'Not used yet — click to open it beside the page, double-click to rewrite and place it'}
+                  title={used ? t('Used — click to open it beside the page, double-click to rewrite it again') : t('Not used yet — click to open it beside the page, double-click to rewrite and place it')}
                   onClick={() => onPick?.(note)}
                   onDoubleClick={() => onOpen(note)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') onOpen(note);
                   }}
                 >
-                  <span className="element-note-dot" aria-label={used ? 'Used' : 'Not used yet'} />
+                  <span className="element-note-dot" aria-label={used ? t('Used') : t('Not used yet')} />
                   <span className="element-note-text">
-                    <strong>{note.title || 'Untitled note'}</strong>
+                    <strong>{note.title || t('Untitled note')}</strong>
                     {note.body.trim() ? <span className="element-note-body">{note.body.trim()}</span> : null}
                   </span>
                 </button>
@@ -175,8 +176,8 @@ export function ElementNotes({
       )}
       {passages ? (
         <section className="element-notes-rows passages">
-          <h5>Passages</h5>
-          <p className="muted small">In the page under this subsection, with no heading.</p>
+          <h5>{t('Passages')}</h5>
+          <p className="muted small">{t('In the page under this subsection, with no heading.')}</p>
           <ul>
             {rows.map((row) => {
               const inPage = row.boundBeatId !== null && file.beats.some((beat) => beat.id === row.boundBeatId);
@@ -191,7 +192,7 @@ export function ElementNotes({
                       type="button"
                       className="ghost small"
                       aria-label={`Move ${row.title || 'passage'} up`}
-                      title="Earlier in the subsection"
+                      title={t('Earlier in the subsection')}
                       disabled={!passages.canMove(row, -1)}
                       onClick={() => passages.move(row, -1)}
                     >
@@ -201,7 +202,7 @@ export function ElementNotes({
                       type="button"
                       className="ghost small"
                       aria-label={`Move ${row.title || 'passage'} down`}
-                      title="Later in the subsection"
+                      title={t('Later in the subsection')}
                       disabled={!passages.canMove(row, 1)}
                       onClick={() => passages.move(row, 1)}
                     >
@@ -209,18 +210,18 @@ export function ElementNotes({
                     </button>
                   </span>
                   <input
-                    aria-label="Passage name"
+                    aria-label={t('Passage name')}
                     value={row.title}
-                    placeholder="Untitled passage"
+                    placeholder={t('Untitled passage')}
                     onChange={(event) => passages.rename(row, event.target.value)}
                   />
                   {inPage ? (
-                    <button type="button" className="ghost small" onClick={() => passages.open(row)} title="Write this passage">
-                      Open
+                    <button type="button" className="ghost small" onClick={() => passages.open(row)} title={t('Write this passage')}>
+                      {t('Open')}
                     </button>
                   ) : (
-                    <button type="button" className="ghost small" onClick={() => passages.place(row)} title="Put this passage in the page">
-                      Put in page
+                    <button type="button" className="ghost small" onClick={() => passages.place(row)} title={t('Put this passage in the page')}>
+                      {t('Put in page')}
                     </button>
                   )}
                   {!inPage && row.body.trim() ? <span className="element-note-body">{row.body.trim()}</span> : null}
@@ -230,13 +231,13 @@ export function ElementNotes({
           </ul>
           {passages.add ? (
             <button type="button" className="ghost small" onClick={passages.add}>
-              + Passage
+              {t('+ Passage')}
             </button>
           ) : null}
         </section>
       ) : rows.length > 0 ? (
         <section className="element-notes-rows">
-          <h5>Beneath this in the outline</h5>
+          <h5>{t('Beneath this in the outline')}</h5>
           <ul>
             {rows.map((row) => (
               <li key={row.id}>

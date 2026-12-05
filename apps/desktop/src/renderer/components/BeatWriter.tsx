@@ -878,7 +878,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             notes={beatNotes}
             rows={beneath}
             {...(passageList ? { passages: passageList } : {})}
-            placeWord="place its text where your cursor is"
+            placeWord={t('place its text where your cursor is')}
             onOpen={(note) => setRewritingNote(note.id)}
             onPick={(note) => setBesideNotes((open) => (open.includes(note.id) ? open : [...open, note.id]))}
             open={planOpen}

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { RoomSave } from './RoomSave';
 import { RoomFormat } from './RoomFormat';
@@ -192,14 +193,14 @@ type Selection =
  * rule every other surface follows since addendum 16 §1.
  */
 const viewsFor = (format: ProjectFormat): ReadonlyArray<{ view: ResearchView; label: string }> => [
-  { view: 'all', label: 'All research' },
-  { view: 'unused', label: 'Not yet used' },
+  { view: 'all', label: t('All research') },
+  { view: 'unused', label: t('Not yet used') },
   // Notes sorted into the outline leave their folders and wait here until
   // used (addendum 28 §10, from Ken: *it needs to disappear into an archive
   // folder*).
-  { view: 'sorted', label: 'Sorted into the outline' },
-  { view: 'used', label: `Used in the ${nounsFor(format).manuscript.toLowerCase()}` },
-  { view: 'archived', label: 'Put away' },
+  { view: 'sorted', label: t('Sorted into the outline') },
+  { view: 'used', label: t('Used in the {manuscript}', { manuscript: t(nounsFor(format).manuscript).toLowerCase() }) },
+  { view: 'archived', label: t('Put away') },
 ];
 
 /**
@@ -234,12 +235,13 @@ export function ResearchWindow({
   onGoToBeat,
   onOpenSorter,
 }: ResearchWindowProps) {
+  useLanguage();
   // A room like the others rather than a modal dialog (from Ken: *on the
   // research page the buttons at the bottom for navigation disappear*): a
   // modal sits over the whole window and makes the bottom bar unreachable.
   if (!open) return null;
   return (
-    <div className="research-window research-room" role="dialog" aria-label="Research">
+    <div className="research-window research-room" role="dialog" aria-label={t('Research')}>
       {open ? (
         <ResearchBody
           file={file}
@@ -292,6 +294,7 @@ export function ResearchBody({
    */
   onSaveAs?(kind: SaveKind): void;
 }) {
+  useLanguage();
   const [selection, setSelection] = useState<Selection>({ kind: 'view', view: openOn ?? 'all' });
 
   // Arriving from somewhere that named a view — the report's count of what
@@ -532,7 +535,7 @@ export function ResearchBody({
     const categoryId = homeFolder();
     if (!categoryId) return;
     onUpdate((current) => {
-      const next = addResearchItem(current, { categoryId, title: 'New note' });
+      const next = addResearchItem(current, { categoryId, title: t('New note') });
       const made = next.researchItems[next.researchItems.length - 1];
       if (made) {
         setSelectedItemId(made.id);
@@ -564,14 +567,14 @@ export function ResearchBody({
     });
     onUpdate(() => done.file);
     const count = done.file.researchItems.length - file.researchItems.length;
-    setImported(count > 0 ? `${count} ${count === 1 ? 'note' : 'notes'} imported` : 'Nothing could be read from that');
+    setImported(count > 0 ? (count === 1 ? t('1 note imported') : t('{count} notes imported', { count })) : t('Nothing could be read from that'));
     const landed = (inbox ?? notes) as ResearchCategoryId;
     setSelection({ kind: 'folder', id: landed });
   };
 
   const addFolder = () => {
     const parentId = selection.kind === 'folder' ? selection.id : null;
-    onUpdate((current) => addResearchCategory(current, { name: 'New folder', parentId }).file);
+    onUpdate((current) => addResearchCategory(current, { name: t('New folder'), parentId }).file);
   };
 
   /**
@@ -595,7 +598,7 @@ export function ResearchBody({
       const why = await phone.resolve(result.capture);
       if (why) phone.setError(why);
     } catch (cause) {
-      phone.setError(cause instanceof Error ? cause.message : 'That note could not be filed');
+      phone.setError(cause instanceof Error ? cause.message : t('That note could not be filed'));
     }
   };
 
@@ -645,7 +648,7 @@ export function ResearchBody({
 
       onUpdate(() => next);
     } catch (cause) {
-      phone.setError(cause instanceof Error ? cause.message : 'That group could not be filed');
+      phone.setError(cause instanceof Error ? cause.message : t('That group could not be filed'));
     }
   };
 
@@ -674,7 +677,7 @@ export function ResearchBody({
       const why = await phone.resolve(result.capture);
       if (why) phone.setError(why);
     } catch (cause) {
-      phone.setError(cause instanceof Error ? cause.message : 'That note could not be filed');
+      phone.setError(cause instanceof Error ? cause.message : t('That note could not be filed'));
     }
   };
 
@@ -814,21 +817,21 @@ export function ResearchBody({
   return (
     <>
       <header className="research-head">
-        <span className="research-name">Research</span>
+        <span className="research-name">{t('Research')}</span>
         <RoomFormat format={file.project.format} />
         <input
           className="research-search"
           type="search"
-          aria-label="Search research"
-          placeholder="Search titles, notes and tags"
+          aria-label={t('Search research')}
+          placeholder={t('Search titles, notes and tags')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
         <button type="button" className="ghost" onClick={addNote}>
-          + Note
+          {t('+ Note')}
         </button>
         <button type="button" className="ghost" onClick={addFolder}>
-          + Folder
+          {t('+ Folder')}
         </button>
         {/* **Import notes** (from Ken: *there needs to be an import button so
             you can import a group of notes or a single note, and it'll go
@@ -838,10 +841,10 @@ export function ResearchBody({
         <button
           type="button"
           className="ghost"
-          title="Bring in one note or a group of them — text, Markdown or Word files. They go into Imported until you sort them."
+          title={t('Bring in one note or a group of them — text, Markdown or Word files. They go into Imported until you sort them.')}
           onClick={() => importPicker.current?.click()}
         >
-          Import notes…
+          {t('Import notes…')}
         </button>
         <input
           ref={importPicker}
@@ -849,7 +852,7 @@ export function ResearchBody({
           multiple
           hidden
           accept=".txt,.md,.markdown,.rtf,.docx,text/plain,text/markdown"
-          aria-label="Choose notes to import"
+          aria-label={t('Choose notes to import')}
           onChange={(event) => {
             void importNotes(event.target.files);
             event.target.value = '';
@@ -858,8 +861,8 @@ export function ResearchBody({
         {imported ? <span className="muted small research-imported">{imported}</span> : null}
         {onPopOut ? <PopOutButton what="research" onPopOut={onPopOut} /> : null}
         {onSaveAs ? <RoomSave file={file} onSaveAs={onSaveAs} /> : null}
-        <button type="button" className="room-exit" aria-label="Close research" title="Leave Research" onClick={onClose}>
-          Exit
+        <button type="button" className="room-exit" aria-label={t('Close research')} title={t('Leave Research')} onClick={onClose}>
+          {t('Exit')}
         </button>
       </header>
 
@@ -883,14 +886,14 @@ export function ResearchBody({
         }
       >
         {/* The side menu: what is not a place, then the folders. */}
-        <nav className="research-side" aria-label="Research folders">
+        <nav className="research-side" aria-label={t('Research folders')}>
           {/* **The features first** (from Ken: *put the new color-coded
               features in the research at the top, then the section for
               whether the research was used or not, and then all the
               categories underneath that, and you can scroll down for
               those*). */}
           <div className="research-features-pane">
-          <h4>Features</h4>
+          <h4>{t('Features')}</h4>
           <ul className="research-views research-features">
             {/* **Every format's** (addendum 33). It was an instructional
                 book's alone, which is a fair reading of who has a folder of
@@ -904,10 +907,10 @@ export function ResearchBody({
                 data-feature="import"
                 type="button"
                 className={selection.kind === 'importer' ? 'folder-row selected' : 'folder-row'}
-                title="Bring in notes, documents and pictures"
+                title={t('Bring in notes, documents and pictures')}
                 onClick={() => setSelection({ kind: 'importer' })}
               >
-                <span className="folder-name">Import</span>
+                <span className="folder-name">{t('Import')}</span>
               </button>
             </li>
             {/* **The Note Sorter, inside Research** (from Ken: *the note
@@ -922,10 +925,10 @@ export function ResearchBody({
                 data-feature="sorter"
                   type="button"
                   className="folder-row"
-                  title="Read a page of notes, highlight, and drop the pieces into categories"
+                  title={t('Read a page of notes, highlight, and drop the pieces into categories')}
                   onClick={onOpenSorter}
                 >
-                  <span className="folder-name">Note Sorter</span>
+                  <span className="folder-name">{t('Note Sorter')}</span>
                 </button>
               </li>
             ) : null}
@@ -938,10 +941,10 @@ export function ResearchBody({
                 data-feature="graphics"
                   type="button"
                   className={selection.kind === 'graphics' ? 'folder-row selected' : 'folder-row'}
-                  title="The book’s pictures: plates, chapter art and figures"
+                  title={t('The book’s pictures: plates, chapter art and figures')}
                   onClick={() => setSelection({ kind: 'graphics' })}
                 >
-                  <span className="folder-name">Graphics</span>
+                  <span className="folder-name">{t('Graphics')}</span>
                   <span className="count muted">{(file.assets ?? []).length}</span>
                 </button>
               </li>
@@ -960,7 +963,7 @@ export function ResearchBody({
                     className={selection.kind === 'plots' ? 'folder-row selected' : 'folder-row'}
                     onClick={() => setSelection({ kind: 'plots' })}
                   >
-                    <span className="folder-name">Plots</span>
+                    <span className="folder-name">{t('Plots')}</span>
                     <span className="count muted">{file.tracks.length}</span>
                   </button>
                 </li>
@@ -986,7 +989,7 @@ export function ResearchBody({
                     className={selection.kind === 'locations' ? 'folder-row selected' : 'folder-row'}
                     onClick={() => setSelection({ kind: 'locations' })}
                   >
-                    <span className="folder-name">Locations</span>
+                    <span className="folder-name">{t('Locations')}</span>
                     {/* The module's own reading, not the raw collection: a
                         deleted place keeps its place in `file.locations`
                         (addendum 24 §2), so counting them here counted the
@@ -1004,10 +1007,10 @@ export function ResearchBody({
                 data-feature="links"
                 type="button"
                 className={selection.kind === 'links' ? 'folder-row selected' : 'folder-row'}
-                title="How story elements travel through the script"
+                title={t('How story elements travel through the script')}
                 onClick={() => setSelection({ kind: 'links' })}
               >
-                <span className="folder-name">Links</span>
+                <span className="folder-name">{t('Links')}</span>
                 <span className="count muted">{threadsInOrder(file).length}</span>
               </button>
             </li>
@@ -1030,10 +1033,10 @@ export function ResearchBody({
                 data-feature="mobile"
                 type="button"
                 className={selection.kind === 'mobile' ? 'folder-row selected' : 'folder-row'}
-                title="What the phone caught, waiting to be put somewhere"
+                title={t('What the phone caught, waiting to be put somewhere')}
                 onClick={() => setSelection({ kind: 'mobile' })}
               >
-                <span className="folder-name">Mobile App</span>
+                <span className="folder-name">{t('Mobile App')}</span>
                 {waiting > 0 ? <span className="count muted">{waiting}</span> : null}
               </button>
             </li>
@@ -1050,7 +1053,7 @@ export function ResearchBody({
                     className={selection.kind === 'charmap' ? 'folder-row selected' : 'folder-row'}
                     onClick={() => setSelection({ kind: 'charmap' })}
                   >
-                    <span className="folder-name">Character map</span>
+                    <span className="folder-name">{t('Character map')}</span>
                     <span className="count muted">{file.characterRelationships.length}</span>
                   </button>
                 </li>
@@ -1066,7 +1069,7 @@ export function ResearchBody({
                       setSelection({ kind: 'review' });
                     }}
                   >
-                    <span className="folder-name">Character review</span>
+                    <span className="folder-name">{t('Character review')}</span>
                     <span className="count muted">
                       {file.characterizationItems.length + file.arcPoints.length}
                     </span>
@@ -1099,10 +1102,10 @@ export function ResearchBody({
                 <button
                   type="button"
                   className={selection.kind === 'references' ? 'folder-row selected' : 'folder-row'}
-                  title="The sources the book cites: enter each once, cite it as often as you like"
+                  title={t('The sources the book cites: enter each once, cite it as often as you like')}
                   onClick={() => setSelection({ kind: 'references' })}
                 >
-                  <span className="folder-name">References</span>
+                  <span className="folder-name">{t('References')}</span>
                   <span className="count muted">{file.references.filter((reference) => !reference.archivedAt).length}</span>
                 </button>
               </li>
@@ -1114,7 +1117,7 @@ export function ResearchBody({
               <button
                 type="button"
                 className={selection.kind === 'wiring' ? 'folder-row selected' : 'folder-row'}
-                title="Links, threads, setups and payoffs, plots, themes and arcs — the story's wiring, in one place"
+                title={t('Links, threads, setups and payoffs, plots, themes and arcs — the story\'s wiring, in one place')}
                 onClick={() => setSelection({ kind: 'wiring' })}
               >
                 <span className="folder-name">Links &amp; threads</span>
@@ -1123,7 +1126,7 @@ export function ResearchBody({
             </li>
           </ul>
 
-          <h4>Everything</h4>
+          <h4>{t('Everything')}</h4>
           <ul className="research-views">
             {views.map((entry) => (
               <li key={entry.view}>
@@ -1156,7 +1159,7 @@ export function ResearchBody({
               cannot get back into. */}
           {!instructional ? (
             <>
-              <h4>Character Creator</h4>
+              <h4>{t('Character Creator')}</h4>
               {groups.map((group) => (
                 <ul key={group.category?.id ?? 'unfiled'} className="research-views research-cast">
                   {/* The heading is the character **type** — the writer's own
@@ -1236,7 +1239,7 @@ export function ResearchBody({
                     <button
                       type="button"
                       className="folder-row"
-                      title="Every name that speaks in the script and has no record yet"
+                      title={t('Every name that speaks in the script and has no record yet')}
                       onClick={() => onUpdate((current) => notedCast(current))}
                     >
                       <span className="folder-name">
@@ -1264,7 +1267,7 @@ export function ResearchBody({
           {/* Last, because they are the least of it. The research a writer
               actually opens this window for has a name higher up the menu; the
               folders are where the rest goes. */}
-          <h4>Folders</h4>
+          <h4>{t('Folders')}</h4>
           <ul className="research-tree">
             {tree.map((folder) => (
               <FolderNode
@@ -1300,14 +1303,14 @@ export function ResearchBody({
                 type="button"
                 className={selection.kind === 'graveyard' ? 'folder-row selected' : 'folder-row'}
                 aria-pressed={selection.kind === 'graveyard'}
-                title="What has been deleted, and how to put it back"
+                title={t('What has been deleted, and how to put it back')}
                 onClick={() => setSelection({ kind: 'graveyard' })}
               >
                 {/* **Archive**, not Graveyard (from Ken, 15 November): where a
                     removed note, folder or character goes and waits to be
                     brought back. The code keeps its old name; the writer
                     sees this one. */}
-                <span className="folder-name">Archive</span>
+                <span className="folder-name">{t('Archive')}</span>
                 {buried > 0 ? <span className="count muted">{buried}</span> : null}
               </button>
             </li>
@@ -1344,10 +1347,10 @@ export function ResearchBody({
               currentBeatId={currentBeatId}
               backLabel={
                 cameFrom?.kind === 'charmap'
-                  ? 'Map'
+                  ? t('Map')
                   : cameFrom?.kind === 'review'
-                    ? 'Review'
-                    : 'Research'
+                    ? t('Review')
+                    : t('Research')
               }
               tab={tabFor[creator.id as string] ?? 'overview'}
               onTab={(next) => setTabFor((current) => ({ ...current, [creator.id as string]: next }))}
@@ -1383,7 +1386,7 @@ export function ResearchBody({
             <h3>{title}</h3>
             {sortingScreen && !outlineShown ? (
               <button type="button" className="ghost small research-outline-show" onClick={() => showOutline(true)}>
-                ‹ Outline
+                {t('‹ Outline')}
               </button>
             ) : null}
             {selection.kind === 'plots' ||
@@ -1421,7 +1424,7 @@ export function ResearchBody({
               than a second search, shown where the search already puts things
               and **absent rather than empty** where nothing matches. */}
           {found.length > 0 ? (
-            <section className="research-found" aria-label="Character work found">
+            <section className="research-found" aria-label={t('Character work found')}>
               <h4>
                 Character work · {found.length}
                 {found.length === FOUND_LIMIT ? '+' : ''}
@@ -1473,7 +1476,7 @@ export function ResearchBody({
             // project's inbox, every other group still on the phone, and the
             // archive of what has been filed.
             <div className="mobile-section">
-              <div className="mobile-tabs" role="tablist" aria-label="Phone notes">
+              <div className="mobile-tabs" role="tablist" aria-label={t('Phone notes')}>
                 {(
                   [
                     ['inbox', 'This project'],
@@ -1539,7 +1542,7 @@ export function ResearchBody({
             />
           ) : selection.kind === 'wiring' ? (
             <div className="research-embedded wiring">
-              <div className="wiring-tabs" role="tablist" aria-label="Links and threads">
+              <div className="wiring-tabs" role="tablist" aria-label={t('Links and threads')}>
                 {(
                   [
                     ['links', 'Links & threads'],
@@ -1564,9 +1567,7 @@ export function ResearchBody({
               {wiringTab === 'links' ? (
                 <>
                   <p className="muted small wiring-hint">
-                    A link is a thread through the story — a clue, an object, a promise, a relationship. Name one in the
-                    box below and press <strong>Add</strong>. Then mark where it turns up: right-click a line in the
-                    writing and choose <em>Add to Research ▸ Links</em>. Each moment appears on its thread here.
+                    {t('A link is a thread through the story — a clue, an object, a promise, a relationship. Name one in the box below and press Add. Then mark where it turns up: right-click a line in the writing and choose Add to Research ▸ Links. Each moment appears on its thread here.')}
                   </p>
                   <LinksTimeline file={file} onUpdate={onUpdate} {...(onGoToBeat ? { onGoToBeat } : {})} />
                 </>
@@ -1579,10 +1580,10 @@ export function ResearchBody({
               ) : (
                 <div className="wiring-arcs">
                   <p className="muted small wiring-hint">
-                    Each person's arc is built in the Character Creator: where they start, the turns, where they end.
+                    {t('Each person\'s arc is built in the Character Creator: where they start, the turns, where they end.')}
                   </p>
                   {cast.length === 0 ? (
-                    <p className="muted">No characters yet. Add them in Research ▸ Character Creator.</p>
+                    <p className="muted">{t('No characters yet. Add them in Research ▸ Character Creator.')}</p>
                   ) : (
                     <ul className="wiring-arc-list">
                       {cast.map((person) => (
@@ -1596,7 +1597,7 @@ export function ResearchBody({
                             }}
                           >
                             <span className="folder-name">{person.name}</span>
-                            <span className="muted small">Open their arc →</span>
+                            <span className="muted small">{t('Open their arc →')}</span>
                           </button>
                         </li>
                       ))}
@@ -1689,23 +1690,23 @@ export function ResearchBody({
           ) : items.length === 0 ? (
             <p className="muted empty-state">
               {query.length > 0
-                ? 'Nothing here matches that.'
+                ? t('Nothing here matches that.')
                 : isCastFolder
-                  ? 'No notes on anyone yet. + Note writes one up; the cast above is who is in it.'
-                  : 'Nothing filed here yet. + Note puts something in it.'}
+                  ? t('No notes on anyone yet. + Note writes one up; the cast above is who is in it.')
+                  : t('Nothing filed here yet. + Note puts something in it.')}
             </p>
           ) : (
             <>
             {selection.kind === 'view' && selection.view === 'all' && everyNote ? (
               <button type="button" className="ghost small research-back-to-folders" onClick={() => setEveryNote(false)}>
-                ‹ Show the folders
+                {t('‹ Show the folders')}
               </button>
             ) : selection.kind === 'folder' ? (
               <button type="button" className="ghost small research-back-to-folders" onClick={() => openFolder(selection.id)}>
                 ⧉ Open this folder in its own window
               </button>
             ) : null}
-            <ul className="research-cards" aria-label="Notes">
+            <ul className="research-cards" aria-label={t('Notes')}>
               {items.map((item) => (
                 <NoteCard
                   key={item.id}
@@ -1762,7 +1763,7 @@ export function ResearchBody({
             second selection to show beside it. */}
         <aside
           className="research-detail"
-          aria-label="Detail"
+          aria-label={t('Detail')}
           hidden={creator !== null || selection.kind === 'charmap' || selection.kind === 'review'}
         >
           {filedHere && (!selectedItem || filedHere.notes.some((note) => note.id === selectedItem.id)) ? (
@@ -1790,7 +1791,7 @@ export function ResearchBody({
               onRewrite={() => setRewriting(selectedItem.id)}
             />
           ) : (
-            <p className="muted empty-state">Pick something to see it here.</p>
+            <p className="muted empty-state">{t('Pick something to see it here.')}</p>
           )}
         </aside>
       </div>
@@ -1889,10 +1890,10 @@ function FolderGrid({
       <p className="muted small research-folder-grid-hint">
         Click a folder to see its notes here. ⧉ or a double-click opens it in its own window, to put on another monitor.{' '}
         <button type="button" className="ghost small" onClick={onEveryNote}>
-          Show every note instead
+          {t('Show every note instead')}
         </button>
       </p>
-      <ul className="research-folder-grid" aria-label="Research folders by category">
+      <ul className="research-folder-grid" aria-label={t('Research folders by category')}>
         {folders.map((folder) => {
           const notes = researchItemsIn(file, { categoryId: folder.category.id });
           const used = notes.filter((one) => noteUsed(file, one)).length;
@@ -1926,7 +1927,7 @@ function FolderGrid({
                 type="button"
                 className="ghost small research-folder-tile-open"
                 aria-label={`Open ${folder.category.name} in its own window`}
-                title="Open in its own window — put it on another monitor"
+                title={t('Open in its own window — put it on another monitor')}
                 onClick={() => onOpen(folder.category.id)}
               >
                 ⧉
@@ -1959,10 +1960,10 @@ function FolderBox({
   const { placed, grab } = useMovedDialog(dialog, categoryId);
   if (!categoryId) return null;
   return (
-    <dialog ref={dialog} className="research-folder-box" aria-label="Research folder" style={placed} onClose={onClose} onCancel={onClose}>
+    <dialog ref={dialog} className="research-folder-box" aria-label={t('Research folder')} style={placed} onClose={onClose} onCancel={onClose}>
       <header className="bar-grab" onPointerDown={grab}>
-        <span className="muted small">Research folder · drag this bar to move it</span>
-        <button type="button" className="ghost" aria-label="Close the folder" onClick={onClose}>
+        <span className="muted small">{t('Research folder · drag this bar to move it')}</span>
+        <button type="button" className="ghost" aria-label={t('Close the folder')} onClick={onClose}>
           ×
         </button>
       </header>
@@ -2018,10 +2019,10 @@ function NewCharacter({ onMake }: { onMake(name: string): void }) {
       <button
         type="button"
         className="folder-row"
-        title="Make a character and open them in the Creator"
+        title={t('Make a character and open them in the Creator')}
         onClick={() => setNaming(true)}
       >
-        <span className="folder-name">+ New character</span>
+        <span className="folder-name">{t('+ New character')}</span>
       </button>
     );
   }
@@ -2035,8 +2036,8 @@ function NewCharacter({ onMake }: { onMake(name: string): void }) {
       }}
     >
       <input
-        aria-label="Who?"
-        placeholder="Who?"
+        aria-label={t('Who?')}
+        placeholder={t('Who?')}
         autoFocus
         value={name}
         onChange={(event) => setName(event.target.value)}
@@ -2092,7 +2093,7 @@ function CastMenuRow({
         {/* Nothing waiting is not worth a nought beside every name; something
             waiting is worth saying. */}
         {waiting > 0 ? (
-          <span className="count muted" title="Waiting to be shown">
+          <span className="count muted" title={t('Waiting to be shown')}>
             {waiting}
           </span>
         ) : null}
@@ -2118,10 +2119,10 @@ function CastMenuRow({
                 setAsking(false);
               }}
             >
-              Delete
+              {t('Delete')}
             </button>
             <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-              Keep
+              {t('Keep')}
             </button>
           </span>
         </div>
@@ -2213,9 +2214,9 @@ function FolderNode({
         <button
           type="button"
           className="ghost"
-          title="New folder in this one"
+          title={t('New folder in this one')}
           aria-label={`New folder in ${category.name}`}
-          onClick={() => onUpdate((current) => addResearchCategory(current, { name: 'New folder', parentId: category.id }).file)}
+          onClick={() => onUpdate((current) => addResearchCategory(current, { name: t('New folder'), parentId: category.id }).file)}
         >
           +
         </button>
@@ -2247,11 +2248,11 @@ function FolderNode({
                   setAsking(false);
                 }}
               >
-                Delete
+                {t('Delete')}
               </button>
             ) : null}
             <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-              {removal.allowed ? 'Keep' : 'Close'}
+              {removal.allowed ? t('Keep') : t('Close')}
             </button>
           </span>
         </div>
@@ -2314,7 +2315,7 @@ function NoteFields({
   return (
     <>
       <label className="field">
-        Title
+        {t('Title')}
         <input
           {...(titleRef ? { ref: titleRef } : {})}
           value={item.title}
@@ -2322,7 +2323,7 @@ function NoteFields({
         />
       </label>
       <label className="field">
-        Note
+        {t('Note')}
         <textarea
           {...(bodyRef ? { ref: bodyRef } : {})}
           rows={rows}
@@ -2331,10 +2332,10 @@ function NoteFields({
         />
       </label>
       <label className="field">
-        Tags
+        {t('Tags')}
         <input
           value={item.tags.join(', ')}
-          placeholder="comma, separated"
+          placeholder={t('comma, separated')}
           onChange={(event) =>
             onUpdate((current) =>
               updateResearchItem(current, item.id, {
@@ -2345,9 +2346,9 @@ function NoteFields({
         />
       </label>
       <label className="field">
-        Folder
+        {t('Folder')}
         <select
-          aria-label="Folder"
+          aria-label={t('Folder')}
           value={item.categoryId}
           onChange={(event) => {
             const toCategoryId = event.target.value as ResearchCategoryId;
@@ -2393,12 +2394,12 @@ function Detail({
       <div className="research-actions">
         {onRewrite ? (
           <button type="button" onClick={onRewrite}>
-            Rewrite and place…
+            {t('Rewrite and place…')}
           </button>
         ) : null}
         {used ? (
           <button type="button" className="ghost" onClick={() => onUpdate((current) => restoreResearchItem(current, item.id))}>
-            Back to not used
+            {t('Back to not used')}
           </button>
         ) : currentBeatId ? (
           <button
@@ -2413,7 +2414,7 @@ function Detail({
               )
             }
           >
-            Used in the beat I am writing
+            {t('Used in the beat I am writing')}
           </button>
         ) : null}
         <button
@@ -2421,7 +2422,7 @@ function Detail({
           className="ghost"
           onClick={() => onUpdate((current) => setResearchArchived(current, item.id, !item.archived))}
         >
-          {item.archived ? 'Take back out' : 'Put away'}
+          {item.archived ? t('Take back out') : t('Put away')}
         </button>
         {/* Delete stands beside *Put away* rather than replacing it, because
             they are two different things a writer means (addendum 24 §1) —
@@ -2431,8 +2432,8 @@ function Detail({
 
       {where.length > 0 ? (
         <dl className="inspector-facts">
-          <dt>Used in</dt>
-          <dd>{where.map((beat) => beat.title || 'Untitled beat').join(', ')}</dd>
+          <dt>{t('Used in')}</dt>
+          <dd>{where.map((beat) => beat.title || t('Untitled beat')).join(', ')}</dd>
         </dl>
       ) : null}
 
@@ -2527,7 +2528,7 @@ function PlotRow({
                         setAsking(false);
                       }}
                     >
-                      Move them and delete the plot
+                      {t('Move them and delete the plot')}
                     </button>
                     <button
                       type="button"
@@ -2537,7 +2538,7 @@ function PlotRow({
                         setAsking(false);
                       }}
                     >
-                      Delete the writing too
+                      {t('Delete the writing too')}
                     </button>
                   </>
                 ) : (
@@ -2549,11 +2550,11 @@ function PlotRow({
                       setAsking(false);
                     }}
                   >
-                    Delete
+                    {t('Delete')}
                   </button>
                 )}
                 <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-                  Keep
+                  {t('Keep')}
                 </button>
               </span>
             </div>
@@ -2561,7 +2562,7 @@ function PlotRow({
           <textarea
             rows={2}
             aria-label={`What ${track.name} is about`}
-            placeholder="What this thread of the story is about"
+            placeholder={t('What this thread of the story is about')}
             value={track.description}
             onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { description: event.target.value }))}
           />
@@ -2637,7 +2638,7 @@ function NoteCard({
           {/* Used means on the track (addendum 28 §7, from Ken: *when used a
               red X will be placed in the corner*). */}
           {noteUsed(file, item) ? (
-            <span className="used-x research-card-used" title="Used in the book" aria-label="Used in the book">
+            <span className="used-x research-card-used" title={t('Used in the book')} aria-label={t('Used in the book')}>
               ✕
             </span>
           ) : null}
@@ -2660,15 +2661,15 @@ function NoteCard({
           type="button"
           className="ghost small danger card-x"
           aria-label={`Move ${item.title || 'this note'} to the archive`}
-          title="Move to archive"
+          title={t('Move to archive')}
           onClick={() => setAsking(true)}
         >
           ×
         </button>
         {asking ? (
-          <div className="card-ask" role="alertdialog" aria-label="Move this note to the archive?">
+          <div className="card-ask" role="alertdialog" aria-label={t('Move this note to the archive?')}>
             <p>
-              <strong>Move this note to the archive?</strong>
+              <strong>{t('Move this note to the archive?')}</strong>
             </p>
             <p className="muted small">{describeDeleting(file, { kind: 'researchItem', id: item.id as string })}</p>
             <span className="card-ask-buttons">
@@ -2681,10 +2682,10 @@ function NoteCard({
                   setAsking(false);
                 }}
               >
-                Move to archive
+                {t('Move to archive')}
               </button>
               <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-                Cancel
+                {t('Cancel')}
               </button>
             </span>
           </div>
@@ -2738,10 +2739,10 @@ function FolderNotes({
     <section className="folder-notes" aria-label={`Notes filed under ${folderLabel(folder)}`}>
       <header className="folder-notes-head">
         <div>
-          <p className="muted small">Filed here</p>
+          <p className="muted small">{t('Filed here')}</p>
           <h4>{folderLabel(folder)}</h4>
         </div>
-        <button type="button" className="ghost small" aria-label="Close the list" onClick={onClose}>
+        <button type="button" className="ghost small" aria-label={t('Close the list')} onClick={onClose}>
           ×
         </button>
       </header>
@@ -2762,9 +2763,9 @@ function FolderNotes({
                     onClick={() => onSelect(note)}
                     onDoubleClick={() => onRewrite(note)}
                   >
-                    <strong>{note.title || 'Untitled note'}</strong>
+                    <strong>{note.title || t('Untitled note')}</strong>
                     {note.body.trim() ? <span className="folder-note-body">{note.body.trim()}</span> : null}
-                    <span className="folder-note-state muted small">{used ? `✕ A ${sub.toLowerCase()} already` : 'Not used yet'}</span>
+                    <span className="folder-note-state muted small">{used ? t('✕ Already used ({thing})', { thing: t(sub).toLowerCase() }) : t('Not used yet')}</span>
                   </button>
                 </li>
               );
@@ -2786,13 +2787,13 @@ function FolderNotes({
             <button
               type="button"
               className="ghost small folder-notes-back"
-              title="Take it out of this part and back to the notes, to drag onto another part"
+              title={t('Take it out of this part and back to the notes, to drag onto another part')}
               onClick={() => {
                 const note = folder.notes.find((one) => one.id === selectedId);
                 if (note) onBackToNotes(note);
               }}
             >
-              ↩ Back to notes
+              {t('↩ Back to notes')}
             </button>
           ) : null}
         </>

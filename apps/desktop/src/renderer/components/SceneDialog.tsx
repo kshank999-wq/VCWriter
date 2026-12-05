@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n';
 import { useEffect, useState } from 'react';
 import {
   beatsForUnit,
@@ -69,6 +70,7 @@ interface SceneDialogProps {
  * here — and the rest is the scene's summary and notes.
  */
 export function SceneDialog({ file, unitId, onClose, onUpdate, onOpenBeat, onSelectBeat }: SceneDialogProps) {
+  useLanguage();
   const unit = unitId ? findUnit(file, unitId) : undefined;
   const dialog = useModal(Boolean(unit));
   // The unit's own kind, which is a fact about this unit rather than about the
@@ -364,7 +366,7 @@ function SceneDialogBody({
       <ElementNotes
         file={file}
         notes={filedHere}
-        placeWord={`add it as a ${nouns.sub.toLowerCase()} here`}
+        placeWord={t('add it as a {thing} here', { thing: t(nouns.sub).toLowerCase() })}
         onOpen={(note) => setRewriting(note.id)}
       />
       </div>

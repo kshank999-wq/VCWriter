@@ -3,6 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createClient, type SupabaseClient, type Session } from '@supabase/supabase-js';
+import WebSocket from 'ws';
 import { writeSnapshot } from './project-store';
 import {
   SYNC_TABLES,
@@ -72,6 +73,13 @@ const supabase = (): SupabaseClient => {
   if (!client) {
     client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false },
+      /**
+       * Electron 33's Node (20) has no WebSocket of its own, and supabase-js
+       * will not start without one: "Node.js detected but native WebSocket
+       * not found", on every sign-in from an installed copy (from Ken,
+       * 5 December). `ws` is handed to it instead.
+       */
+      realtime: { transport: WebSocket as unknown as NonNullable<NonNullable<Parameters<typeof createClient>[2]>['realtime']>['transport'] },
     });
   }
   return client;

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n';
 import { useMemo, useState, type DragEvent } from 'react';
 import { folderFolded, noteUsed, outlineFolders, type NotePlace, type OutlineFolder, type ProjectFile, type ResearchItem, type ResearchItemId } from '@vcwriter/domain';
 
@@ -63,6 +64,7 @@ const KIND_MARK: Record<OutlineFolder['kind'], string> = {
 };
 
 export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote, onSelect, onRewrite, onHide, openKey = null, onOpenFolder, onFold, onBackToNotes }: OutlineSidebarProps) {
+  useLanguage();
   const folders = useMemo(() => outlineFolders(file), [file]);
   /** Folds of folders with no outline row to keep them on (or all, without `onFold`). */
   const [localClosed, setClosed] = useState<ReadonlySet<string>>(() => new Set());
@@ -105,9 +107,9 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
   };
 
   return (
-    <aside className="research-outline" aria-label="Outline folders">
+    <aside className="research-outline" aria-label={t('Outline folders')}>
       <header className="research-outline-head">
-        <h3>Outline</h3>
+        <h3>{t('Outline')}</h3>
         {/* Fold the lot to the chapters, or open everything (from Ken: *I want
             to be able to collapse the sections and subsections and chapters*). */}
         {folders.length > 0 ? (
@@ -115,27 +117,27 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
             <button
               type="button"
               className="ghost small"
-              title="Fold every chapter, section and subsection"
+              title={t('Fold every chapter, section and subsection')}
               onClick={() => fold(folders.filter((one, index) => foldable(one, index)), true)}
             >
-              Collapse all
+              {t('Collapse all')}
             </button>
-            <button type="button" className="ghost small" title="Open every chapter, section and subsection" onClick={() => fold(folders, false)}>
-              Expand all
+            <button type="button" className="ghost small" title={t('Open every chapter, section and subsection')} onClick={() => fold(folders, false)}>
+              {t('Expand all')}
             </button>
           </span>
         ) : null}
-        <button type="button" className="ghost small" aria-label="Hide the outline" title="Hide the outline" onClick={onHide}>
+        <button type="button" className="ghost small" aria-label={t('Hide the outline')} title={t('Hide the outline')} onClick={onHide}>
           ›
         </button>
       </header>
       {folders.length === 0 ? (
         <p className="muted small research-outline-empty">
-          No chapters yet. Add chapters, sections, subsections and ideas in the Outliner and they show here as folders to drag notes into.
+          {t('No chapters yet. Add chapters, sections, subsections and ideas in the Outliner and they show here as folders to drag notes into.')}
         </p>
       ) : (
         <>
-          <p className="muted small research-outline-hint">Drag a note onto a folder. Double-click a note to rewrite it. ↩, or dragging it back to the notes, takes it out again.</p>
+          <p className="muted small research-outline-hint">{t('Drag a note onto a folder. Double-click a note to rewrite it. ↩, or dragging it back to the notes, takes it out again.')}</p>
           <ul className="research-outline-list">
             {folders.map((folder, index) => {
               // A folded chapter hides its sections and subsections too: the
@@ -157,7 +159,7 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
               return (
                 <li key={folder.key} className={`research-outline-folder kind-${folder.kind}`}>
                   {fromBook && !folder.fromOutline && folders[index - 1]?.fromOutline ? (
-                    <p className="research-outline-group muted small">In the book, not in the outline</p>
+                    <p className="research-outline-group muted small">{t('In the book, not in the outline')}</p>
                   ) : null}
                   <div
                     className={`research-outline-row${over === folder.key ? ' over' : ''}${droppable ? ' droppable' : ''}`}
@@ -186,7 +188,7 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
                       type="button"
                       className={`research-outline-toggle research-outline-open${openKey === folder.key ? ' open' : ''}`}
                       aria-label={`Open ${label}`}
-                      title={folder.notes.length > 0 ? `See the ${folder.notes.length === 1 ? 'note' : `${folder.notes.length} notes`} filed here` : 'Nothing filed here yet — drag a note onto it'}
+                      title={folder.notes.length > 0 ? (folder.notes.length === 1 ? t('See the note filed here') : t('See the {count} notes filed here', { count: folder.notes.length })) : t('Nothing filed here yet — drag a note onto it')}
                       onClick={() => onOpenFolder?.(folder)}
                     >
                       <span className="research-outline-mark" title={KIND_LABEL[folder.kind]}>
@@ -224,11 +226,11 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
                               onDragEnd={() => onDragNote(null)}
                               onClick={() => onSelect(note)}
                               onDoubleClick={() => onRewrite(note)}
-                              title={used ? 'Used in the book. Double-click to rewrite.' : 'Yellow: sorted here, not in the manuscript yet. Double-click to rewrite and place it.'}
+                              title={used ? t('Used in the book. Double-click to rewrite.') : t('Yellow: sorted here, not in the manuscript yet. Double-click to rewrite and place it.')}
                             >
                               <span className="research-outline-note-title">{note.title}</span>
                               {used ? (
-                                <span className="used-x" aria-label="Used in the book">
+                                <span className="used-x" aria-label={t('Used in the book')}>
                                   ✕
                                 </span>
                               ) : null}
@@ -238,7 +240,7 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
                                 type="button"
                                 className="research-outline-back"
                                 aria-label={`Back to notes: ${note.title}`}
-                                title="Back to the notes, to drag onto another part"
+                                title={t('Back to the notes, to drag onto another part')}
                                 onClick={() => onBackToNotes(note)}
                               >
                                 ↩

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   isWordProcessor,
@@ -75,6 +76,7 @@ export function NoteRewrite({
    */
   onPlaceText?(item: ResearchItem): string | null;
 }) {
+  useLanguage();
   const dialog = useModal(item !== null);
   const original = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -127,7 +129,7 @@ export function NoteRewrite({
     const text = textToPlace(item);
     const commands = documentCommands.current;
     if (!text || !commands || !commands.insertText(text)) {
-      setSaid('Open the document to place this on its page.');
+      setSaid(t('Open the document to place this on its page.'));
       return;
     }
     onUpdate((current) =>
@@ -170,58 +172,58 @@ export function NoteRewrite({
             dictated in and it's wrong, or misspelled*). Saved as typed. */}
         <input
           className="note-rewrite-title"
-          aria-label="Title"
+          aria-label={t('Title')}
           value={item.title}
-          placeholder="Untitled note"
+          placeholder={t('Untitled note')}
           spellCheck
           onChange={(event) => onUpdate((current) => updateResearchItem(current, item.id, { title: event.target.value }))}
         />
-        <span className="muted small">{addTo ? `Sorted into ${addTo.under}` : where ? `Filed under ${where}` : page ? 'In Research' : 'Not in a chapter yet'}</span>
+        <span className="muted small">{addTo ? t('Sorted into {place}', { place: addTo.under }) : where ? t('Filed under {place}', { place: where }) : page ? t('In Research') : t('Not in a chapter yet')}</span>
         <span className={`note-rewrite-state${used ? ' used' : ''}`}>
           {used ? (
             <>
               <span className="used-x" aria-hidden="true">
                 ✕
               </span>{' '}
-              {page ? 'Placed on the page' : `Used in the book${unit ? ` · ${unit.title}` : ''}`}
+              {page ? t('Placed on the page') : `${t('Used in the book')}${unit ? ` · ${unit.title}` : ''}`}
             </>
           ) : (
-            'Not used yet'
+            t('Not used yet')
           )}
         </span>
-        <span className="muted small">✓ Saved as you type</span>
-        <button type="button" className="ghost" aria-label="Close the rewrite" onClick={onClose}>
+        <span className="muted small">{t('✓ Saved as you type')}</span>
+        <button type="button" className="ghost" aria-label={t('Close the rewrite')} onClick={onClose}>
           ×
         </button>
       </header>
 
       <div className="note-rewrite-split">
-        <section className="note-rewrite-pane" aria-label="The original note">
+        <section className="note-rewrite-pane" aria-label={t('The original note')}>
           <header>
-            <h4>Original</h4>
-            <button type="button" className="ghost small" onClick={bring} title="Bring the selected words across, or all of it">
-              Bring across →
+            <h4>{t('Original')}</h4>
+            <button type="button" className="ghost small" onClick={bring} title={t('Bring the selected words across, or all of it')}>
+              {t('Bring across →')}
             </button>
           </header>
           <div ref={original} className="note-rewrite-original" tabIndex={0}>
-            {item.body.trim() ? item.body : <span className="muted">This note has no words, only its title.</span>}
+            {item.body.trim() ? item.body : <span className="muted">{t('This note has no words, only its title.')}</span>}
           </div>
         </section>
 
-        <section className="note-rewrite-pane" aria-label="The rewrite">
+        <section className="note-rewrite-pane" aria-label={t('The rewrite')}>
           <header>
-            <h4>Rewrite</h4>
+            <h4>{t('Rewrite')}</h4>
             {!item.rewrite.trim() && item.body.trim() ? (
               <button type="button" className="ghost small" onClick={() => write(item.body)}>
-                Start from the original
+                {t('Start from the original')}
               </button>
             ) : null}
           </header>
           <textarea
             ref={box}
             className="note-rewrite-box"
-            aria-label="Your rewrite"
-            placeholder="Rewrite it here — or cut and paste from the original. A blank line starts a new paragraph."
+            aria-label={t('Your rewrite')}
+            placeholder={t('Rewrite it here — or cut and paste from the original. A blank line starts a new paragraph.')}
             value={item.rewrite}
             onChange={(event) => write(event.target.value)}
           />
@@ -229,7 +231,7 @@ export function NoteRewrite({
       </div>
 
       <footer className="note-rewrite-foot">
-        {said ? <span className="small" role="status">{said}</span> : <span className="muted small">{textToPlace(item) ? '' : 'Nothing written to place yet.'}</span>}
+        {said ? <span className="small" role="status">{said}</span> : <span className="muted small">{textToPlace(item) ? '' : t('Nothing written to place yet.')}</span>}
         <span className="note-rewrite-actions">
           {!page && used && lastBeat && onGoToBeat ? (
             <button
@@ -240,7 +242,7 @@ export function NoteRewrite({
                 onClose();
               }}
             >
-              Go to it on the track
+              {t('Go to it on the track')}
             </button>
           ) : null}
           {addTo
@@ -264,21 +266,21 @@ export function NoteRewrite({
             className={addTo ? 'ghost' : undefined}
             onClick={place}
             disabled={!textToPlace(item)}
-            title={page ? 'Put it into the document where your cursor is' : undefined}
+            title={page ? t('Put it into the document where your cursor is') : undefined}
           >
             {onPlaceText
               ? used
-                ? 'Place text again'
-                : 'Place text'
+                ? t('Place text again')
+                : t('Place text')
               : page
               ? used
-                ? 'Place on page again'
-                : 'Place on page'
+                ? t('Place on page again')
+                : t('Place on page')
               : placeLabel
                 ? `${placeLabel}${used ? ' again' : ''}`
                 : used
-                  ? 'Place on the track again'
-                  : 'Place on the track'}
+                  ? t('Place on the track again')
+                  : t('Place on the track')}
           </button>
         </span>
       </footer>
