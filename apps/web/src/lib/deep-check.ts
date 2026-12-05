@@ -58,6 +58,8 @@ export interface DeepCheckRequest {
   tense?: 'past' | 'present';
   /** In third limited, whose heads the passage may be in. */
   viewpoint?: string[];
+  /** The language the passage is written in (addendum 49 §9); the findings are said in it. English when absent. */
+  language?: 'en' | 'es';
   lines: DeepCheckLine[];
   /** How hard the model thinks. Measured: see addendum 47. */
   effort?: 'low' | 'medium' | 'high';
@@ -137,6 +139,11 @@ const describe = (request: DeepCheckRequest): string => {
   }
   if (request.viewpoint?.length) parts.push(`Viewpoint characters: ${request.viewpoint.join(', ')}.`);
   if (request.tense) parts.push(`Narrative tense: ${request.tense}.`);
+  if (request.language === 'es') {
+    parts.push(
+      'The passage is written in Spanish. Read it as Spanish prose: dialogue opens with a dash (raya) and the narrator’s incises sit between dashes, and Spanish leaves the subject unsaid where the verb carries it, so a missing pronoun is not by itself unclear. Write every message and why in Spanish, neutral and addressed as tú.',
+    );
+  }
   return parts.join(' ');
 };
 
@@ -154,9 +161,9 @@ const flat = (text: string) =>
     .trim()
     .toLowerCase();
 
-/** Words of advice that introduce new wording. */
+/** Words of advice that introduce new wording, in English and in Spanish. */
 const REWRITE_CUES =
-  /\b(instead[,:]? (write|say|use|try)|consider (writing|saying|rephrasing|changing (it|this) to)|could (read|be rewritten|become)|try (something like|writing|saying)|for example[,:]? ["“]|rewrite (it|this) as|replace (it|this) with|such as ["“]|might read)\b/i;
+  /\b(instead[,:]? (write|say|use|try)|consider (writing|saying|rephrasing|changing (it|this) to)|could (read|be rewritten|become)|try (something like|writing|saying)|for example[,:]? ["“]|rewrite (it|this) as|replace (it|this) with|such as ["“]|might read)\b|(en su lugar|en vez de eso)[,:]? (escribe|di|usa|prueba)|podría(s)? (escribir|decir|reformular|quedar)|por ejemplo[,:]? [«"“]|reescr[ií]bel[oa]|sustit[uú]yel[oa] por|c[aá]mbial[oa] por|algo (así )?como [«"“]/i;
 
 export interface DeepFinding {
   elementId: string;
@@ -198,7 +205,7 @@ export const guardFindings = (raw: RawDeepFinding[], lines: DeepCheckLine[]): Gu
     }
     const said = `${finding.message} ${finding.why}`;
     // Anything in quotation marks of four words or more must be the writer's own.
-    const quoted = [...said.matchAll(/["“]([^"”]{3,})["”]/g)].map((match) => match[1]!);
+    const quoted = [...said.matchAll(/["“«]([^"”»]{3,})["”»]/g)].map((match) => match[1]!);
     const invented = quoted.some((one) => one.trim().split(/\s+/).length >= 4 && !passage.includes(flat(one)));
     if (invented || REWRITE_CUES.test(said)) {
       out.dropped.push({ finding, reason: 'rewrite' });

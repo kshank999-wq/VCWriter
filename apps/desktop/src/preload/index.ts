@@ -409,6 +409,7 @@ export interface VcWriterApi {
     sceneText: string;
     position?: string;
     format: 'screenplay' | 'prose';
+    language?: 'en' | 'es';
   }): Promise<DesktopApiResult<SceneVerdict>>;
   /** One run of the paid AI check (addendum 47). Findings only; never replacement text. */
   deepCheck?(input: DeepCheckInput): Promise<DesktopApiResult<DeepCheckAnswer>>;

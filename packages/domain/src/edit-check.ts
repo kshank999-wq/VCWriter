@@ -14,6 +14,8 @@ import {
   type RuleHit,
 } from './edit-rules.js';
 import type { ProjectFile } from './project-file.js';
+import { checkLineEs } from './edit-rules-es.js';
+import { writingLanguageOf } from './writing-language.js';
 import type { BeatId, StructuralUnitId } from './ids.js';
 
 /**
@@ -209,17 +211,20 @@ export const runEditCheck = (file: ProjectFile, options: { scope?: EditScope; ou
   // Rules the writer switched off stay off, whichever checker has them.
   const ignored = new Set(file.settings.editorIgnoredRules ?? []);
   const lines = linesInScope(file, scope);
+  // The book's own language decides the rules (addendum 49 §9).
+  const spanish = writingLanguageOf(file) === 'es';
+  const check = spanish ? checkLineEs : checkLine;
   const inScope = new Set(lines.map((one) => one.elementId));
   const textOf = new Map(lines.map((one) => [one.elementId, one.text]));
 
   const raw: Array<RuleHit & { beatId: string; elementId: string; source: 'rules' | 'grammar' }> = [];
   for (const line of lines) {
     const here = settingsFor(profile, line.unitId, line.beatId);
-    for (const one of checkLine(line.text, { mode, type: line.type, ...here, characters, dictionary })) {
+    for (const one of check(line.text, { mode, type: line.type, ...here, characters, dictionary })) {
       raw.push({ ...one, beatId: line.beatId, elementId: line.elementId, source: 'rules' });
     }
   }
-  for (const one of [...dailyHits(file, scope), ...(options.outside ?? [])]) {
+  for (const one of [...(spanish ? dailyHitsEs(file, scope) : dailyHits(file, scope)), ...(options.outside ?? [])]) {
     if (!inScope.has(one.elementId)) continue;
     const word = (textOf.get(one.elementId) ?? '').slice(one.start, one.end).toLowerCase();
     // The project's own words are right, whatever the grammar checker's dictionary says.
@@ -471,6 +476,27 @@ export const dailyHits = (file: ProjectFile, scope: EditScope): OutsideHit[] =>
       rule: FINDING_LABELS[finding.kind],
       ...(finding.replacement !== undefined && placed.severity === 'error' ? { fix: finding.replacement } : {}),
     } satisfies OutsideHit];
+  });
+
+/**
+ * **The Daily Editor's checks for a Spanish book.** Its English checks —
+ * filter words, *should of*, its misspelling list, passive and adverbs —
+ * would read Spanish as one long mistake, so only the script's shape comes
+ * through, said in Spanish; the Spanish rules cover the rest.
+ */
+const DAILY_ES: Partial<Record<FindingKind, { message: string; rule: string }>> = {
+  trailing_space: { message: 'Un espacio al final de la línea.', rule: 'Un espacio al final' },
+  unbalanced_bracket: { message: 'Los paréntesis o corchetes no cierran.', rule: 'Un paréntesis sin cerrar' },
+  orphan_dialogue: { message: 'Un diálogo sin nombre de personaje encima: nadie lo dice.', rule: 'Diálogo sin personaje' },
+  cue_without_speech: { message: 'Un personaje con entrada pero sin nada que decir debajo.', rule: 'Una entrada sin diálogo' },
+  long_parenthetical: { message: 'Una acotación es una indicación, no una línea de acción. Esta hace el trabajo de la acción.', rule: 'Una acotación que hace de acción' },
+  unknown_character_cue: { message: 'Este nombre no está entre los personajes del proyecto: añádelo para darle voz.', rule: 'Un personaje sin ficha' },
+};
+
+export const dailyHitsEs = (file: ProjectFile, scope: EditScope): OutsideHit[] =>
+  dailyHits(file, scope).flatMap((one) => {
+    const said = DAILY_ES[one.ruleId.replace(/^daily-/, '') as FindingKind];
+    return said ? [{ ...one, message: said.message, rule: said.rule }] : [];
   });
 
 // --------------------------------------------------------------- the queue

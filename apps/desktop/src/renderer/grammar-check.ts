@@ -2,6 +2,8 @@ import {
   isNarrowFix,
   linesInScope,
   narrationSpans,
+  narrationSpansEs,
+  writingLanguageOf,
   editModeOf,
   editorProfileOf,
   type EditCategory,
@@ -11,6 +13,7 @@ import {
   type OutsideHit,
   type ProjectFile,
 } from '@vcwriter/domain';
+import { spelledRight, spellingReady } from './spelling';
 
 /**
  * **Spelling and grammar for the Edit Check** (editor spec §4, §7: *run
@@ -109,6 +112,9 @@ export const grammarHits = async (
   options: { onProgress?(progress: GrammarProgress): void; signal?: AbortSignal; words?: readonly string[] } = {},
 ): Promise<OutsideHit[]> => {
   const lines = linesInScope(file, scope).filter((line) => line.text.trim() && !SKIP_TYPES.has(line.type));
+  // Harper reads English only: a Spanish book is spelled against the Spanish
+  // dictionary, and its grammar is the Spanish rules' (addendum 49 §9).
+  if (writingLanguageOf(file) === 'es') return spanishSpellingHits(file, lines, options);
   const lint = await harper(editorProfileOf(file).dialect);
   const words = [
     ...editorProfileOf(file).dictionary,
@@ -167,6 +173,72 @@ export const grammarHits = async (
     if (index % 10 === 9) {
       options.onProgress?.({ done: index + 1, total: lines.length });
       // Let the screen breathe between batches.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+  }
+  options.onProgress?.({ done: lines.length, total: lines.length });
+  return out;
+};
+
+/**
+ * **Spelling for a book written in Spanish**: every word against the
+ * bundled Spanish dictionary, with its suggestions. As in English, a word
+ * with a capital the dictionary lacks is most often a name, and in speech a
+ * spelling may be the character's own: both are asked about, never corrected.
+ */
+const spanishSpellingHits = async (
+  file: ProjectFile,
+  lines: ReturnType<typeof linesInScope>,
+  options: { onProgress?(progress: GrammarProgress): void; signal?: AbortSignal; words?: readonly string[] },
+): Promise<OutsideHit[]> => {
+  await spellingReady('es');
+  const own = new Set(
+    [
+      ...editorProfileOf(file).dictionary,
+      ...(options.words ?? []),
+      ...file.characters.flatMap((one) => one.name.split(/\s+/)),
+      ...(file.locations ?? []).flatMap((one) => one.name.split(/\s+/)),
+    ].map((one) => one.toLowerCase()),
+  );
+  const screenplay = editModeOf(file) === 'screenplay';
+  const out: OutsideHit[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    if (options.signal?.aborted) break;
+    const line = lines[index]!;
+    const speechOnly = SPEECH_TYPES.has(line.type) || (screenplay && line.type === 'scene_heading');
+    const narration = speechOnly ? [] : screenplay ? [[0, line.text.length] as [number, number]] : narrationSpansEs(line.text);
+    const inNarration = (start: number, end: number) => narration.some(([from, to]) => start >= from && end <= to);
+    for (const m of line.text.matchAll(/[\p{L}][\p{L}'’-]*/gu)) {
+      const word = m[0].replace(/['’-]+$/, '');
+      if (word.length < 2 || own.has(word.toLowerCase())) continue;
+      const verdict = spelledRight(word, 'es');
+      if (verdict.right) continue;
+      const start = m.index ?? 0;
+      const end = start + word.length;
+      const name = /^\p{Lu}/u.test(word) && word !== word.toUpperCase();
+      const spoken = !inNarration(start, end);
+      const fix = verdict.suggestions[0];
+      out.push({
+        beatId: line.beatId,
+        elementId: line.elementId,
+        ruleId: 'es-spelling',
+        category: 'spelling',
+        ...(name || spoken ? { severity: 'concern' as const, confidence: 'low' as const } : { severity: 'error' as const, confidence: 'high' as const }),
+        start,
+        end,
+        message: name
+          ? `«${word}» no está en el diccionario: ¿un nombre? Si es correcta, añádela al diccionario del proyecto.`
+          : spoken
+            ? `«${word}» no está en el diccionario. En boca de un personaje puede ser su forma de decirlo: márcala como intencionada si es así.`
+            : verdict.suggestions.length > 0
+              ? `«${word}» no está en el diccionario. ¿Quizá «${verdict.suggestions.slice(0, 3).join('», «')}»?`
+              : `«${word}» no está en el diccionario.`,
+        rule: 'La palabra no está en el diccionario. Si es un nombre o una palabra tuya, añádela al diccionario del proyecto.',
+        ...(fix && !name && !spoken && isNarrowFix(fix) ? { fix } : {}),
+      });
+    }
+    if (index % 25 === 24) {
+      options.onProgress?.({ done: index + 1, total: lines.length });
       await new Promise((resolve) => setTimeout(resolve, 0));
     }
   }

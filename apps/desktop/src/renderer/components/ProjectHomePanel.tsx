@@ -9,6 +9,10 @@ import {
   setPoster,
   setProjectDetails,
   statusName,
+  setWritingLanguage,
+  writingLanguageOf,
+  WRITING_LANGUAGES,
+  type WritingLanguage,
   type BeatId,
   type ProjectFile,
   type ProjectStatus,
@@ -129,6 +133,20 @@ export function ProjectHomePanel({
               value={home.details.genre}
               onChange={(event) => write({ genre: event.target.value })}
             />
+          </label>
+          <label className="field">
+            <span>{t('Written in')}</span>
+            <select
+              aria-label={t('The language this project is written in')}
+              value={writingLanguageOf(file)}
+              onChange={(event) => onUpdate((current) => setWritingLanguage(current, event.target.value as WritingLanguage))}
+            >
+              {WRITING_LANGUAGES.map((one) => (
+                <option key={one.id} value={one.id}>
+                  {one.name}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
 

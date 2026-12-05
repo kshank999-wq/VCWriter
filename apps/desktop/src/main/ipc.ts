@@ -997,7 +997,7 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
     'cloud:reviewScene',
     async (
       _event,
-      input: { sceneText: string; position?: string; format: 'screenplay' | 'prose' },
+      input: { sceneText: string; position?: string; format: 'screenplay' | 'prose'; language?: 'en' | 'es' },
     ): Promise<DesktopApiResult<SceneVerdict>> => {
       try {
         return ok(await requestSceneReview(input));

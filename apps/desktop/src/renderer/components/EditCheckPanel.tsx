@@ -20,6 +20,10 @@ import {
   switchOffRule,
   tallyReview,
   updateBeat,
+  setWritingLanguage,
+  writingLanguageOf,
+  WRITING_LANGUAGES,
+  type WritingLanguage,
   type EditCategory,
   type EditFinding,
   type EditScope,
@@ -78,6 +82,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
   const review = useMemo(() => editReviewOf(file), [file]);
   const profile = useMemo(() => editorProfileOf(file), [file]);
   const mode = editModeOf(file);
+  const writtenIn = writingLanguageOf(file);
   const tally = useMemo(() => tallyReview(review), [review]);
   const fresh = useMemo(() => new Set(review.fresh), [review]);
 
@@ -220,6 +225,24 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
               <option value="screenplay">{t('Screenwriting')}</option>
             </select>
           </label>
+          {/* The language the book is written in (addendum 49 §9): its
+              dictionary, its rules and the AI check's. Changing it clears the
+              last check, whose findings were the other language's. */}
+          <label>
+            <span className="muted small">{t('Written in')}</span>
+            <select
+              aria-label={t('The language this project is written in')}
+              value={writtenIn}
+              onChange={(event) => onUpdate((current) => setWritingLanguage(current, event.target.value as WritingLanguage))}
+            >
+              {WRITING_LANGUAGES.map((one) => (
+                <option key={one.id} value={one.id}>
+                  {one.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {writtenIn === 'en' ? (
           <label>
             <span className="muted small">{t('Spelling')}</span>
             <select value={profile.dialect} onChange={(event) => changeProfile({ dialect: event.target.value as typeof profile.dialect })}>
@@ -229,6 +252,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
               <option value="australian">{t('Australian')}</option>
             </select>
           </label>
+          ) : null}
           {mode === 'prose' ? (
             <>
               <label>

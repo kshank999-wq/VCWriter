@@ -311,6 +311,16 @@ export const projectSettingsSchema = z.object({
    * (editor spec §6). Never manuscript content. Read through `editReviewOf`.
    */
   editorReview: z.record(z.unknown()).default({}),
+  /**
+   * The language the work is **written** in (addendum 49 §9, from Ken, 5
+   * December: *everything, including the spellcheck and the edit functions,
+   * to edit in Spanish*). It decides the spelling dictionary, the Edit
+   * Check's rules and the AI check's language — never the menus, which
+   * follow the program's own language, so a writer can keep VC Writer in
+   * English and write a novel in Spanish. Absent is English, which is what
+   * every project made before it was written in.
+   */
+  writingLanguage: z.enum(['en', 'es']).optional(),
 });
 export type ProjectSettings = z.infer<typeof projectSettingsSchema>;
 

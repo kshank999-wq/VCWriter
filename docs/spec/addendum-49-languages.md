@@ -47,14 +47,57 @@ The menu bar (and the Mac's), the page bar and the rooms on it, the title bar,
 the section headers, the format on the bar, the start screen, Preferences
 (with Language), the update window and bar, and Read aloud.
 
+## §9 Writing in Spanish (5 December 2026)
+
+From Ken: *we need everything, including the spellcheck and the edit
+functions, to edit in Spanish.*
+
+**The language a book is written in is the project's**, not the program's:
+`settings.writingLanguage` (`en` | `es`, absent is English), read through
+`writingLanguageOf`. A new project takes the language VC Writer is in; the
+Edit Check's bar and Project home both have **Written in** to change it.
+Changing it clears the last check, whose findings were the other
+language's. The menus keep following Preferences, so a writer can keep the
+program in English and write a novel in Spanish.
+
+What follows the writing language:
+
+- **Spelling.** The bundled Spanish Hunspell dictionary (`dictionary-es`
+  4.0.0, the LibreOffice dictionary; MPL-1.1 of its three licences), read
+  the first time a Spanish project opens. It serves the right-click menu, the
+  red underline (Windows: the system's Spanish dictionary is selected; the
+  Mac checks each word in its own language) and the Edit Check, where it
+  takes Harper's place: Harper reads English only. As in English, a
+  capitalised unknown word is asked about as a possible name, and one in
+  speech as the character's own.
+- **The Edit Check's rules** (`edit-rules-es.ts`): the opening ¿ and ¡,
+  dialogue opened with a raya and incises between rayas, the full stop
+  after « », the accent on an interrogative (*¿qué*, *¿por qué*), *a el* and
+  *de el*, *dequeísmo*, the impersonal *haber*, *he echo*, *haber si*, *va
+  haber*, *más mejor*, *detrás mío*, pleonasms, *sólo*; Spanish qualifiers,
+  wordy phrases, clichés, the passive with *ser*, a general verb with a
+  *-mente* adverb, three *-mente* adverbs in a sentence; point of view and
+  tense by subject pronoun or name; a screenplay's INT./EXT., time of day
+  and capitals. Messages are in Spanish, being about Spanish prose. Speech
+  (quotes, and what the rayas give a speaker) is the character's: only the
+  mechanical rules read it. Of the Daily Editor's checks only the script's
+  shape comes through, said in Spanish; its English checks are left out.
+- **The AI check and the scene read** are told the book is Spanish and answer
+  in Spanish; the rewrite guard knows Spanish cues and « ».
+- **The thesaurus**: OpenThesaurus's Tesauro Español (LibreOffice
+  `th_es_v2`, LGPL-2.1), one line a word like the English, found from a form
+  by rough Spanish stems (*caminó* → *caminar*). WordNet's stronger verbs
+  are English and are not offered for a Spanish book.
+
+Not yet Spanish: AutoCorrect's list, dictation and the natural voices (below).
+
 ## Still English
 
 - Every other screen: the workspace's panels and dialogs, the rooms, the
   editors, Layout, the Document workspace and its ribbon, Account. They are
   translated a pass at a time, module by module; each pass adds its phrases
   to `es.ts`, and the test holds it complete.
-- The writing tools that are English underneath: grammar, Edit Check,
-  AutoCorrect (said so in Spanish under Preferences), the thesaurus.
+- AutoCorrect's list is English (said so in Spanish under Preferences).
 - **Dictation**: the speech model is Whisper base **English** (`.en`);
   Spanish needs the multilingual model and a language token.
 - The natural voices are English; the model has Spanish voices to add.

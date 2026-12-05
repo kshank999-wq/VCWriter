@@ -99,6 +99,22 @@ const EXTRA = [
     text: readFileSync(join(desktop, 'src', 'renderer', 'dictionary', 'LICENSE-dictionary-en'), 'utf8').trim(),
   },
   {
+    name: 'Spanish Hunspell dictionary (LibreOffice, dictionary-es)',
+    version: '4.0.0',
+    licence: 'MPL-1.1 (offered as GPL-3.0 OR LGPL-3.0 OR MPL-1.1)',
+    url: 'https://github.com/sbosio/rla-es',
+    note: 'The Spanish spelling dictionary, by Santiago Bosio and contributors.',
+    text: readFileSync(join(desktop, 'src', 'renderer', 'dictionary', 'LICENSE-dictionary-es'), 'utf8').trim(),
+  },
+  {
+    name: 'OpenThesaurus Tesauro Español',
+    version: '2012-01-11',
+    licence: 'LGPL-2.1',
+    url: 'https://github.com/LibreOffice/dictionaries/tree/master/es',
+    note: 'The Spanish thesaurus, by Marcelo Garrone.',
+    text: readFileSync(join(desktop, 'src', 'renderer', 'dictionary', 'LICENSE-thesaurus-es'), 'utf8').trim(),
+  },
+  {
     name: 'Moby Thesaurus II',
     version: 'Project Gutenberg #3202',
     licence: 'Public domain',

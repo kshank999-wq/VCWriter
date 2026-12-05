@@ -496,6 +496,8 @@ export const ES: Readonly<Record<string, string>> = {
   'Whose work this is': 'De quién es esta obra',
   'Genre': 'Género',
   'Thriller, memoir, textbook…': 'Thriller, memorias, libro de texto…',
+  'Written in': 'Escrito en',
+  'The language this project is written in': 'El idioma en que está escrito este proyecto',
   'Logline': 'Logline',
   'The whole story in a sentence': 'Toda la historia en una frase',
   'Elevator pitch': 'Pitch de ascensor',

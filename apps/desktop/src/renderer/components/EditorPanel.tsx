@@ -3,6 +3,7 @@ import {
   hasBookIndex,
   polarityGraph,
   isProseFormat,
+  writingLanguageOf,
   gridFromRead,
   setSceneGrid,
   setSceneRead,
@@ -165,6 +166,7 @@ export function EditorPanel({
       sceneText: sceneTextForReview(file, unitId),
       position: `${label} — scene ${position} of ${report.scenes.length}`,
       format: isProseFormat(file.project.format) ? 'prose' : 'screenplay',
+      language: writingLanguageOf(file),
     });
     setReading(null);
     if (!result.ok || !result.data) {

@@ -28,6 +28,7 @@ const bodySchema = z.object({
   pointOfView: z.string().max(40).optional(),
   tense: z.enum(['past', 'present', 'unspecified']).optional(),
   viewpoint: z.array(z.string().max(80)).max(20).optional(),
+  language: z.enum(['en', 'es']).optional(),
   /**
    * The passage, line by line, and nothing else from the project. An empty id
    * marks where a new scene starts in a run of short scenes.
@@ -76,6 +77,7 @@ export async function POST(request: Request): Promise<Response> {
     ...(pov ? { pointOfView: pov } : {}),
     ...(parsed.data.tense && parsed.data.tense !== 'unspecified' ? { tense: parsed.data.tense } : {}),
     ...(parsed.data.viewpoint?.length ? { viewpoint: parsed.data.viewpoint } : {}),
+    ...(parsed.data.language ? { language: parsed.data.language } : {}),
     lines: lines.map((line) => ({ id: line.id, text: line.text, ...(line.type ? { type: line.type } : {}) })),
     effort: 'medium',
   };

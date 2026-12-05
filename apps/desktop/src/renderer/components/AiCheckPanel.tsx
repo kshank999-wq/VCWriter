@@ -13,6 +13,7 @@ import {
   type EditSeverity,
   type OutsideHit,
   type ProjectFile,
+  writingLanguageOf,
 } from '@vcwriter/domain';
 import { openEditCredits } from '../help-links';
 import { t, useLanguage } from '../i18n';
@@ -119,6 +120,7 @@ export function AiCheckPanel({ file, scope, scopeName, onUpdate, onClose, onDone
       const run = runs[index]!;
       const result = await bridge.deepCheck({
         format: mode,
+        language: writingLanguageOf(file),
         ...(mode === 'prose' ? { pointOfView: profile.pov, tense: profile.tense, viewpoint: profile.viewpoint } : {}),
         lines: run.map((line) => ({ id: line.id, text: line.text, ...(line.type ? { type: line.type } : {}) })),
       });

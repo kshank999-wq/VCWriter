@@ -334,6 +334,7 @@ export const requestSceneReview = async (input: {
   sceneText: string;
   position?: string;
   format: 'screenplay' | 'prose';
+  language?: 'en' | 'es';
 }): Promise<SceneVerdict> => {
   const { data, error } = await supabase().auth.getSession();
   if (error || !data.session) throw new CloudError('Sign in to use the Final Editor.');

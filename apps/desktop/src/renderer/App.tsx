@@ -46,6 +46,7 @@ import {
   sculptorNodeForBeat,
   editReviewOf,
   tallyReview,
+  writingLanguageOf,
 } from '@vcwriter/domain';
 import { DocumentWorkspace } from './document/DocumentWorkspace';
 import { documentCommands } from './document/document-commands';
@@ -72,7 +73,8 @@ import { TitleBar } from './components/TitleBar';
 import { StaleBuildNotice } from './components/StaleBuildNotice';
 import { UpdateDialog, UpdateNotice, updates, useUpdater, useUpdates } from './updates';
 import { FeedbackDialog } from './components/FeedbackDialog';
-import { LOCALE_TAG, t, useLanguage } from './i18n';
+import { LOCALE_TAG, t, useLanguage, type LanguageId } from './i18n';
+import { setSpellingLanguage } from './spelling';
 import { WritingNotice } from './components/WritingNotice';
 import { Welcome } from './components/Welcome';
 import { MasterTimeline } from './components/MasterTimeline';
@@ -1110,11 +1112,17 @@ export default function App() {
   const update = useUpdates();
   /** The words follow the language chosen in Preferences, at once (addendum 49). */
   const language = useLanguage();
-  // The spell checker follows the language chosen (addendum 49).
+  // The menus follow the language chosen; the spell checker follows the
+  // language the open project is **written** in (addendum 49 §9), which is
+  // the chosen one until a project says otherwise.
+  const writtenIn: LanguageId = file ? writingLanguageOf(file) : language;
   useEffect(() => {
-    void window.vcwriter?.spelling?.setLanguage?.(LOCALE_TAG[language]);
     document.documentElement.lang = LOCALE_TAG[language];
   }, [language]);
+  useEffect(() => {
+    setSpellingLanguage(writtenIn);
+    void window.vcwriter?.spelling?.setLanguage?.(LOCALE_TAG[writtenIn]);
+  }, [writtenIn]);
   const updateLabel =
     update.phase === 'ready' && update.version ? t('Install Update {version}…', { version: update.version }) : t('Check for Updates…');
   const menus = useMemo(

@@ -13,6 +13,7 @@ const bodySchema = z.object({
   sceneText: z.string().min(1).max(40_000),
   position: z.string().max(120).optional(),
   format: z.enum(['screenplay', 'prose']).default('screenplay'),
+  language: z.enum(['en', 'es']).optional(),
 });
 
 /**

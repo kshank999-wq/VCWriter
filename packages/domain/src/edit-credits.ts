@@ -127,6 +127,8 @@ export interface DeepCheckInput {
   pointOfView?: string;
   tense?: 'past' | 'present' | 'unspecified';
   viewpoint?: string[];
+  /** The language the book is written in (addendum 49 §9). */
+  language?: 'en' | 'es';
   lines: { id: string; type?: string; text: string }[];
 }
 

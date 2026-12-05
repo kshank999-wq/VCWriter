@@ -162,6 +162,8 @@ export interface SceneReviewRequest {
   /** A short label so the model knows where it sits, e.g. "Scene 14 of 62". */
   position?: string;
   format: 'screenplay' | 'prose';
+  /** The language the work is written in (addendum 49 §9). English when absent. */
+  language?: 'en' | 'es';
 }
 
 export interface SceneReviewResult extends SceneVerdictPayload {
@@ -231,6 +233,8 @@ const ask = async (input: SceneReviewRequest): Promise<SceneReviewResult> => {
         content: [
           input.position ? `${input.position}.` : '',
           `This is ${input.format === 'prose' ? 'a chapter from a novel' : 'a scene from a screenplay'}.`,
+          // Written in Spanish (addendum 49 §9): read as Spanish, answered in Spanish.
+          input.language === 'es' ? 'It is written in Spanish. Write every field of your answer in Spanish, neutral and addressed as tú.' : '',
           '',
           input.sceneText,
         ]
