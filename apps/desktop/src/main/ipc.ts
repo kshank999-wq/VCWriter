@@ -1,5 +1,5 @@
 import { app, dialog, ipcMain, shell, type BrowserWindow } from 'electron';
-import { dirname, join } from 'node:path';
+import { basename, dirname, extname, join } from 'node:path';
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import {
   copyTitle,
@@ -589,13 +589,24 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
           : await dialog.showSaveDialog(options);
         if (choice.canceled || !choice.filePath) return fail(new Error('Cancelled'));
 
-        const saved = await saveProject(choice.filePath, file);
+        // **The name typed is the project's name** (from Ken, 4 December: he
+        // saved as *Villains guide to writing2* and the title bar, the projects
+        // list and the file all went on saying the old title). A project is
+        // shown by the title inside it, so a new name given here becomes it —
+        // unless it is just the name offered, which already matches.
+        const typed = basename(choice.filePath, extname(choice.filePath)).trim();
+        const named: ProjectFile =
+          typed && typed !== name && typed !== file.project.title
+            ? { ...file, project: { ...file.project, title: typed } }
+            : file;
+
+        const saved = await saveProject(choice.filePath, named);
         // Putting a project somewhere says where this writer keeps them.
         await rememberHome(dirname(saved.path));
-        await rememberRecent(saved.path, file.project.title);
+        await rememberRecent(saved.path, named.project.title);
         // Save As moves the writer to the new file; a copy leaves them in this one.
         if (input.kind !== 'copy') holdProject(event.sender.id, saved.path);
-        return ok({ path: saved.path, file, contentHash: saved.contentHash });
+        return ok({ path: saved.path, file: named, contentHash: saved.contentHash });
       } catch (cause) {
         return fail(cause);
       }

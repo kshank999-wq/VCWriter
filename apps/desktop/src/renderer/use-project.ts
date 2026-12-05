@@ -205,6 +205,14 @@ export const useProject = (writable = true): UseProjectResult => {
     }
 
     if (kind === 'as') {
+      // A new name typed in the dialog is the project's now (main renamed it
+      // in what it wrote): the title bar and everything else say it too.
+      const written = result.data.file as ProjectFile | undefined;
+      if (written && written.project.title !== currentFile.project.title) {
+        const renamed = { ...currentFile, project: { ...currentFile.project, title: written.project.title } };
+        fileRef.current = renamed;
+        setFile(renamed);
+      }
       // The history is this document's and comes with it — unlike `adopt`,
       // which is for arriving at a *different* document (§6c's dropped
       // histories). The same book in a new file is the same book.

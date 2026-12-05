@@ -57,4 +57,30 @@ describe('save dialogs open beside the project in hand', () => {
     await saveFile({ sender: { id: 2 } }, { name: 'Other.docx', bytes: new Uint8Array(), mediaType: 'x', kind: { name: 'Word document', extension: 'docx' } });
     expect(optionsOf(saveDialog.mock.calls.at(-1)!).defaultPath).toBe(join(elsewhere, 'Other.docx'));
   });
+
+  it('gives the project the name typed in Save As (from Ken)', async () => {
+    const saveAs = handlers.get('project:saveAs')!;
+    const chosen = join(documents, 'Drive', 'Villains guide to writing2.vcw');
+    saveDialog.mockResolvedValueOnce({ canceled: false, filePath: chosen } as never);
+    const result = (await saveAs(
+      { sender: { id: 3 } },
+      { kind: 'as', file: createProjectFile({ title: 'Villains Guide to Writing', format: 'instructional' }) },
+    )) as { ok: true; data: { path: string; file: { project: { title: string } } } };
+    expect(result.ok).toBe(true);
+    expect(result.data.path).toBe(chosen);
+    expect(result.data.file.project.title).toBe('Villains guide to writing2');
+    const open = handlers.get('project:read')!;
+    const read = (await open({}, chosen)) as { ok: true; data: { file: { project: { title: string } } } };
+    expect(read.data.file.project.title).toBe('Villains guide to writing2');
+  });
+
+  it('keeps the title when the name offered is kept', async () => {
+    const saveAs = handlers.get('project:saveAs')!;
+    saveDialog.mockImplementationOnce(async (...args: unknown[]) => ({ canceled: false, filePath: optionsOf(args).defaultPath } as never));
+    const result = (await saveAs({ sender: { id: 4 } }, { kind: 'as', file: createProjectFile({ title: 'Spirits Two', format: 'screenplay' }) })) as {
+      ok: true;
+      data: { file: { project: { title: string } } };
+    };
+    expect(result.data.file.project.title).toBe('Spirits Two');
+  });
 });
