@@ -24,6 +24,37 @@ export interface ReadLine {
   text: string;
 }
 
+/**
+ * **A line, in the pieces it is spoken in** (from Ken, 5 December: *the read
+ * out loud function takes a while to get going*). A paragraph was made into
+ * speech whole before a word of it was heard; a sentence at a time, the first
+ * is heard as soon as it is made and the rest are made while it plays. Long
+ * sentences are cut again at a comma or a space. From a caret, the reading
+ * starts at the beginning of the sentence the caret is in, never mid-word.
+ */
+export const readingPieces = (text: string, caret = 0, longest = 220): string[] => {
+  const start = (() => {
+    if (caret <= 0) return 0;
+    const before = text.slice(0, caret);
+    const end = Math.max(before.lastIndexOf('. '), before.lastIndexOf('! '), before.lastIndexOf('? '), before.lastIndexOf('\n'));
+    return end < 0 ? 0 : end + 2;
+  })();
+  const sentences = text.slice(start).match(/[^.!?]+(?:[.!?]+["'”’)\]]*|$)\s*/g) ?? [];
+  const pieces: string[] = [];
+  for (const sentence of sentences) {
+    let rest = sentence.trim();
+    while (rest.length > longest) {
+      const cut = Math.max(rest.lastIndexOf(', ', longest), rest.lastIndexOf('; ', longest));
+      const space = rest.lastIndexOf(' ', longest);
+      const at = cut > longest / 3 ? cut + 1 : space > 0 ? space : longest;
+      pieces.push(rest.slice(0, at).trim());
+      rest = rest.slice(at).trim();
+    }
+    if (rest) pieces.push(rest);
+  }
+  return pieces;
+};
+
 /** Lines that are not words to read. */
 const SILENT = new Set(['scene_break', 'figure', 'page_break']);
 const RATES = [0.75, 0.9, 1, 1.15, 1.3, 1.5];
@@ -77,20 +108,32 @@ export function ReadAloud({ lines, scope, autoStart = 0 }: { lines: () => ReadLi
       let index = from ? Math.max(0, all.findIndex((line) => line.id === from.id)) : 0;
       setReading(true);
       setProblem(null);
-      const words = (line: ReadLine, caret: number) => (SILENT.has(line.type) ? '' : plainInline(line.text.slice(caret)).trim());
+      const pieces = (line: ReadLine, caret: number) =>
+        SILENT.has(line.type) ? [] : readingPieces(line.text, caret).map((one) => plainInline(one).trim()).filter(Boolean);
+      const firstPieceAfter = (after: number): string | undefined => {
+        for (let look = after + 1; look < all.length; look += 1) {
+          const first = pieces(all[look]!, 0)[0];
+          if (first) return first;
+        }
+        return undefined;
+      };
       for (let caret = from?.caret ?? 0; index < all.length; index += 1, caret = 0) {
         if (generation.current !== token) return;
         const line = all[index]!;
-        const said = words(line, caret);
-        if (!said) continue;
+        const said = pieces(line, caret);
+        if (said.length === 0) continue;
         light(scope(), line.id);
-        // The next line is made while this one is heard, so there is no pause between them.
-        const next = all.slice(index + 1).find((one) => words(one, 0));
-        if (next) void player.current.prepare(words(next, 0), voice, rate).catch(() => undefined);
-        try {
-          await player.current.play(said, voice, rate);
-        } catch (cause) {
-          if (generation.current === token) setProblem(cause instanceof Error ? cause.message : t('That line could not be read.'));
+        for (let at = 0; at < said.length; at += 1) {
+          if (generation.current !== token) return;
+          // One piece made ahead while this one is heard: no gap between
+          // them, and little to wait behind when the reading is moved.
+          const ahead = said[at + 1] ?? firstPieceAfter(index);
+          if (ahead) void player.current.prepare(ahead, voice, rate).catch(() => undefined);
+          try {
+            await player.current.play(said[at]!, voice, rate);
+          } catch (cause) {
+            if (generation.current === token) setProblem(cause instanceof Error ? cause.message : t('That line could not be read.'));
+          }
         }
       }
       if (generation.current === token) {

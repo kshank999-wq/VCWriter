@@ -106,7 +106,15 @@ export class NaturalPlayer {
   private context: AudioContext | null = null;
   private source: AudioBufferSourceNode | null = null;
   private clips = new Map<string, Promise<Clip>>();
-  private stopped = false;
+  /**
+   * Which play is the live one. Each play takes the next number and stop
+   * moves it on, so a line still being generated when the reading moved
+   * somewhere else finds it is no longer wanted and stays silent (from Ken,
+   * 5 December: *if I switch, it'll start reading multiple things at once,
+   * overlapping, stuttering*). A shared stopped flag could not do this: the
+   * new play cleared it before the old one looked.
+   */
+  private ticket = 0;
 
   private key(text: string, voice: string, speed: number): string {
     return `${voice}|${speed.toFixed(2)}|${text}`;
@@ -138,11 +146,15 @@ export class NaturalPlayer {
    * twenty times a second, for the word highlight.
    */
   async play(text: string, voice: string, speed: number, onProgress?: (fraction: number) => void): Promise<void> {
-    this.stopped = false;
+    const mine = ++this.ticket;
+    this.silence();
     const clip = await this.prepare(text, voice, speed);
-    if (this.stopped) return;
+    if (mine !== this.ticket) return;
     this.context ??= new AudioContext();
     if (this.context.state === 'suspended') await this.context.resume();
+    if (mine !== this.ticket) return;
+    // Never two at once, whatever else happened in between.
+    this.silence();
     const buffer = this.context.createBuffer(1, clip.samples.length, clip.sampleRate);
     buffer.copyToChannel(new Float32Array(clip.samples), 0);
     const source = this.context.createBufferSource();
@@ -165,12 +177,19 @@ export class NaturalPlayer {
   }
 
   stop(): void {
-    this.stopped = true;
+    this.ticket += 1;
+    this.silence();
+  }
+
+  /** Whatever is sounding, ended now. */
+  private silence(): void {
+    const sounding = this.source;
+    this.source = null;
+    if (!sounding) return;
     try {
-      this.source?.stop();
+      sounding.stop();
     } catch {
       // Already finished.
     }
-    this.source = null;
   }
 }
