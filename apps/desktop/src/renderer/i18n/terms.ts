@@ -59,4 +59,8 @@ export const DOMAIN_TERMS: readonly string[] = [
   N_('British'),
   N_('female'),
   N_('male'),
+  // How the Outliner's rows are named (the domain's OUTLINE_CASE_WORDS).
+  N_('As typed'),
+  N_('Title Case'),
+  N_('Sentence case'),
 ];

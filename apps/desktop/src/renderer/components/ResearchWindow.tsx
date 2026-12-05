@@ -1,4 +1,4 @@
-import { t, useLanguage } from '../i18n';
+import { N_, t, useLanguage } from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { RoomSave } from './RoomSave';
 import { RoomFormat } from './RoomFormat';
@@ -781,38 +781,38 @@ export function ResearchBody({
 
   const title =
     selection.kind === 'creator'
-      ? (creator?.name ?? 'Character')
+      ? (creator?.name ?? t('Character'))
       : selection.kind === 'view'
-      ? (views.find((entry) => entry.view === selection.view)?.label ?? 'Research')
+      ? (views.find((entry) => entry.view === selection.view)?.label ?? t('Research'))
       : selection.kind === 'mobile'
-      ? 'Mobile App'
+      ? t('Mobile App')
       : selection.kind === 'graveyard'
-      ? 'Archive'
+      ? t('Archive')
       : selection.kind === 'contents'
-      ? 'Table of contents'
+      ? t('Table of contents')
       : selection.kind === 'references'
-      ? 'References'
+      ? t('References')
       : selection.kind === 'charmap'
-        ? 'Character map'
+        ? t('Character map')
         : selection.kind === 'review'
-        ? 'Character review'
+        ? t('Character review')
         : selection.kind === 'wiring'
-        ? 'Links & threads'
+        ? t('Links & threads')
         : selection.kind === 'plots'
-        ? 'Plots'
+        ? t('Plots')
         : selection.kind === 'graphics'
-          ? 'Graphics'
+          ? t('Graphics')
         : selection.kind === 'importer'
-          ? 'Import'
+          ? t('Import')
         : selection.kind === 'links'
-          ? 'Links'
+          ? t('Links')
         : selection.kind === 'locations'
-          ? 'Locations'
+          ? t('Locations')
         : selection.kind === 'thematics'
-          ? 'Themes & motifs'
+          ? t('Themes & motifs')
         : selection.kind === 'setups'
-          ? 'Setups & payoffs'
-          : (folders.find((folder) => folder.category.id === selection.id)?.category.name ?? 'Research');
+          ? t('Setups & payoffs')
+          : (folders.find((folder) => folder.category.id === selection.id)?.category.name ?? t('Research'));
 
   return (
     <>
@@ -974,7 +974,7 @@ export function ResearchBody({
                     className={selection.kind === 'setups' ? 'folder-row selected' : 'folder-row'}
                     onClick={() => setSelection({ kind: 'setups' })}
                   >
-                    <span className="folder-name">Setups &amp; payoffs</span>
+                    <span className="folder-name">{t('Setups & payoffs')}</span>
                     {/* The module's reading, for the Locations count's reason
                         (addendum 24 §5h, §5i). */}
                     <span className="count muted">{setupsBoard(file).length}</span>
@@ -1024,7 +1024,7 @@ export function ResearchBody({
                 className={selection.kind === 'thematics' ? 'folder-row selected' : 'folder-row'}
                 onClick={() => setSelection({ kind: 'thematics' })}
               >
-                <span className="folder-name">Themes &amp; motifs</span>
+                <span className="folder-name">{t('Themes & motifs')}</span>
                 <span className="count muted">{themesInOrder(file).length + motifsInOrder(file).length}</span>
               </button>
             </li>
@@ -1120,7 +1120,7 @@ export function ResearchBody({
                 title={t('Links, threads, setups and payoffs, plots, themes and arcs — the story\'s wiring, in one place')}
                 onClick={() => setSelection({ kind: 'wiring' })}
               >
-                <span className="folder-name">Links &amp; threads</span>
+                <span className="folder-name">{t('Links & threads')}</span>
                 <span className="count muted">{threadsInOrder(file).length}</span>
               </button>
             </li>
@@ -1408,8 +1408,8 @@ export function ResearchBody({
             // A count of *notes* means nothing on a screen that is not notes.
             selection.kind === 'graveyard' ? null : (
               <span className="muted">
-                {items.length} {items.length === 1 ? 'note' : 'notes'}
-                {query.length > 0 ? ' found' : ''}
+                {items.length === 1 ? t('1 note') : t('{count} notes', { count: items.length })}
+                {query.length > 0 ? ` ${t('found')}` : ''}
               </span>
             )}
           </header>
@@ -1545,11 +1545,11 @@ export function ResearchBody({
               <div className="wiring-tabs" role="tablist" aria-label={t('Links and threads')}>
                 {(
                   [
-                    ['links', 'Links & threads'],
-                    ['setups', 'Setups & payoffs'],
-                    ['plots', 'Plots'],
-                    ['themes', 'Themes & motifs'],
-                    ['arcs', 'Arcs'],
+                    ['links', N_('Links & threads')],
+                    ['setups', N_('Setups & payoffs')],
+                    ['plots', N_('Plots')],
+                    ['themes', N_('Themes & motifs')],
+                    ['arcs', N_('Arcs')],
                   ] as const
                 ).map(([tab, label]) => (
                   <button
@@ -1560,7 +1560,7 @@ export function ResearchBody({
                     className={wiringTab === tab ? 'chip on' : 'chip'}
                     onClick={() => setWiringTab(tab)}
                   >
-                    {label}
+                    {t(label)}
                   </button>
                 ))}
               </div>
@@ -1888,7 +1888,7 @@ function FolderGrid({
   return (
     <div className="research-folder-grid-wrap">
       <p className="muted small research-folder-grid-hint">
-        Click a folder to see its notes here. ⧉ or a double-click opens it in its own window, to put on another monitor.{' '}
+        {t('Click a folder to see its notes here. ⧉ or a double-click opens it in its own window, to put on another monitor.')}{' '}
         <button type="button" className="ghost small" onClick={onEveryNote}>
           {t('Show every note instead')}
         </button>
@@ -1902,7 +1902,7 @@ function FolderGrid({
               <button
                 type="button"
                 className="research-folder-tile-main"
-                aria-label={`${folder.category.name}, ${notes.length} ${notes.length === 1 ? 'note' : 'notes'}`}
+                aria-label={`${folder.category.name}, ${notes.length === 1 ? t('1 note') : t('{count} notes', { count: notes.length })}`}
                 onClick={() => onChoose(folder.category.id)}
                 onDoubleClick={() => onOpen(folder.category.id)}
               >
@@ -1911,7 +1911,7 @@ function FolderGrid({
                 </span>
                 <span className="research-folder-tile-name">{folder.category.name}</span>
                 <span className="muted small">
-                  {notes.length} {notes.length === 1 ? 'note' : 'notes'}
+                  {notes.length === 1 ? t('1 note') : t('{count} notes', { count: notes.length })}
                   {used > 0 ? ` · ${used} used` : ''}
                   {folder.children.length > 0 ? ` · ${folder.children.length} ${folder.children.length === 1 ? 'folder' : 'folders'}` : ''}
                 </span>

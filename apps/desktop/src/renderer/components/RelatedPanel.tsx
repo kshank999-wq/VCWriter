@@ -62,13 +62,13 @@ export function RelatedPanel({ file, target, onUpdate }: RelatedPanelProps) {
       })),
     },
     {
-      label: 'Setups & payoffs',
+      label: t('Setups & payoffs'),
       entries: onlyLiving(file.setupsPayoffs)
         .filter((record) => !record.archived)
         .map((record) => ({ value: `setup_payoff:${record.id}`, label: record.title })),
     },
     {
-      label: 'Scenes & chapters',
+      label: t('Scenes & chapters'),
       entries: file.units.map((unit) => ({
         value: `unit:${unit.id}`,
         label: `${unit.sequenceLabel || unit.kind} ${unit.title || 'Untitled'}`.trim(),

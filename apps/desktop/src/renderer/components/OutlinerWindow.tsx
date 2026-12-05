@@ -1,3 +1,4 @@
+import { N_, currentLanguage, t, useLanguage } from '../i18n';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RoomSave } from './RoomSave';
 import { RoomFormat } from './RoomFormat';
@@ -217,20 +218,20 @@ const kindsFor = (format: ProjectFormat): Record<string, { name: string; mark: s
   const shared: Record<string, { name: string; mark: string }> = {
     scene: { name: nouns.unit, mark: MARKS['scene']! },
     beat: { name: nouns.sub, mark: MARKS['beat']! },
-    note: { name: 'Note', mark: MARKS['note']! },
-    idea: { name: 'Idea', mark: MARKS['idea']! },
+    note: { name: N_('Note'), mark: MARKS['note']! },
+    idea: { name: N_('Idea'), mark: MARKS['idea']! },
   };
-  if (isInstructional(format)) return { chapter: { name: 'Chapter', mark: MARKS['chapter']! }, ...shared };
+  if (isInstructional(format)) return { chapter: { name: N_('Chapter'), mark: MARKS['chapter']! }, ...shared };
   // A document's outline is its headings, with notes and ideas among them
   // (addendum 42 §9). Scenes and beats are a story's.
   if (isWordProcessor(format)) {
-    return { heading: { name: 'Heading', mark: MARKS['chapter']! }, note: shared['note']!, idea: shared['idea']! };
+    return { heading: { name: N_('Heading'), mark: MARKS['chapter']! }, note: shared['note']!, idea: shared['idea']! };
   }
   return {
     ...shared,
-    character: { name: 'Character', mark: MARKS['character']! },
-    setting: { name: 'Setting', mark: MARKS['setting']! },
-    prop: { name: 'Prop', mark: MARKS['prop']! },
+    character: { name: N_('Character'), mark: MARKS['character']! },
+    setting: { name: N_('Setting'), mark: MARKS['setting']! },
+    prop: { name: N_('Prop'), mark: MARKS['prop']! },
   };
 };
 
@@ -243,7 +244,7 @@ const addChoices = (parentKind: string, levels: readonly string[], format: Proje
   const at = levels.indexOf(parentKind);
   const below = at === -1 ? levels[levels.length - 1] : levels[Math.min(at + 1, levels.length - 1)];
   const kinds = [...new Set([...(below ? [below] : []), 'note'])];
-  return kinds.map((kind) => ({ kind, label: nameOf(kind, format) }));
+  return kinds.map((kind) => ({ kind, label: kindName(kind, format) }));
 };
 
 /**
@@ -261,6 +262,9 @@ const wordsNotInBook = (file: ProjectFile, item: OutlineItem): boolean => {
 
 const nameOf = (kind: string, format: ProjectFormat): string =>
   kindsFor(format)[kind]?.name ?? kind.replace(/_/g, ' ');
+
+/** The kind's name as the writer reads it, in their language. */
+const kindName = (kind: string, format: ProjectFormat): string => t(nameOf(kind, format));
 
 /** "An idea", "a note" — the right article for a type the writer may have named. */
 const article = (name: string): string =>
@@ -303,6 +307,7 @@ export function OutlinerWindow({
   onGoToWriting,
   focusRow = null,
 }: OutlinerWindowProps) {
+  useLanguage();
   const outlines = outlinesOf(file);
   const [chosenOutlineId, setOutlineId] = useState<string | null>(null);
   const outlineId = pinned ?? chosenOutlineId;
@@ -657,7 +662,7 @@ export function OutlinerWindow({
           void phone.resolve(done.capture).then((why) => phone.setError(why));
           return done.file;
         } catch (cause) {
-          phone.setError(cause instanceof Error ? cause.message : 'That note could not be placed');
+          phone.setError(cause instanceof Error ? cause.message : t('That note could not be placed'));
           return current;
         }
       }
@@ -791,9 +796,9 @@ export function OutlinerWindow({
   if (!open) return null;
 
   return (
-    <div className={page ? 'outliner as-page' : 'outliner'} role={page ? 'region' : 'dialog'} aria-label="Outliner">
+    <div className={page ? 'outliner as-page' : 'outliner'} role={page ? 'region' : 'dialog'} aria-label={t('Outliner')}>
       <header className="outliner-bar">
-        <h2>Outliner</h2>
+        <h2>{t('Outliner')}</h2>
         <RoomFormat format={file.project.format} />
         {outline ? <span className="muted small">{outline.name}</span> : null}
 
@@ -809,10 +814,10 @@ export function OutlinerWindow({
               <button
                 type="button"
                 className="tool"
-                title="A chapter: a page that announces the subject, and the sections under it. Always at the top level"
+                title={t('A chapter: a page that announces the subject, and the sections under it. Always at the top level')}
                 onClick={() => add('chapter')}
               >
-                + Chapter
+                {t('+ Chapter')}
               </button>
             ) : null}
             {/* A document's rows are its headings (addendum 42 §9): one
@@ -820,27 +825,27 @@ export function OutlinerWindow({
                 down in the document. */}
             {isWordProcessor(file.project.format) ? (
               <>
-                <button type="button" className="tool" title="A heading beside the chosen row, at its level" onClick={() => add('heading', true)}>
-                  + Heading
+                <button type="button" className="tool" title={t('A heading beside the chosen row, at its level')} onClick={() => add('heading', true)}>
+                  {t('+ Heading')}
                 </button>
                 <button
                   type="button"
                   className="tool"
                   disabled={!chosen}
-                  title={chosen ? `A heading under ${chosen.title || 'the selected row'}, a level down` : 'Choose a row to put it under'}
+                  title={chosen ? t('A heading under {row}, a level down', { row: chosen.title || t('the selected row') }) : t('Choose a row to put it under')}
                   onClick={() => add('heading')}
                 >
-                  + Subheading
+                  {t('+ Subheading')}
                 </button>
               </>
             ) : (
             <button
               type="button"
               className="tool"
-              title={`${article(nouns.unit)}: the primary unit. Always at the top level`}
+              title={t('{thing}: the primary unit. Always at the top level', { thing: t(nouns.unit) })}
               onClick={() => add('scene')}
             >
-              + {nouns.unit}
+              + {t(nouns.unit)}
             </button>
             )}
             {Object.keys(kindsFor(file.project.format))
@@ -853,12 +858,12 @@ export function OutlinerWindow({
                   disabled={!chosen}
                   title={
                     chosen
-                      ? `${article(nameOf(kind, file.project.format))} under ${chosen.title || 'the selected row'}`
-                      : 'Choose a row to put it under'
+                      ? t('{thing} under {row}', { thing: t(nameOf(kind, file.project.format)), row: chosen.title || t('the selected row') })
+                      : t('Choose a row to put it under')
                   }
                   onClick={() => add(kind)}
                 >
-                  + {nameOf(kind, file.project.format)}
+                  + {t(nameOf(kind, file.project.format))}
                 </button>
               ))}
 
@@ -877,14 +882,14 @@ export function OutlinerWindow({
               disabled={!sendable}
               title={
                 sendable
-                  ? `Put the chosen ${nouns.unitPlural.toLowerCase()} on the first track — and in the ${nouns.manuscript.toLowerCase()} — with their ${nouns.subPlural.toLowerCase()}`
-                  : `Choose a ${nouns.unit.toLowerCase()} or ${nouns.sub.toLowerCase()} that is not already on the track`
+                  ? t('Put the chosen {units} on the first track — and in the {manuscript} — with their {subs}', { units: t(nouns.unitPlural).toLowerCase(), manuscript: t(nouns.manuscript).toLowerCase(), subs: t(nouns.subPlural).toLowerCase() })
+                  : t('Choose a {unit} or {sub} that is not already on the track', { unit: t(nouns.unit).toLowerCase(), sub: t(nouns.sub).toLowerCase() })
               }
               onClick={() =>
                 write((current, id) => picked.reduce((file2, one) => promoteRow(file2, id, one).file, current))
               }
             >
-              Add to track
+              {t('Add to track')}
             </button>
             ) : null}
             {/* **Add all to track** (from Ken: *take everything that's missing
@@ -897,8 +902,8 @@ export function OutlinerWindow({
                 disabled={missing === 0 && outOfStep === 0}
                 title={
                   missing === 0 && outOfStep === 0
-                    ? 'Everything in the outline is in the track, in the outline’s order'
-                    : `Put the ${missing} not in the track yet on the track, each where it belongs${outOfStep > 0 ? `, and move ${outOfStep} already there to match the outline` : ''}`
+                    ? t('Everything in the outline is in the track, in the outline’s order')
+                    : `${t('Put the {count} not in the track yet on the track, each where it belongs', { count: missing })}${outOfStep > 0 ? t(', and move {count} already there to match the outline', { count: outOfStep }) : ''}`
                 }
                 onClick={() => {
                   if (!outline) return;
@@ -906,20 +911,20 @@ export function OutlinerWindow({
                   const result = promoteAll(file, outline.id);
                   onUpdate(() => result.file);
                   const refused = refusedRows(result.file, outline.id);
-                  const name = (item: OutlineItem) => `“${item.title.trim() || nameOf(item.kind, file.project.format)}”`;
+                  const name = (item: OutlineItem) => `“${item.title.trim() || kindName(item.kind, file.project.format)}”`;
                   setPlacedSay(
                     refused.length === 0
                       ? result.added > 0
-                        ? `Added ${result.added} to the track, in the outline’s order.`
-                        : 'The track now follows the outline’s order.'
-                      : `Added ${result.added}. ${refused.length} could not go: ${refused
+                        ? t('Added {count} to the track, in the outline’s order.', { count: result.added })
+                        : t('The track now follows the outline’s order.')
+                      : `${t('Added {count}. {refused} could not go:', { count: result.added, refused: refused.length })} ${refused
                           .slice(0, 3)
-                          .map((one) => `${name(one.item)} — ${one.why}`)
-                          .join('; ')}${refused.length > 3 ? `; and ${refused.length - 3} more` : ''}.`,
+                          .map((one) => `${name(one.item)} — ${t(one.why)}`)
+                          .join('; ')}${refused.length > 3 ? t('; and {count} more', { count: refused.length - 3 }) : ''}.`,
                   );
                 }}
               >
-                Add all to track{missing > 0 ? ` (${missing})` : ''}
+                {t('Add all to track')}{missing > 0 ? ` (${missing})` : ''}
               </button>
             ) : null}
             {onSendRows ? (
@@ -927,22 +932,22 @@ export function OutlinerWindow({
                 type="button"
                 className="tool"
                 disabled={picked.length === 0}
-                title={picked.length === 0 ? 'Choose a row first' : 'Send the chosen rows, with everything under them, to a project'}
+                title={picked.length === 0 ? t('Choose a row first') : t('Send the chosen rows, with everything under them, to a project')}
                 onClick={() =>
                   onSendRows(picked.flatMap((id) => (outline ? [findOutlineItem(outline, id)].filter((one): one is OutlineItem => one !== null) : [])))
                 }
               >
-                Send…
+                {t('Send…')}
               </button>
             ) : null}
             <button
               type="button"
               className="tool danger"
               disabled={picked.length === 0}
-              title={picked.length === 0 ? 'Choose a row first' : 'Take the chosen rows out of the outline'}
+              title={picked.length === 0 ? t('Choose a row first') : t('Take the chosen rows out of the outline')}
               onClick={() => setRemoving(true)}
             >
-              Delete
+              {t('Delete')}
             </button>
 
             <span className="outliner-gap" />
@@ -950,39 +955,39 @@ export function OutlinerWindow({
             <button
               type="button"
               className="ghost small"
-              title="Fold everything"
+              title={t('Fold everything')}
               onClick={() => write((current, id) => foldAll(current, id, true))}
             >
-              Collapse all
+              {t('Collapse all')}
             </button>
             <button
               type="button"
               className="ghost small"
-              title="Unfold everything"
+              title={t('Unfold everything')}
               onClick={() => write((current, id) => foldAll(current, id, false))}
             >
-              Expand all
+              {t('Expand all')}
             </button>
 
             <input
               className="outline-search"
               type="search"
-              placeholder="Search the outline"
-              aria-label="Search the outline"
+              placeholder={t('Search the outline')}
+              aria-label={t('Search the outline')}
               value={filter.query ?? ''}
               onChange={(event) => setFilter((current) => ({ ...current, query: event.target.value }))}
             />
             <select
-              aria-label="Show only"
+              aria-label={t('Show only')}
               value={filter.kinds?.[0] ?? ''}
               onChange={(event) =>
                 setFilter((current) => ({ ...current, kinds: event.target.value ? [event.target.value] : [] }))
               }
             >
-              <option value="">Everything</option>
+              <option value="">{t('Everything')}</option>
               {Object.keys(kindsFor(file.project.format)).map((kind) => (
                 <option key={kind} value={kind}>
-                  {nameOf(kind, file.project.format)}s
+                  {kindName(kind, file.project.format)}s
                 </option>
               ))}
             </select>
@@ -996,7 +1001,7 @@ export function OutlinerWindow({
               has to say so before it is pressed.
             */}
             <select
-              aria-label="How the rows are named"
+              aria-label={t('How the rows are named')}
               className="outline-case"
               title={describeOutlineCase(file, outlineCaseOf(file))}
               value={outlineCaseOf(file)}
@@ -1007,23 +1012,23 @@ export function OutlinerWindow({
             >
               {OUTLINE_CASES.map((how) => (
                 <option key={how} value={how}>
-                  {OUTLINE_CASE_WORDS[how]}
+                  {t(OUTLINE_CASE_WORDS[how])}
                 </option>
               ))}
             </select>
 
             {tally ? (
               <span className="muted small">
-                {filtering ? `${found.hits.size} found · ` : ''}
+                {filtering ? `${t('{count} found', { count: found.hits.size })} · ` : ''}
                 {isWordProcessor(file.project.format)
-                  ? `${tally.rows} ${tally.rows === 1 ? 'row' : 'rows'}`
-                  : `${tally.scenes} ${(tally.scenes === 1 ? nouns.unit : nouns.unitPlural).toLowerCase()} · ${tally.rows} ${tally.rows === 1 ? 'row' : 'rows'}`}
+                  ? tally.rows === 1 ? t('1 row') : t('{count} rows', { count: tally.rows })
+                  : `${tally.scenes} ${t(tally.scenes === 1 ? nouns.unit : nouns.unitPlural).toLowerCase()} · ${tally.rows === 1 ? t('1 row') : t('{count} rows', { count: tally.rows })}`}
               </span>
             ) : null}
 
             {outlines.length > 1 && !pinned ? (
               <select
-                aria-label="Which outline"
+                aria-label={t('Which outline')}
                 value={outline.id as string}
                 onChange={(event) => setOutlineId(event.target.value)}
               >
@@ -1043,17 +1048,17 @@ export function OutlinerWindow({
               <button
                 type="button"
                 className="ghost small"
-                title="The whole outline as a document, folded rows and all"
+                title={t('The whole outline as a document, folded rows and all')}
                 onClick={() => onPrint(outline.id as string)}
               >
-                Print…
+                {t('Print…')}
               </button>
             ) : null}
             {onExport ? (
               <button
                 type="button"
                 className="ghost small"
-                title="Save it as a PDF"
+                title={t('Save it as a PDF')}
                 onClick={() => onExport(outline.id as string)}
               >
                 PDF…
@@ -1062,10 +1067,10 @@ export function OutlinerWindow({
             <button
               type="button"
               className="ghost small"
-              title="The outline as indented text, on the clipboard"
+              title={t('The outline as indented text, on the clipboard')}
               onClick={() => void copyAsText()}
             >
-              {copied ? 'Copied' : 'Copy'}
+              {copied ? t('Copied') : t('Copy')}
             </button>
           </>
         ) : null}
@@ -1076,17 +1081,17 @@ export function OutlinerWindow({
           type="button"
           className="room-exit"
           onClick={onClose}
-          aria-label="Close the Outliner"
-          title={page ? `To the ${nouns.manuscript}` : 'Leave the Outliner'}
+          aria-label={t('Close the Outliner')}
+          title={page ? t('To the {manuscript}', { manuscript: t(nouns.manuscript) }) : t('Leave the Outliner')}
         >
-          Exit
+          {t('Exit')}
         </button>
       </header>
 
       {placedSay ? (
         <p className="outline-placed" role="status">
           {placedSay}
-          <button type="button" className="ghost small" aria-label="Dismiss" onClick={() => setPlacedSay(null)}>
+          <button type="button" className="ghost small" aria-label={t('Dismiss')} onClick={() => setPlacedSay(null)}>
             ×
           </button>
         </p>
@@ -1096,17 +1101,17 @@ export function OutlinerWindow({
           when there is more than one, because a strip of bulk actions over a
           single row is a strip of things already in the panel. */}
       {picked.length > 1 ? (
-        <div className="outline-bulk" role="toolbar" aria-label="The rows you have chosen">
+        <div className="outline-bulk" role="toolbar" aria-label={t('The rows you have chosen')}>
           <span className="muted small">{picked.length} rows</span>
           <select
-            aria-label="How far along they are"
+            aria-label={t('How far along they are')}
             value=""
             onChange={(event) => {
               const status = event.target.value;
               if (status) write((current, id) => setRowsStatus(current, id, picked, status));
             }}
           >
-            <option value="">Mark them…</option>
+            <option value="">{t('Mark them…')}</option>
             {['planned', 'in_progress', 'written', 'revised'].map((status) => (
               <option key={status} value={status}>
                 {status.replace(/_/g, ' ')}
@@ -1118,20 +1123,20 @@ export function OutlinerWindow({
             className="ghost small"
             onClick={() => write((current, id) => picked.reduce((file2, one) => indentItem(file2, id, one, levels), current))}
           >
-            Move in
+            {t('Move in')}
           </button>
           <button
             type="button"
             className="ghost small"
             onClick={() => write((current, id) => picked.reduce((file2, one) => outdentItem(file2, id, one, levels), current))}
           >
-            Move out
+            {t('Move out')}
           </button>
           {/* Sending and deleting are the toolbar's now (addendum 19 §3, §4),
               where they work the same for one row as for nine; this strip
               keeps only what makes sense for several at once. */}
           <button type="button" className="ghost small" onClick={() => setAlsoPicked(new Set())}>
-            Done
+            {t('Done')}
           </button>
         </div>
       ) : null}
@@ -1149,7 +1154,7 @@ export function OutlinerWindow({
             chosen
               ? {
                   place: { kind: 'plan', itemId: chosen.id },
-                  label: `${numbers.get(chosen.id as string) ?? ''} ${rowTitle(file, chosen) || nameOf(chosen.kind, file.project.format)}`.trim(),
+                  label: `${numbers.get(chosen.id as string) ?? ''} ${rowTitle(file, chosen) || kindName(chosen.kind, file.project.format)}`.trim(),
                 }
               : null
           }
@@ -1177,7 +1182,7 @@ export function OutlinerWindow({
           addTo={
             rewriteItem && rewriteParent
               ? {
-                  under: `${numbers.get(rewriteParent.id as string) ?? ''} ${rowTitle(file, rewriteParent) || nameOf(rewriteParent.kind, file.project.format)}`.trim(),
+                  under: `${numbers.get(rewriteParent.id as string) ?? ''} ${rowTitle(file, rewriteParent) || kindName(rewriteParent.kind, file.project.format)}`.trim(),
                   choices: addChoices(rewriteParent.kind, levels, file.project.format),
                   onAdd: (kind) =>
                     write((current, id) => addNoteToOutline(current, rewriteItem.id, id, rewriteParent.id, kind).file),
@@ -1328,26 +1333,26 @@ export function OutlinerWindow({
           </datalist>
           {chosen ? (
             <>
-              <h3>{nameOf(chosen.kind, file.project.format)}</h3>
+              <h3>{kindName(chosen.kind, file.project.format)}</h3>
               {chosen.source?.type === 'research_item' ? (
                 <p className="small outline-from">
-                  <strong>{rowTitle(file, chosen)}</strong>, from the research shelf.{' '}
+                  <strong>{rowTitle(file, chosen)}</strong>{t(', from the research shelf.')}{' '}
                   <button
                     type="button"
                     className="ghost small"
                     onClick={() => setReveal(chosen.source?.id as ResearchItemId)}
                   >
-                    Show it
+                    {t('Show it')}
                   </button>
                   {rowSource(file, chosen) ? null : (
-                    <span className="muted"> It is no longer on the shelf.</span>
+                    <span className="muted"> {t('It is no longer on the shelf.')}</span>
                   )}
                 </p>
               ) : (
                 <label className="field">
-                  <span>Title</span>
+                  <span>{t('Title')}</span>
                   <input
-                    aria-label="The row's title"
+                    aria-label={t('The row\'s title')}
                     value={chosen.title}
                     onChange={(event) => write((current, id) => updateItem(current, id, chosen.id, { title: event.target.value }))}
                   />
@@ -1359,16 +1364,16 @@ export function OutlinerWindow({
                 <p className="muted small outline-unnumbered">{whyUnnumbered(file, outline, chosen)}</p>
               ) : null}
               <label className="field">
-                <span>What it is</span>
+                <span>{t('What it is')}</span>
                 <select
-                  aria-label="The row's type"
+                  aria-label={t('The row\'s type')}
                   value={kindsFor(file.project.format)[chosen.kind] ? chosen.kind : ''}
                   onChange={(event) => write((current, id) => updateItem(current, id, chosen.id, { kind: event.target.value }))}
                 >
                   {/* A type nobody has heard of is kept and shown: the list is
                       a list of words, and §12 says it grows. */}
                   {!kindsFor(file.project.format)[chosen.kind] ? (
-                    <option value="">{nameOf(chosen.kind, file.project.format)}</option>
+                    <option value="">{kindName(chosen.kind, file.project.format)}</option>
                   ) : null}
                   {/* A row under something cannot become a chapter (addendum
                       19 §2), and the domain would refuse it; the list says so
@@ -1377,7 +1382,7 @@ export function OutlinerWindow({
                     .filter((kind) => kind !== 'chapter' || chosen.parentId === null)
                     .map((kind) => (
                       <option key={kind} value={kind}>
-                        {nameOf(kind, file.project.format)}
+                        {kindName(kind, file.project.format)}
                       </option>
                     ))}
                 </select>
@@ -1386,11 +1391,11 @@ export function OutlinerWindow({
                   where it is the script's own; everything else has it here. */}
               {chosen.kind === 'scene' ? null : (
                 <label className="field">
-                  <span>How far along</span>
+                  <span>{t('How far along')}</span>
                   <input
-                    aria-label="How far along this row is"
+                    aria-label={t('How far along this row is')}
                     list="outline-statuses"
-                    placeholder="planned"
+                    placeholder={t('planned')}
                     value={chosen.status}
                     onChange={(event) =>
                       write((current, id) => updateItem(current, id, chosen.id, { status: event.target.value }))
@@ -1404,9 +1409,9 @@ export function OutlinerWindow({
                   Two boxes over one field would be two answers to it. */}
               {chosen.kind === 'scene' ? null : (
                 <label className="field">
-                  <span>Notes</span>
+                  <span>{t('Notes')}</span>
                   <textarea
-                    aria-label="The row's notes"
+                    aria-label={t('The row\'s notes')}
                     rows={10}
                     value={chosen.body}
                     onChange={(event) => write((current, id) => updateItem(current, id, chosen.id, { body: event.target.value }))}
@@ -1432,8 +1437,7 @@ export function OutlinerWindow({
             </>
           ) : (
             <p className="muted small">
-              Choose a row to write its notes. Tab and Shift+Tab move a row in and out; hold Alt with the up and
-              down arrows to move it among the rows beside it.
+              {t('Choose a row to write its notes. Tab and Shift+Tab move a row in and out; hold Alt with the up and down arrows to move it among the rows beside it.')}
             </p>
           )}
         </aside>
@@ -1458,19 +1462,19 @@ export function OutlinerWindow({
             ) : null}
             <div className="sculpt-sure-row">
               <button type="button" className="button" onClick={() => setRemoving(false)}>
-                Keep {going.titles.length === 1 ? 'it' : 'them'}
+                {going.titles.length === 1 ? t('Keep it') : t('Keep them')}
               </button>
               {going.promoted > 0 ? (
                 <button
                   type="button"
                   className="ghost"
-                  title={`Leave the rows where they are and let go of what they stand for in the ${nouns.manuscript.toLowerCase()}`}
+                  title={t('Leave the rows where they are and let go of what they stand for in the {manuscript}', { manuscript: t(nouns.manuscript).toLowerCase() })}
                   onClick={() => {
                     write((current, id) => picked.reduce((file2, one) => unpromoteRow(file2, id, one), current));
                     setRemoving(false);
                   }}
                 >
-                  Just unbind {going.promoted === 1 ? 'it' : 'them'}
+                  {going.promoted === 1 ? t('Just unbind it') : t('Just unbind them')}
                 </button>
               ) : null}
               <button
@@ -1483,7 +1487,7 @@ export function OutlinerWindow({
                   write((current, id) => removeItems(current, id, picked));
                 }}
               >
-                {going.rows > 1 ? `Delete all ${going.rows}` : 'Delete it'}
+                {going.rows > 1 ? t('Delete all {count}', { count: going.rows }) : t('Delete it')}
               </button>
             </div>
           </div>
@@ -1518,6 +1522,7 @@ function SceneCardPanel({
   item: OutlineItem;
   onWrite(mutate: (current: ProjectFile, id: Outline['id']) => ProjectFile): void;
 }) {
+  useLanguage();
   const [open, setOpen] = useState(true);
   const card = sceneCardOf(file, outline, item);
   if (!card) return null;
@@ -1531,10 +1536,10 @@ function SceneCardPanel({
     <section className="scene-card">
       <h4>
         <button type="button" className="ghost small" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? '▾' : '▸'} The scene
+          {open ? '▾' : '▸'} {t('The scene')}
         </button>
         <span className="muted">
-          {card.beats} {card.beats === 1 ? 'beat' : 'beats'}
+          {card.beats === 1 ? t('1 beat') : t('{count} beats', { count: card.beats })}
           {card.number ? ` · ${card.number}` : ''}
         </span>
       </h4>
@@ -1543,10 +1548,10 @@ function SceneCardPanel({
         <>
           {card.inScript ? (
             <label className="field">
-              <span>Number</span>
+              <span>{t('Number')}</span>
               <input
-                aria-label="The scene's number"
-                placeholder="Sc. 14"
+                aria-label={t('The scene\'s number')}
+                placeholder={t('Sc. 14')}
                 value={card.number ?? ''}
                 onChange={(event) => toScript({ sequenceLabel: event.target.value })}
               />
@@ -1554,11 +1559,11 @@ function SceneCardPanel({
           ) : null}
 
           <label className="field">
-            <span>Synopsis</span>
+            <span>{t('Synopsis')}</span>
             <textarea
-              aria-label="What happens in the scene"
+              aria-label={t('What happens in the scene')}
               rows={3}
-              placeholder="what happens, in a line"
+              placeholder={t('what happens, in a line')}
               value={card.synopsis}
               onChange={(event) =>
                 card.inScript
@@ -1571,25 +1576,25 @@ function SceneCardPanel({
           {card.inScript && unitId ? (
             <>
               <label className="field">
-                <span>Why it is in the script</span>
+                <span>{t('Why it is in the script')}</span>
                 <input
-                  aria-label="The scene's purpose"
+                  aria-label={t('The scene\'s purpose')}
                   value={card.purpose ?? ''}
                   onChange={(event) => onWrite((current) => setSceneGrid(current, unitId, { purpose: event.target.value }))}
                 />
               </label>
               <label className="field">
-                <span>Point of view</span>
+                <span>{t('Point of view')}</span>
                 <input
-                  aria-label="Whose eyes the scene is seen through"
+                  aria-label={t('Whose eyes the scene is seen through')}
                   value={card.pov ?? ''}
                   onChange={(event) => onWrite((current) => setSceneGrid(current, unitId, { pov: event.target.value }))}
                 />
               </label>
               <label className="field">
-                <span>Status</span>
+                <span>{t('Status')}</span>
                 <select
-                  aria-label="How far along the scene is"
+                  aria-label={t('How far along the scene is')}
                   value={card.status}
                   onChange={(event) => toScript({ status: event.target.value as 'outline' })}
                 >
@@ -1604,10 +1609,10 @@ function SceneCardPanel({
             </>
           ) : (
             <label className="field">
-              <span>Status</span>
+              <span>{t('Status')}</span>
               <input
-                aria-label="How far along the scene is"
-                placeholder="planned"
+                aria-label={t('How far along the scene is')}
+                placeholder={t('planned')}
                 value={card.status}
                 onChange={(event) => onWrite((current, id) => updateItem(current, id, item.id, { status: event.target.value }))}
               />
@@ -1639,6 +1644,7 @@ function Promotion({
   item: OutlineItem;
   onWrite(mutate: (current: ProjectFile, id: Outline['id']) => ProjectFile): void;
 }) {
+  useLanguage();
   const kind = promoteKindIn(outline, item);
   const promoted = promotedOf(file, item);
   const refusal = canPromote(file, outline, item);
@@ -1650,53 +1656,56 @@ function Promotion({
   if (kind === null) {
     return (
       <p className="muted small outline-promotion">
-        Planning. {article(nameOf(item.kind, file.project.format))} is something to know while the{' '}
-        {nounsFor(file.project.format).unit.toLowerCase()} is written, and it stays here when it is.
+        {t('Planning. {thing} is something to know while the {unit} is written, and it stays here when it is.', { thing: currentLanguage() === 'en' ? article(nameOf(item.kind, file.project.format)) : t(nameOf(item.kind, file.project.format)).toLowerCase(), unit: t(nounsFor(file.project.format).unit).toLowerCase() })}
       </p>
     );
   }
 
   const nouns = nounsFor(file.project.format);
   const passage = trackLevelOf(outline, item) === 'beneath';
-  const what = (kind === 'unit' ? nouns.unit : kind === 'chapter' ? 'Chapter' : passage ? 'passage' : nouns.sub).toLowerCase();
-  const subs = nouns.subPlural.toLowerCase();
-  const sub = nouns.sub.toLowerCase();
-  const units = nouns.unitPlural.toLowerCase();
-  const unit = nouns.unit.toLowerCase();
+  const what = t(kind === 'unit' ? nouns.unit : kind === 'chapter' ? 'Chapter' : passage ? 'Passage' : nouns.sub).toLowerCase();
+  const subs = t(nouns.subPlural).toLowerCase();
+  const sub = t(nouns.sub).toLowerCase();
+  const units = t(nouns.unitPlural).toLowerCase();
+  const unit = t(nouns.unit).toLowerCase();
+  const manuscript = t(nouns.manuscript).toLowerCase();
 
   if (promoted) {
     // A numbered book says *1.2 Refraction*, and the number is the reading
     // rather than the stored label (addendum 16 §15).
     const name =
       promoted.kind === 'unit'
-        ? numberedTitle(numberOfUnit(file, promoted.unit.id), promoted.unit.title, 'Untitled') ||
-          `${promoted.unit.sequenceLabel || ''} ${promoted.unit.title || 'Untitled'}`.trim()
+        ? numberedTitle(numberOfUnit(file, promoted.unit.id), promoted.unit.title, t('Untitled')) ||
+          `${promoted.unit.sequenceLabel || ''} ${promoted.unit.title || t('Untitled')}`.trim()
         : promoted.kind === 'beat'
-          ? numberedTitle(numberOfSub(file, promoted.beat.id), promoted.beat.title, 'Untitled')
-          : promoted.marker.title.trim() || 'Untitled';
+          ? numberedTitle(numberOfSub(file, promoted.beat.id), promoted.beat.title, t('Untitled'))
+          : promoted.marker.title.trim() || t('Untitled');
     // What a chapter covers is read off the markers every time (addendum 19
     // §2): move a section into the stretch and the count follows.
     const covers = promoted.kind === 'marker' ? divisionSpan(file, promoted.marker.id).length : 0;
     return (
       <section className="outline-promotion in-script">
         <p className="small">
-          <span className="outline-real in" /> This <strong>is</strong> the {what} <em>{name}</em>, in the{' '}
-          {nouns.manuscript.toLowerCase()}
+          <span className="outline-real in" /> {t('This is the {what}', { what })} <em>{name}</em>
+          {t(', in the {manuscript}', { manuscript })}
           {promoted.kind === 'marker'
-            ? ` — a page before ${covers === 1 ? `one ${unit}` : `${covers} ${units}`}`
+            ? covers === 1
+              ? t(' — a page before one {unit}', { unit })
+              : t(' — a page before {count} {units}', { count: covers, units })
             : ''}
-          . Rename it here or there and it is renamed in both.
+          {t('. Rename it here or there and it is renamed in both.')}
         </p>
         {step ? (
           <p className="small outline-step">
-            In the outline it comes {step.outlineFirst ? 'before' : 'after'} {step.otherTitle}; in the{' '}
-            {nouns.manuscript.toLowerCase()} it comes {step.outlineFirst ? 'after' : 'before'}.{' '}
+            {step.outlineFirst
+              ? t('In the outline it comes before {other}; in the {manuscript} it comes after.', { other: step.otherTitle, manuscript })
+              : t('In the outline it comes after {other}; in the {manuscript} it comes before.', { other: step.otherTitle, manuscript })}{' '}
             <button
               type="button"
               className="ghost small"
               onClick={() => onWrite((current, id) => followOutline(current, id, item.id))}
             >
-              Move the {what} to match
+              {t('Move the {what} to match', { what })}
             </button>
           </p>
         ) : null}
@@ -1705,7 +1714,7 @@ function Promotion({
           className="ghost small"
           onClick={() => onWrite((current, id) => unpromoteRow(current, id, item.id))}
         >
-          Take it out of the {nouns.manuscript.toLowerCase()}
+          {t('Take it out of the {manuscript}', { manuscript })}
         </button>
       </section>
     );
@@ -1719,12 +1728,14 @@ function Promotion({
     kind === 'unit' && beats > 0
       ? `${beats} ${beats === 1 ? sub : subs}`
       : kind === 'chapter' && sections > 0
-        ? `${sections === 1 ? `its ${unit}` : `its ${sections} ${units}`}`
+        ? sections === 1
+          ? t('its {unit}', { unit })
+          : t('its {count} {units}', { count: sections, units })
         : '';
 
   return (
     <section className="outline-promotion">
-      <p className="muted small">A plan. It lives only in the outline.</p>
+      <p className="muted small">{t('A plan. It lives only in the outline.')}</p>
 
       {refusal === null ? (
         <button
@@ -1732,33 +1743,33 @@ function Promotion({
           className="ghost small"
           title={
             kind === 'unit'
-              ? `Put this ${what} in the ${nouns.manuscript.toLowerCase()}${brings ? `, with its ${brings}` : ''}`
+              ? `${t('Put this {what} in the {manuscript}', { what, manuscript })}${brings ? t(', with its {things}', { things: brings }) : ''}`
               : kind === 'chapter'
-                ? `Put ${brings} in the ${nouns.manuscript.toLowerCase()}, then the chapter page on the first`
-                : `Put this ${sub} into its ${unit}`
+                ? t('Put {things} in the {manuscript}, then the chapter page on the first', { things: brings, manuscript })
+                : t('Put this {sub} into its {unit}', { sub, unit })
           }
           onClick={() => onWrite((current, id) => promoteRow(current, id, item.id).file)}
         >
-          Add to track
-          {brings ? ` — and ${brings}` : ''}
+          {t('Add to track')}
+          {brings ? t(' — and {things}', { things: brings }) : ''}
         </button>
       ) : (
         <p className="muted small">
           {refusal === 'its scene is still a plan'
-            ? `A ${sub} lives inside a ${unit}, so this one can go in as soon as the ${unit} above it does.`
+            ? t('A {sub} lives inside a {unit}, so this one can go in as soon as the {unit} above it does.', { sub, unit })
             : refusal === 'there is no track to put a scene in'
-              ? `There is no plot track to put a ${unit} in yet.`
+              ? t('There is no plot track to put a {unit} in yet.', { unit })
               : refusal === 'a chapter starts on a section, and this one has none yet'
-                ? `A chapter starts on a ${unit}, and this one has none yet. Put one under it first.`
-                : refusal}
+                ? t('A chapter starts on a {unit}, and this one has none yet. Put one under it first.', { unit })
+                : t(refusal)}
         </p>
       )}
 
       {existing.length > 0 ? (
         <label className="field">
-          <span>or it already exists</span>
+          <span>{t('or it already exists')}</span>
           <select
-            aria-label={`Bind this row to a ${nouns.unit.toLowerCase()}`}
+            aria-label={t('Bind this row to a {unit}', { unit })}
             value=""
             onChange={(event) => {
               const unitId = event.target.value;
@@ -1766,13 +1777,13 @@ function Promotion({
               onWrite((current, id) => bindRow(current, id, item.id, unitId as unknown as StructuralUnitId));
             }}
           >
-            <option value="">Choose the {nouns.unit.toLowerCase()} it is…</option>
+            <option value="">{t('Choose the {unit} it is…', { unit })}</option>
             {existing.map((unit) => (
               <option key={unit.id as string} value={unit.id as string}>
                 {numberedTitle(
                   numberOfUnit(file, unit.id) || unit.sequenceLabel,
                   unit.title,
-                  `Untitled ${nouns.unit.toLowerCase()}`,
+                  t('Untitled ({thing})', { thing: t(nouns.unit).toLowerCase() }),
                 )}
               </option>
             ))}
@@ -1922,6 +1933,7 @@ function Row({
   onDragLeave(): void;
   onDrop(zone: OutlineZone): void;
 }) {
+  useLanguage();
   const { item, depth, childCount } = row;
   /** Whether this kind of row can go on the track at all, and so carries a dot. */
   // A row below a subsection goes into the book too, as a passage of it (from Ken, 15 November).
@@ -2023,20 +2035,20 @@ function Row({
 
       {/* A handle that always drags the row, even while its name is being
           typed in (from Ken: *dragging the sections around doesn't work*). */}
-      <span className="outline-grip" title="Drag to move it, with everything under it" aria-hidden="true">
+      <span className="outline-grip" title={t('Drag to move it, with everything under it')} aria-hidden="true">
         ⠿
       </span>
       {foldable ? (
         <button
           type="button"
           className="ghost small outline-fold"
-          aria-label={item.collapsed ? `Expand ${item.title || 'this row'}` : `Collapse ${item.title || 'this row'}`}
+          aria-label={item.collapsed ? t('Expand {row}', { row: item.title || t('this row') }) : t('Collapse {row}', { row: item.title || t('this row') })}
           title={
             item.collapsed
               ? childCount > 0
-                ? `${childCount} folded away`
-                : 'Its words are folded away'
-              : 'Fold what is under it'
+                ? t('{count} folded away', { count: childCount })
+                : t('Its words are folded away')
+              : t('Fold what is under it')
           }
           onClick={onFold}
         >
@@ -2046,7 +2058,7 @@ function Row({
         <span className="outline-fold empty" aria-hidden="true" />
       )}
 
-      <span className="outline-mark" title={nameOf(item.kind, format)} aria-label={nameOf(item.kind, format)}>
+      <span className="outline-mark" title={kindName(item.kind, format)} aria-label={kindName(item.kind, format)}>
         {markOf(item.kind)}
       </span>
 
@@ -2055,7 +2067,7 @@ function Row({
           is why it is text beside the box rather than part of what is typed
           in it. */}
       {number ? (
-        <span className="outline-number" title={`${nameOf(item.kind, format)} ${number}`}>
+        <span className="outline-number" title={`${kindName(item.kind, format)} ${number}`}>
           {number}
         </span>
       ) : null}
@@ -2081,7 +2093,7 @@ function Row({
           ↳
         </span>
       ) : canGo && !promoted ? (
-        <span className="outline-real out" title="Not in the track yet — Add to track, or Add all to track" aria-label="Not in the track yet" />
+        <span className="outline-real out" title={t('Not in the track yet — Add to track, or Add all to track')} aria-label={t('Not in the track yet')} />
       ) : wordsOut ? (
         // **Yellow: its words are not in the manuscript yet** (addendum 28
         // §10, from Ken: *if the node is still yellow, then you know the text
@@ -2089,11 +2101,11 @@ function Row({
         // a subsection in the track whose writing is still only here.
         <span
           className="outline-real wait"
-          title={canGo ? 'In the track, but its words are not in the manuscript yet' : 'Its words are not in the manuscript yet'}
-          aria-label="Not in the manuscript yet"
+          title={canGo ? t('In the track, but its words are not in the manuscript yet') : t('Its words are not in the manuscript yet')}
+          aria-label={t('Not in the manuscript yet')}
         />
       ) : canGo ? (
-        <span className="outline-real in" title="In the track" aria-label="In the track" />
+        <span className="outline-real in" title={t('In the track')} aria-label={t('In the track')} />
       ) : null}
 
       {/*
@@ -2120,7 +2132,7 @@ function Row({
           {'\u200b'}
         </span>
         {linked ? (
-          <span className="outline-read" title="From the research shelf. Renaming it there renames it here">
+          <span className="outline-read" title={t('From the research shelf. Renaming it there renames it here')}>
             {title}
           </span>
         ) : (
@@ -2129,7 +2141,7 @@ function Row({
             className="outline-title"
             rows={1}
             spellCheck={false}
-            aria-label={`${nameOf(item.kind, format)}: what it is`}
+            aria-label={t('{thing}: what it is', { thing: kindName(item.kind, format) })}
             placeholder={placeholderOf(item.kind, format)}
             value={title}
             // **The name picks the row up** (from Ken: *when you drag an
@@ -2181,28 +2193,28 @@ function Row({
           type="button"
           className="small outline-go"
           disabled={go === null}
-          title={go ? 'Open the writing screen at this point' : 'Not on the track yet: add it to the track to write it'}
+          title={go ? t('Open the writing screen at this point') : t('Not on the track yet: add it to the track to write it')}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={(event) => {
             event.stopPropagation();
             go?.();
           }}
         >
-          Go ▸
+          {t('Go ▸')}
         </button>
       ) : null}
 
       <div className="outline-tools">
-        <button type="button" className="ghost small" aria-label={`Move ${item.title || 'this row'} out`} onClick={() => onIndent(false)}>
+        <button type="button" className="ghost small" aria-label={t('Move {row} out', { row: item.title || t('this row') })} onClick={() => onIndent(false)}>
           ⇤
         </button>
-        <button type="button" className="ghost small" aria-label={`Move ${item.title || 'this row'} in`} onClick={() => onIndent(true)}>
+        <button type="button" className="ghost small" aria-label={t('Move {row} in', { row: item.title || t('this row') })} onClick={() => onIndent(true)}>
           ⇥
         </button>
-        <button type="button" className="ghost small" aria-label={`Move ${item.title || 'this row'} up`} onClick={() => onNudge(-1)}>
+        <button type="button" className="ghost small" aria-label={t('Move {row} up', { row: item.title || t('this row') })} onClick={() => onNudge(-1)}>
           ↑
         </button>
-        <button type="button" className="ghost small" aria-label={`Move ${item.title || 'this row'} down`} onClick={() => onNudge(1)}>
+        <button type="button" className="ghost small" aria-label={t('Move {row} down', { row: item.title || t('this row') })} onClick={() => onNudge(1)}>
           ↓
         </button>
         {/* No × here, on any format (addendum 19 §4). A row being built out

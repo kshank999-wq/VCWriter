@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n';
 import { useRef, useState } from 'react';
 import { SAVE_KIND_WORDS, saveOffer, type ProjectFile, type SaveKind } from '@vcwriter/domain';
 import { ContextMenu, type MenuEntry } from './ContextMenu';
@@ -55,7 +56,7 @@ export function RoomSave({ file, onSaveAs }: RoomSaveProps) {
   const entries: MenuEntry[] = (['as', 'copy'] as const).map((kind) => {
     const offer = saveOffer(file, kind);
     return {
-      label: SAVE_KIND_WORDS[kind],
+      label: t(SAVE_KIND_WORDS[kind]),
       note: offer.sentence,
       disabled: offer.allowed ? null : offer.sentence,
       onPick: () => onSaveAs(kind),
@@ -70,7 +71,7 @@ export function RoomSave({ file, onSaveAs }: RoomSaveProps) {
         className="tool"
         aria-haspopup="menu"
         aria-expanded={at !== null}
-        title="Save this project somewhere else, or leave a copy"
+        title={t('Save this project somewhere else, or leave a copy')}
         onClick={() => {
           // Under its own left edge, so the menu hangs off the control that
           // opened it rather than appearing at the pointer — a bar button is
@@ -79,10 +80,10 @@ export function RoomSave({ file, onSaveAs }: RoomSaveProps) {
           setAt(box ? { x: box.left, y: box.bottom + 2 } : { x: 0, y: 0 });
         }}
       >
-        Save ▾
+        {t('Save ▾')}
       </button>
       {at ? (
-        <ContextMenu x={at.x} y={at.y} label="Save" entries={entries} onClose={() => setAt(null)} />
+        <ContextMenu x={at.x} y={at.y} label={t('Save')} entries={entries} onClose={() => setAt(null)} />
       ) : null}
     </>
   );

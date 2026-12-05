@@ -1,3 +1,4 @@
+import { t, useLanguage } from '../i18n';
 import React, { useMemo, useState } from 'react';
 import { useMark } from '../room';
 import { ContributorMark } from './ContributorMark';
@@ -150,11 +151,11 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
       <button
         type="button"
         className="ghost shelf-shut"
-        title="The research shelf"
-        aria-label="Show the research shelf"
+        title={t('The research shelf')}
+        aria-label={t('Show the research shelf')}
         onClick={() => setOpen(true)}
       >
-        Research
+        {t('Research')}
       </button>
     );
   }
@@ -221,31 +222,31 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
   if (sorting) {
     const sortedAnywhere = file.researchItems.some((item) => item.place !== null && !item.archived);
     return (
-      <aside className="research-shelf" aria-label="Research">
+      <aside className="research-shelf" aria-label={t('Research')}>
         <header className="shelf-bar">
-          <h3>Research</h3>
+          <h3>{t('Research')}</h3>
           <button
             type="button"
             className="ghost small"
-            aria-label="Hide the research shelf"
-            title="Out of the way"
+            aria-label={t('Hide the research shelf')}
+            title={t('Out of the way')}
             onClick={() => setOpen(false)}
           >
             ⇤
           </button>
         </header>
         {chosenRow ? (
-          <section className="shelf-process" aria-label={`Notes in ${chosenRow.label}`}>
+          <section className="shelf-process" aria-label={t('Notes in {place}', { place: chosenRow.label })}>
             <h4>
-              In {chosenRow.label} <span className="muted">{toProcess.length}</span>
+              {t('In {place}', { place: chosenRow.label })} <span className="muted">{toProcess.length}</span>
             </h4>
             {toProcess.length === 0 ? (
               <p className="muted small shelf-note">
-                No notes sorted into it. Sort notes in Research, by dragging them onto this part of the outline beside the notes.
+                {t('No notes sorted into it. Sort notes in Research, by dragging them onto this part of the outline beside the notes.')}
               </p>
             ) : (
               <>
-                <p className="muted small shelf-note">Double-click a note to rewrite it and add it to the outline.</p>
+                <p className="muted small shelf-note">{t('Double-click a note to rewrite it and add it to the outline.')}</p>
                 {toProcess.map((item) => draggable(item))}
               </>
             )}
@@ -253,8 +254,8 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
         ) : (
           <p className="muted small shelf-note shelf-choose">
             {sortedAnywhere
-              ? 'Choose a section or subsection in the outline to see the notes sorted into it.'
-              : 'No notes are sorted into the outline yet. Sort them in Research, by dragging them onto the outline beside the notes.'}
+              ? t('Choose a section or subsection in the outline to see the notes sorted into it.')
+              : t('No notes are sorted into the outline yet. Sort them in Research, by dragging them onto the outline beside the notes.')}
           </p>
         )}
       </aside>
@@ -262,14 +263,14 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
   }
 
   return (
-    <aside className="research-shelf" aria-label="Research">
+    <aside className="research-shelf" aria-label={t('Research')}>
       <header className="shelf-bar">
-        <h3>Research</h3>
+        <h3>{t('Research')}</h3>
         <button
           type="button"
           className="ghost small"
-          aria-label="Hide the research shelf"
-          title="Out of the way"
+          aria-label={t('Hide the research shelf')}
+          title={t('Out of the way')}
           onClick={() => setOpen(false)}
         >
           ⇤
@@ -295,7 +296,7 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
                 className={showing === which ? 'ghost small on' : 'ghost small'}
                 onClick={() => setShowing(which)}
               >
-                {which === 'research' ? 'Research' : which === 'phone' ? `Phone ${notes.length}` : other?.name}
+                {which === 'research' ? t('Research') : which === 'phone' ? t('Phone {count}', { count: notes.length }) : other?.name}
               </button>
             ))}
         </div>
@@ -305,23 +306,23 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
         <input
           className="shelf-search"
           type="search"
-          placeholder="Search the shelf"
-          aria-label="Search the research shelf"
+          placeholder={t('Search the shelf')}
+          aria-label={t('Search the research shelf')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
       ) : null}
 
       {sorting && showing === 'research' && chosenRow ? (
-        <section className="shelf-process" aria-label={`Notes in ${chosenRow.label}`}>
+        <section className="shelf-process" aria-label={t('Notes in {place}', { place: chosenRow.label })}>
           <h4>
-            In {chosenRow.label} <span className="muted">{toProcess.length}</span>
+            {t('In {place}', { place: chosenRow.label })} <span className="muted">{toProcess.length}</span>
           </h4>
           {toProcess.length === 0 ? (
-            <p className="muted small shelf-note">Nothing sorted into it yet. Drag a note from below onto the row.</p>
+            <p className="muted small shelf-note">{t('Nothing sorted into it yet. Drag a note from below onto the row.')}</p>
           ) : (
             <>
-              <p className="muted small shelf-note">Double-click a note to rewrite it and add it to the outline.</p>
+              <p className="muted small shelf-note">{t('Double-click a note to rewrite it and add it to the outline.')}</p>
               {toProcess.map((item) => draggable(item))}
             </>
           )}
@@ -331,8 +332,7 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
       {showing === 'phone' ? (
         <div className="shelf-tree">
           <p className="muted small shelf-note">
-            Caught on the phone. Drag one where it belongs — it is filed on the shelf as it lands, so it is
-            in the plan and in your research at once.
+            {t('Caught on the phone. Drag one where it belongs — it is filed on the shelf as it lands, so it is in the plan and in your research at once.')}
           </p>
           {notesError ? <p className="muted small shelf-note">{notesError}</p> : null}
           {notes.map((note) => (
@@ -359,7 +359,7 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
       ) : showing === 'other' && other ? (
         <div className="shelf-tree">
           <p className="muted small shelf-note">
-            Drag a card across to start with. It is copied, not moved, and what is under it comes too.
+            {t('Drag a card across to start with. It is copied, not moved, and what is under it comes too.')}
           </p>
           {other.cards.map((card) => (
             <div
@@ -378,13 +378,13 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
               {card.title || 'Untitled'}
             </div>
           ))}
-          {other.cards.length === 0 ? <p className="muted small">Nothing on it yet.</p> : null}
+          {other.cards.length === 0 ? <p className="muted small">{t('Nothing on it yet.')}</p> : null}
         </div>
       ) : (
       <div className="shelf-tree">
         {found ? (
           found.length === 0 ? (
-            <p className="muted small">Nothing filed under that.</p>
+            <p className="muted small">{t('Nothing filed under that.')}</p>
           ) : (
             found.filter((item) => !unsorted || unsorted.has(item.id as string)).map((item) => draggable(item))
           )
@@ -419,11 +419,11 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
         )}
 
         {sorting && unsorted && unsorted.size === 0 && folders.length > 0 ? (
-          <p className="muted small shelf-note">Every note is sorted into the outline. Choose a row to see the notes in it.</p>
+          <p className="muted small shelf-note">{t('Every note is sorted into the outline. Choose a row to see the notes in it.')}</p>
         ) : null}
         {folders.length === 0 ? (
           <p className="muted small">
-            Nothing on the shelf yet. Research is where the material is gathered; this is where it is arranged.
+            {t('Nothing on the shelf yet. Research is where the material is gathered; this is where it is arranged.')}
           </p>
         ) : null}
       </div>

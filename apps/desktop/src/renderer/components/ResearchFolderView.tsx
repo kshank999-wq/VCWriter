@@ -62,7 +62,7 @@ export function ResearchFolderView({
         <span className="research-folder-dot" style={{ background: folder.category.color ?? undefined }} />
         <h3>{folder.category.name}</h3>
         <span className="muted small">
-          {notes.length} {notes.length === 1 ? 'note' : 'notes'} · {notes.filter((one) => noteUsed(file, one)).length} used
+          {notes.length === 1 ? t('1 note') : t('{count} notes', { count: notes.length })} · {t('{count} used', { count: notes.filter((one) => noteUsed(file, one)).length })}
         </span>
       </header>
       {folder.children.length > 0 ? (
