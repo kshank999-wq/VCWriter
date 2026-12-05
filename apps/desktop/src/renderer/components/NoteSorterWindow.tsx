@@ -210,7 +210,7 @@ const percent = (share: number): string => `${Math.round(share * 100)}%`;
  * that show the figure say what the display modes say, rather than the
  * sitting's bar having a sentence of its own and the files having none.
  */
-const sorted = (share: number): string => `${percent(share)} sorted`;
+const sorted = (share: number): string => t('{percent} sorted', { percent: percent(share) });
 
 /** Said in full where there is room for it, and in a hover where there is not. */
 const COVERAGE_IS =
@@ -441,7 +441,7 @@ export function NoteSorterWindow({
               setTab('gather');
               say(
                 leaving
-                  ? `A separate batch of notes. “${leaving}” is still here — pick it from the list at the top left.`
+                  ? t('A separate batch of notes. “{leaving}” is still here — pick it from the list at the top left.', { leaving })
                   : 'A separate batch of notes.',
               );
             }
@@ -477,7 +477,9 @@ export function NoteSorterWindow({
       {hits.length > 0 ? (
         <div className="ns-hits">
           <span className="muted small">
-            {hits.length === 1 ? '1 match' : `${hits.length} matches`} — in the raw notes and in the cards
+            {hits.length === 1
+              ? t('1 match — in the raw notes and in the cards')
+              : t('{count} matches — in the raw notes and in the cards', { count: hits.length })}
           </span>
           <ul>
             {hits.map((hit) => (
@@ -614,7 +616,7 @@ function GatherTab({
       if (!target) return current;
       return addSource(current, { sessionId: target, name: named, text, kind }).file;
     });
-    onSay(`${named} is in. Go to Sort and start highlighting.`);
+    onSay(t('{named} is in. Go to Sort and start highlighting.', { named }));
   };
 
   const files = async (chosen: FileList | null): Promise<void> => {
@@ -629,7 +631,7 @@ function GatherTab({
         const read = await readSourceText(one);
         put(read.text, read.kind, one.name.replace(/\.[^.]+$/, ''));
       } catch (error) {
-        onSay(error instanceof Error ? error.message : `${one.name} could not be read.`);
+        onSay(error instanceof Error ? error.message : t('{value} could not be read.', { value: one.name }));
       }
     }
   };
@@ -696,10 +698,12 @@ function GatherTab({
                     <span className="ns-src-run" style={{ width: percent(done.share) }} />
                   </span>
                   <p className="muted small">
-                    {NOTE_SOURCE_WORDS[one.kind]} ·{' '}
+                    {t(NOTE_SOURCE_WORDS[one.kind])} ·{' '}
                     {new Date(one.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ·{' '}
-                    {one.text.split(/\n\s*\n/).filter((part) => part.trim().length > 0).length} paragraphs ·{' '}
-                    {countWords(one.text).toLocaleString()} words
+                    {t('{paragraphs} paragraphs · {words} words', {
+                      paragraphs: one.text.split(/\n\s*\n/).filter((part) => part.trim().length > 0).length,
+                      words: countWords(one.text).toLocaleString(),
+                    })}
                   </p>
                   <div className="ns-source-acts">
                     <button type="button" className="tool" onClick={() => onSort(one.id)}>
@@ -889,10 +893,12 @@ function NotesFromProject({
       </select>
       <span className="muted small">
         {folder === null
-          ? 'Research notes, old outlines and scene notes can all be sorted again.'
+          ? t('Research notes, old outlines and scene notes can all be sorted again.')
           : items.length === 0
-            ? 'Nothing is filed there.'
-            : `${items.length === 1 ? '1 note' : `${items.length} notes`} — they come in as one page you can read through.`}
+            ? t('Nothing is filed there.')
+            : items.length === 1
+              ? t('1 note — they come in as one page you can read through.')
+              : t('{count} notes — they come in as one page you can read through.', { count: items.length })}
       </span>
       {folder !== null && items.length > 0 ? (
         <button
@@ -957,7 +963,7 @@ function Dictation({
       onEnd: () => setRunning(false),
     });
     if (!session) {
-      onSay(`No speech service here — ${systemDictationKey()} and talk into the box.`);
+      onSay(t('No speech service here — {systemDictationKey} and talk into the box.', { systemDictationKey: systemDictationKey() }));
       return;
     }
     live.current = session;
@@ -1036,7 +1042,7 @@ function Dictation({
       />
       <p className="muted small">
         {kind === 'system'
-          ? `This build has no speech service. ${systemDictationKey()} and it types into the box.`
+          ? t('This build has no speech service. {systemDictationKey} and it types into the box.', { systemDictationKey: systemDictationKey() })
           : t('Correct anything in the box as you go — what is saved is what stands there.')}
       </p>
     </section>
@@ -1261,7 +1267,7 @@ function SortTab({
   const offerFor = (into: ResearchCategory): string =>
     range
       ? extractOffer(file, { sourceId: source.id, ...range, categoryId: into.id }).says
-      : `Highlight a passage on the left, then press ${into.name}.`;
+      : t('Highlight a passage on the left, then press {into}.', { into: into.name });
 
   return (
     <div className="ns-sort">
@@ -1323,7 +1329,7 @@ function SortTab({
               <span
                 key={`${piece.from}-${piece.to}`}
                 className="ns-elided"
-                title={`${piece.to - piece.from} characters, already sorted`}
+                title={t('{from} characters, already sorted', { from: piece.to - piece.from })}
               >
                 ⋯
               </span>
@@ -1383,8 +1389,7 @@ function SortTab({
             </>
           ) : (
             <>
-              Highlight a passage, then hold <kbd>{t('Shift')}</kbd> and drag it with the left mouse button onto a category or an
-              outline row — or press one. Nothing is ever cut from this page.
+              {tr('Highlight a passage, then hold <0>Shift</0> and drag it with the left mouse button onto a category or an outline row — or press one. Nothing is ever cut from this page.', { 0: (s) => <kbd>{s}</kbd> })}
             </>
           )}
           {/* The handoff puts this in the Sort footer as well as on Gather: a
@@ -1476,7 +1481,7 @@ function SortTab({
             onApply={(template) => {
               const added = applyCategoryTemplate(file, session.id, template).added;
               onUpdate((current) => applyCategoryTemplate(current, session.id, template).file);
-              onSay(added === 0 ? `Every category in ${template.name} is here already.` : `Added the categories from ${template.name}.`);
+              onSay(added === 0 ? t('Every category in {template} is here already.', { template: template.name }) : t('Added the categories from {template}.', { template: template.name }));
               setTemplatesOpen(false);
             }}
             onSay={onSay}
@@ -1529,7 +1534,7 @@ function SortTab({
                   <span className="ns-fold-arrow" aria-hidden="true">
                     {openFolder === ALL_NOTES ? '▾' : '▸'}
                   </span>
-                  All notes
+                  {t('All notes')}
                   <span className="muted small">{notes.length}</span>
                 </button>
                 {openFolder === ALL_NOTES ? (
@@ -1619,7 +1624,7 @@ function SortTab({
                         className="ns-cat-rename"
                         autoFocus
                         defaultValue={one.name}
-                        aria-label={`New name for ${one.name}`}
+                        aria-label={t('New name for {value}', { value: one.name })}
                         onBlur={() => setRenamingCat(null)}
                         onKeyDown={(event) => {
                           if (event.key === 'Escape') setRenamingCat(null);
@@ -1652,12 +1657,13 @@ function SortTab({
                       </span>
                     )}
                     {deletingCat === (one.id as string) ? (
-                      <div className="ns-cat-confirm" role="alertdialog" aria-label={`Delete ${one.name}?`}>
+                      <div className="ns-cat-confirm" role="alertdialog" aria-label={t('Delete {name}?', { name: one.name })}>
                         <span className="small">
-                          Delete {one.name}?{' '}
-                          {held.length > 0
-                            ? `Its ${held.length === 1 ? 'note goes' : `${held.length} notes go`} back to Unsorted; nothing is lost.`
-                            : t('Nothing is filed in it.')}
+                          {held.length === 0
+                            ? t('Delete {name}? Nothing is filed in it.', { name: one.name })
+                            : held.length === 1
+                              ? t('Delete {name}? Its note goes back to Unsorted; nothing is lost.', { name: one.name })
+                              : t('Delete {name}? Its {count} notes go back to Unsorted; nothing is lost.', { name: one.name, count: held.length })}
                         </span>
                         <button
                           type="button"
@@ -1745,7 +1751,7 @@ function SortTab({
                       ...range,
                       where: describeContentsRow(row, file),
                     }).says
-                  : `Highlight a passage on the left, then press ${row.title || row.number}.`;
+                  : t('Highlight a passage on the left, then press {number}.', { number: row.title || row.number });
                 return (
                   <button
                     key={key}
@@ -1906,7 +1912,7 @@ function Suggestions({
             aria-label={t('Suggest where unsorted passages belong')}
             onChange={(event) => setOn(event.target.checked)}
           />
-          <span className="muted small">{on ? 'On' : 'Off'}</span>
+          <span className="muted small">{on ? t('On') : t('Off')}</span>
         </label>
       </div>
 
@@ -1920,7 +1926,7 @@ function Suggestions({
 
           {putAside > 0 && rows.length > 0 ? (
             <button type="button" className="ghost small ns-bring-back" onClick={() => setDismissed([])}>
-              Bring back {putAside === 1 ? 'the one I put aside' : `the ${putAside} I put aside`}
+              {putAside === 1 ? t('Bring back the one I put aside') : t('Bring back the {putAside} I put aside', { putAside })}
             </button>
           ) : null}
           {putAside > 0 && rows.length === 0 ? (
@@ -1939,7 +1945,7 @@ function Suggestions({
                       <input
                         type="checkbox"
                         checked={ticked.includes(key)}
-                        aria-label={`Put “${one.title}” in ${nameOfCategory(file, one)}`}
+                        aria-label={t('Put “{title}” in {nameOfCategory}', { title: one.title, nameOfCategory: nameOfCategory(file, one) })}
                         onChange={(event) =>
                           setTicked(
                             event.target.checked
@@ -1957,7 +1963,7 @@ function Suggestions({
                     <button
                       type="button"
                       className="ghost item-x"
-                      aria-label={`Not that one: “${one.title}”`}
+                      aria-label={t('Not that one: “{title}”', { title: one.title })}
                       onClick={() => setDismissed([...dismissed, key])}
                     >
                       ✕
@@ -1980,7 +1986,7 @@ function Suggestions({
                   made = done.made;
                   return done.file;
                 });
-                onSay(made === 1 ? '1 card made, and the passage is grey.' : `${made} cards made.`);
+                onSay(made === 1 ? t('1 card made, and the passage is grey.') : t('{made} cards made.', { made }));
                 setTicked([]);
               }}
             >
@@ -2029,7 +2035,7 @@ function Suggestions({
                           // Made empty, never filled — whichever half proposed
                           // it. The passages then suggest themselves into it,
                           // which is the writer's press (spec §15's caveat).
-                          onSay(`${idea.name} is a category now. Nothing has been filed in it.`);
+                          onSay(t('{idea} is a category now. Nothing has been filed in it.', { idea: idea.name }));
                         }}
                       >
                         + {idea.name}
@@ -2068,7 +2074,7 @@ function Suggestions({
                         .suggestNoteCategories(read_)
                         .then((answer) => {
                           if (answer.ok && answer.data) setNamed(answer.data);
-                          else onSay(answer.error ?? 'The groupings could not be named.');
+                          else onSay(answer.error ?? t('The groupings could not be named.'));
                         })
                         .finally(() => setNaming(false));
                     }}
@@ -2225,7 +2231,7 @@ function RefineTab({
                           which is why there is one function and not two. */}
                       {categories.length > 1 ? (
                         <select
-                          aria-label={`Merge ${one.name} into`}
+                          aria-label={t('Merge {value} into', { value: one.name })}
                           defaultValue=""
                           onChange={(event) => {
                             const into = event.target.value as ResearchCategoryId;
@@ -2345,7 +2351,7 @@ function RefineTab({
                 second answer to *how do I join two cards*. */}
             <p className="muted small">
               {picked.length > 1
-                ? `${picked.length} marked — press Merge on the right.`
+                ? t('{picked} marked — press Merge on the right.', { picked: picked.length })
                 : t('Shift-click two or more cards to join them.')}
             </p>
           </>
@@ -2381,20 +2387,20 @@ function RefineTab({
                 className="act"
                 title={
                   picked.length > 1
-                    ? `Join the ${picked.length} marked cards into one`
-                    : 'Shift-click a second card on the left first'
+                    ? t('Join the {picked} marked cards into one', { picked: picked.length })
+                    : t('Shift-click a second card on the left first')
                 }
                 onClick={() => {
                   if (picked.length < 2) {
-                    onSay('Shift-click two or more cards on the left, then press Merge.');
+                    onSay(t('Shift-click two or more cards on the left, then press Merge.'));
                     return;
                   }
                   onUpdate((current) => mergeCards(current, picked as ResearchItemId[]).file);
-                  onSay(`${picked.length} cards are now one. The rest are in the Archive if that was wrong.`);
+                  onSay(t('{picked} cards are now one. The rest are in the Archive if that was wrong.', { picked: picked.length }));
                   onPicked([]);
                 }}
               >
-                ⋈ Merge{picked.length > 1 ? ` ${picked.length}` : ''}
+                {picked.length > 1 ? t('⋈ Merge {count}', { count: picked.length }) : t('⋈ Merge')}
               </button>
               <select
                 aria-label={t('Move this card to')}
@@ -2481,7 +2487,7 @@ function RefineTab({
                       <button
                         type="button"
                         className="ghost"
-                        aria-label={`Take “${tag}” off`}
+                        aria-label={t('Take “{tag}” off', { tag })}
                         onClick={() =>
                           onUpdate((current) =>
                             updateResearchItem(current, card.id, {
@@ -2653,7 +2659,7 @@ function ToTheShelf({
           className="tool"
           onClick={() => {
             onUpdate((current) => fileOnShelf(current, card.id, folder!.id));
-            onSay(`It is in ${folder!.name} on the shelf.`);
+            onSay(t('It is in {folder} on the shelf.', { folder: folder!.name }));
             setPickedId('');
           }}
         >
@@ -2695,19 +2701,16 @@ function SendTab({
    * Passages, a screenplay Scenes and Beats, and the mapping is one reading
    * (`sendLadder`) rather than a list on this screen.
    */
-  const nameOf = (kind: string, many: boolean): string => {
-    const one =
-      kind === 'chapter'
-        ? 'Chapter'
-        : kind === 'scene'
-          ? nouns.unit
-          : kind === 'beat'
-            ? nouns.sub
-            : kind === 'idea'
-              ? 'Idea'
-              : 'Note';
-    return many ? `${one}s` : one;
-  };
+  const nameOf = (kind: string, many: boolean): string =>
+    kind === 'chapter'
+      ? many ? t('Chapters') : t('Chapter')
+      : kind === 'scene'
+        ? t(many ? nouns.unitPlural : nouns.unit)
+        : kind === 'beat'
+          ? t(many ? nouns.subPlural : nouns.sub)
+          : kind === 'idea'
+            ? many ? t('Ideas') : t('Idea')
+            : many ? t('Notes') : t('Note');
 
   if (session === null) {
     return <div className="ns-empty">{t('Nothing to send yet.')}</div>;
@@ -2739,19 +2742,19 @@ function SendTab({
           <div>
             <dt>{t('Top categories')}</dt>
             <dd>
-              become <b>{nameOf(ladder.top, true)}</b>
+              {tr('become {kinds}', { kinds: <b>{nameOf(ladder.top, true)}</b> })}
             </dd>
           </div>
           <div>
             <dt>{t('One inside it')}</dt>
             <dd>
-              becomes a <b>{nameOf(ladder.sub, false)}</b>
+              {tr('becomes a {kind}', { kind: <b>{nameOf(ladder.sub, false)}</b> })}
             </dd>
           </div>
           <div>
             <dt>{t('Cards')}</dt>
             <dd>
-              become <b>{nameOf(ladder.card, true)}</b>
+              {tr('become {kinds}', { kinds: <b>{nameOf(ladder.card, true)}</b> })}
               <span className="muted small"> {t('— change any row with its own control')}</span>
             </dd>
           </div>
@@ -2759,7 +2762,7 @@ function SendTab({
 
         {rows.length === 0 ? (
           <p className="muted small">
-            Nothing is filed yet. <button type="button" className="ghost" onClick={onRefine}>{t('Go and sort some cards')}</button>
+            {t('Nothing is filed yet.')} <button type="button" className="ghost" onClick={onRefine}>{t('Go and sort some cards')}</button>
           </p>
         ) : (
           <ul className="ns-plan">
@@ -2806,7 +2809,7 @@ function SendTab({
                     <span className="muted small">{t('not sent')}</span>
                   )}
                   {row.kind === 'category' ? (
-                    <span className="muted small">{row.cards === 1 ? '1 card' : `${row.cards} cards`}</span>
+                    <span className="muted small">{row.cards === 1 ? t('1 card') : t('{count} cards', { count: row.cards })}</span>
                   ) : null}
                 </label>
               </li>
@@ -2820,7 +2823,7 @@ function SendTab({
 
       <section className="ns-panel ns-preview">
         <h3>{t('In the Outliner')}</h3>
-        <p className="ns-tally">{count.says}</p>
+        <p className="ns-tally">{count.total === 0 ? t('Nothing is ticked, so nothing would be sent.') : count.says}</p>
         <ol className="ns-preview-rows">
           {numberRows(rows.filter((one) => one.sent)).map(({ row, number }) => (
             <li
@@ -2860,7 +2863,9 @@ function SendTab({
                 return sent.file;
               });
               onSay(
-                `${made === 1 ? '1 row' : `${made} rows`} are in the Outliner. The cards stay here, and the rows read them.`,
+                made === 1
+                  ? t('1 row is in the Outliner. The cards stay here, and the rows read them.')
+                  : t('{count} rows are in the Outliner. The cards stay here, and the rows read them.', { count: made }),
               );
             }}
           >
@@ -2960,7 +2965,11 @@ function SourcePicker({
         className="ns-src-current"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`Source: ${chosen.name}, ${sorted(shares.get(chosen.id as string) ?? 0)}. ${sources.length} sources`}
+        aria-label={
+          sources.length === 1
+            ? t('Source: {name}, {sorted}. 1 source', { name: chosen.name, sorted: sorted(shares.get(chosen.id as string) ?? 0) })
+            : t('Source: {name}, {sorted}. {count} sources', { name: chosen.name, sorted: sorted(shares.get(chosen.id as string) ?? 0), count: sources.length })
+        }
         onClick={() => setOpen(!open)}
       >
         <span className="ns-src-name">{chosen.name}</span>
@@ -2968,8 +2977,8 @@ function SourcePicker({
           {sorted(shares.get(chosen.id as string) ?? 0)}
         </span>
         <span className="muted small">
-          {sources.length} {sources.length === 1 ? 'source' : 'sources'}
-          {done > 0 ? ` · ${done} fully sorted` : ''}
+          {sources.length === 1 ? t('1 source') : t('{count} sources', { count: sources.length })}
+          {done > 0 ? t(' · {done} fully sorted', { done }) : ''}
         </span>
         <span aria-hidden="true">{open ? '▴' : '▾'}</span>
       </button>
@@ -3042,7 +3051,7 @@ function TemplatePanel({
         <button
           type="button"
           className="ghost small"
-          aria-label={`Delete the template ${template.name}`}
+          aria-label={t('Delete the template {template}', { template: template.name })}
           title={t('Delete this template')}
           onClick={() => setMine(mine.filter((one) => one.name !== template.name))}
         >
@@ -3085,7 +3094,7 @@ function TemplatePanel({
               onSay('There are no categories to save yet.');
             } else {
               setMine([...mine.filter((one) => one.name !== made.name), made]);
-              onSay(`Saved ${made.name} as a template.`);
+              onSay(t('Saved {made} as a template.', { made: made.name }));
             }
             setSaving(false);
           }}

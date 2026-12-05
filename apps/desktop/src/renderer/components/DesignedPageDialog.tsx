@@ -1,5 +1,5 @@
 import { tr } from '../i18n/rich';
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SheetInk } from './SheetInk';
 import {
@@ -92,21 +92,21 @@ import type { Laying } from '../book-typeset';
 type Guides = boolean;
 
 const MODES: ReadonlyArray<{ id: PartMode; label: string; hint: string }> = [
-  { id: 'text', label: 'Title text', hint: 'Set in type from the book’s title' },
-  { id: 'logo', label: 'Logotype', hint: 'An image in place of the title' },
-  { id: 'art', label: 'Full-page art', hint: 'An image fills the whole page' },
+  { id: 'text', label: N_('Title text'), hint: N_('Set in type from the book’s title') },
+  { id: 'logo', label: N_('Logotype'), hint: N_('An image in place of the title') },
+  { id: 'art', label: N_('Full-page art'), hint: N_('An image fills the whole page') },
 ];
 
 const ALIGNS: ReadonlyArray<{ id: PartStyle['align']; label: string }> = [
-  { id: 'left', label: 'Left' },
-  { id: 'center', label: 'Centred' },
-  { id: 'right', label: 'Right' },
+  { id: 'left', label: N_('Left') },
+  { id: 'center', label: N_('Centred') },
+  { id: 'right', label: N_('Right') },
 ];
 
 const CASES: ReadonlyArray<{ id: PartStyle['title']['case']; label: string }> = [
-  { id: 'as_typed', label: 'As typed' },
-  { id: 'capitals', label: 'CAPITALS' },
-  { id: 'small_caps', label: 'Small caps' },
+  { id: 'as_typed', label: N_('As typed') },
+  { id: 'capitals', label: N_('CAPITALS') },
+  { id: 'small_caps', label: N_('Small caps') },
 ];
 
 /**
@@ -122,13 +122,13 @@ const TITLE_ELEMENTS: ReadonlyArray<{
   /** Where a writer changes it, when it is not here. */
   from?: 'book' | 'copyright';
 }> = [
-  { id: 'title', label: 'Book title', note: 'from Book settings', from: 'book' },
-  { id: 'subtitle', label: 'Subtitle', note: 'directly below the title' },
-  { id: 'author', label: 'Author’s name', note: 'from Book settings', from: 'book' },
-  { id: 'contributor', label: 'Translator or editor', note: 'another contributor' },
-  { id: 'edition', label: 'Edition', note: 'only if not the first', from: 'copyright' },
-  { id: 'publisher', label: 'Publisher name or mark', note: 'at the foot of the page', from: 'copyright' },
-  { id: 'location', label: 'Publisher location', note: 'city, state or country', from: 'copyright' },
+  { id: 'title', label: t('Book title'), note: 'from Book settings', from: 'book' },
+  { id: 'subtitle', label: t('Subtitle'), note: 'directly below the title' },
+  { id: 'author', label: t('Author’s name'), note: 'from Book settings', from: 'book' },
+  { id: 'contributor', label: t('Translator or editor'), note: 'another contributor' },
+  { id: 'edition', label: t('Edition'), note: 'only if not the first', from: 'copyright' },
+  { id: 'publisher', label: t('Publisher name or mark'), note: 'at the foot of the page', from: 'copyright' },
+  { id: 'location', label: t('Publisher location'), note: 'city, state or country', from: 'copyright' },
 ];
 
 export function DesignedPageDialog({
@@ -274,12 +274,12 @@ function Body({
    * no name but its own (§19).
    */
   const wordsName =
-    part.kind === 'epigraph' ? 'The quotation' : part.kind === 'leaf' ? 'The words' : 'The dedication';
+    part.kind === 'epigraph' ? t('The quotation') : part.kind === 'leaf' ? t('The words') : t('The dedication');
   const modes = useMemo(
     () =>
       MODES.map((one) => {
         if (one.id === 'text' && ownWords) {
-          return { ...one, label: 'The words', hint: `${wordsName}, set in the book’s own type` };
+          return { ...one, label: t('The words'), hint: t('{wordsName}, set in the book’s own type', { wordsName }) };
         }
         /**
          * **A picture with the words, rather than in place of a title**
@@ -290,7 +290,7 @@ function Body({
          * Ken's *a graphic at the top… a graphic at the bottom*.
          */
         if (one.id === 'logo' && part.kind === 'leaf') {
-          return { ...one, label: 'A picture', hint: 'A picture above the words, or below them' };
+          return { ...one, label: t('A picture'), hint: t('A picture above the words, or below them') };
         }
         return one;
       }),
@@ -508,7 +508,7 @@ function Body({
   // The parts, so a page anchored in front of another reads as being in that
   // page's half of the book rather than in the story (§9aq).
   const where = partArea(part, partsOf(file));
-  const half = where === 'front' ? 'front matter' : where === 'story' ? 'the story' : 'back matter';
+  const half = where === 'front' ? t('front matter') : where === 'story' ? t('the story') : t('back matter');
 
   /**
    * What goes on the page. A tile is **the act**, not a flag: choosing art
@@ -567,7 +567,7 @@ function Body({
         <div className="dp-title">
           <strong>{t(PART_INFO[part.kind].name)}</strong>
           <span className="muted small">
-            {half} · {here ? `page ${here.counted}` : 'not laid yet'} · {here && here.sheet % 2 === 1 ? 'right-hand page' : 'left-hand page'}
+            {half} · {here ? t('page {number}', { number: here.counted }) : t('not laid yet')} · {here && here.sheet % 2 === 1 ? t('right-hand page') : t('left-hand page')}
           </span>
         </div>
         <div className="dp-nav">
@@ -585,7 +585,7 @@ function Body({
               two numbering systems in one sentence. What it prints is on the
               chip beside the page and in the line under the name. */}
           <span className="muted small">
-            {here ? `Page ${here.sheet} of ${rows.length}` : t('Page —')} · {half}
+            {here ? t('Page {sheet} of {rows}', { sheet: here.sheet, rows: rows.length }) : t('Page —')} · {half}
           </span>
           <button
             type="button"
@@ -622,8 +622,8 @@ function Body({
                   aria-pressed={mode === one.id}
                   onClick={() => pick(one.id)}
                 >
-                  <strong>{one.label}</strong>
-                  <span className="muted small">{one.hint}</span>
+                  <strong>{t(one.label)}</strong>
+                  <span className="muted small">{t(one.hint)}</span>
                 </button>
               ))}
             </div>
@@ -648,7 +648,7 @@ function Body({
                               className="dp-switch"
                               role="switch"
                               aria-checked={on}
-                              aria-label={`Show the ${one.label.toLowerCase()}`}
+                              aria-label={t('Show the {label}', { label: t(one.label).toLowerCase() })}
                               onClick={() => show(one.id as TitlePageElement, !on)}
                             >
                               <span className={on ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
@@ -656,8 +656,8 @@ function Body({
                               </span>
                             </button>
                           )}
-                          <strong>{one.label}</strong>
-                          <span className="muted small">{one.note}</span>
+                          <strong>{t(one.label)}</strong>
+                          <span className="muted small">{t(one.note)}</span>
                         </div>
                         {on ? elementInput(one.id) : null}
                       </li>
@@ -693,10 +693,10 @@ function Body({
                      rather than a tile. */
                   placeholder={
                     part.kind === 'epigraph'
-                      ? 'A line, and who said it.'
+                      ? t('A line, and who said it.')
                       : part.kind === 'dedication'
-                        ? 'For whom, and why.'
-                        : 'Whatever this page says.'
+                        ? t('For whom, and why.')
+                        : t('Whatever this page says.')
                   }
                   value={part.text}
                   onChange={(text) => onUpdate((current) => updatePart(current, part.id, { text }))}
@@ -714,17 +714,17 @@ function Body({
                   <div className="dp-element-pair">
                     <div className="chips" role="group" aria-label={t('Where the picture stands')}>
                       {[
-                        { below: false, label: 'Above the words' },
-                        { below: true, label: 'Below the words' },
+                        { below: false, label: t('Above the words') },
+                        { below: true, label: t('Below the words') },
                       ].map((one) => (
                         <button
-                          key={one.label}
+                          key={t(one.label)}
                           type="button"
                           className={part.pictureBelow === one.below ? 'chip on' : 'chip'}
                           aria-pressed={part.pictureBelow === one.below}
                           onClick={() => onUpdate((current) => updatePart(current, part.id, { pictureBelow: one.below }))}
                         >
-                          {one.label}
+                          {t(one.label)}
                         </button>
                       ))}
                     </div>
@@ -764,14 +764,14 @@ function Body({
                 <p className="muted small">
                   {mode === 'logo'
                     ? logo
-                      ? 'A logotype stands in place of the title. The words are not set.'
-                      : 'No logotype yet.'
+                      ? t('A logotype stands in place of the title. The words are not set.')
+                      : t('No logotype yet.')
                     : isTitle
-                      ? 'The picture is the page, edge to edge. None of the seven elements print — the title, the author and the publisher are all in the artwork — so there is nothing here to set. Choose Title text or Logotype to set them.'
+                      ? t('The picture is the page, edge to edge. None of the seven elements print — the title, the author and the publisher are all in the artwork — so there is nothing here to set. Choose Title text or Logotype to set them.')
                       : t('The picture is the page, edge to edge. Nothing is set over it.')}
                 </p>
                 <button type="button" className="raised small" onClick={() => (mode === 'logo' ? onPickLogo(partId) : onPickArt(partId))}>
-                  {mode === 'logo' ? (logo ? 'Another logotype…' : 'Choose a logotype…') : part.assetId ? 'Another picture…' : 'Choose a picture…'}
+                  {mode === 'logo' ? (logo ? t('Another logotype…') : t('Choose a logotype…')) : part.assetId ? t('Another picture…') : t('Choose a picture…')}
                 </button>
               </div>
             )}
@@ -915,7 +915,7 @@ function Body({
                       aria-pressed={style.align === one.id}
                       onClick={() => write({ align: one.id })}
                     >
-                      {one.label}
+                      {t(one.label)}
                     </button>
                   ))}
                 </div>
@@ -973,14 +973,14 @@ function Body({
               {ownWords ? (
                 <>
                   <LineFields
-                    label="The first line"
+                    label={t('The first line')}
                     style={style.title}
                     align
                     fonts={fonts}
                     onPatch={(patch) => write({ title: { ...style.title, ...patch } })}
                   />
                   <LineFields
-                    label="The lines under them"
+                    label={t('The lines under them')}
                     style={style.line}
                     align
                     fonts={fonts}
@@ -1013,7 +1013,7 @@ function Body({
                     *Author size* that named itself — so on a title page the
                     one control a writer goes looking for was the one that
                     would not say what it was for. The case control one row
-                    down had been reading `isTitle ? 'Title case' : 'Case'`
+                    down had been reading `isTitle ? t('Title case') : 'Case'`
                     all along; this is the same rule on the row above it. */}
                 <div className="field">
                   <span>{isTitle ? t('Title size') : t('Size')}</span>
@@ -1099,7 +1099,7 @@ function Body({
                       aria-pressed={style.title.case === one.id}
                       onClick={() => write({ title: { ...style.title, case: one.id } })}
                     >
-                      {one.label}
+                      {t(one.label)}
                     </button>
                   ))}
                 </div>
@@ -1116,7 +1116,7 @@ function Body({
                         aria-pressed={style.line.case === one.id}
                         onClick={() => write({ line: { ...style.line, case: one.id } })}
                       >
-                        {one.label}
+                        {t(one.label)}
                       </button>
                     ))}
                   </div>
@@ -1169,7 +1169,7 @@ function Body({
                   <span className={style.subtitleItalic ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
                     <span />
                   </span>
-                  Italic subtitle
+                  {t('Italic subtitle')}
                 </button>
               ) : null}
                 </>
@@ -1185,7 +1185,7 @@ function Body({
                 <span className={style.rule ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
                   <span />
                 </span>
-                Rule under the title
+                {t('Rule under the title')}
               </button>
             </section>
           ) : null}
@@ -1251,10 +1251,10 @@ function Body({
             ) : null}
             <p className="muted small">
               {blankLeaf.pages === 0
-                ? 'No blank page stands in front of this one.'
+                ? t('No blank page stands in front of this one.')
                 : blankLeaf.pages === 1
-                  ? 'One blank page stands in front of this one.'
-                  : `${blankLeaf.pages} blank pages stand in front of this one.`}
+                  ? t('One blank page stands in front of this one.')
+                  : t('{pages} blank pages stand in front of this one.', { pages: blankLeaf.pages })}
             </p>
             {blankLeaf.before.note ? <p className="muted small">{blankLeaf.before.note}</p> : null}
             {blankLeaf.after.note && blankLeaf.after.note !== blankLeaf.before.note ? (
@@ -1282,25 +1282,25 @@ function Body({
                   <span className={part.backBlank ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
                     <span />
                   </span>
-                  Leave the back blank
+                  {t('Leave the back blank')}
                 </button>
                 <p className="muted small">
                   {part.backBlank
-                    ? `This page takes a right-hand leaf and nothing prints on its reverse${
-                        // **Said before the press** (§17e, from Ken: *it left
-                        // an additional page blank*). Everything after this
-                        // page moves on by one, and a page that opens on a
-                        // right-hand page may then leave a blank in front of
-                        // itself — so the book usually gains two leaves rather
-                        // than one. That is the pagination doing what it
-                        // should, and a writer who reads it here rather than
-                        // counting afterwards is not surprised by it; the rail
-                        // lists every leaf, blank or not, with its reason.
-                        isTitle ? ', so the copyright page moves to the leaf after it' : ''
-                      }. What follows moves on a page, and a page that opens on a right-hand page may leave another blank in front of it, so the book often gains two leaves. The blanks are counted with the rest, carry no page numbers, and are listed in the rail — which is what a page printed on different paper needs.`
-                    : `The page after this one prints on its reverse${
-                        isTitle ? ', which by convention is the copyright page' : ''
-                      }.`}
+                    ? // **Said before the press** (§17e, from Ken: *it left
+                      // an additional page blank*). Everything after this
+                      // page moves on by one, and a page that opens on a
+                      // right-hand page may then leave a blank in front of
+                      // itself — so the book usually gains two leaves rather
+                      // than one. That is the pagination doing what it
+                      // should, and a writer who reads it here rather than
+                      // counting afterwards is not surprised by it; the rail
+                      // lists every leaf, blank or not, with its reason.
+                      isTitle
+                      ? t('This page takes a right-hand leaf and nothing prints on its reverse, so the copyright page moves to the leaf after it. What follows moves on a page, and a page that opens on a right-hand page may leave another blank in front of it, so the book often gains two leaves. The blanks are counted with the rest, carry no page numbers, and are listed in the rail — which is what a page printed on different paper needs.')
+                      : t('This page takes a right-hand leaf and nothing prints on its reverse. What follows moves on a page, and a page that opens on a right-hand page may leave another blank in front of it, so the book often gains two leaves. The blanks are counted with the rest, carry no page numbers, and are listed in the rail — which is what a page printed on different paper needs.')
+                    : isTitle
+                      ? t('The page after this one prints on its reverse, which by convention is the copyright page.')
+                      : t('The page after this one prints on its reverse.')}
                 </p>
               </>
             ) : null}
@@ -1320,7 +1320,7 @@ function Body({
         <div className="dp-preview">
           <div className="dp-preview-head">
             <span className="dp-label">{t('Preview')}</span>
-            <span className="dp-chip">{here && here.folio ? `Page ${here.folio}` : t('Unnumbered')}</span>
+            <span className="dp-chip">{here && here.folio ? t('Page {folio}', { folio: here.folio }) : t('Unnumbered')}</span>
             <span className="dp-chip">{here && here.sheet % 2 === 1 ? t('Recto') : t('Verso')}</span>
             <button
               type="button"
@@ -1353,14 +1353,28 @@ function Body({
                 it — a page that is complete should say so, not lead with an
                 arithmetic nobody asked about. */}
             {isTitle
-              ? 'All required elements present'
+              ? t('All required elements present')
               : changes > 0
                 ? ''
-                : `Matches the ${where === 'front' ? 'front-matter' : where === 'story' ? 'book’s own' : 'back-matter'} style`}
+                : where === 'front'
+                  ? t('Matches the front-matter style')
+                  : where === 'story'
+                    ? t('Matches the book’s own style')
+                    : t('Matches the back-matter style')}
             {changes > 0
-              ? `${isTitle ? ' · ' : ''}${changes} change${changes === 1 ? '' : 's'} from the ${
-                  where === 'front' ? 'front-matter' : where === 'story' ? 'book’s own' : 'back-matter'
-                } style`
+              ? `${isTitle ? ' · ' : ''}${
+                  where === 'front'
+                    ? changes === 1
+                      ? t('1 change from the front-matter style')
+                      : t('{count} changes from the front-matter style', { count: changes })
+                    : where === 'story'
+                      ? changes === 1
+                        ? t('1 change from the book’s own style')
+                        : t('{count} changes from the book’s own style', { count: changes })
+                      : changes === 1
+                        ? t('1 change from the back-matter style')
+                        : t('{count} changes from the back-matter style', { count: changes })
+                }`
               : ''}
           </span>
         )}

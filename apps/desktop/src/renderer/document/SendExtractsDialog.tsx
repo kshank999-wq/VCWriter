@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import {
   applyRowTransfer,
@@ -72,8 +74,8 @@ const engineFor = (subject: SendSubject): Engine => {
       movable: true,
       heading:
         subject.extracts.length === 1
-          ? `Send “${subject.extracts[0]!.title || 'Untitled extract'}”`
-          : `Send ${subject.extracts.length} extracts`,
+          ? t('Send “{title}”', { title: subject.extracts[0]!.title || t('Untitled extract') })
+          : t('Send {extracts} extracts', { extracts: subject.extracts.length }),
     };
   }
   const { documentId, itemIds, titles } = subject;
@@ -85,7 +87,7 @@ const engineFor = (subject: SendSubject): Engine => {
     record: (source, receipts) => recordRowTransfer(source, documentId, receipts),
     options: rowDestinationOptions,
     movable: false,
-    heading: itemIds.length === 1 ? `Send “${titles[0] || 'Untitled row'}”` : `Send ${itemIds.length} rows`,
+    heading: itemIds.length === 1 ? t('Send “{title}”', { title: titles[0] || t('Untitled row') }) : t('Send {itemIds} rows', { itemIds: itemIds.length }),
   };
 };
 
@@ -107,7 +109,7 @@ type Target = { path: string | null; file: ProjectFile; contentHash: string | nu
 
 export function SendExtractsDialog({ file, projectPath, subject, onClose, onSent }: SendExtractsDialogProps) {
   const engine = useMemo(() => engineFor(subject), [subject]);
-  const [one, many] = engine.noun;
+  const [one] = engine.noun;
   const [projects, setProjects] = useState<ProjectEntry[] | null>(null);
   const [choice, setChoice] = useState<string>(HERE);
   const [target, setTarget] = useState<Target | null>({ path: null, file, contentHash: null });
@@ -154,7 +156,7 @@ export function SendExtractsDialog({ file, projectPath, subject, onClose, onSent
     const result = await window.vcwriter.readProject(path);
     setLoading(false);
     if (!result.ok || !result.data) {
-      setError(result.error ?? 'That project could not be read.');
+      setError(result.error ?? t('That project could not be read.'));
       return;
     }
     // The same project under another name on the list is this one.
@@ -170,7 +172,7 @@ export function SendExtractsDialog({ file, projectPath, subject, onClose, onSent
   const browse = async () => {
     const picked = await window.vcwriter.pickProject();
     if (!picked.ok) {
-      setError(picked.error ?? 'That project could not be chosen.');
+      setError(picked.error ?? t('That project could not be chosen.'));
       return;
     }
     if (!picked.data) return;
@@ -199,14 +201,29 @@ export function SendExtractsDialog({ file, projectPath, subject, onClose, onSent
   ).length;
   const already = plan?.steps.filter((step) => step.already !== null).length ?? 0;
   const going = plan ? (again ? plan.steps.length : plan.steps.length - already) : 0;
-  const name = here ? 'this project' : (target?.file.project.title ?? '');
+  const name = here ? t('this project') : (target?.file.project.title ?? '');
 
   const send = async () => {
     if (!target || !plan || going === 0 || (replacing > 0 && !confirmed)) return;
     setSending(true);
     setError(null);
+    const to = here ? t('this project') : target.file.project.title;
     const said = (count: number) =>
-      `${action === 'move' ? 'Moved' : 'Sent'} ${count} ${count === 1 ? one : many} to ${here ? 'this project' : target.file.project.title}.`;
+      one === 'extract'
+        ? action === 'move'
+          ? count === 1
+            ? t('Moved 1 extract to {to}.', { to })
+            : t('Moved {count} extracts to {to}.', { count, to })
+          : count === 1
+            ? t('Sent 1 extract to {to}.', { to })
+            : t('Sent {count} extracts to {to}.', { count, to })
+        : action === 'move'
+          ? count === 1
+            ? t('Moved 1 row to {to}.', { to })
+            : t('Moved {count} rows to {to}.', { count, to })
+          : count === 1
+            ? t('Sent 1 row to {to}.', { to })
+            : t('Sent {count} rows to {to}.', { count, to });
     if (here) {
       const trial = engine.apply(file, file, { again, choices });
       onSent(
@@ -227,7 +244,7 @@ export function SendExtractsDialog({ file, projectPath, subject, onClose, onSent
     });
     setSending(false);
     if (!written.ok) {
-      setError(written.error ?? 'Nothing was sent: the project could not be written.');
+      setError(written.error ?? t('Nothing was sent: the project could not be written.'));
       return;
     }
     onSent(
@@ -239,34 +256,34 @@ export function SendExtractsDialog({ file, projectPath, subject, onClose, onSent
 
   return (
     <div className="wp-dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div className="wp-dialog wp-send" role="dialog" aria-modal="true" aria-label={`Send ${many}`}>
+      <div className="wp-dialog wp-send" role="dialog" aria-modal="true" aria-label={one === 'extract' ? t('Send extracts') : t('Send rows')}>
         <header>
           <h2>{engine.heading}</h2>
-          <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+          <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
             ×
           </button>
         </header>
 
         <label className="wp-send-field">
-          <span>To</span>
-          <select aria-label="Destination project" value={choice} onChange={(event) => void choose(event.target.value)}>
+          <span>{t('To')}</span>
+          <select aria-label={t('Destination project')} value={choice} onChange={(event) => void choose(event.target.value)}>
             <option value={HERE}>This project ({file.project.title || 'Untitled'})</option>
-            {projects === null ? <option disabled>Finding your projects…</option> : null}
+            {projects === null ? <option disabled>{t('Finding your projects…')}</option> : null}
             {projects?.map((entry) => (
               <option key={entry.path} value={entry.path}>
                 {entry.title || entry.path}
               </option>
             ))}
           </select>
-          <button type="button" className="ghost small" onClick={() => void browse()} title="Choose a project file anywhere">
-            Browse…
+          <button type="button" className="ghost small" onClick={() => void browse()} title={t('Choose a project file anywhere')}>
+            {t('Browse…')}
           </button>
         </label>
         {projects !== null && projects.length === 0 ? (
-          <p className="muted small">No other projects yet. {many[0]!.toUpperCase() + many.slice(1)} can go into this one.</p>
+          <p className="muted small">{one === 'extract' ? t('No other projects yet. Extracts can go into this one.') : t('No other projects yet. Rows can go into this one.')}</p>
         ) : null}
 
-        {loading ? <p className="muted small">Reading {choice}…</p> : null}
+        {loading ? <p className="muted small">{tr('Reading {choice}…', { choice: choice })}</p> : null}
         {error ? (
           <p className="wp-send-error" role="alert">
             {error}
@@ -275,12 +292,12 @@ export function SendExtractsDialog({ file, projectPath, subject, onClose, onSent
 
         {plan ? (
           <>
-            <table className="wp-send-plan" aria-label="Where each goes">
+            <table className="wp-send-plan" aria-label={t('Where each goes')}>
               <thead>
                 <tr>
                   <th>{one[0]!.toUpperCase() + one.slice(1)}</th>
-                  <th>From</th>
-                  <th>Into {name}</th>
+                  <th>{t('From')}</th>
+                  <th>{tr('Into {name}', { name: name })}</th>
                 </tr>
               </thead>
               <tbody>
@@ -290,7 +307,7 @@ export function SendExtractsDialog({ file, projectPath, subject, onClose, onSent
                     <td>{step.categoryName}</td>
                     <td>
                       {step.already && !again ? (
-                        <span>Already sent ({step.already.areaName}) — skipped</span>
+                        <span>{tr('Already sent ({areaName}) — skipped', { areaName: step.already.areaName })}</span>
                       ) : (
                         <Into
                           step={step}
@@ -315,39 +332,41 @@ export function SendExtractsDialog({ file, projectPath, subject, onClose, onSent
             {already > 0 ? (
               <label className="wp-send-check">
                 <input type="checkbox" checked={again} onChange={(event) => setAgain(event.target.checked)} />
-                Send the {already === 1 ? 'one' : already} already sent there again, as new copies
+                {already === 1
+                  ? t('Send the one already sent there again, as new copies')
+                  : t('Send the {count} already sent there again, as new copies', { count: already })}
               </label>
             ) : null}
             {replacing > 0 ? (
               <label className="wp-send-check wp-send-warn">
                 <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />
-                Replace the words of {replacing === 1 ? 'one item' : `${replacing} items`} in {name}.{' '}
-                {here ? 'Undo brings the old words back.' : 'A recovery point of the project is taken first.'}
+                {replacing === 1 ? t('Replace the words of one item in {name}.', { name }) : t('Replace the words of {replacing} items in {name}.', { replacing, name })}{' '}
+                {here ? t('Undo brings the old words back.') : t('A recovery point of the project is taken first.')}
               </label>
             ) : null}
             {engine.movable ? (
             <fieldset className="wp-send-action">
-              <legend>Then</legend>
+              <legend>{t('Then')}</legend>
               <label>
                 <input type="radio" name="send-action" checked={action === 'copy'} onChange={() => setAction('copy')} /> Copy: keep them in the bins
               </label>
               <label>
                 <input type="radio" name="send-action" checked={action === 'move'} onChange={() => setAction('move')} /> Move: take them out of the bins
               </label>
-              <p className="muted small">Either way, the passages stay in this document.</p>
+              <p className="muted small">{t('Either way, the passages stay in this document.')}</p>
             </fieldset>
             ) : (
-              <p className="muted small">A copy goes. The rows stay in this outline, and the document keeps every word.</p>
+              <p className="muted small">{t('A copy goes. The rows stay in this outline, and the document keeps every word.')}</p>
             )}
           </>
         ) : null}
 
         <footer>
           <button type="button" className="ghost" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button type="button" className="primary" disabled={!plan || going === 0 || sending || (replacing > 0 && !confirmed)} onClick={() => void send()}>
-            {sending ? 'Sending…' : going === 0 ? 'Nothing to send' : `${action === 'move' ? 'Move' : 'Send'} ${going}`}
+            {sending ? t('Sending…') : going === 0 ? t('Nothing to send') : `${action === 'move' ? t('Move') : t('Send')} ${going}`}
           </button>
         </footer>
       </div>
@@ -388,7 +407,7 @@ function Into({
       >
         {list.map((option) => (
           <option key={option.key} value={option.key}>
-            {option.key.startsWith('new-shelf:') ? `${option.label.replace(/ ›.*$/, '')} › ${option.key.slice(10)} (new shelf)` : option.label}
+            {option.key.startsWith('new-shelf:') ? `${option.label.replace(/ ›.*$/, '')} › ${option.key.slice(10)} ${t('(new shelf)')}` : option.label}
           </option>
         ))}
       </select>
@@ -405,15 +424,15 @@ function Into({
             });
           }}
         >
-          <option value="new">A new item</option>
-          <optgroup label="Add to">
+          <option value="new">{t('A new item')}</option>
+          <optgroup label={t('Add to')}>
             {items.map((item) => (
               <option key={`a${item.id}`} value={`append:${item.id}`}>
                 Add to “{item.title || 'Untitled'}”
               </option>
             ))}
           </optgroup>
-          <optgroup label="Replace">
+          <optgroup label={t('Replace')}>
             {items.map((item) => (
               <option key={`r${item.id}`} value={`replace:${item.id}`}>
                 Replace “{item.title || 'Untitled'}”
@@ -422,7 +441,7 @@ function Into({
           </optgroup>
         </select>
       ) : null}
-      {step.fallback && !choice ? <span className="muted small">No shelf of its own there, so Notes.</span> : null}
+      {step.fallback && !choice ? <span className="muted small">{t('No shelf of its own there, so Notes.')}</span> : null}
     </div>
   );
 }

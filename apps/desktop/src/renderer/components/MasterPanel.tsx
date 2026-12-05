@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { type BeatId, type ProjectFile, type StoryLayout, type StructuralUnitId } from '@vcwriter/domain';
 import { StoryView, type ScriptDisplay, type ScriptLayout } from './StoryView';
 import { AvSheet } from './AvSheet';
@@ -70,7 +71,7 @@ export function MasterPanel(props: MasterPanelProps) {
   }
 
   return (
-    <section className="master" aria-label="Master panel">
+    <section className="master" aria-label={t('Master panel')}>
       {body}
     </section>
   );

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useRef } from 'react';
 import type { ProjectFile, ResearchCategoryId, ResearchItem } from '@vcwriter/domain';
 import { useModal } from '../use-modal';
@@ -100,8 +101,8 @@ export function NoteDialog({
         <span className="note-dialog-where muted">
           {file.researchCategories.find((category) => category.id === item.categoryId)?.name ?? 'Research'}
         </span>
-        <span className="note-dialog-saved muted small">✓ Saved as you type</span>
-        <button type="button" className="ghost" aria-label="Close the note" onClick={onClose}>
+        <span className="note-dialog-saved muted small">{t('✓ Saved as you type')}</span>
+        <button type="button" className="ghost" aria-label={t('Close the note')} onClick={onClose}>
           ×
         </button>
       </header>

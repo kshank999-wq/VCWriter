@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { ACTIVATED_EVENT } from '../use-writing-access';
 import { UpdatePanel, updates } from '../updates';
@@ -50,7 +51,7 @@ export function LicensePanel() {
 
   return (
     <div className="account">
-      <h2>This computer</h2>
+      <h2>{t('This computer')}</h2>
 
       <form
         className="inline-form"
@@ -62,20 +63,19 @@ export function LicensePanel() {
         <input
           value={serial}
           onChange={(event) => setSerial(event.target.value)}
-          placeholder="Serial (optional)"
-          aria-label="License serial"
+          placeholder={t('Serial (optional)')}
+          aria-label={t('License serial')}
         />
         <button type="submit" className="primary" disabled={activating}>
-          {activating ? 'Activating…' : 'Activate'}
+          {activating ? t('Activating…') : t('Activate')}
         </button>
       </form>
       <p className="muted">
-        Without a serial, VC Writer activates on this account’s own licence. Your serial is in your purchase
-        email and on your account page, which is also where you free a seat on a computer you no longer use.
+        {t('Without a serial, VC Writer activates on this account’s own licence. Your serial is in your purchase email and on your account page, which is also where you free a seat on a computer you no longer use.')}
       </p>
       {activation ? <p className="notice">{activation}</p> : null}
 
-      <h2>Updates</h2>
+      <h2>{t('Updates')}</h2>
       <UpdatePanel />
 
       {error ? (

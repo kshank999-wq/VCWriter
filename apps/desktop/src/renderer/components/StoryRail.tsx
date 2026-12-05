@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import {
   divisionRemoval,
@@ -53,22 +54,22 @@ export function StoryRail({ file, open, onOpen, currentUnitId, onGo, onOpenPage,
   const here = currentUnitId ? stories.find((story) => story.sections.some((unit) => (unit.id as string) === currentUnitId)) : undefined;
 
   return (
-    <aside className={open ? 'episode-rail open' : 'episode-rail'} aria-label="Stories">
+    <aside className={open ? 'episode-rail open' : 'episode-rail'} aria-label={t('Stories')}>
       <button
         type="button"
         className="episode-tab"
         aria-expanded={open}
-        title={open ? 'Close the story list' : 'Every story in the collection'}
+        title={open ? t('Close the story list') : t('Every story in the collection')}
         onClick={() => onOpen(!open)}
       >
-        {open ? '›' : '‹'} <span className="episode-tab-name">Stories</span>
+        {open ? '›' : '‹'} <span className="episode-tab-name">{t('Stories')}</span>
         {stories.length > 0 ? <span className="count">{stories.length}</span> : null}
       </button>
 
       {open ? (
         <div className="episode-rail-body">
           {stories.length === 0 ? (
-            <p className="muted small">No stories yet. Starting one gives it a section of its own to write in and a page that names it.</p>
+            <p className="muted small">{t('No stories yet. Starting one gives it a section of its own to write in and a page that names it.')}</p>
           ) : (
             <ul className="episode-list">
               {stories.map((story) => {
@@ -107,18 +108,19 @@ export function StoryRail({ file, open, onOpen, currentUnitId, onGo, onOpenPage,
           {loose.length > 0 ? (
             <div className="episode-loose">
               <p className="muted small">
-                {loose.length === 1 ? '1 section stands' : `${loose.length} sections stand`} ahead of the first story,
-                in the book but in no story.
+                {loose.length === 1
+                  ? t('1 section stands ahead of the first story, in the book but in no story.')
+                  : t('{loose} sections stand ahead of the first story, in the book but in no story.', { loose: loose.length })}
               </p>
               <button type="button" className="small" onClick={() => onClaim(loose[0]!.id as string)}>
-                {start.act ?? 'Make them a story'}
+                {start.act ?? t('Make them a story')}
               </button>
               {start.comfort ? <p className="muted small">{start.comfort}</p> : null}
             </div>
           ) : null}
 
           <button type="button" className="primary episode-new" onClick={onNew}>
-            + New story
+            {t('+ New story')}
           </button>
         </div>
       ) : null}
@@ -159,15 +161,15 @@ function StoryRow({
         type="button"
         className={current ? 'episode-row current' : 'episode-row'}
         aria-current={current ? 'true' : undefined}
-        title={`Go to ${story.placed.marker.title.trim() || 'this story'} · double-click for its page`}
+        title={story.placed.marker.title.trim() ? t('Go to {title} · double-click for its page', { title: story.placed.marker.title.trim() }) : t('Go to this story · double-click for its page')}
         onClick={onGo}
         onDoubleClick={onOpenPage}
       >
         {story.placed.label ? <span className="episode-label">{story.placed.label}</span> : null}
         <span className="episode-title">{name}</span>
         <span className="episode-figures muted">
-          {story.sections.length} {story.sections.length === 1 ? 'section' : 'sections'} · {story.words.toLocaleString()}{' '}
-          {story.words === 1 ? 'word' : 'words'}
+          {story.sections.length === 1 ? t('1 section') : t('{count} sections', { count: story.sections.length })} ·{' '}
+          {story.words === 1 ? t('1 word') : t('{count} words', { count: story.words.toLocaleString() })}
         </span>
       </button>
       {asking && !refusal ? (
@@ -175,10 +177,10 @@ function StoryRow({
           <p className="muted small">{comfort}</p>
           <div className="episode-ask-buttons">
             <button type="button" className="ghost small danger" onClick={onRemove}>
-              Remove
+              {t('Remove')}
             </button>
             <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-              Keep
+              {t('Keep')}
             </button>
           </div>
         </div>
@@ -190,9 +192,9 @@ function StoryRow({
         <button
           type="button"
           className="ghost small episode-remove"
-          aria-label={`Remove ${name}`}
+          aria-label={t('Remove {name}', { name })}
           disabled={refusal !== null}
-          title={refusal ?? 'Take this story out of the collection'}
+          title={refusal ?? t('Take this story out of the collection')}
           onClick={() => setAsking(true)}
         >
           ×

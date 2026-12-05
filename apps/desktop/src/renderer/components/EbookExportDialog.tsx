@@ -149,9 +149,9 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
         bytes: encoder.encode(JSON.stringify({ ...pkg.metadata, target: rules.id, layout: pkg.layout }, null, 2)),
         mediaType: 'application/json',
       });
-      const result = await window.vcwriter.saveExport({ folderName: `${pkg.metadata.title} - eBook Export`, files });
+      const result = await window.vcwriter.saveExport({ folderName: t('{title} - eBook Export', { title: pkg.metadata.title }), files });
       if (!result.ok) {
-        setError(result.error ?? 'The eBook could not be written.');
+        setError(result.error ?? t('The eBook could not be written.'));
       } else if (result.data) {
         const epubPath = result.data.paths.find((path) => path.endsWith('.epub')) ?? null;
         setDone({ folder: result.data.folder, files: files.map((one) => ({ name: one.name, bytes: one.bytes.length })), epubPath, packaged });
@@ -287,7 +287,7 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
             ) : (
               <>
                 <label className="field">
-                  Where it is going
+                  {t('Where it is going')}
                   <select aria-label={t('Store')} value={target} onChange={(event) => write({ target: event.target.value })}>
                     {EBOOK_TARGETS.map((one) => (
                       <option key={one} value={one}>
@@ -302,11 +302,11 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                   <legend>{t('Layout')}</legend>
                   <label>
                     <input type="radio" name="ebook-layout" aria-label={t('Reflowable')} checked={layout === 'reflowable'} onChange={() => write({ layout: 'reflowable' })} />
-                    Reflowable — the reader sets the page and the type size; what every store expects of a novel.
+                    {t('Reflowable — the reader sets the page and the type size; what every store expects of a novel.')}
                   </label>
                   <label>
                     <input type="radio" name="ebook-layout" aria-label={t('Fixed layout')} disabled={!laid} checked={layout === 'fixed'} onChange={() => write({ layout: 'fixed' })} />
-                    Fixed layout — every page as the Layout room laid it, for an illustrated book.{laid ? '' : ' Available once the room has laid the pages.'}
+                    {t('Fixed layout — every page as the Layout room laid it, for an illustrated book.')}{laid ? '' : ` ${t('Available once the room has laid the pages.')}`}
                   </label>
                 </fieldset>
 
@@ -314,7 +314,7 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                 {pkg.layout === 'reflowable' ? (
                   <p className="muted small" aria-label={t('Page numbers')}>
                     {laid?.pageStarts?.length
-                      ? `Page numbers: the printed book's ${laid.pageStarts.length} pages are marked where they turn, and listed, so a reader can go to a page as it is in print. The reading app shows the chapter's title at the top of its own pages.`
+                      ? t('Page numbers: the printed book\'s {pageStarts} pages are marked where they turn, and listed, so a reader can go to a page as it is in print. The reading app shows the chapter\'s title at the top of its own pages.', { pageStarts: laid.pageStarts.length })
                       : t('Page numbers: open the Layout room first, and the printed book’s pages are marked in the eBook so a reader can go to a page as it is in print.')}
                   </p>
                 ) : null}
@@ -322,11 +322,11 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                 <p className="muted small">
                   {pkg.metadata.title}
                   {pkg.metadata.authors.length > 0 ? ` — ${pkg.metadata.authors.join(', ')}` : ''} ·{' '}
-                  {pkg.layout === 'fixed' && pkg.pages ? `${pkg.pages.count} pages as laid` : `${bodyCount} ${chapters === 1 ? 'chapter' : 'chapters'}`} · {pkg.images.length}{' '}
-                  {pkg.images.length === 1 ? 'picture' : 'pictures'}
+                  {pkg.layout === 'fixed' && pkg.pages ? t('{count} pages as laid', { count: pkg.pages.count }) : chapters === 1 ? t('{count} chapter', { count: bodyCount }) : t('{count} chapters', { count: bodyCount })} ·{' '}
+                  {pkg.images.length === 1 ? t('1 picture') : t('{count} pictures', { count: pkg.images.length })}
                 </p>
                 <label className="field">
-                  Cover
+                  {t('Cover')}
                   <select aria-label={t('Cover')} value={own.coverAssetId ?? ''} onChange={(event) => write({ coverAssetId: event.target.value || null })}>
                     <option value="">{file.project.posterAssetId ? t('The project’s key art') : t('None')}</option>
                     {pictures.map((asset) => (
@@ -354,11 +354,12 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                       }}
                     />
                     <p className="muted small">
-                      The cover fills the reader’s screen, shown whole and never cropped. It fits most screens edge to edge
-                      when it is a tall picture about 1 : 1.6 — the stores ask for 1600 × 2560 pixels.
+                      {t('The cover fills the reader’s screen, shown whole and never cropped. It fits most screens edge to edge when it is a tall picture about 1 : 1.6 — the stores ask for 1600 × 2560 pixels.')}
                       {pkg.cover && pkg.cover.width > 0
-                        ? ` This one is ${pkg.cover.width} × ${pkg.cover.height}${
-                            Math.abs(pkg.cover.height / pkg.cover.width - 1.6) > 0.15 ? ', a different shape, so a narrow band will show at the sides or top.' : '.'
+                        ? ` ${
+                            Math.abs(pkg.cover.height / pkg.cover.width - 1.6) > 0.15
+                              ? t('This one is {width} × {height}, a different shape, so a narrow band will show at the sides or top.', { width: pkg.cover.width, height: pkg.cover.height })
+                              : t('This one is {width} × {height}.', { width: pkg.cover.width, height: pkg.cover.height })
                           }`
                         : ''}
                     </p>
@@ -366,22 +367,24 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                 </div>
 
                 <div className="ebook-fields">
-                  {field('Language', 'language', 'en-US')}
-                  {field('eBook ISBN', 'isbn', 'optional')}
-                  {field('Publisher', 'publisher', settings.imprint || 'optional')}
-                  {field('Publication date', 'published', 'YYYY-MM-DD')}
-                  {field('Series', 'seriesName', 'optional')}
-                  {field('Number in series', 'seriesNumber', '')}
+                  {field(t('Language'), 'language', 'en-US')}
+                  {field(t('eBook ISBN'), 'isbn', t('optional'))}
+                  {field(t('Publisher'), 'publisher', settings.imprint || t('optional'))}
+                  {field(t('Publication date'), 'published', 'YYYY-MM-DD')}
+                  {field(t('Series'), 'seriesName', t('optional'))}
+                  {field(t('Number in series'), 'seriesNumber', '')}
                 </div>
-                {field('Description', 'description', file.project.synopsis || file.project.logline || 'For the store’s listing', true)}
-                {field('Rights', 'rights', `Copyright © ${pkg.metadata.authors.join(', ')}. All rights reserved.`)}
+                {field(t('Description'), 'description', file.project.synopsis || file.project.logline || t('For the store’s listing'), true)}
+                {field(t('Rights'), 'rights', t('Copyright © {author}. All rights reserved.', { author: pkg.metadata.authors.join(', ') }))}
                 {pkg.images.length > 0 ? (
                   <>
                     <h4>{t('Pictures')}</h4>
                     <p className="muted small">
                       {owed === 0
-                        ? 'Every picture is described for a reader who cannot see it, or marked decorative.'
-                        : `${owed} ${owed === 1 ? 'picture needs' : 'pictures need'} a description for a reader who cannot see ${owed === 1 ? 'it' : 'them'}. A description is the picture’s, in the library; decorative is the figure’s.`}
+                        ? t('Every picture is described for a reader who cannot see it, or marked decorative.')
+                        : owed === 1
+                          ? t('1 picture needs a description for a reader who cannot see it. A description is the picture’s, in the library; decorative is the figure’s.')
+                          : t('{count} pictures need a description for a reader who cannot see them. A description is the picture’s, in the library; decorative is the figure’s.', { count: owed })}
                     </p>
                     <ul className="ebook-pictures">
                       {pkg.images.map((image) => {
@@ -391,23 +394,23 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                             <span className="ebook-picture-name">{image.name}</span>
                             {image.assetId ? (
                               <input
-                                aria-label={`Description of ${image.name}`}
+                                aria-label={t('Description of {image}', { image: image.name })}
                                 placeholder={t('What a reader who cannot see it should know')}
                                 value={file.assets.find((asset) => asset.id === image.assetId)?.altText ?? ''}
                                 onChange={(event) => onUpdate((current) => updateGraphic(current, image.assetId as never, { altText: event.target.value }))}
                               />
                             ) : (
-                              <span className="muted small">{image.alt || 'no description'}</span>
+                              <span className="muted small">{image.alt || t('no description')}</span>
                             )}
                             {uses.map((figure) => (
                               <label key={figure.elementId} className="ebook-decorative">
                                 <input
                                   type="checkbox"
-                                  aria-label={`Decorative: ${figure.caption || image.name} in ${figure.chapterTitle}`}
+                                  aria-label={t('Decorative: {image} in {chapterTitle}', { image: figure.caption || image.name, chapterTitle: figure.chapterTitle })}
                                   checked={figure.decorative}
                                   onChange={(event) => onUpdate((current) => markFigureDecorative(current, figure.elementId, event.target.checked))}
                                 />
-                                Decorative{uses.length > 1 ? ` in ${figure.chapterTitle}` : ''}
+                                {uses.length > 1 ? t('Decorative in {chapterTitle}', { chapterTitle: figure.chapterTitle }) : t('Decorative')}
                               </label>
                             ))}
                           </li>
@@ -420,14 +423,14 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                 <h4>{t('Preflight')}</h4>
                 <p className="muted small">
                   {report.errors === 0 && report.warnings === 0
-                    ? 'Nothing stands in the way.'
-                    : `${report.errors} ${report.errors === 1 ? 'error' : 'errors'}, ${report.warnings} ${report.warnings === 1 ? 'warning' : 'warnings'}.${
-                        report.blocking ? ' The errors have to be fixed before the book is written.' : ''
-                      }`}
+                    ? t('Nothing stands in the way.')
+                    : `${report.errors === 1 ? t('1 error') : t('{count} errors', { count: report.errors })}, ${
+                        report.warnings === 1 ? t('1 warning') : t('{count} warnings', { count: report.warnings })
+                      }.${report.blocking ? ` ${t('The errors have to be fixed before the book is written.')}` : ''}`}
                 </p>
-                {group('error', 'Would be refused')}
-                {group('warning', 'Worth a look')}
-                {group('info', 'Done on the way')}
+                {group('error', t('Would be refused'))}
+                {group('warning', t('Worth a look'))}
+                {group('info', t('Done on the way'))}
               </>
             )}
             {error ? (
@@ -443,7 +446,7 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
             </button>
             {done ? null : (
               <button type="button" className="primary" disabled={busy || report.blocking} onClick={() => void exportNow()}>
-                {busy ? t('Writing…') : `Write the eBook`}
+                {busy ? t('Writing…') : t('Write the eBook')}
               </button>
             )}
           </footer>

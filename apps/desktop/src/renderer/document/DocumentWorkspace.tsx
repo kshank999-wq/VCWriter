@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t, N_ } from '../i18n';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import type { Editor } from '@tiptap/core';
@@ -141,11 +143,11 @@ const PX_PER_INCH = 96;
 
 /** The project's save state, in the words Word's status bar would use. */
 const SAVE_WORDS: Record<string, string> = {
-  dirty: 'Unsaved changes',
-  saving: 'Saving…',
-  saved: 'Saved',
+  dirty: N_('Unsaved changes'),
+  saving: N_('Saving…'),
+  saved: N_('Saved'),
   idle: '',
-  error: 'Not saved',
+  error: N_('Not saved'),
 };
 
 const download = async (name: string, bytes: Uint8Array, mediaType: string, kind: { name: string; extension: string }) =>
@@ -560,7 +562,7 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
     // From the end, so earlier positions stay where they were.
     [...matches].reverse().forEach((match) => tr.insertText(replacement, match.from, match.to));
     editor.view.dispatch(tr);
-    setMessage(`Replaced ${matches.length} ${matches.length === 1 ? 'match' : 'matches'}.`);
+    setMessage(matches.length === 1 ? t('Replaced 1 match.') : t('Replaced {count} matches.', { count: matches.length }));
   };
 
   // ----------------------------------------------------- format painter
@@ -677,17 +679,17 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
         const notes = citations.length;
         setMessage(
           notes === 0
-            ? `Inserted ${chosen.name}.`
-            : `Inserted ${chosen.name}, with its ${notes === 1 ? 'footnote' : `${notes} footnotes`} as citations: ` +
-                `${brought.added === 1 ? 'one new source' : `${brought.added} new sources`} in References` +
-                (brought.reused > 0 ? `, ${brought.reused === 1 ? 'one' : brought.reused} already there.` : '.'),
+            ? t('Inserted {name}.', { name: chosen.name })
+            : `${notes === 1 ? t('Inserted {name}, with its footnote as citations:', { name: chosen.name }) : t('Inserted {name}, with its {count} footnotes as citations:', { name: chosen.name, count: notes })} ` +
+                (brought.added === 1 ? t('one new source in References') : t('{count} new sources in References', { count: brought.added })) +
+                (brought.reused > 0 ? `, ${brought.reused === 1 ? t('one already there.') : t('{count} already there.', { count: brought.reused })}` : '.'),
         );
         return;
       }
       current.chain().focus().insertContent(textToDocContent(await chosen.text()).content ?? []).run();
-      setMessage(`Inserted ${chosen.name}.`);
+      setMessage(t('Inserted {name}.', { name: chosen.name }));
     } catch {
-      setMessage(`${chosen.name} could not be read.`);
+      setMessage(t('{chosen} could not be read.', { chosen: chosen.name }));
     }
   }, [readOnly, file, onUpdate]);
 
@@ -862,7 +864,7 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
       return;
     }
     if (isDuplicateExtract(file, { documentId, categoryId: category.id, textPlain })) {
-      setExtractNotice(`That passage is already in ${category.label}.`);
+      setExtractNotice(t('That passage is already in {label}.', { label: category.label }));
       return;
     }
     const id = newId<ExtractId>();
@@ -889,7 +891,7 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
       }).file,
     );
     const count = file.extracts.filter((extract) => extract.categoryId === category.id).length + 1;
-    setExtractNotice(`Added to ${category.label} (${count}).`);
+    setExtractNotice(t('Added to {label} ({count}).', { label: category.label, count }));
   };
 
   /**
@@ -940,7 +942,7 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
     flush(editor);
     const done = linkExtractToOutline(file, documentId, extract.id);
     onUpdate((current) => linkExtractToOutline(current, documentId, extract.id).file);
-    setExtractNotice(done.existed ? 'That extract is already in the outline.' : 'Added to the outline.');
+    setExtractNotice(done.existed ? t('That extract is already in the outline.') : t('Added to the outline.'));
   };
 
   // ------------------------------------------------------ the outliner
@@ -1067,18 +1069,18 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
         >
           <input
             autoFocus
-            aria-label="Find"
-            placeholder="Find in document"
+            aria-label={t('Find')}
+            placeholder={t('Find in document')}
             value={search.query}
             onChange={(event) => setSearch((current) => ({ ...current, query: event.target.value, current: -1 }))}
           />
           <span className="wp-find-count" aria-live="polite">
-            {search.query ? (matches.length ? `${search.current >= 0 ? search.current + 1 : 0} of ${matches.length}` : 'No matches') : ''}
+            {search.query ? (matches.length ? t('{at} of {count}', { at: search.current >= 0 ? search.current + 1 : 0, count: matches.length }) : t('No matches')) : ''}
           </span>
-          <button type="button" onClick={() => goTo(search.current - 1)} disabled={!matches.length} aria-label="Previous match">
+          <button type="button" onClick={() => goTo(search.current - 1)} disabled={!matches.length} aria-label={t('Previous match')}>
             ↑
           </button>
-          <button type="submit" disabled={!matches.length} aria-label="Next match">
+          <button type="submit" disabled={!matches.length} aria-label={t('Next match')}>
             ↓
           </button>
           <label>
@@ -1089,20 +1091,20 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
           </label>
           {finding === 'replace' ? (
             <>
-              <input aria-label="Replace with" placeholder="Replace with" value={replacement} onChange={(event) => setReplacement(event.target.value)} />
+              <input aria-label={t('Replace with')} placeholder={t('Replace with')} value={replacement} onChange={(event) => setReplacement(event.target.value)} />
               <button type="button" onClick={replaceOne} disabled={!matches.length || readOnly}>
-                Replace
+                {t('Replace')}
               </button>
               <button type="button" onClick={replaceAll} disabled={!matches.length || readOnly}>
-                Replace all
+                {t('Replace all')}
               </button>
             </>
           ) : (
             <button type="button" className="ghost" onClick={() => setFinding('replace')}>
-              Replace…
+              {t('Replace…')}
             </button>
           )}
-          <button type="button" className="ghost" aria-label="Close find" onClick={() => setFinding('off')}>
+          <button type="button" className="ghost" aria-label={t('Close find')} onClick={() => setFinding('off')}>
             ×
           </button>
         </form>
@@ -1123,7 +1125,7 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
             <p className="notice banner" role="status">
               {message}
               <button type="button" className="ghost" onClick={() => setMessage(null)}>
-                Dismiss
+                {t('Dismiss')}
               </button>
             </p>
           ) : null}
@@ -1143,7 +1145,7 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
                 rowDetail={(item) => {
                   const sent = rowReceipts(document, item.id as string);
                   return sent.length ? (
-                    <ul className="wp-row-sent" aria-label="Sent to">
+                    <ul className="wp-row-sent" aria-label={t('Sent to')}>
                       {sent.map((receipt) => (
                         <li key={`${receipt.projectId}-${receipt.resultId}-${receipt.at}`} title={receipt.path ?? undefined}>
                           Sent to {receipt.projectTitle || 'a project'} › {receipt.areaName}
@@ -1167,9 +1169,9 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
                 }
                 toolbar={
                   <label className="wp-numbering">
-                    Numbering
+                    {t('Numbering')}
                     <select
-                      aria-label="Heading numbering"
+                      aria-label={t('Heading numbering')}
                       value={document.headingNumbering}
                       disabled={readOnly}
                       onChange={(event) => onUpdate((current) => setHeadingNumbering(current, documentId, event.target.value as HeadingNumbering))}
@@ -1188,8 +1190,8 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
 
           <div className="wp-body" hidden={pane === 'outliner'}>
             {view.navigation ? (
-              <nav className="wp-nav" aria-label="Navigation">
-                <h3>Headings</h3>
+              <nav className="wp-nav" aria-label={t('Navigation')}>
+                <h3>{t('Headings')}</h3>
                 {headings.length ? (
                   <ul>
                     {headings.map((heading) => (
@@ -1201,7 +1203,7 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
                     ))}
                   </ul>
                 ) : (
-                  <p className="muted small">Headings you add appear here. Use the Styles box on the Home tab.</p>
+                  <p className="muted small">{t('Headings you add appear here. Use the Styles box on the Home tab.')}</p>
                 )}
               </nav>
             ) : null}
@@ -1337,11 +1339,11 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
           >
             <header>
               <h3>{noting.id ? 'Edit' : 'Insert'} {noting.kind === 'end' ? 'endnote' : 'footnote'}</h3>
-              <button type="button" className="ghost" aria-label="Close" onClick={() => setNoting(null)}>
+              <button type="button" className="ghost" aria-label={t('Close')} onClick={() => setNoting(null)}>
                 ×
               </button>
             </header>
-            <div className="wp-note-kind" role="radiogroup" aria-label="Where it goes">
+            <div className="wp-note-kind" role="radiogroup" aria-label={t('Where it goes')}>
               {(['foot', 'end'] as const).map((kind) => (
                 <label key={kind}>
                   <input type="radio" name="wp-note-kind" checked={noting.kind === kind} onChange={() => setNoting({ ...noting, kind })} />{' '}
@@ -1350,11 +1352,11 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
               ))}
             </div>
             <textarea
-              aria-label="The note"
+              aria-label={t('The note')}
               autoFocus
               rows={5}
               value={noting.text}
-              placeholder="The note’s words"
+              placeholder={t('The note’s words')}
               onChange={(event) => setNoting({ ...noting, text: event.target.value })}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -1377,15 +1379,15 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
                     setNoting(null);
                   }}
                 >
-                  Remove the note
+                  {t('Remove the note')}
                 </button>
               ) : null}
               <span className="wp-status-spacer" />
               <button type="button" className="ghost" onClick={() => setNoting(null)}>
-                Cancel
+                {t('Cancel')}
               </button>
               <button type="submit" disabled={noting.text.trim().length === 0 && !noting.id}>
-                {noting.id ? 'Save' : 'Insert'}
+                {noting.id ? t('Save') : t('Insert')}
               </button>
             </footer>
           </form>
@@ -1393,10 +1395,10 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
       ) : null}
       {libraryOpen ? (
         <div className="cite-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setLibraryOpen(false)}>
-          <div className="cite-dialog refs-modal" role="dialog" aria-modal="true" aria-label="Sources and style">
+          <div className="cite-dialog refs-modal" role="dialog" aria-modal="true" aria-label={t('Sources and style')}>
             <header>
-              <h2>Sources &amp; style</h2>
-              <button type="button" className="ghost" aria-label="Close" onClick={() => setLibraryOpen(false)}>
+              <h2>{t('Sources & style')}</h2>
+              <button type="button" className="ghost" aria-label={t('Close')} onClick={() => setLibraryOpen(false)}>
                 ×
               </button>
             </header>
@@ -1416,31 +1418,31 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
         />
       ) : null}
 
-      <footer className="wp-status" aria-label="Status">
-        {view.layout === 'print' ? <span>{pages === 1 ? '1 page' : `${pages} pages`}</span> : null}
+      <footer className="wp-status" aria-label={t('Status')}>
+        {view.layout === 'print' ? <span>{pages === 1 ? t('1 page') : t('{count} pages', { count: pages })}</span> : null}
         <span>
-          {selectedWords ? `${selectedWords.toLocaleString()} of ${words.toLocaleString()} words` : `${words.toLocaleString()} words`}
+          {selectedWords ? t('{selectedWords} of {words} words', { selectedWords: selectedWords.toLocaleString(), words: words.toLocaleString() }) : t('{words} words', { words: words.toLocaleString() })}
         </span>
-        <span>{characters.toLocaleString()} characters</span>
-        {painter ? <span className="wp-status-note">Format painter: select text to paint</span> : null}
-        {readOnly ? <span className="wp-status-note">Read-only</span> : null}
-        {document.trackChanges ? <span className="wp-status-note wp-tracking">Tracking changes</span> : null}
+        <span>{tr('{characters} characters', { characters: characters.toLocaleString() })}</span>
+        {painter ? <span className="wp-status-note">{t('Format painter: select text to paint')}</span> : null}
+        {readOnly ? <span className="wp-status-note">{t('Read-only')}</span> : null}
+        {document.trackChanges ? <span className="wp-status-note wp-tracking">{t('Tracking changes')}</span> : null}
         {speech.dictating ? (
           <span className="wp-status-note wp-dictating" role="status">
-            Dictating{speech.heard ? `: ${speech.heard}` : '…'}
+            {speech.heard ? t('Dictating: {heard}', { heard: speech.heard }) : t('Dictating…')}
           </span>
         ) : null}
-        {speech.reading ? <span className="wp-status-note" role="status">Reading aloud</span> : null}
+        {speech.reading ? <span className="wp-status-note" role="status">{t('Reading aloud')}</span> : null}
         <span className="wp-status-spacer" />
         <label className="wp-zoom">
-          Zoom
+          {t('Zoom')}
           <input
             type="range"
             min={50}
             max={200}
             step={10}
             value={Math.round(view.zoom * 100)}
-            aria-label="Zoom"
+            aria-label={t('Zoom')}
             onChange={(event) => setView((current) => ({ ...current, zoom: Number(event.target.value) / 100, fit: 'none' }))}
           />
           <span>{Math.round(view.zoom * 100)}%</span>
@@ -1448,22 +1450,22 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
         <button
           type="button"
           className={`ghost small wp-fit${view.fit === 'page' ? ' on' : ''}`}
-          title="One page: the whole page in the window"
+          title={t('One page: the whole page in the window')}
           aria-pressed={view.fit === 'page'}
           onClick={() => setView((current) => ({ ...current, fit: 'page', layout: 'print' }))}
         >
-          One page
+          {t('One page')}
         </button>
         <button
           type="button"
           className={`ghost small wp-fit${view.fit === 'width' ? ' on' : ''}`}
-          title="Page width: the page as wide as the window"
+          title={t('Page width: the page as wide as the window')}
           aria-pressed={view.fit === 'width'}
           onClick={() => setView((current) => ({ ...current, fit: 'width', layout: 'print' }))}
         >
-          Page width
+          {t('Page width')}
         </button>
-        <span className="wp-save">{SAVE_WORDS[saveState] ?? saveState}</span>
+        <span className="wp-save">{SAVE_WORDS[saveState] ? t(SAVE_WORDS[saveState]) : (SAVE_WORDS[saveState] ?? saveState)}</span>
       </footer>
     </div>
   );
@@ -1508,9 +1510,9 @@ function PageBands({
               <div
                 className="wp-band header"
                 style={{ top: `${at * pageHeight + margins.top / 2}in`, left: `${margins.left}in`, right: `${margins.right}in` }}
-                title="Header: double-click to change"
+                title={t('Header: double-click to change')}
                 onDoubleClick={onOpen}
-                aria-label={at === 0 ? 'Header' : `Header, page ${at + 1}`}
+                aria-label={at === 0 ? t('Header') : t('Header, page {at}', { at: at + 1 })}
               >
                 {band(header, at + 1)}
               </div>
@@ -1519,9 +1521,9 @@ function PageBands({
               <div
                 className="wp-band footer"
                 style={{ top: `${(at + 1) * pageHeight - margins.bottom / 2}in`, left: `${margins.left}in`, right: `${margins.right}in` }}
-                title="Footer: double-click to change"
+                title={t('Footer: double-click to change')}
                 onDoubleClick={onOpen}
-                aria-label={at === 0 ? 'Footer' : `Footer, page ${at + 1}`}
+                aria-label={at === 0 ? t('Footer') : t('Footer, page {at}', { at: at + 1 })}
               >
                 {band(footer, at + 1)}
               </div>

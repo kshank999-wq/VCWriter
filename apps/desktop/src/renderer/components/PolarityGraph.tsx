@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   FLAT_SCENE_PROMPT,
@@ -66,16 +68,15 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
   return (
     <div className="polarity">
       <header className="polarity-head">
-        <h3>{nouns.unit} polarity</h3>
+        <h3>{tr('{unit} polarity', { unit: nouns.unit })}</h3>
         <p className="muted small">{describePolarity(file)}</p>
         <p className="muted small">
-          Where each scene begins and where it ends. Flat means it ends where it started — worked
-          out, never chosen.
+          {t('Where each scene begins and where it ends. Flat means it ends where it started — worked out, never chosen.')}
         </p>
       </header>
 
       {graph.points.length === 0 ? (
-        <p className="muted">No {nouns.unitPlural.toLowerCase()} in the {nouns.manuscript.toLowerCase()} yet.</p>
+        <p className="muted">{tr('No {unitPlural} in the {manuscript} yet.', { unitPlural: nouns.unitPlural.toLowerCase(), manuscript: nouns.manuscript.toLowerCase() })}</p>
       ) : (
         <div className="polarity-chart">
           <div className="polarity-axis" aria-hidden="true">
@@ -92,7 +93,7 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
               height={height}
               viewBox={`0 0 ${width} ${height}`}
               role="img"
-              aria-label={`${nouns.unit} polarity across the ${nouns.manuscript.toLowerCase()}`}
+              aria-label={t('{unit} polarity across the {manuscript}', { unit: nouns.unit, manuscript: nouns.manuscript.toLowerCase() })}
             >
               {/* The five rows, with neutral through the middle. */}
               {graph.rows.map((row) => {
@@ -140,12 +141,18 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
                       <text className="polarity-gap" x={x(at)} y={y(0)} textAnchor="middle">
                         ·
                       </text>
-                      <title>{`Scene ${point.number}${point.title ? ` — ${point.title}` : ''}: not read yet`}</title>
+                      <title>{point.title ? t('Scene {number} — {title}: not read yet', { number: point.number, title: point.title }) : t('Scene {number}: not read yet', { number: point.number })}</title>
                     </g>
                   );
                 }
                 const from = y(POLARITY_STEPS[point.turn.start as keyof typeof POLARITY_STEPS]);
                 const to = y(POLARITY_STEPS[point.turn.end as keyof typeof POLARITY_STEPS]);
+                const names = {
+                  number: point.number,
+                  title: point.title ?? '',
+                  start: POLARITY_NAMES[point.turn.start as keyof typeof POLARITY_NAMES],
+                  end: POLARITY_NAMES[point.turn.end as keyof typeof POLARITY_NAMES],
+                };
                 return (
                   <g
                     key={point.unitId}
@@ -162,10 +169,13 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
                       {point.number}
                     </text>
                     <title>
-                      {`Scene ${point.number}${point.title ? ` — ${point.title}` : ''}: ` +
-                        `${POLARITY_NAMES[point.turn.start as keyof typeof POLARITY_NAMES]} → ` +
-                        `${POLARITY_NAMES[point.turn.end as keyof typeof POLARITY_NAMES]}` +
-                        `${point.turn.flat ? ' · flat' : ''}`}
+                      {point.title
+                        ? point.turn.flat
+                          ? t('Scene {number} — {title}: {start} → {end} · flat', names)
+                          : t('Scene {number} — {title}: {start} → {end}', names)
+                        : point.turn.flat
+                          ? t('Scene {number}: {start} → {end} · flat', names)
+                          : t('Scene {number}: {start} → {end}', names)}
                     </title>
                   </g>
                 );
@@ -187,7 +197,7 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
             </h4>
             {onGoToUnit ? (
               <button type="button" className="ghost small" onClick={() => onGoToUnit(open.unitId)}>
-                Open it
+                {t('Open it')}
               </button>
             ) : null}
           </header>
@@ -202,13 +212,15 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
             <p className={open.turn.flat ? 'polarity-flat-note' : 'muted small'}>
               {open.turn.flat
                 ? FLAT_SCENE_PROMPT
-                : `Changes by ${open.turn.distance} ${open.turn.distance === 1 ? 'step' : 'steps'}.`}
+                : open.turn.distance === 1
+                  ? t('Changes by 1 step.')
+                  : t('Changes by {count} steps.', { count: String(open.turn.distance) })}
             </p>
           ) : (
-            <p className="muted small">Set both ends and this {nouns.unit.toLowerCase()} says whether it turns.</p>
+            <p className="muted small">{tr('Set both ends and this {unit} says whether it turns.', { unit: nouns.unit.toLowerCase() })}</p>
           )}
 
-          <h5>What it is for</h5>
+          <h5>{t('What it is for')}</h5>
           <div className="polarity-purposes">
             {SCENE_PURPOSES.map((purpose) => {
               const on = open.purposes.includes(purpose);
@@ -226,9 +238,9 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
           </div>
           {open.purposes.includes('other' as ScenePurpose) ? (
             <label className="field">
-              <span>What else it does</span>
+              <span>{t('What else it does')}</span>
               <input
-                aria-label="Other purpose"
+                aria-label={t('Other purpose')}
                 value={gridOf(file, open.unitId).otherPurpose}
                 onChange={(event) =>
                   onUpdate((current) => setOtherPurpose(current, open.unitId, event.target.value))
@@ -237,18 +249,18 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
             </label>
           ) : null}
           {open.purposeUndefined ? (
-            <p className="muted small">Purpose not defined. Nothing follows from that on its own.</p>
+            <p className="muted small">{t('Purpose not defined. Nothing follows from that on its own.')}</p>
           ) : null}
         </section>
       ) : (
-        <p className="muted small">Pick a {nouns.unit.toLowerCase()} on the graph to set where it begins and ends.</p>
+        <p className="muted small">{tr('Pick a {unit} on the graph to set where it begins and ends.', { unit: nouns.unit.toLowerCase() })}</p>
       )}
 
       {/* Every flat scene in one place, so a pass can be made over them. */}
       {graph.flat > 0 ? (
         <section className="polarity-flat-list">
-          <h4>Flat scenes ({graph.flat})</h4>
-          <p className="muted small">Each ends where it started. Whether that is a problem is yours to say.</p>
+          <h4>{tr('Flat scenes ({flat})', { flat: graph.flat })}</h4>
+          <p className="muted small">{t('Each ends where it started. Whether that is a problem is yours to say.')}</p>
           <ul>
             {graph.points
               .filter((one) => one.turn.said && one.turn.flat)
@@ -292,13 +304,13 @@ export function PolarityPair({
   return (
     <div className="polarity-pair">
       <label className="field">
-        <span>Begins</span>
+        <span>{t('Begins')}</span>
         <select
-          aria-label="Start polarity"
+          aria-label={t('Start polarity')}
           value={start}
           onChange={(event) => onChange({ start: event.target.value as PolarityValue })}
         >
-          <option value="">Not said</option>
+          <option value="">{t('Not said')}</option>
           {[...POLARITIES].reverse().map((one) => (
             <option key={one} value={one}>
               {POLARITY_NAMES[one]}
@@ -310,13 +322,13 @@ export function PolarityPair({
         →
       </span>
       <label className="field">
-        <span>Ends</span>
+        <span>{t('Ends')}</span>
         <select
-          aria-label="End polarity"
+          aria-label={t('End polarity')}
           value={end}
           onChange={(event) => onChange({ end: event.target.value as PolarityValue })}
         >
-          <option value="">Not said</option>
+          <option value="">{t('Not said')}</option>
           {[...POLARITIES].reverse().map((one) => (
             <option key={one} value={one}>
               {POLARITY_NAMES[one]}

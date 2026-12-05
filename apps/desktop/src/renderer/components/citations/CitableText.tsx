@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useMemo, useRef, useState, type TextareaHTMLAttributes } from 'react';
 import {
   citationByKey,
@@ -91,12 +92,12 @@ export function CitableText({ file, value, onChange, onUpdate, onKeyDown, onClic
         }}
       />
       <div className="citable-bar">
-        <button type="button" className="ghost small" onClick={open} title="Cite a source from the References library at the cursor (Ctrl+Shift+C)">
-          Cite…
+        <button type="button" className="ghost small" onClick={open} title={t('Cite a source from the References library at the cursor (Ctrl+Shift+C)')}>
+          {t('Cite…')}
         </button>
         {tokens.length > 0 ? (
-          <span className="muted small" aria-label="Citations in these words">
-            {tokens.map((token) => `[^${token.key}] is ${markers.get(token.key) ? `note ${markers.get(token.key)}` : 'missing its source'}`).join(' · ')}
+          <span className="muted small" aria-label={t('Citations in these words')}>
+            {tokens.map((token) => (markers.get(token.key) ? t('[^{key}] is note {note}', { key: token.key, note: String(markers.get(token.key)) }) : t('[^{key}] is missing its source', { key: token.key }))).join(' · ')}
           </span>
         ) : null}
       </div>

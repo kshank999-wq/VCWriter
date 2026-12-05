@@ -1,3 +1,4 @@
+import { tr } from '../i18n/rich';
 import { t, useLanguage } from '../i18n';
 import { BookHeadingLine } from './BookHeadingLine';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -289,7 +290,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
     void readMaster.call(window.vcwriter, { withText: true }).then((result) => {
       if (!live) return;
       if (!result.ok || !result.data) {
-        setMasterBeat({ label: '', manuscript: null, error: result.error ?? 'The master could not be read.' });
+        setMasterBeat({ label: '', manuscript: null, error: result.error ?? t('The master could not be read.') });
         return;
       }
       const theirs = (result.data.file as ProjectFile | null)?.beats.find((one) => one.id === beat.id) ?? null;
@@ -418,8 +419,9 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             writing*). It names the beat on the track; whether it prints is
             the Heading tick's. The section's heading is the section's. */}
         <span className="writer-caption muted">
-          {sectionText && numbers.units.get(beat.unitId as string) ? `${nouns.unit} ${numbers.units.get(beat.unitId as string)} · ` : ''}
-          {nouns.sub} name
+          {sectionText && numbers.units.get(beat.unitId as string)
+            ? t('{unit} {number} · {thing} name', { unit: t(nouns.unit), number: numbers.units.get(beat.unitId as string) ?? '', thing: t(nouns.sub) })
+            : t('{thing} name', { thing: t(nouns.sub) })}
         </span>
         <input
           className="writer-name"
@@ -436,7 +438,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             type="button"
             className={planOpen ? 'ghost small active' : 'ghost small'}
             aria-pressed={planOpen}
-            title={planOpen ? 'Fold the notes list away' : 'Show the notes filed to this part, down the right'}
+            title={planOpen ? t('Fold the notes list away') : t('Show the notes filed to this part, down the right')}
             onClick={() => setPlanOpen(!planOpen)}
           >
             Notes{planCount > 0 ? ` (${planCount})` : ''}
@@ -450,7 +452,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               title={t('Open the Outliner at this point')}
               onClick={onGoToOutline}
             >
-              Outliner ▸
+              {t('Outliner ▸')}
             </button>
           ) : null}
           {markupNotes.length > 0 ? (
@@ -458,7 +460,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               type="button"
               className={markupOpen ? 'ghost small active' : 'ghost small'}
               aria-pressed={markupOpen}
-              title={markupOpen ? 'Hide the markup notes and their numbers' : 'Show the markup notes, numbered, in the margin'}
+              title={markupOpen ? t('Hide the markup notes and their numbers') : t('Show the markup notes, numbered, in the margin')}
               onClick={() => setMarkupOpen(!markupOpen)}
             >
               Markup notes{markupWaiting > 0 ? ` (${markupWaiting})` : ''}
@@ -471,7 +473,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             type="button"
             className={marking ? 'ghost small active' : 'ghost small'}
             aria-pressed={marking}
-            title={marking ? 'Back to writing' : 'Mark up this draft: highlight, strike, underline, note or suggest'}
+            title={marking ? t('Back to writing') : t('Mark up this draft: highlight, strike, underline, note or suggest')}
             onClick={() => setMarking(!marking)}
           >
             {t('Mark up')}
@@ -490,7 +492,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               {/* Markups brought in from the room, named for the writer ("MA
                   markup"); choosing one reads it beside this draft. */}
               {beat.revisions.some((revision) => !revision.archived && isMarkupDraft(revision)) ? (
-                <optgroup label="Markups">
+                <optgroup label={t('Markups')}>
                   {beat.revisions
                     .filter((revision) => !revision.archived && isMarkupDraft(revision))
                     .map((revision) => (
@@ -501,7 +503,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
                 </optgroup>
               ) : null}
               {beat.revisions.some((revision) => revision.archived) ? (
-                <optgroup label="Archive">
+                <optgroup label={t('Archive')}>
                   {beat.revisions
                     .filter((revision) => revision.archived)
                     .map((revision) => (
@@ -537,9 +539,9 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
 
           {comparing.map((id, index) => (
             <label key={index} className="revision-picker">
-              <span className="muted">{index === 0 ? 'Against' : 'And'}</span>
+              <span className="muted">{index === 0 ? t('Against') : t('And')}</span>
               <select
-                aria-label={index === 0 ? 'Draft to compare' : 'Third draft to compare'}
+                aria-label={index === 0 ? t('Draft to compare') : t('Third draft to compare')}
                 value={id}
                 onChange={(event) =>
                   setComparingList((now) =>
@@ -569,7 +571,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
                 if (zoom > 0.6) setZoom(0.55);
               }}
             >
-              + Third
+              {t('+ Third')}
             </button>
           ) : null}
           {readMaster ? (
@@ -643,7 +645,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
           }}
         >
           <span className="muted">
-            {beat.revisionName} is kept whole, and the page clears: a new draft is the scene written again.
+            {tr('{revisionName} is kept whole, and the page clears: a new draft is the scene written again.', { revisionName: beat.revisionName })}
           </span>
           <input aria-label={t('New draft name')} value={name} autoFocus onChange={(event) => setName(event.target.value)} />
           <label className="check" title={t('Start from what is there instead of a blank page')}>
@@ -680,12 +682,12 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
           {asked.note.trim() ? <span className="task-passage-ask">— {asked.note.trim()}</span> : null}
           <span className="muted small">
             {passage?.how === 'exact'
-              ? 'Lit on the page.'
+              ? t('Lit on the page.')
               : passage?.how === 'moved'
-                ? 'Lit where it is now on the page.'
+                ? t('Lit where it is now on the page.')
                 : passage?.how === 'lines'
-                  ? 'Its lines are lit; the words have changed since.'
-                  : 'No longer in this draft.'}
+                  ? t('Its lines are lit; the words have changed since.')
+                  : t('No longer in this draft.')}
           </span>
           {passage ? (
             <button
@@ -725,7 +727,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             if (line) cursorLine.current = line.getAttribute('data-element-id') as ManuscriptElementId;
           }}
         >
-          {beside > 0 ? <p className="writer-column-name muted">{beat.revisionName} — writing</p> : null}
+          {beside > 0 ? <p className="writer-column-name muted">{tr('{revisionName} — writing', { revisionName: beat.revisionName })}</p> : null}
           {headed && unit && firstInUnit ? (
             <BookHeadingLine
               heading={sectionHeading(file, unit)}
@@ -738,7 +740,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               A passage of <strong>{ownerSubsection.title || 'its subsection'}</strong> — printed under it with no heading.
               {onOpenBeat ? (
                 <button type="button" className="ghost small" onClick={() => onOpenBeat(ownerSubsection.id)}>
-                  ‹ Back to the subsection
+                  {t('‹ Back to the subsection')}
                 </button>
               ) : null}
             </p>
@@ -789,15 +791,15 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             markupPlaces={markupPlaces}
             menuExtra={[
               {
-                label: 'Go to the Outliner',
-                note: 'Opens the Outliner at this point.',
-                disabled: onGoToOutline ? null : 'Not in the outline yet',
+                label: t('Go to the Outliner'),
+                note: t('Opens the Outliner at this point.'),
+                disabled: onGoToOutline ? null : t('Not in the outline yet'),
                 onPick: () => onGoToOutline?.(),
               },
               {
-                label: 'Go to the Sculptor',
-                note: 'Opens the Sculptor at this card.',
-                disabled: onGoToSculptor ? null : 'Not in the Sculptor yet',
+                label: t('Go to the Sculptor'),
+                note: t('Opens the Sculptor at this card.'),
+                disabled: onGoToSculptor ? null : t('Not in the Sculptor yet'),
                 onPick: () => onGoToSculptor?.(),
               },
             ]}
@@ -817,7 +819,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             style={{ '--page-zoom': zoom } as React.CSSProperties}
           >
             <p className="writer-column-name muted">
-              {one.name} — {isMarkupDraft(one.revision) ? 'markup' : 'editing'}
+              {isMarkupDraft(one.revision) ? t('{name} — markup', { name: one.name }) : t('{name} — editing', { name: one.name })}
             </p>
             {isMarkupDraft(one.revision) ? (
               <MarkedDraft
@@ -850,7 +852,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
                 ))}
               </div>
             ) : (
-              <p className="muted small">The master has no {nouns.sub.toLowerCase()} by this name yet: this one is new in your draft.</p>
+              <p className="muted small">{tr('The master has no {sub} by this name yet: this one is new in your draft.', { sub: nouns.sub.toLowerCase() })}</p>
             )}
           </div>
         ) : null}
@@ -916,8 +918,9 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
           {track ? ` · ${track.name}` : ''}
         </span>
         <span>
-          {countWords(beat.manuscript)} words
-          {beat.inScript ? '' : ' · not in the script'}
+          {beat.inScript
+            ? t('{count} words', { count: countWords(beat.manuscript) })
+            : t('{count} words · not in the script', { count: countWords(beat.manuscript) })}
         </span>
         <span className="writer-actions">
           {/* Text that came in as plain text, read as a script (§7.1). It
@@ -927,7 +930,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             type="button"
             className="ghost"
             disabled={!untyped}
-            title={untyped ? 'Read the plain lines as sluglines, cues and dialogue' : 'Nothing left to reformat'}
+            title={untyped ? t('Read the plain lines as sluglines, cues and dialogue') : t('Nothing left to reformat')}
             onClick={reformat}
           >
             {t('Reformat')}

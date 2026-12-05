@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import React from 'react';
 import {
   ASSIGNMENT_STATE_NAMES,
@@ -38,7 +39,7 @@ export const AssignedMark = ({
   const late = isOverdue(assignment, today ?? new Date().toISOString().slice(0, 10));
   const name = who?.name ?? 'somebody no longer in the room';
   const said = [
-    `Asked of ${name}`,
+    t('Asked of {value}', { value: name }),
     ASSIGNMENT_STATE_NAMES[assignment.state].toLowerCase(),
     assignment.dueOn ? `wanted ${assignment.dueOn}` : null,
     describeAssignment(assignment),

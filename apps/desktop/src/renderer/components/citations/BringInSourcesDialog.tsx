@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import {
   REFERENCE_TYPE_NAMES,
@@ -99,11 +100,11 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
     setDone(null);
     const result = await window.vcwriter.readProject(path);
     if (!result.ok || !result.data) {
-      setError(result.error ?? 'That project could not be read.');
+      setError(result.error ?? t('That project could not be read.'));
       return;
     }
     if (result.data.file.project.id === file.project.id) {
-      setError('That is this project.');
+      setError(t('That is this project.'));
       return;
     }
     setSource({ path, file: result.data.file });
@@ -113,7 +114,7 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
   const browse = async () => {
     const chosen = await window.vcwriter.pickProject();
     if (!chosen.ok) {
-      setError(chosen.error ?? 'That project could not be chosen.');
+      setError(chosen.error ?? t('That project could not be chosen.'));
       return;
     }
     if (chosen.data) void read(chosen.data.path);
@@ -123,7 +124,7 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
     if (!source || !offered) return;
     const wanted = new Set(offered.fresh.filter((one) => picked.has(one.id)).map((one) => one.id));
     const count = wanted.size;
-    const title = source.file.project.title || 'that project';
+    const title = source.file.project.title || t('that project');
     const library = { path: source.path, title: source.file.project.title };
     const link = linked ? library : null;
     const links = toLink.map((match) => ({ localId: (match.here as Reference).id, there: match.there, keep: choiceFor(match) as 'ours' | 'theirs' }));
@@ -134,8 +135,20 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
       ),
     );
     const said = [
-      count > 0 ? `${count} ${count === 1 ? 'source' : 'sources'} brought in from ${title}${linked ? `, linked: a change to ${count === 1 ? 'it' : 'them'} here or there reaches the other` : ''}` : '',
-      links.length > 0 ? `${links.length === 1 ? 'one source' : `${links.length} sources`} already here linked to ${title}` : '',
+      count === 0
+        ? ''
+        : linked
+          ? count === 1
+            ? t('1 source brought in from {title}, linked: a change to it here or there reaches the other', { title })
+            : t('{count} sources brought in from {title}, linked: a change to them here or there reaches the other', { count, title })
+          : count === 1
+            ? t('1 source brought in from {title}', { title })
+            : t('{count} sources brought in from {title}', { count, title }),
+      links.length === 0
+        ? ''
+        : links.length === 1
+          ? t('one source already here linked to {title}', { title })
+          : t('{count} sources already here linked to {title}', { count: links.length, title }),
     ].filter(Boolean);
     setDone(`${said.join('; ')}.`.replace(/^./, (first) => first.toUpperCase()));
     setLinking(new Map());
@@ -158,7 +171,7 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
           }
         />
         <span className="cite-who">{referenceCreator(reference) || '—'}</span>
-        <span className="cite-title">{reference.title || (reference.asWritten ? <InlineText text={reference.asWritten} /> : 'Untitled source')}</span>
+        <span className="cite-title">{reference.title || (reference.asWritten ? <InlineText text={reference.asWritten} /> : t('Untitled source'))}</span>
         <span className="muted small">{have ? 'already in this library' : [REFERENCE_TYPE_NAMES[reference.type], reference.date.slice(0, 4)].filter(Boolean).join(' · ')}</span>
       </label>
     </li>
@@ -168,24 +181,23 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
 
   return (
     <div className="cite-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div className="cite-dialog refs-bring" role="dialog" aria-modal="true" aria-label="Bring in sources">
+      <div className="cite-dialog refs-bring" role="dialog" aria-modal="true" aria-label={t('Bring in sources')}>
         <header>
-          <h2>Bring in sources from another project</h2>
-          <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+          <h2>{t('Bring in sources from another project')}</h2>
+          <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
             ×
           </button>
         </header>
         <p className="muted small">
-          Each source comes in as a copy of its own, linked to the library it came from unless you say otherwise. A source this library already has is not
-          brought in twice.
+          {t('Each source comes in as a copy of its own, linked to the library it came from unless you say otherwise. A source this library already has is not brought in twice.')}
         </p>
         <div className="refs-bring-from">
           <select
-            aria-label="Project to bring sources from"
+            aria-label={t('Project to bring sources from')}
             value={source?.path ?? ''}
             onChange={(event) => event.target.value && void read(event.target.value)}
           >
-            <option value="">{projects === null ? 'Finding your projects…' : projects.length === 0 ? 'No other projects yet' : 'Choose a project…'}</option>
+            <option value="">{projects === null ? t('Finding your projects…') : projects.length === 0 ? t('No other projects yet') : t('Choose a project…')}</option>
             {(projects ?? []).map((entry) => (
               <option key={entry.path} value={entry.path}>
                 {entry.title || 'Untitled'}
@@ -193,7 +205,7 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
             ))}
           </select>
           <button type="button" onClick={() => void browse()}>
-            Browse…
+            {t('Browse…')}
           </button>
         </div>
         {error ? (
@@ -203,20 +215,21 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
         ) : null}
         {offered ? (
           offered.fresh.length + offered.already.length === 0 ? (
-            <p className="muted small">That project’s library is empty.</p>
+            <p className="muted small">{t('That project’s library is empty.')}</p>
           ) : (
-            <ul className="refs-bring-list" aria-label="Sources in that library">
+            <ul className="refs-bring-list" aria-label={t('Sources in that library')}>
               {offered.fresh.map((one) => row(one, false))}
               {matches.map((match) => (
                 <li key={match.there.id} className="refs-have">
                   <span>
                     <span className="cite-who">{referenceCreator(match.there) || '—'}</span>{' '}
-                    <span className="cite-title">{match.there.title || (match.there.asWritten ? <InlineText text={match.there.asWritten} /> : 'Untitled source')}</span>
+                    <span className="cite-title">{match.there.title || (match.there.asWritten ? <InlineText text={match.there.asWritten} /> : t('Untitled source'))}</span>
                   </span>
                   {match.here?.link ? (
                     <span className="muted small">
-                      already here,{' '}
-                      {match.here.link.path === source?.path ? 'linked to it' : `linked to ${match.here.link.title || 'another project'}`}
+                      {match.here.link.path === source?.path
+                        ? t('already here, linked to it')
+                        : t('already here, linked to {title}', { title: match.here.link.title || t('another project') })}
                     </span>
                   ) : match.agree ? (
                     <label className="muted small">
@@ -225,22 +238,25 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
                         checked={choiceFor(match) !== 'no'}
                         onChange={(event) => setLinking((current) => new Map(current).set(match.there.id, event.target.checked ? 'ours' : 'no'))}
                       />{' '}
-                      already here, the same: link the two
+                      {t('already here, the same: link the two')}
                     </label>
                   ) : (
                     <span className="refs-have-differs">
                       <span className="muted small">
-                        already here, but not the same:{' '}
-                        {match.differences.map((one) => `${one.field} ${one.here || '(none)'} here, ${one.there || '(none)'} there`).join('; ')}
+                        {t('already here, but not the same: {differences}', {
+                          differences: match.differences
+                            .map((one) => t('{field} {here} here, {there} there', { field: one.field, here: one.here || t('(none)'), there: one.there || t('(none)') }))
+                            .join('; '),
+                        })}
                       </span>
                       <select
-                        aria-label={`Link ${match.there.title || 'this source'}`}
+                        aria-label={t('Link {title}', { title: match.there.title || t('this source') })}
                         value={choiceFor(match)}
                         onChange={(event) => setLinking((current) => new Map(current).set(match.there.id, event.target.value as 'no' | 'ours' | 'theirs'))}
                       >
-                        <option value="no">Leave it unlinked</option>
-                        <option value="ours">Link, keeping this project’s</option>
-                        <option value="theirs">Link, taking {source?.file.project.title || 'that project'}’s</option>
+                        <option value="no">{t('Leave it unlinked')}</option>
+                        <option value="ours">{t('Link, keeping this project’s')}</option>
+                        <option value="theirs">{t('Link, taking {title}’s', { title: source?.file.project.title || t('that project') })}</option>
                       </select>
                     </span>
                   )}
@@ -251,9 +267,10 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
         ) : null}
         {offered && offered.fresh.length > 0 ? (
           <label className="check refs-bring-link">
-            <input type="checkbox" checked={linked} onChange={(event) => setLinked(event.target.checked)} /> Keep them linked to{' '}
-            {source?.file.project.title || 'that project'}: a change made to a source in either project reaches the other when its library is next
-            opened
+            <input type="checkbox" checked={linked} onChange={(event) => setLinked(event.target.checked)} />{' '}
+            {t('Keep them linked to {title}: a change made to a source in either project reaches the other when its library is next opened', {
+              title: source?.file.project.title || t('that project'),
+            })}
           </label>
         ) : null}
         {done ? (
@@ -264,15 +281,22 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
         <footer>
           <span className="spacer" />
           <button type="button" className="ghost" onClick={onClose}>
-            {done ? 'Done' : 'Cancel'}
+            {done ? t('Done') : t('Cancel')}
           </button>
           <button type="button" className="primary" disabled={ticked === 0 && toLink.length === 0} onClick={bring}>
-            {ticked > 0 || toLink.length === 0 ? `Bring in ${ticked > 0 ? `${ticked} ` : ''}${ticked === 1 ? 'source' : 'sources'}` : ''}
-            {ticked > 0 && toLink.length > 0 ? ' and ' : ''}
-            {toLink.length > 0 ? `${ticked > 0 ? 'link' : 'Link'} ${toLink.length} already here` : ''}
+            {bringLabel(ticked, toLink.length)}
           </button>
         </footer>
       </div>
     </div>
   );
 }
+
+/** The Bring in button, one whole sentence for each mix of counts. */
+const bringLabel = (ticked: number, linking: number): string => {
+  if (ticked === 0) return linking === 0 ? t('Bring in sources') : t('Link {linking} already here', { linking });
+  if (linking === 0) return ticked === 1 ? t('Bring in 1 source') : t('Bring in {ticked} sources', { ticked });
+  return ticked === 1
+    ? t('Bring in 1 source and link {linking} already here', { linking })
+    : t('Bring in {ticked} sources and link {linking} already here', { ticked, linking });
+};

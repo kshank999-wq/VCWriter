@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useRef } from 'react';
 import type { ProjectFile, StructuralUnitId } from '@vcwriter/domain';
 import { ReadBackPanel } from './ReadBackPanel';
@@ -42,12 +43,12 @@ export function ReadBackDialog({
   }, [open]);
 
   return (
-    <dialog ref={dialog} className="readback-dialog" aria-label="Read back" style={placed} onClose={onClose}>
+    <dialog ref={dialog} className="readback-dialog" aria-label={t('Read back')} style={placed} onClose={onClose}>
       <header className="readback-dialog-bar bar-grab" onPointerDown={grab}>
-        <strong>Read back</strong>
-        <span className="muted small">Drag this bar to move it</span>
-        <button type="button" className="room-exit readback-exit" onClick={onClose} aria-label="Close read back">
-          Close
+        <strong>{t('Read back')}</strong>
+        <span className="muted small">{t('Drag this bar to move it')}</span>
+        <button type="button" className="room-exit readback-exit" onClick={onClose} aria-label={t('Close read back')}>
+          {t('Close')}
         </button>
       </header>
       {open ? <ReadBackPanel file={file} currentUnitId={currentUnitId} onUpdate={onUpdate} /> : null}

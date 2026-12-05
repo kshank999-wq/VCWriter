@@ -72,7 +72,7 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
   const currentBeat = currentBeatId ? file.beats.find((beat) => beat.id === currentBeatId) ?? null : null;
   const currentUnit = currentBeat ? findUnit(file, currentBeat.unitId) ?? null : null;
   const locationLabel = currentBeat
-    ? `${currentUnit?.title || currentUnit?.kind || 'scene'} · ${currentBeat.title || 'untitled beat'}`
+    ? `${currentUnit?.title || currentUnit?.kind || t('scene')} · ${currentBeat.title || t('untitled beat')}`
     : null;
 
   return (
@@ -92,7 +92,7 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
                 {/* `setupsBoard` is the module's reading and the only thing
                     that may be counted: counting the collection counted the
                     deleted too (addendum 24 §5i). */}
-                {option === 'active' ? `Active (${setupsBoard(file).length})` : t('Archived')}
+                {option === 'active' ? t('Active ({count})', { count: setupsBoard(file).length }) : t('Archived')}
               </button>
             ))}
           </div>
@@ -122,7 +122,7 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
         {records.length === 0 ? (
           <p className="muted empty">
             {scope === 'active'
-              ? 'Nothing outstanding. Add a payoff you owe the reader.'
+              ? t('Nothing outstanding. Add a payoff you owe the reader.')
               : t('Nothing archived yet.')}
           </p>
         ) : null}
@@ -237,7 +237,7 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
                       type="button"
                       className="ghost"
                       disabled={!currentBeatId}
-                      title={locationLabel ? `Place in ${locationLabel}` : t('Open a beat to place it')}
+                      title={locationLabel ? t('Place in {locationLabel}', { locationLabel }) : t('Open a beat to place it')}
                       onClick={() => {
                         if (!currentBeatId) return;
                         onUpdate((current) =>
@@ -398,8 +398,8 @@ function SetupRow({
         <button
           type="button"
           className="ghost small danger item-x"
-          aria-label={`Delete ${record.title}`}
-          title={`Delete ${record.title}`}
+          aria-label={t('Delete {name}', { name: record.title })}
+          title={t('Delete {name}', { name: record.title })}
           onClick={() => setAsking(true)}
         >
           ×

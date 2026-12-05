@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   REFERENCE_TYPE_NAMES,
@@ -100,8 +101,11 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
     const parted = before - left;
     setMessage(
       parted > 0
-        ? `${parted === 1 ? 'One source' : `${parted} sources`} read into ${parted === 1 ? 'its' : 'their'} parts.${left ? ` ${left === 1 ? 'One is' : `${left} are`} kept as written: fill in the fields for ${left === 1 ? 'it' : 'those'}.` : ''}`
-        : 'None of these could be read with confidence. Fill in their fields by hand.',
+        ? [
+            parted === 1 ? t('One source read into its parts.') : t('{parted} sources read into their parts.', { parted }),
+            left === 0 ? '' : left === 1 ? t('One is kept as written: fill in the fields for it.') : t('{left} are kept as written: fill in the fields for those.', { left }),
+          ].filter(Boolean).join(' ')
+        : t('None of these could be read with confidence. Fill in their fields by hand.'),
     );
   };
 
@@ -177,20 +181,23 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
     for (const [path, library] of first.origins) {
       const sent = window.vcwriter.sendIntoProject
         ? await window.vcwriter.sendIntoProject({ path, file: library, expectedHash: hashes.get(path) ?? '' })
-        : { ok: false as const, error: 'Not here' };
+        : { ok: false as const, error: t('Not here') };
       if (!sent.ok) read.set(path, null);
     }
     if (!mounted.current) return;
     const done = syncLinkedLibrary(fileNow.current, read);
     if (done.file !== fileNow.current) onUpdate((current) => syncLinkedLibrary(current, read).file);
     setConflicts(done.conflicts);
-    const unread = libraries.filter((library) => read.get(library.path) === null).map((library) => library.title || 'a project');
+    const unread = libraries.filter((library) => read.get(library.path) === null).map((library) => library.title || t('a project'));
+    const followed = [...new Set(moves.filter((move) => move.from !== move.to).map((move) => move.project.title || t('a library')))].join(', ');
     const said = [
-      done.pulled ? `${done.pulled === 1 ? 'One source' : `${done.pulled} sources`} took a change from where ${done.pulled === 1 ? 'it is' : 'they are'} linked` : '',
-      done.pushed ? `${done.pushed === 1 ? 'one change' : `${done.pushed} changes`} sent to the linked library` : '',
-      done.gone ? `${done.gone === 1 ? 'one source' : `${done.gone} sources`} unlinked, gone from the library ${done.gone === 1 ? 'it' : 'they'} came from` : '',
-      unread.length ? `${unread.join(', ')} could not be found; the links there wait` : '',
-      moves.some((move) => move.from !== move.to) ? `followed ${[...new Set(moves.filter((move) => move.from !== move.to).map((move) => move.project.title || 'a library'))].join(', ')} to where ${moves.length === 1 ? 'it' : 'they'} now ${moves.length === 1 ? 'is' : 'are'}` : '',
+      done.pulled ? (done.pulled === 1 ? t('One source took a change from where it is linked') : t('{pulled} sources took a change from where they are linked', { pulled: done.pulled })) : '',
+      done.pushed ? (done.pushed === 1 ? t('one change sent to the linked library') : t('{pushed} changes sent to the linked library', { pushed: done.pushed })) : '',
+      done.gone ? (done.gone === 1 ? t('one source unlinked, gone from the library it came from') : t('{gone} sources unlinked, gone from the library they came from', { gone: done.gone })) : '',
+      unread.length ? t('{libraries} could not be found; the links there wait', { libraries: unread.join(', ') }) : '',
+      moves.some((move) => move.from !== move.to)
+        ? (moves.length === 1 ? t('followed {libraries} to where it now is', { libraries: followed }) : t('followed {libraries} to where they now are', { libraries: followed }))
+        : '',
     ].filter(Boolean);
     if (said.length) setMessage(`${said.join('; ')}.`.replace(/^./, (first) => first.toUpperCase()));
   };
@@ -206,7 +213,7 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
     if (!chosen.ok || !chosen.data) return;
     const read = await window.vcwriter.readProject(chosen.data.path);
     if (!read.ok || !read.data) {
-      setMessage(read.error ?? 'That project could not be read.');
+      setMessage(read.error ?? t('That project could not be read.'));
       return;
     }
     if (library.projectId ? read.data.file.project.id !== library.projectId : read.data.file.project.title !== library.title) {
@@ -224,14 +231,14 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
   const settle = async (conflict: LinkConflict, keep: 'ours' | 'theirs') => {
     const read = await window.vcwriter.readProject(conflict.path);
     if (!read.ok || !read.data) {
-      setMessage(`${conflict.title || 'That project'} could not be read.`);
+      setMessage(conflict.title ? t('{title} could not be read.', { title: conflict.title }) : t('That project could not be read.'));
       return;
     }
     const settled = settleLink(fileNow.current, conflict, read.data.file, keep);
     if (settled.library) {
       const sent = await window.vcwriter.sendIntoProject({ path: conflict.path, file: settled.library, expectedHash: read.data.contentHash });
       if (!sent.ok) {
-        setMessage(sent.error ?? `${conflict.title || 'That project'} could not be written.`);
+        setMessage(sent.error ?? (conflict.title ? t('{title} could not be written.', { title: conflict.title }) : t('That project could not be written.')));
         return;
       }
     }
@@ -261,17 +268,19 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
           }}
         />
       ) : null}
-      <nav className="refs-tabs" role="tablist" aria-label="References">
+      <nav className="refs-tabs" role="tablist" aria-label={t('References')}>
         {(['library', 'settings', 'preview'] as const).map((one) => (
           <button key={one} type="button" role="tab" aria-selected={view === one} className={view === one ? 'on' : ''} onClick={() => setView(one)}>
-            {one === 'library' ? `Library (${file.references.filter((reference) => !reference.archivedAt).length})` : one === 'settings' ? (documentId !== null ? 'How it cites' : 'How the book cites') : 'Notes & bibliography'}
+            {one === 'library' ? t('Library ({count})', { count: file.references.filter((reference) => !reference.archivedAt).length }) : one === 'settings' ? (documentId !== null ? t('How it cites') : t('How the book cites')) : t('Notes & bibliography')}
           </button>
         ))}
       </nav>
 
       {dangling.length ? (
         <p className="refs-warning" role="alert">
-          {dangling.length === 1 ? 'One citation has' : `${dangling.length} citations have`} lost their source. Click the marker in the text to choose one.
+          {dangling.length === 1
+            ? t('One citation has lost its source. Click the marker in the text to choose one.')
+            : t('{dangling} citations have lost their source. Click the marker in the text to choose one.', { dangling: dangling.length })}
         </p>
       ) : null}
       {message ? (
@@ -281,33 +290,37 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
       ) : null}
 
       {lost.length > 0 ? (
-        <section className="refs-lost" aria-label="Linked libraries not found">
+        <section className="refs-lost" aria-label={t('Linked libraries not found')}>
           {lost.map((library) => (
             <p key={library.path} className="refs-warning">
-              {library.title || 'A linked library'} could not be found where it was ({library.path}) or among your projects. Its sources here are kept, and wait.{' '}
+              {library.title
+                ? t('{title} could not be found where it was ({path}) or among your projects. Its sources here are kept, and wait.', { title: library.title, path: library.path })
+                : t('A linked library could not be found where it was ({path}) or among your projects. Its sources here are kept, and wait.', { path: library.path })}{' '}
               <button type="button" className="ghost small" disabled={readOnly} onClick={() => void findLibrary(library)}>
-                Find {library.title || 'it'}…
+                {library.title ? t('Find {title}…', { title: library.title }) : t('Find it…')}
               </button>
             </p>
           ))}
         </section>
       ) : null}
       {conflicts.length > 0 ? (
-        <section className="refs-conflicts" aria-label="Changed in both projects">
+        <section className="refs-conflicts" aria-label={t('Changed in both projects')}>
           <p className="refs-warning">
-            {conflicts.length === 1 ? 'One linked source was' : `${conflicts.length} linked sources were`} changed here and in the library {conflicts.length === 1 ? 'it is' : 'they are'} linked to. Which stands?
+            {conflicts.length === 1
+              ? t('One linked source was changed here and in the library it is linked to. Which stands?')
+              : t('{conflicts} linked sources were changed here and in the library they are linked to. Which stands?', { conflicts: conflicts.length })}
           </p>
           {conflicts.map((conflict) => (
             <div key={conflict.referenceId} className="refs-conflict">
               <span>
-                <strong>Here:</strong> {[referenceCreator(conflict.ours), conflict.ours.title, conflict.ours.date].filter(Boolean).join(' · ')}
+                <strong>{t('Here:')}</strong> {[referenceCreator(conflict.ours), conflict.ours.title, conflict.ours.date].filter(Boolean).join(' · ')}
               </span>
               <span>
-                <strong>In {conflict.title || 'the library'}:</strong> {[referenceCreator(conflict.theirs), conflict.theirs.title, conflict.theirs.date].filter(Boolean).join(' · ')}
+                <strong>{conflict.title ? t('In {title}:', { title: conflict.title }) : t('In the library:')}</strong> {[referenceCreator(conflict.theirs), conflict.theirs.title, conflict.theirs.date].filter(Boolean).join(' · ')}
               </span>
               <span className="refs-conflict-acts">
                 <button type="button" className="ghost small" disabled={readOnly} onClick={() => void settle(conflict, 'ours')}>
-                  Keep this project’s
+                  {t('Keep this project’s')}
                 </button>
                 <button type="button" className="ghost small" disabled={readOnly} onClick={() => void settle(conflict, 'theirs')}>
                   Take {conflict.title || 'the library'}’s
@@ -322,9 +335,9 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
         <div className="refs-library">
           <aside className="refs-list">
             <div className="refs-filters">
-              <input type="search" aria-label="Search the library" placeholder="Search" value={query} onChange={(event) => setQuery(event.target.value)} />
-              <select aria-label="Kind of source" value={type} onChange={(event) => setType(event.target.value as ReferenceType | 'all')}>
-                <option value="all">Every kind</option>
+              <input type="search" aria-label={t('Search the library')} placeholder={t('Search')} value={query} onChange={(event) => setQuery(event.target.value)} />
+              <select aria-label={t('Kind of source')} value={type} onChange={(event) => setType(event.target.value as ReferenceType | 'all')}>
+                <option value="all">{t('Every kind')}</option>
                 {referenceTypeSchema.options.map((one) => (
                   <option key={one} value={one}>
                     {REFERENCE_TYPE_NAMES[one]}
@@ -332,8 +345,8 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
                 ))}
               </select>
               {tagsInLibrary(file).length ? (
-                <select aria-label="Tag" value={tag} onChange={(event) => setTag(event.target.value)}>
-                  <option value="">Any tag</option>
+                <select aria-label={t('Tag')} value={tag} onChange={(event) => setTag(event.target.value)}>
+                  <option value="">{t('Any tag')}</option>
                   {tagsInLibrary(file).map((one) => (
                     <option key={one} value={one}>
                       {one}
@@ -346,24 +359,24 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
               </label>
             </div>
             <button type="button" className="primary" disabled={readOnly} onClick={add}>
-              Add reference
+              {t('Add reference')}
             </button>
             {/* Another project's library, shared into this one (addendum 43 §11). */}
             <button type="button" className="ghost small" disabled={readOnly} onClick={() => setBringing(true)}>
-              Bring in sources from another project…
+              {t('Bring in sources from another project…')}
             </button>
             {readable > 0 ? (
-              <button type="button" className="ghost small" disabled={readOnly} onClick={readFromWord} title="Read the author, title, publisher and year out of each source kept as one line from Word">
-                Read the parts of {readable === 1 ? 'the source' : `${readable} sources`} from Word
+              <button type="button" className="ghost small" disabled={readOnly} onClick={readFromWord} title={t('Read the author, title, publisher and year out of each source kept as one line from Word')}>
+                {readable === 1 ? t('Read the parts of the source from Word') : t('Read the parts of {readable} sources from Word', { readable })}
               </button>
             ) : null}
-            <ul aria-label="Sources">
-              {list.length === 0 ? <li className="muted small">{archived ? 'Nothing archived.' : file.references.length ? 'Nothing matches.' : 'No sources yet. Add the first.'}</li> : null}
+            <ul aria-label={t('Sources')}>
+              {list.length === 0 ? <li className="muted small">{archived ? t('Nothing archived.') : file.references.length ? t('Nothing matches.') : t('No sources yet. Add the first.')}</li> : null}
               {list.map((reference) => (
                 <li key={reference.id}>
                   <button type="button" className={reference.id === chosenId ? 'chosen' : ''} aria-pressed={reference.id === chosenId} onClick={() => setChosenId(reference.id)}>
                     <span className="refs-who">{referenceCreator(reference) || '—'}</span>
-                    <span className="refs-title">{reference.title || (reference.asWritten ? <InlineText text={reference.asWritten} /> : 'Untitled source')}</span>
+                    <span className="refs-title">{reference.title || (reference.asWritten ? <InlineText text={reference.asWritten} /> : t('Untitled source'))}</span>
                     <span className="muted small">
                       {[
                         REFERENCE_TYPE_NAMES[reference.type],
@@ -380,8 +393,8 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
               ))}
             </ul>
             {duplicates.length ? (
-              <section className="refs-dupes" aria-label="Possible duplicates">
-                <h4>Possibly the same source</h4>
+              <section className="refs-dupes" aria-label={t('Possible duplicates')}>
+                <h4>{t('Possibly the same source')}</h4>
                 {duplicates.map((group) => (
                   <div key={group.map((one) => one.id).join()} className="refs-dupe">
                     {group.map((one) => (
@@ -390,11 +403,11 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
                         type="button"
                         className="ghost small"
                         disabled={readOnly}
-                        title="Keep this one: every citation of the others moves to it, and they go"
+                        title={t('Keep this one: every citation of the others moves to it, and they go')}
                         onClick={() => {
                           onUpdate((current) => mergeReferences(current, one.id, group.filter((other) => other.id !== one.id).map((other) => other.id)));
                           setChosenId(one.id);
-                          setMessage(`Merged into “${one.title || 'Untitled source'}”.`);
+                          setMessage(t('Merged into “{title}”.', { title: one.title || t('Untitled source') }));
                         }}
                       >
                         Keep “{one.title || 'Untitled'}”{one.date ? ` (${one.date.slice(0, 4)})` : ''}
@@ -406,7 +419,7 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
             ) : null}
           </aside>
 
-          <section className="refs-detail" aria-label="Source">
+          <section className="refs-detail" aria-label={t('Source')}>
             {chosen ? (
               <>
                 <div className="refs-actions">
@@ -421,39 +434,39 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
                       setChosenId(copy.id);
                     }}
                   >
-                    Duplicate
+                    {t('Duplicate')}
                   </button>
                   <button type="button" className="ghost small" disabled={readOnly} onClick={() => onUpdate((current) => archiveReference(current, chosen.id, !chosen.archivedAt))}>
-                    {chosen.archivedAt ? 'Restore' : 'Archive'}
+                    {chosen.archivedAt ? t('Restore') : t('Archive')}
                   </button>
                   <button
                     type="button"
                     className="ghost small danger"
                     disabled={readOnly || Boolean(counts.get(chosen.id))}
-                    title={counts.get(chosen.id) ? 'Cited in the text: archive it instead, or take the citations out first' : 'Delete this source'}
+                    title={counts.get(chosen.id) ? t('Cited in the text: archive it instead, or take the citations out first') : t('Delete this source')}
                     onClick={() => {
                       onUpdate((current) => removeReference(current, chosen.id));
                       setChosenId(null);
                     }}
                   >
-                    Delete
+                    {t('Delete')}
                   </button>
-                  <span className="muted small">{counts.get(chosen.id) ? `Cited ${counts.get(chosen.id)} ${counts.get(chosen.id) === 1 ? 'time' : 'times'}` : 'Not cited yet'}</span>
+                  <span className="muted small">{counts.get(chosen.id) ? (counts.get(chosen.id) === 1 ? t('Cited 1 time') : t('Cited {count} times', { count: counts.get(chosen.id) ?? 0 })) : t('Not cited yet')}</span>
                 </div>
                 {chosen.link ? (
                   // A source that follows the library it came from (addendum 43 §29).
-                  <p className="refs-linked muted small" aria-label="Linked">
+                  <p className="refs-linked muted small" aria-label={t('Linked')}>
                     Linked to {chosen.link.title || 'another project'}: a change made here goes there, and one made there comes here, when either library is
                     opened.{' '}
                     <button type="button" className="ghost small" disabled={readOnly} onClick={() => onUpdate((current) => unlinkReference(current, chosen.id))}>
-                      Unlink
+                      {t('Unlink')}
                     </button>
                   </p>
                 ) : null}
                 <ReferenceForm reference={chosen} readOnly={readOnly} onChange={(patch) => onUpdate((current) => updateReference(current, chosen.id, patch))} />
               </>
             ) : (
-              <p className="muted">Choose a source to fill it in, or add one. To cite it, put the cursor in the writing and press Cite.</p>
+              <p className="muted">{t('Choose a source to fill it in, or add one. To cite it, put the cursor in the writing and press Cite.')}</p>
             )}
           </section>
         </div>
@@ -471,30 +484,30 @@ function CitationSettingsForm({ settings, readOnly, onChange }: { settings: Cita
   return (
     <div className="refs-settings">
       <label>
-        <span>Style</span>
-        <select aria-label="Citation style" value={settings.style} disabled={readOnly} onChange={(event) => onChange({ style: event.target.value as CitationSettings['style'] })}>
+        <span>{t('Style')}</span>
+        <select aria-label={t('Citation style')} value={settings.style} disabled={readOnly} onChange={(event) => onChange({ style: event.target.value as CitationSettings['style'] })}>
           <option value="chicago">Chicago Notes &amp; Bibliography (footnotes)</option>
-          <option value="apa">APA (author and year in the text)</option>
-          <option value="mla">MLA (author and page in the text)</option>
-          <option value="custom">Custom (footnotes, your choice of form)</option>
+          <option value="apa">{t('APA (author and year in the text)')}</option>
+          <option value="mla">{t('MLA (author and page in the text)')}</option>
+          <option value="custom">{t('Custom (footnotes, your choice of form)')}</option>
         </select>
       </label>
-      {!footnotes ? <p className="muted small">APA and MLA cite in parentheses in the text, as they are written. For footnotes, choose Chicago or Custom.</p> : null}
+      {!footnotes ? <p className="muted small">{t('APA and MLA cite in parentheses in the text, as they are written. For footnotes, choose Chicago or Custom.')}</p> : null}
       {settings.style === 'custom' ? (
         <label>
-          <span>Notes written as</span>
-          <select aria-label="Notes written as" value={settings.customNoteForm} disabled={readOnly} onChange={(event) => onChange({ customNoteForm: event.target.value as CitationSettings['customNoteForm'] })}>
-            <option value="chicago">Chicago</option>
-            <option value="apa">APA</option>
-            <option value="mla">MLA</option>
+          <span>{t('Notes written as')}</span>
+          <select aria-label={t('Notes written as')} value={settings.customNoteForm} disabled={readOnly} onChange={(event) => onChange({ customNoteForm: event.target.value as CitationSettings['customNoteForm'] })}>
+            <option value="chicago">{t('Chicago')}</option>
+            <option value="apa">{t('APA')}</option>
+            <option value="mla">{t('MLA')}</option>
           </select>
         </label>
       ) : null}
       {footnotes ? (
         <>
           <label>
-            <span>Markers</span>
-            <select aria-label="Markers" value={settings.markers} disabled={readOnly} onChange={(event) => onChange({ markers: event.target.value as CitationSettings['markers'] })}>
+            <span>{t('Markers')}</span>
+            <select aria-label={t('Markers')} value={settings.markers} disabled={readOnly} onChange={(event) => onChange({ markers: event.target.value as CitationSettings['markers'] })}>
               <option value="numeric">1, 2, 3</option>
               <option value="alpha">a, b, c</option>
               <option value="symbol">*, †, ‡</option>
@@ -502,39 +515,39 @@ function CitationSettingsForm({ settings, readOnly, onChange }: { settings: Cita
           </label>
           {settings.markers === 'symbol' ? (
             <label>
-              <span>After ¶</span>
-              <select aria-label="After the sixth symbol" value={settings.symbolOverflow} disabled={readOnly} onChange={(event) => onChange({ symbolOverflow: event.target.value as CitationSettings['symbolOverflow'] })}>
-                <option value="double">Double them: **, ††</option>
-                <option value="numeric">Go on in numbers: 7, 8</option>
+              <span>{t('After ¶')}</span>
+              <select aria-label={t('After the sixth symbol')} value={settings.symbolOverflow} disabled={readOnly} onChange={(event) => onChange({ symbolOverflow: event.target.value as CitationSettings['symbolOverflow'] })}>
+                <option value="double">{t('Double them: **, ††')}</option>
+                <option value="numeric">{t('Go on in numbers: 7, 8')}</option>
               </select>
             </label>
           ) : null}
           <label>
-            <span>Count</span>
-            <select aria-label="Count markers" value={settings.restartEach} disabled={readOnly} onChange={(event) => onChange({ restartEach: event.target.value as CitationSettings['restartEach'] })}>
-              <option value="book">Through the whole book</option>
-              <option value="chapter">From 1 in each chapter</option>
+            <span>{t('Count')}</span>
+            <select aria-label={t('Count markers')} value={settings.restartEach} disabled={readOnly} onChange={(event) => onChange({ restartEach: event.target.value as CitationSettings['restartEach'] })}>
+              <option value="book">{t('Through the whole book')}</option>
+              <option value="chapter">{t('From 1 in each chapter')}</option>
             </select>
           </label>
         </>
       ) : null}
       <label>
-        <span>Bibliography lists</span>
-        <select aria-label="Bibliography lists" value={settings.bibliographyScope} disabled={readOnly} onChange={(event) => onChange({ bibliographyScope: event.target.value as CitationSettings['bibliographyScope'] })}>
-          <option value="cited">The sources cited</option>
-          <option value="all">Every source in the library</option>
+        <span>{t('Bibliography lists')}</span>
+        <select aria-label={t('Bibliography lists')} value={settings.bibliographyScope} disabled={readOnly} onChange={(event) => onChange({ bibliographyScope: event.target.value as CitationSettings['bibliographyScope'] })}>
+          <option value="cited">{t('The sources cited')}</option>
+          <option value="all">{t('Every source in the library')}</option>
         </select>
       </label>
       <label>
-        <span>In order of</span>
-        <select aria-label="Bibliography order" value={settings.bibliographySort} disabled={readOnly} onChange={(event) => onChange({ bibliographySort: event.target.value as CitationSettings['bibliographySort'] })}>
-          <option value="author">Author, A to Z</option>
-          <option value="citation">First citation in the book</option>
+        <span>{t('In order of')}</span>
+        <select aria-label={t('Bibliography order')} value={settings.bibliographySort} disabled={readOnly} onChange={(event) => onChange({ bibliographySort: event.target.value as CitationSettings['bibliographySort'] })}>
+          <option value="author">{t('Author, A to Z')}</option>
+          <option value="citation">{t('First citation in the book')}</option>
         </select>
       </label>
       <label>
-        <span>Heading</span>
-        <input aria-label="Bibliography heading" value={settings.bibliographyHeading} disabled={readOnly} placeholder={bibliographyHeadingOf({ ...settings, bibliographyHeading: '' })} onChange={(event) => onChange({ bibliographyHeading: event.target.value })} />
+        <span>{t('Heading')}</span>
+        <input aria-label={t('Bibliography heading')} value={settings.bibliographyHeading} disabled={readOnly} placeholder={bibliographyHeadingOf({ ...settings, bibliographyHeading: '' })} onChange={(event) => onChange({ bibliographyHeading: event.target.value })} />
       </label>
     </div>
   );
@@ -560,9 +573,9 @@ function Preview({
   const entries = referenceBibliography(file, occurrences);
   return (
     <div className="refs-preview">
-      <section aria-label="Notes">
-        <h4>{usesFootnotes(settings) ? 'Notes, in order' : 'Citations in the text, in order'}</h4>
-        {occurrences.length === 0 ? <p className="muted small">Nothing cited yet.</p> : null}
+      <section aria-label={t('Notes')}>
+        <h4>{usesFootnotes(settings) ? t('Notes, in order') : t('Citations in the text, in order')}</h4>
+        {occurrences.length === 0 ? <p className="muted small">{t('Nothing cited yet.')}</p> : null}
         <ol className="refs-notes">
           {usesFootnotes(settings)
             ? notes.map((note, index) => (
@@ -577,16 +590,16 @@ function Preview({
               ))}
         </ol>
       </section>
-      <section aria-label="Bibliography">
+      <section aria-label={t('Bibliography')}>
         <h4>{bibliographyHeadingOf(settings)}</h4>
         <p className="muted small refs-in-book">
           {documentId !== null ? (
             'In the document: put a Bibliography where it goes from References on the ribbon, and it lists these.'
           ) : page === null ? (
             <>
-              Not in the book yet.{' '}
+              {t('Not in the book yet.')}{' '}
               <button type="button" className="ghost small" disabled={readOnly} onClick={() => onUpdate((current) => addPart(current, 'bibliography').file)}>
-                Add it to the back matter
+                {t('Add it to the back matter')}
               </button>
             </>
           ) : bibliographyOf(page).fromLibrary ? (

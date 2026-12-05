@@ -139,7 +139,7 @@ import type { AccountStatus } from '../preload/index';
 const binFor = (platform: string): { name: string; recoverable: boolean } =>
   platform === 'browser'
     ? { name: 'browser', recoverable: false }
-    : { name: platform === 'win32' ? 'Recycle Bin' : 'Trash', recoverable: true };
+    : { name: platform === 'win32' ? t('Recycle Bin') : 'Trash', recoverable: true };
 
 export default function App() {
   /**
@@ -574,7 +574,7 @@ export default function App() {
       if (!result.ok || !result.data) return;
       setPlatform(result.data.platform);
       setDictationShortcut(
-        result.data.platform === 'darwin' ? 'press Fn twice' : result.data.platform === 'win32' ? 'Windows key + H' : null,
+        result.data.platform === 'darwin' ? t('press Fn twice') : result.data.platform === 'win32' ? t('Windows key + H') : null,
       );
     });
   }, []);
@@ -645,7 +645,7 @@ export default function App() {
     });
     setSyncing(false);
     if (!result.ok || !result.data) {
-      setSyncMessage(result.error ?? 'Sync failed');
+      setSyncMessage(result.error ?? t('Sync failed'));
       return;
     }
 
@@ -653,10 +653,10 @@ export default function App() {
     project.replace(merged);
 
     const parts: string[] = [];
-    if (summary.pulled > 0) parts.push(`${summary.pulled} in`);
-    if (summary.pushed > 0) parts.push(`${summary.pushed} out`);
-    if (summary.deletedLocally > 0) parts.push(`${summary.deletedLocally} removed`);
-    if (summary.revivedByEdit > 0) parts.push(`${summary.revivedByEdit} kept after an edit elsewhere`);
+    if (summary.pulled > 0) parts.push(t('{count} in', { count: summary.pulled }));
+    if (summary.pushed > 0) parts.push(t('{count} out', { count: summary.pushed }));
+    if (summary.deletedLocally > 0) parts.push(t('{count} removed', { count: summary.deletedLocally }));
+    if (summary.revivedByEdit > 0) parts.push(t('{revivedByEdit} kept after an edit elsewhere', { revivedByEdit: summary.revivedByEdit }));
     if (fresh.length > 0) {
       // Name what was overwritten rather than reporting a number, and say
       // where the overwritten version went: it still exists, and telling
@@ -666,14 +666,17 @@ export default function App() {
         ...fresh,
         ...current.filter((existing) => !fresh.some((candidate) => candidate.id === existing.id)),
       ]);
+      const names = fresh
+        .slice(0, 3)
+        .map((conflict) => conflict.label)
+        .join(', ');
       parts.push(
-        `${fresh.length} ${fresh.length === 1 ? 'conflict' : 'conflicts'} — kept the newer edit of ${fresh
-          .slice(0, 3)
-          .map((conflict) => conflict.label)
-          .join(', ')}. The other versions are under Recovery.`,
+        fresh.length === 1
+          ? t('1 conflict — kept the newer edit of {names}. The other versions are under Recovery.', { names })
+          : t('{count} conflicts — kept the newer edit of {names}. The other versions are under Recovery.', { count: fresh.length, names }),
       );
     }
-    setSyncMessage(parts.length === 0 ? 'Already up to date' : parts.join(' · '));
+    setSyncMessage(parts.length === 0 ? t('Already up to date') : parts.join(' · '));
   }, [file, project]);
 
   /**
@@ -1264,7 +1267,7 @@ export default function App() {
             setStartingNew(false);
             void loadSample(sample)
               .then((made) => project.createFrom(made))
-              .catch((cause: unknown) => window.alert(cause instanceof Error ? cause.message : 'That sample could not be opened.'));
+              .catch((cause: unknown) => window.alert(cause instanceof Error ? cause.message : t('That sample could not be opened.')));
           }}
           projectsChanged={projectsChanged}
           onOpenPath={(path) => {
@@ -1852,7 +1855,7 @@ export default function App() {
         <p className="notice banner" role="status">
           {syncMessage}
           <button type="button" className="ghost" onClick={() => setSyncMessage(null)}>
-            Dismiss
+            {t('Dismiss')}
           </button>
         </p>
       ) : null}
@@ -1866,7 +1869,9 @@ export default function App() {
           with one click for the rest of the visit. */}
       {resumeReview > 0 && !resumeDismissed && view !== 'editor' ? (
         <p className="notice banner resume-review" role="status">
-          Resume review: {resumeReview} unresolved {resumeReview === 1 ? 'item' : 'items'} from the last Edit Check.
+          {resumeReview === 1
+            ? t('Resume review: 1 unresolved item from the last Edit Check.')
+            : t('Resume review: {count} unresolved items from the last Edit Check.', { count: resumeReview })}
           <button
             type="button"
             className="primary small"
@@ -1877,10 +1882,10 @@ export default function App() {
               setView('editor');
             }}
           >
-            Continue review
+            {t('Continue review')}
           </button>
           <button type="button" className="ghost small" onClick={() => setResumeDismissed(true)}>
-            Start writing
+            {t('Start writing')}
           </button>
         </p>
       ) : null}
@@ -1888,7 +1893,7 @@ export default function App() {
         <p className="notice banner" role="status">
           {savedWhere}
           <button type="button" className="ghost" onClick={() => setSavedWhere(null)}>
-            Dismiss
+            {t('Dismiss')}
           </button>
         </p>
       ) : null}
@@ -1917,8 +1922,8 @@ export default function App() {
             // and one way out in plain sight, because the title bar is dimmed
             // and Escape is a thing a writer has to know.
             <>
-              <button type="button" className="focus-leave" title="Leave focus mode (Esc)" onClick={() => setFocusMode(false)}>
-                Leave focus · Esc
+              <button type="button" className="focus-leave" title={t('Leave focus mode (Esc)')} onClick={() => setFocusMode(false)}>
+                {t('Leave focus · Esc')}
               </button>
               <MasterPanel
               file={file}
@@ -1946,7 +1951,7 @@ export default function App() {
                     className="divider vertical"
                     role="separator"
                     aria-orientation="vertical"
-                    aria-label={`Resize the ${nounsFor(file.project.format).manuscript.toLowerCase()} column`}
+                    aria-label={t('Resize the {manuscript} column', { manuscript: nounsFor(file.project.format).manuscript.toLowerCase() })}
                     {...columns.dividerProps}
                   />
                 </>
@@ -1970,7 +1975,7 @@ export default function App() {
                            and anything at all once the sections have been
                            swapped. It said *Resize the viewport*, which was
                            true of one arrangement out of twenty-four. */
-                        aria-label={`Resize the ${paneNames[arrangement.top].toLowerCase()}`}
+                        aria-label={t('Resize the {top}', { top: paneNames[arrangement.top].toLowerCase() })}
                         {...rows.dividerProps}
                       />
                     ) : null}
@@ -2148,7 +2153,7 @@ export default function App() {
                 }
               />
             ) : (
-              <p className="muted empty-state">Save the project to a file to keep recovery points.</p>
+              <p className="muted empty-state">{t('Save the project to a file to keep recovery points.')}</p>
             )
           ) : (
             /* Notes from the phone used to be this page. They live in

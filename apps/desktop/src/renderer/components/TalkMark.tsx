@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import React from 'react';
 
 /**
@@ -22,7 +23,7 @@ export const TalkMark = ({
 }): React.ReactElement | null => {
   if (count < 1) return null;
 
-  const said = count === 1 ? '1 thread open about this' : `${count} threads open about this`;
+  const said = count === 1 ? t('1 thread open about this') : t('{count} threads open about this', { count });
   const body = (
     <>
       <span aria-hidden>❝</span>
@@ -36,7 +37,7 @@ export const TalkMark = ({
       href={`/rooms/${roomId}`}
       target="_blank"
       rel="noreferrer"
-      title={`${said}. Read it in the room.`}
+      title={t('{said}. Read it in the room.', { said })}
     >
       {body}
     </a>

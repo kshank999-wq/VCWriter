@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { MARK_KIND_NAMES, type MarkupNote } from '@vcwriter/domain';
 
 /**
@@ -39,15 +41,15 @@ export function MarkupNotes({
 
   if (!open) {
     return (
-      <aside className="element-notes markup-notes folded" aria-label="Markup notes">
+      <aside className="element-notes markup-notes folded" aria-label={t('Markup notes')}>
         <button
           type="button"
           className="ghost element-notes-unfold"
-          title="Show the markup notes"
-          aria-label={`Show markup notes (${waiting} to address)`}
+          title={t('Show the markup notes')}
+          aria-label={t('Show markup notes ({waiting} to address)', { waiting })}
           onClick={() => onOpenChange(true)}
         >
-          <span className="element-notes-strip">Markup</span>
+          <span className="element-notes-strip">{t('Markup')}</span>
           {waiting > 0 ? <span className="element-notes-badge">{waiting}</span> : null}
         </button>
       </aside>
@@ -55,12 +57,12 @@ export function MarkupNotes({
   }
 
   return (
-    <aside className="element-notes markup-notes" aria-label="Markup notes">
+    <aside className="element-notes markup-notes" aria-label={t('Markup notes')}>
       <header className="element-notes-head">
         <h4>
-          Markup notes <span className="muted small">{waiting} to address</span>
+          Markup notes <span className="muted small">{tr('{waiting} to address', { waiting: waiting })}</span>
         </h4>
-        <button type="button" className="ghost small" aria-label="Fold the markup notes away" title="Fold the markup notes away" onClick={() => onOpenChange(false)}>
+        <button type="button" className="ghost small" aria-label={t('Fold the markup notes away')} title={t('Fold the markup notes away')} onClick={() => onOpenChange(false)}>
           ›
         </button>
       </header>
@@ -73,7 +75,7 @@ export function MarkupNotes({
             <button
               type="button"
               className="mark-num"
-              title={missing.has(note.number) ? 'Its words are no longer in this draft' : 'Go to it on the page'}
+              title={missing.has(note.number) ? t('Its words are no longer in this draft') : t('Go to it on the page')}
               onClick={() => onShow(note)}
             >
               {note.number}
@@ -101,7 +103,9 @@ export function MarkupNotes({
       </ol>
       {hideAddressed && notes.length > shown.length ? (
         <p className="muted small">
-          {notes.length - shown.length} addressed {notes.length - shown.length === 1 ? 'note is' : 'notes are'} hidden.
+          {notes.length - shown.length === 1
+            ? t('1 addressed note is hidden.')
+            : t('{count} addressed notes are hidden.', { count: notes.length - shown.length })}
         </p>
       ) : null}
     </aside>

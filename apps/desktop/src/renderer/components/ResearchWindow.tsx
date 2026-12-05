@@ -1,3 +1,4 @@
+import { tr } from '../i18n/rich';
 import { N_, t, useLanguage } from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { RoomSave } from './RoomSave';
@@ -1243,7 +1244,7 @@ export function ResearchBody({
                       onClick={() => onUpdate((current) => notedCast(current))}
                     >
                       <span className="folder-name">
-                        + {unknownCues.length === 1 ? 'Add 1 name from the script' : `Add ${unknownCues.length} names from the script`}
+                        + {unknownCues.length === 1 ? t('Add 1 name from the script') : t('Add {unknownCues} names from the script', { unknownCues: unknownCues.length })}
                       </span>
                     </button>
                   </li>
@@ -1255,7 +1256,7 @@ export function ResearchBody({
                   <li>
                     <button type="button" className="folder-row" onClick={() => setSelection({ kind: 'graveyard' })}>
                       <span className="folder-name">
-                        {buried === 1 ? '1 removed record is in the Archive' : `${buried} removed records are in the Archive`}
+                        {buried === 1 ? t('1 removed record is in the Archive') : t('{buried} removed records are in the Archive', { buried })}
                       </span>
                     </button>
                   </li>
@@ -1408,8 +1409,13 @@ export function ResearchBody({
             // A count of *notes* means nothing on a screen that is not notes.
             selection.kind === 'graveyard' ? null : (
               <span className="muted">
-                {items.length === 1 ? t('1 note') : t('{count} notes', { count: items.length })}
-                {query.length > 0 ? ` ${t('found')}` : ''}
+                {query.length > 0
+                  ? items.length === 1
+                    ? t('1 note found')
+                    : t('{count} notes found', { count: items.length })
+                  : items.length === 1
+                    ? t('1 note')
+                    : t('{count} notes', { count: items.length })}
               </span>
             )}
           </header>
@@ -1426,8 +1432,7 @@ export function ResearchBody({
           {found.length > 0 ? (
             <section className="research-found" aria-label={t('Character work found')}>
               <h4>
-                Character work · {found.length}
-                {found.length === FOUND_LIMIT ? '+' : ''}
+                {t('Character work · {count}', { count: `${found.length}${found.length === FOUND_LIMIT ? '+' : ''}` })}
               </h4>
               <ul>
                 {found.map((row) => {
@@ -1450,7 +1455,7 @@ export function ResearchBody({
                         {row.work.text}
                       </button>
                       <span className="muted small">
-                        {who?.name ?? 'Somebody'}
+                        {who?.name ?? t('Somebody')}
                         {row.unitTitle ? ` · ${row.unitTitle}` : ''} ·{' '}
                         {WORK_STANDING_WORDS[row.standing]}
                       </span>
@@ -1703,7 +1708,7 @@ export function ResearchBody({
               </button>
             ) : selection.kind === 'folder' ? (
               <button type="button" className="ghost small research-back-to-folders" onClick={() => openFolder(selection.id)}>
-                ⧉ Open this folder in its own window
+                {t('⧉ Open this folder in its own window')}
               </button>
             ) : null}
             <ul className="research-cards" aria-label={t('Notes')}>
@@ -1847,7 +1852,7 @@ export function ResearchBody({
         }}
         onUpdate={onUpdate}
         onPlacedOnPage={onClose}
-        {...(rewriteInto ? { placeLabel: `Add as ${folderNouns.sub.toLowerCase()} in ${rewriteInto}` } : {})}
+        {...(rewriteInto ? { placeLabel: t('Add as {sub} in {rewriteInto}', { sub: folderNouns.sub.toLowerCase(), rewriteInto }) } : {})}
         {...(onGoToBeat ? { onGoToBeat } : {})}
       />
 
@@ -1912,8 +1917,8 @@ function FolderGrid({
                 <span className="research-folder-tile-name">{folder.category.name}</span>
                 <span className="muted small">
                   {notes.length === 1 ? t('1 note') : t('{count} notes', { count: notes.length })}
-                  {used > 0 ? ` · ${used} used` : ''}
-                  {folder.children.length > 0 ? ` · ${folder.children.length} ${folder.children.length === 1 ? 'folder' : 'folders'}` : ''}
+                  {used > 0 ? ` · ${t('{count} used', { count: used })}` : ''}
+                  {folder.children.length > 0 ? ` · ${folder.children.length === 1 ? t('1 folder') : t('{count} folders', { count: folder.children.length })}` : ''}
                 </span>
                 {notes.length > 0 ? (
                   <span className="research-folder-tile-peek muted small">
@@ -1926,7 +1931,7 @@ function FolderGrid({
               <button
                 type="button"
                 className="ghost small research-folder-tile-open"
-                aria-label={`Open ${folder.category.name} in its own window`}
+                aria-label={t('Open {category} in its own window', { category: folder.category.name })}
                 title={t('Open in its own window — put it on another monitor')}
                 onClick={() => onOpen(folder.category.id)}
               >
@@ -2085,7 +2090,7 @@ function CastMenuRow({
         <button
           type="button"
           className="folder-open folder-name"
-          title={`Build ${person.name}: traits, how they show, and what is still on deck`}
+          title={t('Build {person}: traits, how they show, and what is still on deck', { person: person.name })}
           onClick={onOpen}
         >
           {person.name}
@@ -2184,7 +2189,7 @@ function FolderNode({
           type="button"
           className="ghost twisty"
           aria-expanded={!shut}
-          aria-label={shut ? `Expand ${category.name}` : `Collapse ${category.name}`}
+          aria-label={shut ? t('Expand {name}', { name: category.name }) : t('Collapse {name}', { name: category.name })}
           style={{ visibility: children.length > 0 ? 'visible' : 'hidden' }}
           onClick={() => onToggle(category.id)}
         >
@@ -2207,7 +2212,7 @@ function FolderNode({
         <input
           type="color"
           className="folder-colour"
-          aria-label={`Colour of ${category.name}`}
+          aria-label={t('Colour of {category}', { category: category.name })}
           value={category.color ?? '#c9a45c'}
           onChange={(event) => onUpdate((current) => updateResearchCategory(current, category.id, { color: event.target.value }))}
         />
@@ -2215,7 +2220,7 @@ function FolderNode({
           type="button"
           className="ghost"
           title={t('New folder in this one')}
-          aria-label={`New folder in ${category.name}`}
+          aria-label={t('New folder in {category}', { category: category.name })}
           onClick={() => onUpdate((current) => addResearchCategory(current, { name: t('New folder'), parentId: category.id }).file)}
         >
           +
@@ -2478,7 +2483,7 @@ function PlotRow({
             <input
               type="color"
               className="swatch"
-              aria-label={`Colour of ${track.name}`}
+              aria-label={t('Colour of {track}', { track: track.name })}
               value={track.color}
               onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { color: event.target.value }))}
             />
@@ -2489,7 +2494,7 @@ function PlotRow({
               onCommit={(name) => onUpdate((current) => updateTrack(current, track.id, { name: name || 'Track' }))}
             />
             <select
-              aria-label={`Kind of ${track.name}`}
+              aria-label={t('Kind of {track}', { track: track.name })}
               value={track.kind}
               onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { kind: event.target.value as typeof track.kind }))}
             >
@@ -2561,7 +2566,7 @@ function PlotRow({
           ) : null}
           <textarea
             rows={2}
-            aria-label={`What ${track.name} is about`}
+            aria-label={t('What {track} is about', { track: track.name })}
             placeholder={t('What this thread of the story is about')}
             value={track.description}
             onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { description: event.target.value }))}
@@ -2648,7 +2653,7 @@ function NoteCard({
           <span className="research-card-foot muted">
             {folderName}
             {item.tags.length > 0 ? ` · ${item.tags.join(', ')}` : ''}
-            {item.archived ? ' · put away' : ''}
+            {item.archived ? ` · ${t('put away')}` : ''}
           </span>
         </button>
         {/* **× moves the note to the Archive, and asks first, on the card**
@@ -2703,7 +2708,7 @@ const caughtOn = (iso: string): string => {
 
 /** A folder's name as the outline column shows it: its number, then its title. */
 const folderLabel = (folder: OutlineFolder): string =>
-  `${folder.number ? `${folder.number} ` : ''}${folder.title || 'this part'}`;
+  `${folder.number ? `${folder.number} ` : ''}${folder.title || t('this part')}`;
 
 /**
  * The notes filed under one part of the outline, in the pane beside it (from
@@ -2747,10 +2752,10 @@ function FolderNotes({
         </button>
       </header>
       {folder.notes.length === 0 ? (
-        <p className="muted small">Nothing filed here yet. Drag a note onto this {folder.kind === 'chapter' ? 'chapter' : 'part'} in the outline.</p>
+        <p className="muted small">{folder.kind === 'chapter' ? t('Nothing filed here yet. Drag a note onto this chapter in the outline.') : t('Nothing filed here yet. Drag a note onto this part in the outline.')}</p>
       ) : (
         <>
-          <p className="muted small">Double-click a note to rewrite it and add it as a {sub.toLowerCase()} here.</p>
+          <p className="muted small">{tr('Double-click a note to rewrite it and add it as a {sub} here.', { sub: sub.toLowerCase() })}</p>
           <ul className="folder-notes-list">
             {folder.notes.map((note) => {
               const used = noteUsed(file, note);
@@ -2780,7 +2785,7 @@ function FolderNotes({
                 if (note) onRewrite(note);
               }}
             >
-              Rewrite and add as a {sub.toLowerCase()}…
+              {tr('Rewrite and add as a {sub}…', { sub: sub.toLowerCase() })}
             </button>
           ) : null}
           {selectedId && folder.notes.some((note) => note.id === selectedId) ? (

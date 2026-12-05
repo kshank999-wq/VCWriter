@@ -140,7 +140,7 @@ export function ScriptOptions({
 
       <div className="option-row">
         <label className="field">
-          Paper
+          {t('Paper')}
           <input
             type="color"
             aria-label={t('Paper colour')}
@@ -149,7 +149,7 @@ export function ScriptOptions({
           />
         </label>
         <label className="field">
-          Ink
+          {t('Ink')}
           <input
             type="color"
             aria-label={t('Text colour')}
@@ -160,7 +160,7 @@ export function ScriptOptions({
       </div>
 
       <label className="field">
-        Typeface
+        {t('Typeface')}
         <select
           aria-label={t('Typeface')}
           value={style.face}
@@ -179,7 +179,7 @@ export function ScriptOptions({
 
       <h4>{t('Layout')}</h4>
       <label className="field">
-        The page is
+        {t('The page is')}
         <select
           aria-label={t('Script layout')}
           value={scriptLayout}
@@ -197,7 +197,7 @@ export function ScriptOptions({
         <Check label={`${nouns.sub} names`} on={display.beatNames} onClick={() => toggle('beatNames')} />
         <Check label={prose ? `${nouns.unit} breaks` : t('Acts')} on={display.acts} onClick={() => toggle('acts')} />
         {scriptLayout === 'flow' ? (
-          <Check label="Page breaks" on={display.pages} onClick={() => toggle('pages')} />
+          <Check label={t('Page breaks')} on={display.pages} onClick={() => toggle('pages')} />
         ) : null}
       </div>
     </div>

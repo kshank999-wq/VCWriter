@@ -164,7 +164,7 @@ export function EditorPanel({
     setError(null);
     const result = await window.vcwriter.reviewScene({
       sceneText: sceneTextForReview(file, unitId),
-      position: `${label} — scene ${position} of ${report.scenes.length}`,
+      position: t('{label} — scene {position} of {scenes}', { label, position, scenes: report.scenes.length }),
       format: isProseFormat(file.project.format) ? 'prose' : 'screenplay',
       language: writingLanguageOf(file),
     });
@@ -369,8 +369,7 @@ export function EditorPanel({
               connection, which is the point of it being here (§8.2). */}
           <h3>{t('The grid')}</h3>
           <p className="muted small">
-            What is at stake in each scene, and which way it moves. The structural read proposes an answer; this is
-            yours, and it is the one the checks above are reading.
+            {t('What is at stake in each scene, and which way it moves. The structural read proposes an answer; this is yours, and it is the one the checks above are reading.')}
           </p>
           <table className="story-grid">
             <thead>

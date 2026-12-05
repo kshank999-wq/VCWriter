@@ -1,3 +1,4 @@
+import { tr } from '../i18n/rich';
 import { N_, currentLanguage, t, useLanguage } from '../i18n';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RoomSave } from './RoomSave';
@@ -279,9 +280,9 @@ const article = (name: string): string =>
 const placeholderOf = (kind: string, format: ProjectFormat): string => {
   const nouns = nounsFor(format);
   if (kind === 'chapter') return 'name the chapter';
-  if (kind === 'scene') return `name the ${nouns.unit.toLowerCase()}`;
+  if (kind === 'scene') return t('name the {unit}', { unit: nouns.unit.toLowerCase() });
   if (kind === 'beat') {
-    return isInstructional(format) ? `name the ${nouns.sub.toLowerCase()}` : 'what happens';
+    return isInstructional(format) ? t('name the {sub}', { sub: nouns.sub.toLowerCase() }) : 'what happens';
   }
   return 'say what it is';
 };
@@ -1022,7 +1023,7 @@ export function OutlinerWindow({
                 {filtering ? `${t('{count} found', { count: found.hits.size })} · ` : ''}
                 {isWordProcessor(file.project.format)
                   ? tally.rows === 1 ? t('1 row') : t('{count} rows', { count: tally.rows })
-                  : `${tally.scenes} ${t(tally.scenes === 1 ? nouns.unit : nouns.unitPlural).toLowerCase()} · ${tally.rows === 1 ? t('1 row') : t('{count} rows', { count: tally.rows })}`}
+                  : `${t('{count} {unit}', { count: tally.scenes, unit: t(tally.scenes === 1 ? nouns.unit : nouns.unitPlural).toLowerCase() })} · ${tally.rows === 1 ? t('1 row') : t('{count} rows', { count: tally.rows })}`}
               </span>
             ) : null}
 
@@ -1061,7 +1062,7 @@ export function OutlinerWindow({
                 title={t('Save it as a PDF')}
                 onClick={() => onExport(outline.id as string)}
               >
-                PDF…
+                {t('PDF…')}
               </button>
             ) : null}
             <button
@@ -1102,7 +1103,7 @@ export function OutlinerWindow({
           single row is a strip of things already in the panel. */}
       {picked.length > 1 ? (
         <div className="outline-bulk" role="toolbar" aria-label={t('The rows you have chosen')}>
-          <span className="muted small">{picked.length} rows</span>
+          <span className="muted small">{tr('{length} rows', { length: picked.length })}</span>
           <select
             aria-label={t('How far along they are')}
             value=""
@@ -1202,9 +1203,7 @@ export function OutlinerWindow({
         >
           {rows.length === 0 ? (
             <p className="muted empty-state">
-              Nothing yet. Start with a {nouns.unit.toLowerCase()} — or a note, if what you have is a thought
-              rather than a {nouns.unit.toLowerCase()}. Everything here is a plan until you send it to the{' '}
-              {nouns.manuscript.toLowerCase()}.
+              {tr('Nothing yet. Start with a {unit} — or a note, if what you have is a thought rather than a {unit}. Everything here is a plan until you send it to the {manuscript}.', { unit: nouns.unit.toLowerCase(), manuscript: nouns.manuscript.toLowerCase() })}
             </p>
           ) : null}
 
@@ -1605,7 +1604,7 @@ function SceneCardPanel({
                   ))}
                 </select>
               </label>
-              {card.track ? <p className="muted small">In the {card.track.name} track.</p> : null}
+              {card.track ? <p className="muted small">{tr('In the {name} track.', { name: card.track.name })}</p> : null}
             </>
           ) : (
             <label className="field">
@@ -1726,7 +1725,7 @@ function Promotion({
   /** What comes with it: a scene's beats, a chapter's sections. */
   const brings =
     kind === 'unit' && beats > 0
-      ? `${beats} ${beats === 1 ? sub : subs}`
+      ? t('{count} {unit}', { count: beats, unit: beats === 1 ? sub : subs })
       : kind === 'chapter' && sections > 0
         ? sections === 1
           ? t('its {unit}', { unit })
@@ -2088,7 +2087,7 @@ function Row({
               ? 'A passage: in the page under its subsection, with no heading, and listed beside it when the subsection is open'
               : 'A passage, not in the page yet — Add to track puts it under its subsection, with no heading'
           }
-          aria-label={promoted ? 'A passage, in the page' : 'A passage, not in the page yet'}
+          aria-label={promoted ? t('A passage, in the page') : t('A passage, not in the page yet')}
         >
           ↳
         </span>

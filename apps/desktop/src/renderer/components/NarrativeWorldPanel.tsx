@@ -1,5 +1,5 @@
 import { tr } from '../i18n/rich';
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import {
   addResource,
   addState,
@@ -37,10 +37,10 @@ import {
 const STATE_KINDS: StateKind[] = ['flag', 'number', 'enum', 'text'];
 
 const STATE_WORDS: Record<StateKind, string> = {
-  flag: 'Flag — true or false',
-  number: 'Number — a score or a count',
-  enum: 'One of a list',
-  text: 'Text',
+  flag: N_('Flag — true or false'),
+  number: N_('Number — a score or a count'),
+  enum: N_('One of a list'),
+  text: N_('Text'),
 };
 
 const RESOURCE_KINDS: ResourceKind[] = [
@@ -55,14 +55,14 @@ const RESOURCE_KINDS: ResourceKind[] = [
 ];
 
 const RESOURCE_WORDS: Record<ResourceKind, string> = {
-  weapon: 'Weapon',
-  ammunition: 'Ammunition',
-  consumable: 'Consumable',
-  currency: 'Currency',
-  key_item: 'Key item',
-  ability: 'Ability',
-  upgrade: 'Upgrade',
-  collectible: 'Collectible',
+  weapon: N_('Weapon'),
+  ammunition: N_('Ammunition'),
+  consumable: N_('Consumable'),
+  currency: N_('Currency'),
+  key_item: N_('Key item'),
+  ability: N_('Ability'),
+  upgrade: N_('Upgrade'),
+  collectible: N_('Collectible'),
 };
 
 export function NarrativeWorldPanel({
@@ -115,7 +115,7 @@ export function NarrativeWorldPanel({
               >
                 {STATE_KINDS.map((one) => (
                   <option key={one} value={one}>
-                    {STATE_WORDS[one]}
+                    {t(STATE_WORDS[one])}
                   </option>
                 ))}
               </select>
@@ -131,7 +131,7 @@ export function NarrativeWorldPanel({
                 type="button"
                 className="ghost small"
                 title={t('Remove it, and every rule that mentions it')}
-                aria-label={`Remove ${state.key || 'this state'}`}
+                aria-label={state.key ? t('Remove {name}', { name: state.key }) : t('Remove this state')}
                 onClick={() => onUpdate((current) => removeState(current, state.id))}
               >
                 ✕
@@ -195,7 +195,7 @@ export function NarrativeWorldPanel({
               >
                 {RESOURCE_KINDS.map((one) => (
                   <option key={one} value={one}>
-                    {RESOURCE_WORDS[one]}
+                    {t(RESOURCE_WORDS[one])}
                   </option>
                 ))}
               </select>
@@ -213,7 +213,7 @@ export function NarrativeWorldPanel({
                 type="button"
                 className="ghost small"
                 title={t('Remove it, and every rule that mentions it')}
-                aria-label={`Remove ${resource.name || 'this resource'}`}
+                aria-label={resource.name ? t('Remove {name}', { name: resource.name }) : t('Remove this resource')}
                 onClick={() => onUpdate((current) => removeResource(current, resource.id))}
               >
                 ✕
@@ -237,7 +237,7 @@ export function NarrativeWorldPanel({
                   .filter((one) => one.kind === 'weapon')
                   .map((one) => (
                     <option key={one.id as string} value={one.id as string}>
-                      feeds {one.name || 'an unnamed weapon'}
+                      {one.name ? t('feeds {name}', { name: one.name }) : t('feeds an unnamed weapon')}
                     </option>
                   ))}
               </select>
@@ -253,7 +253,7 @@ export function NarrativeWorldPanel({
                   type="number"
                   min={0}
                   value={resource.tier}
-                  aria-label={`Progression tier for ${resource.name || 'this resource'}`}
+                  aria-label={resource.name ? t('Progression tier for {name}', { name: resource.name }) : t('Progression tier for this resource')}
                   onChange={(event) =>
                     onUpdate((current) =>
                       updateResource(current, resource.id, { tier: Math.max(0, Number(event.target.value) || 0) }),
@@ -264,14 +264,14 @@ export function NarrativeWorldPanel({
               <input
                 value={resource.scarcityTarget}
                 placeholder={t('about 30 by the reactor')}
-                aria-label={`Scarcity target for ${resource.name || 'this resource'}`}
+                aria-label={resource.name ? t('Scarcity target for {name}', { name: resource.name }) : t('Scarcity target for this resource')}
                 onChange={(event) =>
                   onUpdate((current) => updateResource(current, resource.id, { scarcityTarget: event.target.value }))
                 }
               />
               <select
                 value={(resource.upgradeOf as string) ?? ''}
-                aria-label={`What ${resource.name || 'this resource'} replaces`}
+                aria-label={resource.name ? t('What {name} replaces', { name: resource.name }) : t('What this resource replaces')}
                 onChange={(event) =>
                   onUpdate((current) =>
                     updateResource(current, resource.id, {
@@ -285,7 +285,7 @@ export function NarrativeWorldPanel({
                   .filter((one) => one.id !== resource.id)
                   .map((one) => (
                     <option key={one.id as string} value={one.id as string}>
-                      replaces {one.name || 'an unnamed resource'}
+                      {one.name ? t('replaces {name}', { name: one.name }) : t('replaces an unnamed resource')}
                     </option>
                   ))}
               </select>
@@ -329,7 +329,7 @@ function Economy({
 
   const where = (rows: { element: { name: string }; choice: { name: string } | null; amount?: string }[]) =>
     rows
-      .map((one) => `${one.choice?.name || one.element.name || 'an unnamed node'}${one.amount ? ` (${one.amount})` : ''}`)
+      .map((one) => `${one.choice?.name || one.element.name || t('an unnamed node')}${one.amount ? ` (${one.amount})` : ''}`)
       .join(', ');
 
   return (

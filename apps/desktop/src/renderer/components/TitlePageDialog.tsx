@@ -127,7 +127,7 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
     const picked = list?.[0];
     if (!picked) return;
     if (picked.size > MAX_TITLE_IMAGE_BYTES) {
-      setImageError(`That is ${(picked.size / (1024 * 1024)).toFixed(1)}MB. A title graphic holds up to 5MB.`);
+      setImageError(t('That is {picked}MB. A title graphic holds up to 5MB.', { picked: (picked.size / (1024 * 1024)).toFixed(1) }));
       return;
     }
     const reader = new FileReader();
@@ -145,7 +145,7 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
         <>
           <header className="track-dialog-title">
             <span className="bar-title">
-              {episode ? `${episode.label} — title page` : t('Title page')}
+              {episode ? t('{label} — title page', { label: episode.label }) : t('Title page')}
             </span>
             {/* The × is Cancel: closing without saying "update" keeps the
                 page the document already has. */}
@@ -208,16 +208,16 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
               ) : null}
 
               <Field
-                label="Episode"
+                label={t('Episode')}
                 value={stored.episode}
                 placeholder={t('Episode 4 — The Lamp')}
                 onChange={(episode) => write({ episode })}
-                problem={clash ? `${clash.label} already carries that number.` : null}
+                problem={clash ? t('{label} already carries that number.', { label: clash.label }) : null}
               />
               {play ? (
                 <>
                   <Field
-                    label="What it is"
+                    label={t('What it is')}
                     value={stored.descriptor ?? ''}
                     placeholder={titleDescriptors(file)[0] ?? t('A Play in Two Acts')}
                     onChange={(descriptor) => write({ descriptor })}
@@ -237,7 +237,7 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
                     ))}
                   </div>
                   <Field
-                    label="Credit words"
+                    label={t('Credit words')}
                     value={stored.byline ?? ''}
                     placeholder={defaultByline(file.project.format)}
                     onChange={(byline) => write({ byline })}
@@ -257,13 +257,13 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
                   {credits.map((one, at) => (
                     <div key={at} className="title-credit-row">
                       <input
-                        aria-label={`Credit ${at + 1} words`}
+                        aria-label={t('Credit {at} words', { at: at + 1 })}
                         value={one.role}
                         placeholder={t('Music by')}
                         onChange={(event) => writeCredit(at, { role: event.target.value })}
                       />
                       <input
-                        aria-label={`Credit ${at + 1} name`}
+                        aria-label={t('Credit {at} name', { at: at + 1 })}
                         value={one.name}
                         placeholder={t('Name')}
                         onChange={(event) => writeCredit(at, { name: event.target.value })}
@@ -271,7 +271,7 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
                       <button
                         type="button"
                         className="ghost small"
-                        aria-label={`Remove credit ${at + 1}`}
+                        aria-label={t('Remove credit {at}', { at: at + 1 })}
                         onClick={() => write({ credits: credits.filter((_, index) => index !== at) })}
                       >
                         ×
@@ -301,26 +301,26 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
                 </div>
               ) : null}
               <Field
-                label="Source"
+                label={t('Source')}
                 value={stored.source}
                 placeholder={t('based on the novel')}
                 onChange={(source) => write({ source })}
               />
               <Field
-                label="Source author"
+                label={t('Source author')}
                 value={stored.sourceAuthor}
                 placeholder={t('Daniel Wallace')}
                 onChange={(sourceAuthor) => write({ sourceAuthor })}
               />
               <Field
-                label="Contact"
+                label={t('Contact')}
                 value={stored.contact}
                 placeholder={t('Agent, telephone, email')}
                 lines={4}
                 onChange={(contact) => write({ contact })}
               />
               <Field
-                label="Draft date"
+                label={t('Draft date')}
                 value={stored.draftDate}
                 placeholder={t('12 March 2026')}
                 onChange={(draftDate) => write({ draftDate })}
@@ -336,9 +336,9 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
                     }),
                 }}
               />
-              <Field label="Revision" value={stored.revision} placeholder={t('Second draft')} onChange={(revision) => write({ revision })} />
+              <Field label={t('Revision')} value={stored.revision} placeholder={t('Second draft')} onChange={(revision) => write({ revision })} />
               <Field
-                label="Notes"
+                label={t('Notes')}
                 value={stored.notes}
                 placeholder={t('Final production draft')}
                 lines={3}

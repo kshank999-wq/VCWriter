@@ -1,3 +1,4 @@
+import { tr } from '../i18n/rich';
 import { t, useLanguage } from '../i18n';
 import { useState } from 'react';
 import { noteUsed, type OutlineItem, type ProjectFile, type ResearchItem } from '@vcwriter/domain';
@@ -93,7 +94,7 @@ export function ElementNotes({
           type="button"
           className="ghost element-notes-unfold"
           title={t('Show the notes for this part')}
-          aria-label={`Show notes (${waiting} not used)`}
+          aria-label={t('Show notes ({waiting} not used)', { waiting })}
           onClick={() => {
             setOpen(true);
             keep('vcw-element-notes-open', true);
@@ -110,7 +111,7 @@ export function ElementNotes({
     <aside className="element-notes" aria-label={t('Notes')}>
       <header className="element-notes-head">
         <h4>
-          Notes <span className="muted small">{waiting} not used</span>
+          Notes <span className="muted small">{tr('{waiting} not used', { waiting: waiting })}</span>
         </h4>
         <button
           type="button"
@@ -134,7 +135,7 @@ export function ElementNotes({
             keep('vcw-element-notes-hide-used', event.target.checked);
           }}
         />{' '}
-        Hide used notes
+        {t('Hide used notes')}
       </label>
       {notes.length === 0 ? (
         <p className="muted small">
@@ -169,7 +170,9 @@ export function ElementNotes({
           </ul>
           {hideUsed && marked.length > shown.length ? (
             <p className="muted small">
-              {marked.length - shown.length} used {marked.length - shown.length === 1 ? 'note is' : 'notes are'} hidden.
+              {marked.length - shown.length === 1
+                ? t('1 used note is hidden.')
+                : t('{count} used notes are hidden.', { count: marked.length - shown.length })}
             </p>
           ) : null}
         </>
@@ -191,7 +194,7 @@ export function ElementNotes({
                     <button
                       type="button"
                       className="ghost small"
-                      aria-label={`Move ${row.title || 'passage'} up`}
+                      aria-label={row.title ? t('Move {title} up', { title: row.title }) : t('Move passage up')}
                       title={t('Earlier in the subsection')}
                       disabled={!passages.canMove(row, -1)}
                       onClick={() => passages.move(row, -1)}
@@ -201,7 +204,7 @@ export function ElementNotes({
                     <button
                       type="button"
                       className="ghost small"
-                      aria-label={`Move ${row.title || 'passage'} down`}
+                      aria-label={row.title ? t('Move {title} down', { title: row.title }) : t('Move passage down')}
                       title={t('Later in the subsection')}
                       disabled={!passages.canMove(row, 1)}
                       onClick={() => passages.move(row, 1)}
@@ -241,7 +244,7 @@ export function ElementNotes({
           <ul>
             {rows.map((row) => (
               <li key={row.id}>
-                <strong>{row.title || 'Untitled'}</strong>
+                <strong>{row.title || t('Untitled')}</strong>
                 {row.body.trim() ? <span className="element-note-body">{row.body.trim()}</span> : null}
               </li>
             ))}

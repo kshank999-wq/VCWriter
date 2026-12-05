@@ -806,7 +806,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
     });
     setBusy(false);
     if (!result.ok) {
-      setMessage(result.error ?? 'The book could not be exported');
+      setMessage(result.error ?? t('The book could not be exported'));
       return;
     }
     // The same sentence the rest of the program's exports say: this room
@@ -830,8 +830,8 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
         mediaType: DOCX_MEDIA_TYPE,
         kind: { name: 'Word document', extension: 'docx' },
       });
-      if (!result.ok) setMessage(result.error ?? 'The Word document could not be saved');
-      else if (result.data) setMessage(`Exported to ${result.data.path}`);
+      if (!result.ok) setMessage(result.error ?? t('The Word document could not be saved'));
+      else if (result.data) setMessage(t('Exported to {path}', { path: result.data.path }));
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : 'The Word document could not be made');
     } finally {
@@ -997,8 +997,8 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
   const chosen = pages.find((one) => one.sheet === selectedSheet);
   const chosenPage =
     !chosen || chosen.numbering === 'none'
-      ? 'this page'
-      : `page ${chosen.numbering === 'roman' ? roman(chosen.number) : chosen.number}`;
+      ? t('this page')
+      : t('page {number}', { number: chosen.numbering === 'roman' ? roman(chosen.number) : chosen.number });
 
   /** Open the picker for a picture that will become this. */
   const importArt = (target: ArtTarget) => {
@@ -1396,7 +1396,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
       },
     },
     {
-      label: pageBlank.before.act ?? 'A blank page before this one',
+      label: pageBlank.before.act ?? t('A blank page before this one'),
       disabled: pageBlank.before.act ? null : (pageBlank.before.refusal ?? pageBlank.refusal),
       // **Each side's own note** (§9ao): this read the combined one, which is
       // the *first* side that has anything to say — so the after item said
@@ -1406,7 +1406,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
       onPick: () => addBlank(pageBlank.before),
     },
     {
-      label: pageBlank.after.act ?? 'A blank page after this one',
+      label: pageBlank.after.act ?? t('A blank page after this one'),
       disabled: pageBlank.after.act ? null : (pageBlank.after.refusal ?? pageBlank.refusal),
       note: pageBlank.after.note,
       onPick: () => addBlank(pageBlank.after),
@@ -1427,7 +1427,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
      * name.
      */
     {
-      label: pageDivision.act ?? `Start a ${noun.toLowerCase()} here…`,
+      label: pageDivision.act ?? t('Start a {noun} here…', { noun: noun.toLowerCase() }),
       disabled: pageDivision.refusal,
       note: pageDivision.comfort || null,
       onPick: () => {
@@ -1720,7 +1720,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
       // outright, which on a collection is a story.
       const what = noun.toLowerCase();
       return {
-        label: place.standsBefore == null ? `Set this ${what}’s page…` : `Set the next ${what}’s page…`,
+        label: place.standsBefore == null ? t('Set this {what}’s page…', { what }) : t('Set the next {what}’s page…', { what }),
         markerId: place.opensMarkerId,
       };
     }
@@ -2142,7 +2142,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
                * three cannot disagree.
                */
               disabled={!laying || !pageOffer.spot}
-              title={pageOffer.refusal ?? `A picture at the top of ${chosenPage}. The words move down.`}
+              title={pageOffer.refusal ?? t('A picture at the top of {chosenPage}. The words move down.', { chosenPage })}
               onClick={() => importPicture('measure')}
             >
               {t('+ Picture')}
@@ -2172,7 +2172,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
               {tr('+ Add <0>▾</0>', { 0: (s) => <span aria-hidden="true">{s}</span> })}
             </button>
           </div>
-          {addMenu ? <ContextMenu x={addMenu.x} y={addMenu.y} label="Add to the book" entries={addEntries} onClose={() => setAddMenu(null)} /> : null}
+          {addMenu ? <ContextMenu x={addMenu.x} y={addMenu.y} label={t('Add to the book')} entries={addEntries} onClose={() => setAddMenu(null)} /> : null}
 
           {/* The book as one list, in the order it is bound (§9a). No
               headings, no notes: a row is its name and its page. */}
@@ -2808,7 +2808,7 @@ function RailRow({
           className="ghost small layout-rail-fold"
           aria-expanded={open === true}
           aria-label={open ? t('Hide what is under {title}', { title: row.title }) : t('Show what is under {title}', { title: row.title })}
-          title={row.kind === 'chapter' ? 'What is under it, one row each' : 'Its pages, one row each'}
+          title={row.kind === 'chapter' ? t('What is under it, one row each') : t('Its pages, one row each')}
           onClick={onToggle}
         >
           <span aria-hidden="true">{open ? '▾' : '▸'}</span>
@@ -2820,12 +2820,12 @@ function RailRow({
         aria-pressed={selected}
         title={
           row.kind === 'section'
-            ? 'A chapter inside this story. Its heading opens the page; × takes the break off and the words run on.'
+            ? t('A chapter inside this story. Its heading opens the page; × takes the break off and the words run on.')
             : row.kind === 'picture'
-            ? 'A picture in the writing. It stands where it stands there; draw its box on another page to move it.'
+            ? t('A picture in the writing. It stands where it stands there; draw its box on another page to move it.')
             : row.kind === 'chapter'
-              ? 'Drag it to move it in the book. Double-click to set the page it opens on.'
-              : 'Drag it to move it. Double-click to open the page.'
+              ? t('Drag it to move it in the book. Double-click to set the page it opens on.')
+              : t('Drag it to move it. Double-click to open the page.')
         }
         onClick={onSelect}
         onDoubleClick={onOpen}
@@ -2958,10 +2958,10 @@ function PageRow({
         aria-current={chosen}
         title={
           page.figureId
-            ? 'A picture on a page of its own. Drag it onto another page to move it; double-click to set it.'
+            ? t('A picture on a page of its own. Drag it onto another page to move it; double-click to set it.')
             : draggable
-              ? 'A blank page you put in. Drag it onto another page to move it there; double-click to open the page.'
-              : 'Double-click to open the page.'
+              ? t('A blank page you put in. Drag it onto another page to move it there; double-click to open the page.')
+              : t('Double-click to open the page.')
         }
         onClick={onSelect}
         // The rail and the spread are one gesture (§9j): a double-click opens
@@ -3015,7 +3015,7 @@ function PageRow({
         <button
           type="button"
           className="ghost small layout-part-remove"
-          aria-label={`Remove page ${page.counted}`}
+          aria-label={t('Remove page {counted}', { counted: page.counted })}
           title={remove.act ?? remove.refusal ?? ''}
           disabled={!remove.act}
           onClick={() => setAsking(true)}
@@ -3247,8 +3247,8 @@ function Spreads({
     const free = placingFree;
     const against = free ? sheetWidthOf(sheetEl) : measureOn(sheetEl);
     const share = against > 0 ? Math.round((at.width / against) * 100) : 0;
-    const of = free ? 'of the page' : 'of the measure';
-    return `${(at.width / perInch).toFixed(2)} × ${(at.height / perInch).toFixed(2)} in${share > 0 ? ` · ${share}% ${of}` : ''}`;
+    const of = free ? t('{share}% of the page', { share }) : t('{share}% of the measure', { share });
+    return `${(at.width / perInch).toFixed(2)} × ${(at.height / perInch).toFixed(2)} in${share > 0 ? ` · ${of}` : ''}`;
   };
 
   /**
@@ -3442,7 +3442,7 @@ function TrimSection({ laying, write }: { laying: Laying; write(patch: Partial<B
             step={0.0625}
             min={0}
             max={4}
-            aria-label={`${label} margin in inches`}
+            aria-label={t('{label} margin in inches', { label })}
             placeholder={geometry.margins[edge].toFixed(4).replace(/0+$/, '').replace(/\.$/, '')}
             value={typed ?? ''}
             onChange={(event) => {
@@ -3455,7 +3455,7 @@ function TrimSection({ laying, write }: { laying: Laying; write(patch: Partial<B
               type="button"
               className="ghost small"
               title={t('Work it out from the trim again')}
-              aria-label={`Work out the ${label.toLowerCase()} margin again`}
+              aria-label={t('Work out the {label} margin again', { label: label.toLowerCase() })}
               onClick={() => write({ margins: { ...settings.margins, [edge]: null } })}
             >
               ×
@@ -3691,7 +3691,7 @@ function BookSettingsDialog({
           {/* A division laid out on its own terms (addendum 43 §10, Ken's
               spec §6: chapter-specific heads, a first page different, page
               numbers restarting per section). */}
-          <Fold id="by-division" title={`Heads & numbers by ${noun.toLowerCase()}`}>
+          <Fold id="by-division" title={t('Heads & numbers by {noun}', { noun: noun.toLowerCase() })}>
             <SectionsSection settings={settings} rows={laying.context.contents} noun={noun} onUpdate={onUpdate} />
           </Fold>
           {/* How a division's heading is set (§6a, from Ken: *the story titles
@@ -3699,7 +3699,7 @@ function BookSettingsDialog({
               pointing at another dialog, which is not a setting. The fields
               are the chapter-page dialog's own component, so the two cannot
               disagree about what a heading looks like. */}
-          <Fold id="openings" title={`${noun} openings`}>
+          <Fold id="openings" title={t('{noun} openings', { noun })}>
             {/* How a division is numbered (§9h). It was reachable only by
                 opening a marker on the timeline, which is nowhere near the
                 room a book is set in — so a writer whose file divided at
@@ -3908,8 +3908,8 @@ function ContentsPicker({
         <>
           <p className="muted small">
             {off === 0
-              ? 'Everything in the book. Anything added later is listed too.'
-              : `${off} left off. ${rows.length - off} of ${rows.length} on the page.`}
+              ? t('Everything in the book. Anything added later is listed too.')
+              : t('{off} left off. {off2} of {rows} on the page.', { off, off2: rows.length - off, rows: rows.length })}
           </p>
           <ul className="layout-contents-list">
             {rows.map((row) => (
@@ -4011,7 +4011,7 @@ function PartPictures({
                 <span className="layout-inset-fields">
                   <label className="field">
                     <span>{t('Picture')}</span>
-                    <select aria-label={`Picture ${index + 1}`} value={inset.assetId ?? ''} onChange={(event) => patchInset(inset.id, { assetId: event.target.value || null })}>
+                    <select aria-label={t('Picture {number}', { number: index + 1 })} value={inset.assetId ?? ''} onChange={(event) => patchInset(inset.id, { assetId: event.target.value || null })}>
                       <option value="">{t('None')}</option>
                       {library.map((one) => (
                         <option key={one.id as string} value={one.id as string}>
@@ -4023,7 +4023,7 @@ function PartPictures({
                   <label className="field">
                     <span>{t('Beside paragraph')}</span>
                     <select
-                      aria-label={`Picture ${index + 1} paragraph`}
+                      aria-label={t('Picture {index} paragraph', { index: index + 1 })}
                       value={Math.min(inset.paragraph, Math.max(0, paragraphs.length - 1))}
                       onChange={(event) => patchInset(inset.id, { paragraph: Number(event.target.value) })}
                     >
@@ -4038,7 +4038,7 @@ function PartPictures({
                   <span className="layout-two">
                     <label className="field">
                       <span>{t('Side')}</span>
-                      <select aria-label={`Picture ${index + 1} side`} value={inset.place} onChange={(event) => patchInset(inset.id, { place: event.target.value as 'left' | 'right' })}>
+                      <select aria-label={t('Picture {index} side', { index: index + 1 })} value={inset.place} onChange={(event) => patchInset(inset.id, { place: event.target.value as 'left' | 'right' })}>
                         <option value="left">{t('Left')}</option>
                         <option value="right">{t('Right')}</option>
                       </select>
@@ -4050,7 +4050,7 @@ function PartPictures({
                         min={Math.round(INSET_SPAN.min * 100)}
                         max={Math.round(INSET_SPAN.max * 100)}
                         step={5}
-                        aria-label={`Picture ${index + 1} width`}
+                        aria-label={t('Picture {index} width', { index: index + 1 })}
                         value={Math.round(inset.span * 100)}
                         onChange={(event) => patchInset(inset.id, { span: Number(event.target.value) / 100 })}
                       />
@@ -4058,13 +4058,13 @@ function PartPictures({
                   </span>
                   <label className="field">
                     <span>{t('Caption')}</span>
-                    <input aria-label={`Picture ${index + 1} caption`} value={inset.caption} onChange={(event) => patchInset(inset.id, { caption: event.target.value })} />
+                    <input aria-label={t('Picture {index} caption', { index: index + 1 })} value={inset.caption} onChange={(event) => patchInset(inset.id, { caption: event.target.value })} />
                   </label>
                 </span>
                 <button
                   type="button"
                   className="ghost small layout-part-remove"
-                  aria-label={`Take picture ${index + 1} out`}
+                  aria-label={t('Take picture {index} out', { index: index + 1 })}
                   title={t('Take this picture out of the text; it stays in the library')}
                   onClick={() => onUpdate((current) => removePartInset(current, partId, inset.id))}
                 >
@@ -4163,7 +4163,7 @@ function PagePreview({ laying, partId, focus }: { laying: Laying | null; partId:
             <span className="muted small">
               {page.folio ? t('Page {folio}', { folio: page.folio }) : t('Unnumbered page')} · {pages.length === 1 ? t('the whole part') : t('{at} of {count} pages', { at: Math.min(at, pages.length - 1) + 1, count: pages.length })}
               {' · '}
-              {page.side === 'recto' ? 'a right-hand page' : 'a left-hand page'}
+              {page.side === 'recto' ? t('a right-hand page') : t('a left-hand page')}
             </span>
             <button
               type="button"
@@ -4561,16 +4561,16 @@ function StoryPageSection({
   /** Which of the three reasons this page is blank (§9w), where it is. */
   const why = blankReason(rows, page.sheet);
   /** What stands on the page, in the rail's own words rather than a sentence. */
-  const what = page.figureId ? 'a picture' : page.blank ? 'blank' : page.says === 'Chapter opens' ? 'a chapter opens' : null;
+  const what = page.figureId ? t('a picture') : page.blank ? t('blank') : page.says === 'Chapter opens' ? t('a chapter opens') : null;
   return (
     <section className="layout-section layout-page-section">
       <h3>
-        Page {page.counted}
+        {t('Page {counted}', { counted: page.counted })}
         {what ? <span className="muted"> · {what}</span> : null}
-        <Help label={`About page ${page.counted}`}>
+        <Help label={t('About page {counted}', { counted: page.counted })}>
           <span>
             {page.figureId
-              ? 'A picture stands on it. How it sits is below.'
+              ? t('A picture stands on it. How it sits is below.')
               : why
                 ? // Three blank pages, three reasons, and only one of them the
                   // writer's — a page that says the wrong one is a page nobody
@@ -4582,13 +4582,13 @@ function StoryPageSection({
                   // the sentence said why it was there and stopped, under a
                   // screen that offered nothing, which read as a page nothing
                   // could be done to.
-                  `It is blank because ${sayBlankReason(why, 'the leaf', divisions)}. It counts as a page and prints no number.${
-                    offer.refusal ? '' : ' A picture put here fills this leaf rather than adding a page.'
+                  `${t('It is blank because {reason}. It counts as a page and prints no number.', { reason: sayBlankReason(why, 'the leaf', divisions) })}${
+                    offer.refusal ? '' : ` ${t('A picture put here fills this leaf rather than adding a page.')}`
                   }`
                 : page.says === 'Chapter opens'
-                  ? 'The chapter opens on it. A picture put here goes in before it, and the chapter moves down.'
+                  ? t('The chapter opens on it. A picture put here goes in before it, and the chapter moves down.')
                   : t('Story text. A picture put here goes in before the words on it, and they move down.')}{' '}
-            The pictures here are this page’s alone.
+            {t('The pictures here are this page’s alone.')}
           </span>
         </Help>
       </h3>
@@ -4926,12 +4926,12 @@ function FigureSection({
           actual picture — I don't know if that's necessary*). What it said
           that the screen does not is behind the **?**. */}
       <h3>
-        {empty ? t('An empty box') : figure.caption.trim() || figure.assetName || 'Picture'}
-        <Help label="About this picture">
+        {empty ? t('An empty box') : figure.caption.trim() || figure.assetName || t('Picture')}
+        <Help label={t('About this picture')}>
           <span>
             {empty
-              ? 'The box holds its space on the page. Choose what goes in it below, or take hold of it to move it and resize it.'
-              : `The manuscript prints it across the measure; the book puts it where you say.${figure.chapterTitle ? ` It is in ${figure.chapterTitle}.` : ''}`}
+              ? t('The box holds its space on the page. Choose what goes in it below, or take hold of it to move it and resize it.')
+              : `${t('The manuscript prints it across the measure; the book puts it where you say.')}${figure.chapterTitle ? ` ${t('It is in {chapter}.', { chapter: figure.chapterTitle })}` : ''}`}
           </span>
         </Help>
       </h3>
@@ -5057,8 +5057,7 @@ function FigureSection({
             <span>{t('Leave the back of the page blank')}</span>
           </label>
           <p className="muted small">
-            The picture fills the page, edge to edge, where it stands in the writing — no running head over it and no page number
-            on it.
+            {t('The picture fills the page, edge to edge, where it stands in the writing — no running head over it and no page number on it.')}
             {/* **Where the back is, is read off the side** (addendum 22
                 §9a): a leaf is a recto and the verso behind it, so the back
                 of a picture on a left-hand page is the page **in front** of
@@ -5066,8 +5065,8 @@ function FigureSection({
                 which is what made the override invisible. */}
             {backBlank
               ? side === 'verso'
-                ? ' On a left-hand page the other side of the sheet is the page in front of it, so that is the one left empty; both count as pages and neither prints a number.'
-                : ' It takes a right-hand page, so the empty leaf after it really is its back; both count as pages and neither prints a number. The words start again on the page after that.'
+                ? ` ${t('On a left-hand page the other side of the sheet is the page in front of it, so that is the one left empty; both count as pages and neither prints a number.')}`
+                : ` ${t('It takes a right-hand page, so the empty leaf after it really is its back; both count as pages and neither prints a number. The words start again on the page after that.')}`
               : ''}
           </p>
         </>
@@ -5225,7 +5224,7 @@ function FontsSection({ file, onUpdate }: { file: ProjectFile; onUpdate: LayoutW
             if (!chosen) return;
             setTrouble(null);
             if (chosen.size > MAX_FONT_BYTES) {
-              setTrouble(`That file is ${kb(chosen.size)}. A font is kept inside the project, so ${kb(MAX_FONT_BYTES)} is the most one can be.`);
+              setTrouble(t('That file is {chosen}. A font is kept inside the project, so {MAX_FONT_BYTES} is the most one can be.', { chosen: kb(chosen.size), MAX_FONT_BYTES: kb(MAX_FONT_BYTES) }));
               return;
             }
             const read = await readFont(chosen);
@@ -5260,7 +5259,7 @@ function FontsSection({ file, onUpdate }: { file: ProjectFile; onUpdate: LayoutW
                       `EBGaramond-Regular.ttf` is *EB Garamond* in the book. */}
                   <input
                     className="layout-font-name"
-                    aria-label={`Name for ${font.fileName || font.family}`}
+                    aria-label={t('Name for {family}', { family: font.fileName || font.family })}
                     value={font.family}
                     style={{ fontFamily: `'${font.family}'` }}
                     onChange={(event) => onUpdate((current) => renameBookFont(current, font.id, event.target.value))}
@@ -5292,9 +5291,8 @@ function FontsSection({ file, onUpdate }: { file: ProjectFile; onUpdate: LayoutW
       )}
       {fonts.length > 0 ? (
         <p className="muted small">
-          {fonts.length === 1 ? t('One font') : `${fonts.length} fonts`}, {kb(fontBytes(fonts))} of the project. They are in
-          the face lists above as well, for a heading or a running head. Embedding a font in a book you sell is a
-          licensing question, and the licence is yours rather than ours.
+          {fonts.length === 1 ? t('One font, {size} of the project.', { size: kb(fontBytes(fonts)) }) : t('{count} fonts, {size} of the project.', { count: fonts.length, size: kb(fontBytes(fonts)) })}{' '}
+          {t('They are in the face lists above as well, for a heading or a running head. Embedding a font in a book you sell is a licensing question, and the licence is yours rather than ours.')}
         </p>
       ) : null}
     </>
@@ -5357,7 +5355,7 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
         </label>
         <label className="field">
           <span>
-            Leading, pt <span className="muted">{settings.leading === null ? 'proposed' : 'typed'}</span>
+            {t('Leading, pt')} <span className="muted">{settings.leading === null ? t('proposed') : t('typed')}</span>
           </span>
           <span className="layout-margin-row">
             <input
@@ -5383,7 +5381,7 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
       </div>
       <label className="field">
         <span>{tr('A {noun}’s first paragraph', { noun: noun.toLowerCase() })}</span>
-        <select aria-label={`${noun} opening paragraph`} value={settings.opening} onChange={(event) => write({ opening: event.target.value as BookSettings['opening'] })}>
+        <select aria-label={t('{noun} opening paragraph', { noun })} value={settings.opening} onChange={(event) => write({ opening: event.target.value as BookSettings['opening'] })}>
           {OPENINGS.map((opening) => (
             <option key={opening} value={opening}>
               {OPENING_WORDS[opening]}
@@ -5413,7 +5411,7 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
       </label>
       <label className="check">
         <input type="checkbox" checked={settings.hyphenate} onChange={(event) => write({ hyphenate: event.target.checked })} />{' '}
-        Hyphenate
+        {t('Hyphenate')}
       </label>
     </>
   );
@@ -5487,7 +5485,7 @@ function DivisionTitleRow({
       <label className="field">
         <span>{t('The {division}’s title', { division: t(noun).toLowerCase() })}</span>
         <input
-          aria-label={`${noun} title`}
+          aria-label={t('{noun} title', { noun })}
           placeholder={t('Untitled')}
           value={marker.title}
           onChange={(event) => onUpdate((current) => updateMarker(current, marker.id, { title: event.target.value }))}
@@ -5600,7 +5598,7 @@ function FieldChips({ noun, onField }: { noun: string; onField(field: string): v
   return (
     <span className="layout-field-chips" aria-label={t('Insert a field')}>
       {HEAD_FIELDS.map((one) => (
-        <button key={one.field} type="button" className="ghost small" title={`Put ${one.field} in: printed as ${one.words.toLowerCase()}`} onClick={() => onField(one.field)}>
+        <button key={one.field} type="button" className="ghost small" title={t('Put {field} in: printed as {words}', { field: one.field, words: t(one.words).toLowerCase() })} onClick={() => onField(one.field)}>
           {one.field === '{chapter}' ? t('The {division}’s title', { division: t(noun).toLowerCase() }) : t(one.words)}
         </button>
       ))}
@@ -5651,18 +5649,18 @@ function SectionsSection({
       </p>
       {rows.map((row) => {
         const own = sectionLayoutOf(settings, row.id);
-        const name = [row.label, row.title].filter(Boolean).join(' · ') || 'Untitled';
+        const name = [row.label, row.title].filter(Boolean).join(' · ') || t('Untitled');
         const summary = own
           ? [
-              own.verso === '' && own.recto === '' ? 'no heads' : own.verso !== null || own.recto !== null ? 'own heads' : '',
-              own.foot === '' ? 'no foot' : own.foot !== null ? 'own foot' : '',
-              own.headsOnOpening ? 'heads on its opening' : '',
-              own.restart ? 'numbers restart' : '',
-              own.numbering === 'roman' ? 'roman' : own.numbering === 'arabic' ? 'arabic' : '',
+              own.verso === '' && own.recto === '' ? t('no heads') : own.verso !== null || own.recto !== null ? t('own heads') : '',
+              own.foot === '' ? t('no foot') : own.foot !== null ? t('own foot') : '',
+              own.headsOnOpening ? t('heads on its opening') : '',
+              own.restart ? t('numbers restart') : '',
+              own.numbering === 'roman' ? t('roman') : own.numbering === 'arabic' ? t('arabic') : '',
             ]
               .filter(Boolean)
               .join(' · ')
-          : 'as the book';
+          : t('as the book');
         const opened = openId === row.id;
         return (
           <div key={row.id} className={`layout-section-row${row.depth ? ' under' : ''}`}>
@@ -5829,7 +5827,7 @@ function FurnitureSection({
             type="text"
             aria-label={t('Running foot')}
             value={heads.foot}
-            placeholder="Nothing, or e.g. {title} · page {page} of {pages}"
+            placeholder={t('Nothing, or e.g. {title} · page {page} of {pages}')}
             onChange={(event) => setHeads({ foot: event.target.value })}
           />
         </label>
@@ -5859,9 +5857,9 @@ function FurnitureSection({
           ))}
         </select>
       </label>
-      <Line label="Left-hand head" style={style.verso} onPatch={(patch) => setLine('verso', patch)} />
-      <Line label="Right-hand head" style={style.recto} onPatch={(patch) => setLine('recto', patch)} />
-      {settings.folio !== 'none' ? <Line label="Page number" style={style.folio} onPatch={(patch) => setLine('folio', patch)} /> : null}
+      <Line label={t('Left-hand head')} style={style.verso} onPatch={(patch) => setLine('verso', patch)} />
+      <Line label={t('Right-hand head')} style={style.recto} onPatch={(patch) => setLine('recto', patch)} />
+      {settings.folio !== 'none' ? <Line label={t('Page number')} style={style.folio} onPatch={(patch) => setLine('folio', patch)} /> : null}
       <label className="check">
         <input type="checkbox" checked={settings.folioOnOpening} onChange={(event) => write({ folioOnOpening: event.target.checked })} />{' '}
         A {noun.toLowerCase()} opening shows its number
@@ -6049,7 +6047,7 @@ function PartFields({
             onUpdate={onUpdate}
             aria-label={t('The part\'s text')}
             rows={part.kind === 'dedication' || part.kind === 'epigraph' || part.kind === 'copyright' ? 6 : 14}
-            placeholder={part.kind === 'copyright' ? `Copyright © ${file.project.author}` : 'A blank line between paragraphs.'}
+            placeholder={part.kind === 'copyright' ? t('Copyright © {author}', { author: file.project.author }) : t('A blank line between paragraphs.')}
             value={part.text}
             onChange={(text) => patch({ text })}
           />
@@ -6255,8 +6253,9 @@ export function PageStyle({ part, file, onUpdate }: { part: BookPart; file: Proj
       ) : null}
       {flows ? (
         <p className="muted small">
-          {part.kind === 'contents' ? 'The contents run' : 'The index runs'} to as many pages as {part.kind === 'contents' ? 'they need' : 'it needs'}, so there is nowhere to place a
-          block: the heading stands at the head and the entries follow. Everything else about it is set here.
+          {part.kind === 'contents'
+            ? t('The contents run to as many pages as they need, so there is nowhere to place a block: the heading stands at the head and the entries follow. Everything else about it is set here.')
+            : t('The index runs to as many pages as it needs, so there is nowhere to place a block: the heading stands at the head and the entries follow. Everything else about it is set here.')}
         </p>
       ) : null}
       {prose ? (
@@ -6352,7 +6351,9 @@ export function PageStyle({ part, file, onUpdate }: { part: BookPart; file: Proj
             onPatch={(patch) => write({ line: { ...style.line, ...patch } })}
           />
           <p className="field-note">
-            Left alone, {flows ? 'the entries take' : 'the words take'} the page’s own face and the way the book ranges its text.
+            {flows
+              ? t('Left alone, the entries take the page’s own face and the way the book ranges its text.')
+              : t('Left alone, the words take the page’s own face and the way the book ranges its text.')}
           </p>
         </>
       ) : null}
@@ -6360,12 +6361,12 @@ export function PageStyle({ part, file, onUpdate }: { part: BookPart; file: Proj
           dividers*). An index's A and B are a third kind of line rather than
           a bold entry, and the index is the only page that has any. */}
       {partHasDividers(part.kind) ? (
-        <Line label="The letter dividers" style={style.divider} onPatch={(patch) => write({ divider: { ...style.divider, ...patch } })} />
+        <Line label={t('The letter dividers')} style={style.divider} onPatch={(patch) => write({ divider: { ...style.divider, ...patch } })} />
       ) : null}
       {words ? <p className="muted small">{t('The first line of the text is the words; anything under it — an attribution, a second line — is set by the pair above.')}</p> : null}
       <label className="check">
         <input type="checkbox" aria-label={t('A rule under the title')} checked={style.rule} onChange={(event) => write({ rule: event.target.checked })} />
-        <span>A rule under the {atFoot ? 'small print' : flows || prose ? 'heading' : words ? 'words' : 'title'}</span>
+        <span>{atFoot ? t('A rule under the small print') : flows || prose ? t('A rule under the heading') : words ? t('A rule under the words') : t('A rule under the title')}</span>
       </label>
       <button type="button" className="ghost small" onClick={() => onUpdate((current) => updatePart(current, partId, { style: {} }))}>
         {t('Back to the page’s own look')}

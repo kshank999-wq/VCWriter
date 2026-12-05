@@ -202,3 +202,12 @@ export const DOMAIN_TERMS: readonly string[] = [
   N_('Ally'),
   N_('Rival'),
 ];
+
+/** What each pop-out button names (PopOutButton). */
+export const POP_OUT_ROOMS = [
+  N_('the editors'),
+  N_('the Layout room'),
+  N_('the Story Sculptor'),
+  N_('research'),
+  N_('the Outliner'),
+];

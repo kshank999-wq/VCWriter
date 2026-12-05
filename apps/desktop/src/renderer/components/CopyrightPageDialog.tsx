@@ -1,5 +1,5 @@
 import { tr } from '../i18n/rich';
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   barcodeResolution,
@@ -45,9 +45,9 @@ import {
 
 /** The three cases a line of type is set in, as the designed page offers them. */
 const CASES: ReadonlyArray<{ id: PartStyle['title']['case']; label: string }> = [
-  { id: 'as_typed', label: 'As typed' },
-  { id: 'capitals', label: 'CAPITALS' },
-  { id: 'small_caps', label: 'Small caps' },
+  { id: 'as_typed', label: N_('As typed') },
+  { id: 'capitals', label: N_('CAPITALS') },
+  { id: 'small_caps', label: N_('Small caps') },
 ];
 
 /**
@@ -159,7 +159,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
     const name = copyrightElement(id)?.name ?? id;
     const to = order.indexOf(id) + by;
     write(moveCopyrightElement(page, id, by));
-    setSaid(`${name} moved to ${to + 1} of ${order.length}`);
+    setSaid(t('{value} moved to {to} of {order}', { value: name, to: to + 1, order: order.length }));
   };
 
   const pill = (on: boolean) => (on ? 'chl-pill on' : 'chl-pill');
@@ -308,7 +308,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                   aria-pressed={style.title.case === one.id}
                   onClick={() => writeStyle({ title: { ...style.title, case: one.id } })}
                 >
-                  {one.label}
+                  {t(one.label)}
                 </button>
               ))}
             </div>
@@ -424,7 +424,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                     <button
                       type="button"
                       className="ghost cr-move"
-                      aria-label={`Move ${element.name} up`}
+                      aria-label={t('Move {element} up', { element: element.name })}
                       disabled={at === 0}
                       onClick={() => move(id, -1)}
                     >
@@ -433,7 +433,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                     <button
                       type="button"
                       className="ghost cr-move"
-                      aria-label={`Move ${element.name} down`}
+                      aria-label={t('Move {element} down', { element: element.name })}
                       disabled={at === order.length - 1}
                       onClick={() => move(id, 1)}
                     >
@@ -531,7 +531,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                   copyrightPresets: [...kept, { ...made, order: [...made.order], hidden: [...made.hidden] }],
                 });
               });
-              setSaid(`${name} saved as an order you can use again`);
+              setSaid(t('{value} saved as an order you can use again', { value: name }));
             }}
           >
             <input
@@ -666,7 +666,7 @@ function ElementFields({
                 <input
                   type="text"
                   list="cr-number-formats"
-                  aria-label={`Format of number ${at + 1}`}
+                  aria-label={t('Format of number {at}', { at: at + 1 })}
                   value={number.format}
                   placeholder={t('Paperback')}
                   onChange={(event) => onPatch(setBookNumber(page, at, { format: event.target.value }))}

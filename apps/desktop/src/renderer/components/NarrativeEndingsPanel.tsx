@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   describeCell,
   describeMatrix,
@@ -34,10 +35,10 @@ export function NarrativeEndingsPanel({
   const impossible = unreachableEndings(file);
 
   return (
-    <aside className="narrmap-endings" aria-label="Endings">
+    <aside className="narrmap-endings" aria-label={t('Endings')}>
       <header>
-        <h3>Endings</h3>
-        <button type="button" className="ghost small" aria-label="Close the endings" onClick={onClose}>
+        <h3>{t('Endings')}</h3>
+        <button type="button" className="ghost small" aria-label={t('Close the endings')} onClick={onClose}>
           ✕
         </button>
       </header>
@@ -47,7 +48,7 @@ export function NarrativeEndingsPanel({
         <table className="ending-matrix">
           <thead>
             <tr>
-              <th scope="col">What decides it</th>
+              <th scope="col">{t('What decides it')}</th>
               {matrix.endings.map((ending) => (
                 <th key={ending.id as string} scope="col">
                   <button type="button" className="link" onClick={() => onGoTo?.(ending.id)}>
@@ -83,14 +84,14 @@ export function NarrativeEndingsPanel({
       )}
 
       {matrix.endings.length > 0 && matrix.rows.length === 0 ? (
-        <p className="muted small">Nothing decides between them yet — every one of them is simply reached.</p>
+        <p className="muted small">{t('Nothing decides between them yet — every one of them is simply reached.')}</p>
       ) : null}
 
       {/* Stage 3 finds an ending nothing *reaches*; this is the one nothing can
           *satisfy*, which is arithmetic rather than opinion. */}
       {impossible.length > 0 ? (
         <>
-          <h4>Cannot be earned</h4>
+          <h4>{t('Cannot be earned')}</h4>
           <ul className="ending-impossible">
             {impossible.map((one) => (
               <li key={one.ending.id as string}>{one.says}</li>
@@ -100,7 +101,7 @@ export function NarrativeEndingsPanel({
       ) : null}
 
       {endingsOf(file).length === 0 ? (
-        <p className="muted small">Mark a node as an ending, or set its kind to Ending, and it appears here.</p>
+        <p className="muted small">{t('Mark a node as an ending, or set its kind to Ending, and it appears here.')}</p>
       ) : null}
     </aside>
   );

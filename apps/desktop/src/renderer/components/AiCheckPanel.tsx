@@ -60,7 +60,7 @@ export const deepHit = (finding: DeepCheckFinding, beatId: string): OutsideHit =
   start: finding.start,
   end: finding.end,
   message: finding.message,
-  rule: `${finding.why} (AI check: ${CHECK_NAMES[finding.check]}.)`,
+  rule: t('{why} (AI check: {check}.)', { why: finding.why, check: CHECK_NAMES[finding.check] }),
 });
 
 interface Props {

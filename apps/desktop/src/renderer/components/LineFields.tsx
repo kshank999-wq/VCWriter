@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   BOOK_FACES,
   FACE_NAMES,
@@ -80,7 +81,7 @@ export function LineFields({
     <div className="chapter-line-style">
       <span className="chapter-line-label">{label}</span>
       <label className="chapter-line-control">
-        <span className="muted small">Size</span>
+        <span className="muted small">{t('Size')}</span>
         <input
           type="number"
           aria-label={`${label} size`}
@@ -91,7 +92,7 @@ export function LineFields({
         />
       </label>
       <label className="chapter-line-control">
-        <span className="muted small">Case</span>
+        <span className="muted small">{t('Case')}</span>
         <select
           aria-label={`${label} case`}
           value={style.case}
@@ -124,7 +125,7 @@ export function LineFields({
       </button>
       {tracking ? (
         <label className="chapter-line-control">
-          <span className="muted small">Tracking</span>
+          <span className="muted small">{t('Tracking')}</span>
           <input
             type="range"
             aria-label={`${label} tracking`}
@@ -142,7 +143,7 @@ export function LineFields({
               every line starts in and a list whose default sits last reads as
               though something has been chosen. */}
           <label className="chapter-line-control">
-            <span className="muted small">Align</span>
+            <span className="muted small">{t('Align')}</span>
             <select
               aria-label={`${label} alignment`}
               value={style.align ?? ''}
@@ -162,7 +163,7 @@ export function LineFields({
               `faceStackOf` reads `font:<id>` and the record is a string for
               exactly that reason. */}
           <label className="chapter-line-control">
-            <span className="muted small">Face</span>
+            <span className="muted small">{t('Face')}</span>
             <select
               aria-label={`${label} face`}
               value={style.face ?? ''}

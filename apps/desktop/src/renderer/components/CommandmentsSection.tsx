@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useState } from 'react';
 import {
   COMMANDMENTS,
@@ -44,20 +46,19 @@ export function CommandmentsSection({ file, onUpdate }: CommandmentsSectionProps
   return (
     <section className="grid-commandments">
       <h3>
-        The five commandments
+        {t('The five commandments')}
         <span className="muted small grid-count">
-          {answeredCount(story)} of 5 for the story
+          {tr('{answeredCount} of 5 for the story', { answeredCount: answeredCount(story) })}
         </span>
       </h3>
       <p className="muted small commandments-note">
-        The same five questions at every scale. Nothing fills them in — a story’s inciting incident is a
-        judgement, not a measurement — and an empty column is the finding.
+        {t('The same five questions at every scale. Nothing fills them in — a story’s inciting incident is a judgement, not a measurement — and an empty column is the finding.')}
       </p>
 
-      <div className="scale-switch" role="tablist" aria-label="At what scale">
-        <ScaleTab name="The story" value="story" scale={scale} onPick={setScale} />
+      <div className="scale-switch" role="tablist" aria-label={t('At what scale')}>
+        <ScaleTab name={t('The story')} value="story" scale={scale} onPick={setScale} />
         <ScaleTab
-          name={`Each act (${acts.length})`}
+          name={t('Each act ({acts})', { acts: acts.length })}
           value="acts"
           scale={scale}
           onPick={setScale}
@@ -72,7 +73,7 @@ export function CommandmentsSection({ file, onUpdate }: CommandmentsSectionProps
               <span>{COMMANDMENT_NAMES[which]}</span>
               <div className="field-input">
                 <input
-                  aria-label={`${COMMANDMENT_NAMES[which]}, for the story`}
+                  aria-label={t('{which}, for the story', { which: COMMANDMENT_NAMES[which] })}
                   placeholder={COMMANDMENT_ASKS[which]}
                   value={story[which]}
                   onChange={(event) =>
@@ -88,11 +89,11 @@ export function CommandmentsSection({ file, onUpdate }: CommandmentsSectionProps
       {scale === 'acts' ? (
         acts.length === 0 ? (
           <p className="muted small">
-            Mark where the acts break and each one can be asked the same five questions.
+            {t('Mark where the acts break and each one can be asked the same five questions.')}
           </p>
         ) : (
           <CommandmentTable
-            heading="Act"
+            heading={t('Act')}
             rows={acts.map((act) => ({
               key: act.markerId as string,
               label: act.label,
@@ -153,7 +154,7 @@ interface CommandmentRow {
  * no crisis is a thing you see, not a thing a rule has to announce.
  */
 function CommandmentTable({ heading, rows }: { heading: string; rows: CommandmentRow[] }) {
-  if (rows.length === 0) return <p className="muted small">Nothing to ask yet.</p>;
+  if (rows.length === 0) return <p className="muted small">{t('Nothing to ask yet.')}</p>;
   return (
     <div className="commandment-scroll">
       <table className="commandment-table">
@@ -172,7 +173,7 @@ function CommandmentTable({ heading, rows }: { heading: string; rows: Commandmen
             <tr key={row.key} className={answeredCount(row.commandments) === 0 ? 'commandment-empty' : undefined}>
               <th scope="row">
                 {row.onGo ? (
-                  <button type="button" className="link" onClick={row.onGo} title="Go to it">
+                  <button type="button" className="link" onClick={row.onGo} title={t('Go to it')}>
                     {row.label}
                   </button>
                 ) : (

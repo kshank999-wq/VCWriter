@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { NaturalVoicesState } from '../natural-voices';
 
 /**
@@ -10,7 +11,7 @@ export function NaturalVoicesBox({ natural, compact = false }: { natural: Natura
   if (!natural.available) {
     return (
       <p className="natural-voices muted small">
-        Reading aloud uses VC Writer’s natural voices, which run in the desktop app. Download them once there.
+        {t('Reading aloud uses VC Writer’s natural voices, which run in the desktop app. Download them once there.')}
       </p>
     );
   }
@@ -19,30 +20,28 @@ export function NaturalVoicesBox({ natural, compact = false }: { natural: Natura
       {natural.installed ? (
         compact ? null : (
           <p>
-            <strong>Natural voices are installed.</strong>{' '}
+            <strong>{t('Natural voices are installed.')}</strong>{' '}
             <span className="muted">
-              Fourteen voices that sound like people, on this computer. They work offline and nothing you write is sent
-              anywhere.
+              {t('Fourteen voices that sound like people, on this computer. They work offline and nothing you write is sent anywhere.')}
             </span>{' '}
             <button type="button" className="ghost small" onClick={() => void natural.remove()}>
-              Remove
+              {t('Remove')}
             </button>
           </p>
         )
       ) : natural.progress !== null ? (
         <p>
-          Downloading natural voices… {Math.round(natural.progress * 100)}%
-          <progress value={natural.progress} max={1} aria-label="Download progress" />
+          {t('Downloading natural voices… {percent}%', { percent: Math.round(natural.progress * 100) })}
+          <progress value={natural.progress} max={1} aria-label={t('Download progress')} />
         </p>
       ) : (
         <p>
-          <strong>Reading aloud needs the natural voices.</strong>{' '}
+          <strong>{t('Reading aloud needs the natural voices.')}</strong>{' '}
           <span className="muted">
-            Download them once (about 100 MB, free). They run on this computer, work offline, and nothing you write is
-            sent anywhere.
+            {t('Download them once (about 100 MB, free). They run on this computer, work offline, and nothing you write is sent anywhere.')}
           </span>{' '}
           <button type="button" className="primary small" onClick={() => void natural.install()}>
-            Get natural voices
+            {t('Get natural voices')}
           </button>
         </p>
       )}

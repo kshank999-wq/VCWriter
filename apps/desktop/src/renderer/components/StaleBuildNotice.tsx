@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import { BUILD_MOVED_ON } from '../late-module';
 
@@ -28,10 +29,10 @@ export function StaleBuildNotice({ movedOn }: { movedOn: boolean }) {
       <span>{BUILD_MOVED_ON}</span>
       <span className="notice-acts">
         <button type="button" className="ghost" onClick={() => window.location.reload()}>
-          Reload
+          {t('Reload')}
         </button>
         <button type="button" className="ghost" onClick={() => setPut(true)}>
-          Dismiss
+          {t('Dismiss')}
         </button>
       </span>
     </p>

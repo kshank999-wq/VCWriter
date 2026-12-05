@@ -106,10 +106,12 @@ export function SheetPreview({ file, onPageSetup, onExportPdf, onPrint, busy, me
               {sheet.title}
             </h1>
             <p className="sheet-totals">
-              Total RT <strong className={sheet.over ? 'sheet-over' : undefined}>{formatRt(sheet.seconds)}</strong> ·
-              Total Words: {sheet.words}
-              {sheet.limit > 0 ? ` · Time constraint: ${formatRt(sheet.limit)}` : ''}
-              {sheet.over ? ` · over by ${formatRt(sheet.seconds - sheet.limit)}` : ''}
+              {tr('Total RT {rt} · Total Words: {words}', {
+                rt: <strong className={sheet.over ? 'sheet-over' : undefined}>{formatRt(sheet.seconds)}</strong>,
+                words: sheet.words,
+              })}
+              {sheet.limit > 0 ? t(' · Time constraint: {limit}', { limit: formatRt(sheet.limit) }) : ''}
+              {sheet.over ? t(' · over by {limit}', { limit: formatRt(sheet.seconds - sheet.limit) }) : ''}
             </p>
           </header>
 
@@ -152,19 +154,19 @@ export function SheetPreview({ file, onPageSetup, onExportPdf, onPrint, busy, me
                             <Plate row={row} />
                           </td>
                           <td className="sheet-duration">
-                            <Time name="Header" value={formatRt(row.head)} />
-                            <Time name="Dialogue" value={formatRt(row.dialogue)} estimated={row.estimated} />
-                            <Time name="Tail" value={formatRt(row.tail)} />
-                            <Time name="Video" value={row.video > 0 ? formatRt(row.video) : '—'} />
+                            <Time name={t('Header')} value={formatRt(row.head)} />
+                            <Time name={t('Dialogue')} value={formatRt(row.dialogue)} estimated={row.estimated} />
+                            <Time name={t('Tail')} value={formatRt(row.tail)} />
+                            <Time name={t('Video')} value={row.video > 0 ? formatRt(row.video) : '—'} />
                           </td>
                           <td className="sheet-words">
                             <div className="sheet-time" />
                             <div className="sheet-time">
-                              {row.words} {row.words === 1 ? 'word' : 'words'}
+                              {row.words === 1 ? t('1 word') : t('{count} words', { count: row.words })}
                             </div>
                             <div className="sheet-time" />
                             <div className="sheet-time">
-                              {row.video > row.head + row.dialogue + row.tail ? 'holds' : ''}
+                              {row.video > row.head + row.dialogue + row.tail ? t('holds') : ''}
                             </div>
                           </td>
                         </tr>
@@ -175,13 +177,13 @@ export function SheetPreview({ file, onPageSetup, onExportPdf, onPrint, busy, me
                   <footer className="sheet-segment-foot">
                     <div className="sheet-foot-name">
                       <span>{tr('End of segment {position}', { position: segment.position })}</span>
-                      <strong>{segment.name || `Segment ${segment.position}`}</strong>
+                      <strong>{segment.name || t('Segment {position}', { position: segment.position })}</strong>
                     </div>
                     <dl className="sheet-figures">
-                      <Figure label="Segment RT" value={formatRt(segment.seconds)} />
-                      <Figure label="Segment words" value={String(segment.words)} />
-                      <Figure label="Total RT" value={formatRt(segment.totalSeconds)} />
-                      <Figure label="Total words" value={String(segment.totalWords)} />
+                      <Figure label={t('Segment RT')} value={formatRt(segment.seconds)} />
+                      <Figure label={t('Segment words')} value={String(segment.words)} />
+                      <Figure label={t('Total RT')} value={formatRt(segment.totalSeconds)} />
+                      <Figure label={t('Total words')} value={String(segment.totalWords)} />
                     </dl>
                   </footer>
                 </section>
@@ -231,8 +233,8 @@ function Strip({ rows, startOf }: { rows: AvRow[]; startOf(row: AvRow): number }
               <span className="board-rt">{formatRt(startOf(row))}</span>
             </div>
             <Plate row={row} />
-            <Box label="Dialogue" className="board-dialogue" text={row.audio} />
-            <Box label="Action" className="board-action" text={[row.shot.toUpperCase(), row.visual].filter(Boolean).join('\n')} />
+            <Box label={t('Dialogue')} className="board-dialogue" text={row.audio} />
+            <Box label={t('Action')} className="board-action" text={[row.shot.toUpperCase(), row.visual].filter(Boolean).join('\n')} />
           </div>
         ))}
       </div>

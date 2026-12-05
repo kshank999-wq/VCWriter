@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { ReactNode } from 'react';
 
 /**
@@ -119,39 +120,39 @@ function Item({ label, name, glyph, on, disabled, keepSelection, onPress }: Item
 export function DocumentRail({ state, actions }: { state: RailState; actions: RailActions }) {
   const inDocument = state.pane === 'document';
   return (
-    <nav className="wp-rail" aria-label="Writer’s tools">
-      <div role="tablist" aria-label="View" aria-orientation="vertical" className="wp-rail-tabs">
+    <nav className="wp-rail" aria-label={t('Writer’s tools')}>
+      <div role="tablist" aria-label={t('View')} aria-orientation="vertical" className="wp-rail-tabs">
         <button
           type="button"
           role="tab"
           aria-selected={inDocument}
           className={`wp-rail-item${inDocument ? ' on' : ''}`}
-          title="The document"
+          title={t('The document')}
           onClick={actions.onDocument}
         >
           {ICONS.document}
-          <span>Document</span>
+          <span>{t('Document')}</span>
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={!inDocument}
           className={`wp-rail-item${!inDocument ? ' on' : ''}`}
-          title="The document's headings as an outline"
+          title={t('The document\'s headings as an outline')}
           onClick={actions.onOutliner}
         >
           {ICONS.outliner}
-          <span>Outliner</span>
+          <span>{t('Outliner')}</span>
         </button>
       </div>
       <hr />
-      <Item label="Navigate" name="Navigation pane" glyph={ICONS.navigation} on={state.navigation} disabled={!inDocument} onPress={actions.onNavigation} />
-      {actions.onResearch ? <Item label="Research" glyph={ICONS.research} onPress={actions.onResearch} /> : null}
-      <Item label="Extract" name="Extract & Organize" glyph={ICONS.extract} on={state.extracting} disabled={!inDocument} keepSelection onPress={actions.onExtracting} />
+      <Item label={t('Navigate')} name={t('Navigation pane')} glyph={ICONS.navigation} on={state.navigation} disabled={!inDocument} onPress={actions.onNavigation} />
+      {actions.onResearch ? <Item label={t('Research')} glyph={ICONS.research} onPress={actions.onResearch} /> : null}
+      <Item label={t('Extract')} name={t('Extract & Organize')} glyph={ICONS.extract} on={state.extracting} disabled={!inDocument} keepSelection onPress={actions.onExtracting} />
       <hr />
-      <Item label="Sources" name="Sources and style" glyph={ICONS.sources} onPress={actions.onSources} />
-      <Item label="Cite" name="Insert a citation" glyph={ICONS.cite} disabled={!inDocument || state.readOnly} keepSelection onPress={actions.onCite} />
-      <Item label="Find" name="Find in document" glyph={ICONS.find} disabled={!inDocument} onPress={actions.onFind} />
+      <Item label={t('Sources')} name={t('Sources and style')} glyph={ICONS.sources} onPress={actions.onSources} />
+      <Item label={t('Cite')} name={t('Insert a citation')} glyph={ICONS.cite} disabled={!inDocument || state.readOnly} keepSelection onPress={actions.onCite} />
+      <Item label={t('Find')} name={t('Find in document')} glyph={ICONS.find} disabled={!inDocument} onPress={actions.onFind} />
     </nav>
   );
 }

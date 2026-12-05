@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { inTextField } from './TextMenu';
 import { useState } from 'react';
 import {
@@ -97,12 +98,10 @@ export function MobileInbox({
     <div className="mobile-inbox">
       <header className="mobile-inbox-head">
         <p className="muted small">
-          Caught on the phone. Drag a note onto a folder or somebody in the cast, or right-click it —
-          nothing here is in the project yet. To drop one into a place in the Outliner or the Sculptor,
-          open that room: the phone&rsquo;s notes are on its shelf.
+          {t('Caught on the phone. Drag a note onto a folder or somebody in the cast, or right-click it — nothing here is in the project yet. To drop one into a place in the Outliner or the Sculptor, open that room: the phone’s notes are on its shelf.')}
         </p>
         <button type="button" className="ghost small" onClick={onRefresh} disabled={loading}>
-          {loading ? 'Looking…' : 'Refresh'}
+          {loading ? t('Looking…') : t('Refresh')}
         </button>
       </header>
 
@@ -110,7 +109,7 @@ export function MobileInbox({
 
       {groups.length === 0 ? (
         <p className="muted empty-state">
-          {loading ? 'Looking for notes…' : 'Nothing waiting. Notes sent from the phone arrive here.'}
+          {loading ? t('Looking for notes…') : t('Nothing waiting. Notes sent from the phone arrive here.')}
         </p>
       ) : (
         groups.map((group) => {
@@ -206,7 +205,7 @@ function GroupHead({
           title={offer.why}
           onClick={() => onFileGroup(category, sub.group as string)}
         >
-          {offer.existingId ? `File all ${offer.count}` : `Make ${sub.name} and file all ${offer.count}`}
+          {offer.existingId ? t('File all {count}', { count: offer.count }) : t('Make {sub} and file all {count}', { sub: sub.name, count: offer.count })}
         </button>
       ) : (
         <span className="muted small">{offer.why}</span>
@@ -267,11 +266,11 @@ function Note({
   const entries = (): MenuEntry[] => {
     const cast = workingCast(file).slice(0, 8);
     const items: MenuEntry[] = [
-      { label: 'Correct it and choose a folder…', onPick: () => setEditing(true) },
+      { label: t('Correct it and choose a folder…'), onPick: () => setEditing(true) },
     ];
     if (suggestion.decision) {
       items.push({
-        label: 'File it where suggested',
+        label: t('File it where suggested'),
         note: suggestion.reason,
         onPick: () => onAcceptSuggestion(capture),
       });
@@ -300,7 +299,7 @@ function Note({
       for (const person of cast) {
         items.push({
           label: `About ${person.name}`,
-          note: 'Filed with the notes about them, and linked.',
+          note: t('Filed with the notes about them, and linked.'),
           onPick: () =>
             onPlace(capture, { kind: 'about_character', characterId: person.id, ...words() }),
         });
@@ -308,9 +307,9 @@ function Note({
     }
     items.push('rule');
     items.push({
-      label: 'Discard',
+      label: t('Discard'),
       danger: true,
-      note: 'Keeps the note and its words; it just stops waiting here.',
+      note: t('Keeps the note and its words; it just stops waiting here.'),
       onPick: () => onReject(capture),
     });
     return items;
@@ -360,15 +359,15 @@ function Note({
           {/* **Its words, on the way into the project.** The note behind it is
               untouched, which is what lets a bad correction be redone. */}
           <label className="field">
-            <span>Called</span>
+            <span>{t('Called')}</span>
             <input value={title} onChange={(event) => setTitle(event.target.value)} />
           </label>
           <label className="field">
-            <span>Words</span>
+            <span>{t('Words')}</span>
             <textarea rows={4} value={body} onChange={(event) => setBody(event.target.value)} />
           </label>
           <label className="field">
-            <span>Folder</span>
+            <span>{t('Folder')}</span>
             <select value={folderId} onChange={(event) => setFolderId(event.target.value)}>
               {folders.map((folder) => (
                 <option key={folder.id as string} value={folder.id as string}>
@@ -391,10 +390,10 @@ function Note({
                 setEditing(false);
               }}
             >
-              File it there
+              {t('File it there')}
             </button>
             <button type="button" className="ghost small" onClick={() => setEditing(false)}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </div>
@@ -407,26 +406,26 @@ function Note({
             <button
               type="button"
               className="ghost small"
-              aria-label={`File ${label(capture)} where suggested`}
+              aria-label={t('File {capture} where suggested', { capture: label(capture) })}
               disabled={suggestion.decision === null}
               onClick={() => onAcceptSuggestion(capture)}
             >
-              File it there
+              {t('File it there')}
             </button>
             <button
               type="button"
               className="ghost small"
-              aria-label={`Move ${label(capture)} somewhere else`}
-              title="Correct its words, or choose the folder yourself"
+              aria-label={t('Move {capture} somewhere else', { capture: label(capture) })}
+              title={t('Correct its words, or choose the folder yourself')}
               onClick={() => setEditing(true)}
             >
-              Move…
+              {t('Move…')}
             </button>
             <button
               type="button"
               className="ghost small"
               aria-label={`Discard ${label(capture)}`}
-              title="Keeps the note and its text; it just stops waiting here."
+              title={t('Keeps the note and its text; it just stops waiting here.')}
               onClick={() => onReject(capture)}
             >
               ×
@@ -439,7 +438,7 @@ function Note({
         <ContextMenu
           x={menu.x}
           y={menu.y}
-          label={`What to do with ${label(capture)}`}
+          label={t('What to do with {capture}', { capture: label(capture) })}
           entries={entries()}
           onClose={() => setMenu(null)}
         />

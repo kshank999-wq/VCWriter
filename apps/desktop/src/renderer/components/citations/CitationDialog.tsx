@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import {
   REFERENCE_TYPE_NAMES,
@@ -104,27 +105,27 @@ export function CitationDialog({ file, onUpdate, citation = null, missingKey = n
 
   return (
     <div className="cite-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div className="cite-dialog" role="dialog" aria-modal="true" aria-label={citation || missingKey ? 'Citation' : 'Insert citation'}>
+      <div className="cite-dialog" role="dialog" aria-modal="true" aria-label={citation || missingKey ? t('Citation') : t('Insert citation')}>
         <header>
-          <h2>{citation || missingKey ? 'Citation' : 'Insert citation'}</h2>
-          <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+          <h2>{citation || missingKey ? t('Citation') : t('Insert citation')}</h2>
+          <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
             ×
           </button>
         </header>
 
         {missingKey && !citation ? (
           <p className="cite-warning" role="alert">
-            This citation’s record is missing. Choose its source again, or take it out.
+            {t('This citation’s record is missing. Choose its source again, or take it out.')}
           </p>
         ) : null}
 
         {editingReference ? (
-          <section className="cite-edit-source" aria-label="Edit source">
-            <p className="muted small">Every citation of this source changes with it.</p>
+          <section className="cite-edit-source" aria-label={t('Edit source')}>
+            <p className="muted small">{t('Every citation of this source changes with it.')}</p>
             <ReferenceForm reference={editingReference} onChange={(patch) => onUpdate((current) => updateReference(current, editingReference.id, patch))} />
             <div className="cite-actions">
               <button type="button" onClick={() => setEditing(null)}>
-                Done with the source
+                {t('Done with the source')}
               </button>
             </div>
           </section>
@@ -134,18 +135,18 @@ export function CitationDialog({ file, onUpdate, citation = null, missingKey = n
               <input
                 autoFocus
                 type="search"
-                aria-label="Search the library"
-                placeholder="Search by author, title, short code or tag"
+                aria-label={t('Search the library')}
+                placeholder={t('Search by author, title, short code or tag')}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
-              <button type="button" onClick={newSource} title="A new source in the library, named by what you typed">
-                New source…
+              <button type="button" onClick={newSource} title={t('A new source in the library, named by what you typed')}>
+                {t('New source…')}
               </button>
             </div>
-            <ul className="cite-results" role="listbox" aria-label="Sources">
+            <ul className="cite-results" role="listbox" aria-label={t('Sources')}>
               {found.length === 0 ? (
-                <li className="muted small">{file.references.length === 0 ? 'The library is empty. Make the first source with New source…' : 'Nothing matches.'}</li>
+                <li className="muted small">{file.references.length === 0 ? t('The library is empty. Make the first source with New source…') : t('Nothing matches.')}</li>
               ) : null}
               {found.map((reference) => (
                 <li key={reference.id}>
@@ -161,7 +162,7 @@ export function CitationDialog({ file, onUpdate, citation = null, missingKey = n
                     }}
                   >
                     <span className="cite-who">{referenceCreator(reference) || '—'}</span>
-                    <span className="cite-title">{reference.title || 'Untitled source'}</span>
+                    <span className="cite-title">{reference.title || t('Untitled source')}</span>
                     <span className="cite-meta muted small">
                       {[REFERENCE_TYPE_NAMES[reference.type], reference.date.slice(0, 4), reference.shortCode].filter(Boolean).join(' · ')}
                     </span>
@@ -172,10 +173,10 @@ export function CitationDialog({ file, onUpdate, citation = null, missingKey = n
 
             <div className="cite-pin">
               <span className="cite-pin-name" aria-hidden="true">
-                Pinpoint
+                {t('Pinpoint')}
               </span>
               <span>
-                <select aria-label="Pinpoint kind" value={locatorKind} onChange={(event) => setLocatorKind(event.target.value as LocatorKind)}>
+                <select aria-label={t('Pinpoint kind')} value={locatorKind} onChange={(event) => setLocatorKind(event.target.value as LocatorKind)}>
                   {locatorKindSchema.options.map((kind) => (
                     <option key={kind} value={kind}>
                       {LOCATOR_NAMES[kind]}
@@ -183,34 +184,34 @@ export function CitationDialog({ file, onUpdate, citation = null, missingKey = n
                   ))}
                 </select>
               </span>
-              <input aria-label="Pinpoint" placeholder={locatorKind === 'timestamp' ? '12:30' : locatorKind === 'pages' ? '12-15' : '12'} value={locator} onChange={(event) => setLocator(event.target.value)} />
+              <input aria-label={t('Pinpoint')} placeholder={locatorKind === 'timestamp' ? '12:30' : locatorKind === 'pages' ? '12-15' : '12'} value={locator} onChange={(event) => setLocator(event.target.value)} />
             </div>
             <label className="cite-note">
-              <span>Your note</span>
-              <textarea aria-label="Your note" rows={2} placeholder="Words of your own after the source (optional)" value={note} onChange={(event) => setNote(event.target.value)} />
+              <span>{t('Your note')}</span>
+              <textarea aria-label={t('Your note')} rows={2} placeholder={t('Words of your own after the source (optional)')} value={note} onChange={(event) => setNote(event.target.value)} />
             </label>
 
             {preview ? (
-              <p className="cite-preview" aria-label="As it will print">
-                <span className="muted small">{usesFootnotes(settings) ? 'The note: ' : 'In the text: '}</span>
+              <p className="cite-preview" aria-label={t('As it will print')}>
+                <span className="muted small">{usesFootnotes(settings) ? t('The note: ') : t('In the text: ')}</span>
                 <InlineText text={preview} />
               </p>
             ) : null}
 
             <footer>
               {onRemove ? (
-                <button type="button" className="ghost danger" onClick={onRemove} title="Take the citation out of the text. The source stays in the library.">
-                  Remove citation
+                <button type="button" className="ghost danger" onClick={onRemove} title={t('Take the citation out of the text. The source stays in the library.')}>
+                  {t('Remove citation')}
                 </button>
               ) : null}
               {chosen ? (
                 <button type="button" className="ghost" onClick={() => setEditing(chosen.id)}>
-                  Edit source…
+                  {t('Edit source…')}
                 </button>
               ) : null}
               <span className="spacer" />
               <button type="button" className="ghost" onClick={onClose}>
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 type="button"
@@ -218,7 +219,7 @@ export function CitationDialog({ file, onUpdate, citation = null, missingKey = n
                 disabled={!referenceId}
                 onClick={() => referenceId && onDone({ referenceId, locatorKind, locator, note })}
               >
-                {citation || missingKey ? 'Save' : 'Insert'}
+                {citation || missingKey ? t('Save') : t('Insert')}
               </button>
             </footer>
           </>

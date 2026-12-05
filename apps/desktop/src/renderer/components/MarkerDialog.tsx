@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import { useMemo, useRef, useState } from 'react';
 import {
   MARKER_NUMBERINGS,
@@ -30,11 +30,11 @@ interface MarkerDialogProps {
 }
 
 const KINDS: ReadonlyArray<{ value: StoryMarkerKind; label: string }> = [
-  { value: 'act', label: 'Act' },
-  { value: 'chapter', label: 'Chapter' },
-  { value: 'part', label: 'Part' },
-  { value: 'sequence', label: 'Sequence' },
-  { value: 'note', label: 'Just a note' },
+  { value: 'act', label: N_('Act') },
+  { value: 'chapter', label: N_('Chapter') },
+  { value: 'part', label: N_('Part') },
+  { value: 'sequence', label: N_('Sequence') },
+  { value: 'note', label: N_('Just a note') },
 ];
 
 /**
@@ -95,7 +95,7 @@ function Body({
     const picked = fileList?.[0];
     if (!picked) return;
     if (picked.size > MAX_CHAPTER_IMAGE_BYTES) {
-      setImageError(`That is ${(picked.size / (1024 * 1024)).toFixed(1)}MB. A chapter page holds up to 5MB.`);
+      setImageError(t('That is {picked}MB. A chapter page holds up to 5MB.', { picked: (picked.size / (1024 * 1024)).toFixed(1) }));
       return;
     }
     const reader = new FileReader();
@@ -133,7 +133,7 @@ function Body({
         >
           {KINDS.map((kind) => (
             <option key={kind.value} value={kind.value}>
-              {kind.label}
+              {t(kind.label)}
             </option>
           ))}
         </select>
@@ -145,7 +145,7 @@ function Body({
       <div className="marker-dialog-body">
         <div className="marker-dialog-main">
           <label className="field">
-            Numbering
+            {t('Numbering')}
             <select
               aria-label={t('Numbering')}
               value={numbering}
@@ -158,7 +158,7 @@ function Body({
             >
               {MARKER_NUMBERINGS.map((scheme) => (
                 <option key={scheme.value} value={scheme.value}>
-                  {scheme.label}
+                  {t(scheme.label)}
                   {scheme.example ? ` — ${scheme.example}` : ''}
                 </option>
               ))}
@@ -166,7 +166,7 @@ function Body({
           </label>
           {numbering === 'symbol' ? (
             <label className="field">
-              Symbol
+              {t('Symbol')}
               <input
                 aria-label={t('Symbol')}
                 value={file.settings.markerSymbol}
@@ -213,7 +213,7 @@ function Body({
                   <span>{t('Show the name')}</span>
                 </label>
                 <label className="field">
-                  Epigraph
+                  {t('Epigraph')}
                   <textarea
                     aria-label={t('Epigraph')}
                     rows={4}
@@ -223,7 +223,7 @@ function Body({
                   />
                 </label>
                 <label className="field">
-                  On the page
+                  {t('On the page')}
                   <select
                     aria-label={t('Alignment')}
                     value={marker.page.align}
@@ -267,7 +267,7 @@ function Body({
                         {t('Remove')}
                       </button>
                       <label className="field">
-                        How wide
+                        {t('How wide')}
                         <input
                           type="range"
                           min={5}
@@ -293,7 +293,7 @@ function Body({
             </>
           ) : (
             <label className="field">
-              Notes
+              {t('Notes')}
               {/* A script prints no leaf between its acts, so what a marker
                   carries here is what the writer wants to remember about
                   this point in the story. */}

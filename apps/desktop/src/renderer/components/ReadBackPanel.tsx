@@ -144,7 +144,7 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
             <option value="project">{t('Whole project')}</option>
           </select>
           <label className="toggle">
-            Speed
+            {t('Speed')}
             <input
               type="range"
               min={0.5}
@@ -169,7 +169,7 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
               title={t('Read back uses VC Writer\'s natural voices: download them once (about 100 MB, free, works offline)')}
               onClick={() => void natural.install()}
             >
-              {natural.progress !== null ? `Getting voices ${Math.round(natural.progress * 100)}%` : '▶ Get the voices'}
+              {natural.progress !== null ? t('Getting voices {progress}%', { progress: Math.round(natural.progress * 100) }) : '▶ Get the voices'}
             </button>
           )}
           <button type="button" disabled={!playing} onClick={stop}>
@@ -184,8 +184,10 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
       <NaturalVoicesBox natural={natural} />
 
       <p className="muted">
-        {plan.steps.length} {plan.steps.length === 1 ? 'line' : 'lines'} · about {Math.round(seconds / 60)} min
-        {nowPlaying !== null ? ` · reading line ${nowPlaying + 1}` : ''}
+        {plan.steps.length === 1
+          ? t('1 line · about {minutes} min', { minutes: Math.round(seconds / 60) })
+          : t('{count} lines · about {minutes} min', { count: plan.steps.length, minutes: Math.round(seconds / 60) })}
+        {nowPlaying !== null ? t(' · reading line {nowPlaying}', { nowPlaying: nowPlaying + 1 }) : ''}
       </p>
 
       {/* **The script, as it is read** (from Ken: *you need to be able to see
@@ -228,8 +230,9 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
 
       {plan.unassigned.length > 0 ? (
         <p className="notice">
-          {plan.unassigned.join(', ')} {plan.unassigned.length === 1 ? 'has' : 'have'} no voice yet and will be
-          read by the narrator.
+          {plan.unassigned.length === 1
+            ? t('{names} has no voice yet and will be read by the narrator.', { names: plan.unassigned.join(', ') })
+            : t('{names} have no voice yet and will be read by the narrator.', { names: plan.unassigned.join(', ') })}
         </p>
       ) : null}
 
@@ -268,7 +271,7 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
               }));
             }}
           >
-            <option value="">{fallback ? `Default voice — ${fallback.name}` : t('Default voice')}</option>
+            <option value="">{fallback ? t('Default voice — {fallback}', { fallback: fallback.name }) : t('Default voice')}</option>
             {voices.map((voice) => (
               <option key={voice.id} value={voice.id}>
                 {voice.name}
@@ -286,7 +289,7 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
             <li key={character.id}>
               <span className="voice-name">{character.name}</span>
               <select
-                aria-label={`Voice for ${character.name}`}
+                aria-label={t('Voice for {character}', { character: character.name })}
                 value={character.voice?.voiceId ?? ''}
                 onChange={(event) => {
                   const chosen = voices.find((voice) => voice.id === event.target.value);
@@ -295,7 +298,7 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
                   );
                 }}
               >
-                <option value="">{fallback ? `No voice of their own — ${fallback.name}` : t('No voice — read as narration')}</option>
+                <option value="">{fallback ? t('No voice of their own — {fallback}', { fallback: fallback.name }) : t('No voice — read as narration')}</option>
                 {voices.map((voice) => (
                   <option key={voice.id} value={voice.id}>
                     {voice.name}

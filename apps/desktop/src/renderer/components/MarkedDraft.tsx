@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -42,7 +43,7 @@ export const MarkedDraft = ({
     </div>
     <div className="marked-draft-list">
       <p className="muted small">
-        {revision.marks.length === 1 ? 'One mark' : `${revision.marks.length} marks`}
+        {revision.marks.length === 1 ? t('One mark') : t('{count} marks', { count: revision.marks.length })}
         {revision.markedBy ? ` by ${revision.markedBy}` : ''}
         {revision.archived ? ' · archived' : ''}
       </p>
@@ -57,7 +58,7 @@ export const MarkedDraft = ({
         ))}
       </ol>
       <button type="button" className="ghost small" onClick={() => onArchive(!revision.archived)}>
-        {revision.archived ? 'Bring back from the archive' : 'Dealt with — send to archive'}
+        {revision.archived ? t('Bring back from the archive') : t('Dealt with — send to archive')}
       </button>
     </div>
   </div>
@@ -84,7 +85,7 @@ const withCites = (text: string, cites: ReadonlyMap<string, string> | null): Rea
     if (at > 0) parts.push(rest.slice(0, at));
     const label = cites?.get(token[1]!) ?? '';
     parts.push(
-      <span key={`c${n++}`} className={label ? 'marked-cite' : 'marked-cite missing'} data-marker={label || '?'} title={label ? `Citation ${label}` : 'A citation whose source is missing'}>
+      <span key={`c${n++}`} className={label ? 'marked-cite' : 'marked-cite missing'} data-marker={label || '?'} title={label ? `Citation ${label}` : t('A citation whose source is missing')}>
         <span className="marked-cite-code">{token[0]}</span>
       </span>,
     );
@@ -187,9 +188,9 @@ const TOOL_WORDS: Record<MarkKind, string> = {
 };
 /** What each tool looks like on its button, so the row reads at a glance. */
 const TOOL_FACES: Record<MarkKind, React.ReactNode> = {
-  highlight: <span className="tool-face tool-face-highlight" aria-hidden="true">ab</span>,
-  strike: <s className="tool-face" aria-hidden="true">ab</s>,
-  underline: <u className="tool-face" aria-hidden="true">ab</u>,
+  highlight: <span className="tool-face tool-face-highlight" aria-hidden="true">{t('ab')}</span>,
+  strike: <s className="tool-face" aria-hidden="true">{t('ab')}</s>,
+  underline: <u className="tool-face" aria-hidden="true">{t('ab')}</u>,
   note: <span className="tool-face" aria-hidden="true">✎</span>,
   suggest: <span className="tool-face" aria-hidden="true">⇄</span>,
 };
@@ -282,7 +283,7 @@ export const MarkingPage = ({
   };
 
   const tools = (
-      <div className="marking-tools" role="toolbar" aria-label="Markup tools">
+      <div className="marking-tools" role="toolbar" aria-label={t('Markup tools')}>
         {TOOLS.map((kind) => (
           <button
             key={kind}
@@ -291,7 +292,7 @@ export const MarkingPage = ({
             // Keep the selection: pressing the button must not clear it.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => apply(kind)}
-            title={`${MARK_KIND_NAMES[kind]} the selected words`}
+            title={t('{kind} the selected words', { kind: MARK_KIND_NAMES[kind] })}
             aria-label={TOOL_WORDS[kind]}
             style={kind === 'highlight' ? ({ '--marker': colour } as React.CSSProperties) : undefined}
           >
@@ -306,8 +307,8 @@ export const MarkingPage = ({
               type="button"
               className={one === colour ? 'marking-swatch on' : 'marking-swatch'}
               style={{ background: one }}
-              aria-label={`${COLOUR_NAMES[index] ?? 'This'} highlighter`}
-              title={`${COLOUR_NAMES[index] ?? 'This'} highlighter`}
+              aria-label={`${COLOUR_NAMES[index] ?? t('This')} highlighter`}
+              title={`${COLOUR_NAMES[index] ?? t('This')} highlighter`}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => setColour(one)}
             />
@@ -328,10 +329,10 @@ export const MarkingPage = ({
           </label>
           <span className="marking-row">
             <button type="button" className="ghost small" onClick={() => setAsking(null)}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button type="button" className="small" onClick={finish}>
-              Add
+              {t('Add')}
             </button>
           </span>
         </div>
@@ -339,7 +340,7 @@ export const MarkingPage = ({
 
       <div className="marking-sheet">
       <div className="marked-draft-page marking-page" ref={page}>
-        {manuscript.elements.length === 0 ? <p className="muted">Nothing written in this draft yet.</p> : null}
+        {manuscript.elements.length === 0 ? <p className="muted">{t('Nothing written in this draft yet.')}</p> : null}
         {manuscript.elements.map((element) => (
           <MarkedLine
             key={element.id}
@@ -356,8 +357,8 @@ export const MarkingPage = ({
       {/* **The markup notes, numbered, in the margin** (from Ken, 13
           November): one line for every mark, its number the circle's on the
           page, with room to say something about it. */}
-      <aside className="marked-draft-list marking-margin" aria-label="Markup notes">
-        <h4>Markup notes</h4>
+      <aside className="marked-draft-list marking-margin" aria-label={t('Markup notes')}>
+        <h4>{t('Markup notes')}</h4>
         {marks.length > 0 ? (
           <ol className="markup-note-list">
             {marks.map((mark, index) => (
@@ -376,7 +377,7 @@ export const MarkingPage = ({
                     className="markup-note-say"
                     rows={2}
                     placeholder={mark.kind === 'note' ? 'The note' : 'Say something about it (optional)'}
-                    aria-label={`Note for mark ${index + 1}`}
+                    aria-label={t('Note for mark {index}', { index: index + 1 })}
                     value={mark.note}
                     onChange={(event) =>
                       setMarks((now) => now.map((one) => (one.id === mark.id ? { ...one, note: event.target.value } : one)))
@@ -387,31 +388,31 @@ export const MarkingPage = ({
                     className="ghost small"
                     onClick={() => setMarks((now) => now.filter((one) => one.id !== mark.id))}
                   >
-                    Remove
+                    {t('Remove')}
                   </button>
                 </span>
               </li>
             ))}
           </ol>
         ) : (
-          <p className="muted small">Select words on the page, then pick a tool above. Each mark gets a number here and on the page.</p>
+          <p className="muted small">{t('Select words on the page, then pick a tool above. Each mark gets a number here and on the page.')}</p>
         )}
         <label className="marking-name">
-          <span className="muted small">Your name, on the marks</span>
-          <input type="text" value={name} placeholder="Your name" onChange={(event) => onName(event.target.value)} />
+          <span className="muted small">{t('Your name, on the marks')}</span>
+          <input type="text" value={name} placeholder={t('Your name')} onChange={(event) => onName(event.target.value)} />
         </label>
         <span className="marking-row">
           <button type="button" className="ghost small" onClick={onCancel}>
-            Stop marking up
+            {t('Stop marking up')}
           </button>
           <button
             type="button"
             className="small"
             disabled={marks.length === 0 || !name.trim()}
-            title={!name.trim() ? 'Put your name on the marks first' : undefined}
+            title={!name.trim() ? t('Put your name on the marks first') : undefined}
             onClick={() => onSave(marks)}
           >
-            Save as markup draft
+            {t('Save as markup draft')}
           </button>
         </span>
         {said ? (

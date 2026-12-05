@@ -1,3 +1,4 @@
+import { tr } from '../i18n/rich';
 import { N_, t, useLanguage } from '../i18n';
 import { useCallback, useMemo, useState } from 'react';
 import { usePreference } from '../use-split';
@@ -208,8 +209,8 @@ export function TimelineViewer({
                 aria-label={`Marker: ${[placed.label, placed.marker.title].filter(Boolean).join(' — ')}`}
                 title={
                   leaves
-                    ? `${placed.label || placed.marker.title} — open it to design the page it starts with`
-                    : `${placed.label || placed.marker.title} — open it for its notes`
+                    ? t('{title} — open it to design the page it starts with', { title: placed.label || placed.marker.title })
+                    : t('{title} — open it for its notes', { title: placed.label || placed.marker.title })
                 }
                 onClick={() => onOpenMarker?.(placed.marker.id)}
               >
@@ -288,8 +289,7 @@ export function TimelineViewer({
             <>
               <div className="row-head">{t('Threads')}</div>
               <p className="muted viewer-empty" style={{ gridColumn: `span ${spans.length + 1}` }}>
-                Characters appear here as they speak, and themes as they are linked to{' '}
-                {nounsFor(file.project.format).unitPlural.toLowerCase()}.
+                {tr('Characters appear here as they speak, and themes as they are linked to {nounsFor}.', { nounsFor: nounsFor(file.project.format).unitPlural.toLowerCase() })}
               </p>
             </>
           ) : null}
@@ -332,8 +332,8 @@ function Row({
                 type="button"
                 className="viewer-bar"
                 style={{ background: row.color }}
-                aria-label={`${row.name} in ${span.unit.title || 'untitled'}`}
-                title={`${row.name} · ${span.unit.title || 'Untitled'}`}
+                aria-label={span.unit.title ? t('{name} in {title}', { name: row.name, title: span.unit.title }) : t('{name} in untitled', { name: row.name })}
+                title={`${row.name} · ${span.unit.title || t('Untitled')}`}
                 onClick={() => onPick(span)}
               />
             ) : null}
@@ -385,7 +385,7 @@ function LinksRow({
               <path d={`M ${from} ${baseline} C ${from} ${baseline - lift}, ${to} ${baseline - lift}, ${to} ${baseline}`} />
               <circle cx={from} cy={baseline} r={3} />
               <circle cx={to} cy={baseline} r={3} className="land" />
-              <title>{`${arc.label} — click to remove`}</title>
+              <title>{t('{label} — click to remove', { label: arc.label })}</title>
             </g>
           );
         })}

@@ -139,7 +139,7 @@ export function Welcome({
   return (
     <div className="welcome">
       <header className="welcome-header">
-        <img src={logo} alt="VC Writer" className="welcome-logo" width={720} height={563} />
+        <img src={logo} alt={t('VC Writer')} className="welcome-logo" width={720} height={563} />
         <p>{t('Start a project, or pick up where you left off.')}</p>
         {onCancel ? (
           // Arrived here from the File menu with work already open. Nothing

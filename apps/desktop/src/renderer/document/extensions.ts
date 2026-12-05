@@ -1,5 +1,6 @@
 import { Extension, InputRule, Mark, Node, mergeAttributes } from '@tiptap/core';
 import { readPreference } from '../use-split';
+import { t } from '../i18n';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { autocorrectWord, headingNumbers, type DocNode, type HeadingNumbering } from '@vcwriter/domain';
@@ -1142,7 +1143,7 @@ export const documentExtensions = () => [
   TableKit.configure({ table: { resizable: false } }),
   // Pictures and shapes take Word's corner handles: drag to resize, the shape kept (addendum 42 §15).
   Image.configure({ allowBase64: true, inline: false, resize: { enabled: true, alwaysPreserveAspectRatio: true, minWidth: 16, minHeight: 8 } }),
-  Placeholder.configure({ placeholder: 'Start typing…' }),
+  Placeholder.configure({ placeholder: t('Start typing…') }),
   BlockFormat,
   ListLevels,
   AutoCorrect,

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { findBeat, nounsFor, outlineRowForBeat, sculptorNodeForBeat, type BeatId, type ProjectFile } from '@vcwriter/domain';
 import { BeatWriter } from './BeatWriter';
 import { useModal } from '../use-modal';
@@ -105,8 +106,8 @@ export function BeatDialog({ file, beatId, onClose, onUpdate, onSelect, onPopOut
       <div
         className="writer-resize"
         role="separator"
-        aria-label="Resize the window"
-        title="Drag to make the window bigger or smaller · double-click for the usual size"
+        aria-label={t('Resize the window')}
+        title={t('Drag to make the window bigger or smaller · double-click for the usual size')}
         onPointerDown={startResize}
         onPointerMove={resize}
         onPointerUp={endResize}

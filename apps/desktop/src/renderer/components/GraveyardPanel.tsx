@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useState } from 'react';
 import {
   describeEmptying,
@@ -27,13 +29,13 @@ const when = (at: string): string => {
   const then = new Date(at).getTime();
   if (Number.isNaN(then)) return '';
   const seconds = Math.max(0, Math.round((Date.now() - then) / 1000));
-  if (seconds < 60) return 'just now';
+  if (seconds < 60) return t('just now');
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return minutes === 1 ? 'a minute ago' : `${minutes} minutes ago`;
+  if (minutes < 60) return minutes === 1 ? t('a minute ago') : t('{minutes} minutes ago', { minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return hours === 1 ? 'an hour ago' : `${hours} hours ago`;
+  if (hours < 24) return hours === 1 ? t('an hour ago') : t('{hours} hours ago', { hours });
   const days = Math.round(hours / 24);
-  return days === 1 ? 'yesterday' : `${days} days ago`;
+  return days === 1 ? t('yesterday') : t('{days} days ago', { days });
 };
 
 export function GraveyardPanel({
@@ -52,15 +54,13 @@ export function GraveyardPanel({
           and a second copy was two of them on the screen. */}
       <header className="graveyard-head">
         <p className="muted small">
-          Everything deleted from Research, newest first. Nothing here is gone: <em>Restore</em> puts it back exactly where it
-          was, with what it was linked to.
+          {tr('Everything deleted from Research, newest first. Nothing here is gone: <0>Restore</0> puts it back exactly where it was, with what it was linked to.', { 0: (s) => <em>{s}</em> })}
         </p>
       </header>
 
       {rows.length === 0 ? (
         <p className="muted">
-          Nothing has been deleted. When something is, it waits here instead of going — so a delete by accident costs a click
-          rather than the work.
+          {t('Nothing has been deleted. When something is, it waits here instead of going — so a delete by accident costs a click rather than the work.')}
         </p>
       ) : (
         <>
@@ -88,15 +88,15 @@ export function GraveyardPanel({
                     setEmptying(false);
                   }}
                 >
-                  Empty it
+                  {t('Empty it')}
                 </button>
                 <button type="button" className="ghost small" onClick={() => setEmptying(false)}>
-                  Keep them
+                  {t('Keep them')}
                 </button>
               </span>
             ) : (
               <button type="button" className="ghost small" onClick={() => setEmptying(true)}>
-                Empty the archive…
+                {t('Empty the archive…')}
               </button>
             )}
           </div>
@@ -122,7 +122,7 @@ function GraveRow({ row, onRestore, onForget }: { row: BuriedRow; onRestore(): v
       </span>
       {asking ? (
         <span className="graveyard-ask">
-          <span className="muted small">This one goes for good.</span>
+          <span className="muted small">{t('This one goes for good.')}</span>
           <button
             type="button"
             className="ghost small danger"
@@ -131,16 +131,16 @@ function GraveRow({ row, onRestore, onForget }: { row: BuriedRow; onRestore(): v
               setAsking(false);
             }}
           >
-            Forget it
+            {t('Forget it')}
           </button>
           <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-            Keep it
+            {t('Keep it')}
           </button>
         </span>
       ) : (
         <span className="graveyard-acts">
           <button type="button" className="small" onClick={onRestore}>
-            Restore
+            {t('Restore')}
           </button>
           <button type="button" className="ghost small" aria-label={`Forget ${row.name}`} onClick={() => setAsking(true)}>
             ×

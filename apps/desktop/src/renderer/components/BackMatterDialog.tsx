@@ -1,5 +1,5 @@
 import { tr } from '../i18n/rich';
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SheetInk } from './SheetInk';
 import {
@@ -99,15 +99,15 @@ import type { Laying } from '../book-typeset';
  */
 
 const ALIGNS: ReadonlyArray<{ id: PartStyle['align']; label: string }> = [
-  { id: 'left', label: 'Left' },
-  { id: 'center', label: 'Centred' },
-  { id: 'right', label: 'Right' },
+  { id: 'left', label: N_('Left') },
+  { id: 'center', label: N_('Centred') },
+  { id: 'right', label: N_('Right') },
 ];
 
 const CASES: ReadonlyArray<{ id: PartStyle['title']['case']; label: string }> = [
-  { id: 'as_typed', label: 'As typed' },
-  { id: 'capitals', label: 'CAPITALS' },
-  { id: 'small_caps', label: 'Small caps' },
+  { id: 'as_typed', label: N_('As typed') },
+  { id: 'capitals', label: N_('CAPITALS') },
+  { id: 'small_caps', label: N_('Small caps') },
 ];
 
 export function BackMatterDialog({
@@ -330,7 +330,7 @@ function Body({
                       aria-pressed={sink === one.id}
                       onClick={() => write(sinkPatch(one.id))}
                     >
-                      {one.label}
+                      {t(one.label)}
                     </button>
                   ))}
                 </div>
@@ -341,7 +341,7 @@ function Body({
               <div className="dp-seg" role="group" aria-label={t('Alignment')}>
                 {ALIGNS.map((one) => (
                   <button key={one.id} type="button" className={style.align === one.id ? 'on' : ''} aria-pressed={style.align === one.id} onClick={() => write({ align: one.id })}>
-                    {one.label}
+                    {t(one.label)}
                   </button>
                 ))}
               </div>
@@ -357,7 +357,7 @@ function Body({
                     aria-pressed={style.title.case === one.id}
                     onClick={() => write({ title: { ...style.title, case: one.id } })}
                   >
-                    {one.label}
+                    {t(one.label)}
                   </button>
                 ))}
               </div>
@@ -373,7 +373,7 @@ function Body({
               <span className={style.rule ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
                 <span />
               </span>
-              Rule under the heading
+              {t('Rule under the heading')}
             </button>
           </section>
 
@@ -404,7 +404,7 @@ function Body({
                 one `LineFields` the heading uses, so the two rows cannot
                 drift. */}
             <LineFields
-              label="The words"
+              label={t('The words')}
               style={style.line}
               align
               fonts={fonts}
@@ -418,7 +418,7 @@ function Body({
               <span className={style.folio ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
                 <span />
               </span>
-              Page numbers
+              {t('Page numbers')}
             </button>
             <button
               type="button"
@@ -431,7 +431,7 @@ function Body({
               <span className={style.recto ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
                 <span />
               </span>
-              Start on a right-hand page
+              {t('Start on a right-hand page')}
             </button>
           </section>
         </div>
@@ -453,7 +453,9 @@ function Body({
       <footer className="dp-foot">
         <span className={status.warn ? 'dp-status dp-status-warn' : 'dp-status dp-status-on'}>
           {status.text}
-          {changes > 0 ? `${status.text ? ' · ' : ''}${changes} change${changes === 1 ? '' : 's'} from the back-matter style` : ''}
+          {changes > 0
+            ? `${status.text ? ' · ' : ''}${changes === 1 ? t('1 change from the back-matter style') : t('{count} changes from the back-matter style', { count: changes })}`
+            : ''}
         </span>
         <span className="dp-spacer" />
         {/* It clears the **style** and never the words, which falls out of
@@ -518,7 +520,7 @@ function Card({
           <span className={own.signOff ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
             <span />
           </span>
-          Sign-off line
+          {t('Sign-off line')}
         </button>
         {own.signOff ? (
           <input aria-label={t('Sign-off line text')} placeholder={t('— Initials')} value={own.signOffText} onChange={(event) => onWriteAbout({ signOffText: event.target.value })} />
@@ -605,7 +607,7 @@ function Card({
               className="dp-switch dp-link-switch"
               role="switch"
               aria-checked={one.shows}
-              aria-label={`Show the ${AUTHOR_LINK_WORDS[one.kind].toLowerCase()}`}
+              aria-label={t('Show the {kind}', { kind: AUTHOR_LINK_WORDS[one.kind].toLowerCase() })}
               onClick={() => writeLink(one.kind, { shows: !one.shows })}
             >
               <span className={one.shows ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
@@ -644,17 +646,17 @@ function Card({
           />
         </label>
         <Seg
-          label="Labels"
+          label={t('Labels')}
           options={APPENDIX_LABELS.map((one) => ({ id: one, label: APPENDIX_LABEL_WORDS[one] }))}
           value={own.labels}
           onPick={(labels) => onWriteAbout({ labels })}
         />
         <p className="muted small">
           {mine.length === 1
-            ? 'The only appendix, so it is A. Adding another makes this one A and that one B.'
-            : `${mine.length} appendices. The letters follow the order they stand in, so moving one relabels the rest.`}
+            ? t('The only appendix, so it is A. Adding another makes this one A and that one B.')
+            : t('{mine} appendices. The letters follow the order they stand in, so moving one relabels the rest.', { mine: mine.length })}
         </p>
-        <Switch on={own.ownPage} label="Each appendix starts a new page" onToggle={() => onWriteAbout({ ownPage: !own.ownPage })} />
+        <Switch on={own.ownPage} label={t('Each appendix starts a new page')} onToggle={() => onWriteAbout({ ownPage: !own.ownPage })} />
         <label className="field">
           <span>{t('Words')}</span>
           <CitableText
@@ -709,23 +711,23 @@ function Card({
         <button type="button" className="raised small" onClick={() => write({ terms: [...own.terms, { id: `t${Date.now()}`, term: '', definition: '' }] })}>
           {t('+ Add a term')}
         </button>
-        <Switch on={own.sorted} label="Sort A–Z" onToggle={() => write({ sorted: !own.sorted, letterHeadings: own.sorted ? false : own.letterHeadings })} />
+        <Switch on={own.sorted} label={t('Sort A–Z')} onToggle={() => write({ sorted: !own.sorted, letterHeadings: own.sorted ? false : own.letterHeadings })} />
         {/* Letters over an unsorted list would head groups of one, so the
             switch is absent rather than greyed until the list is sorted. */}
         {own.sorted ? (
-          <Switch on={own.letterHeadings} label="A letter over each group" onToggle={() => write({ letterHeadings: !own.letterHeadings })} />
+          <Switch on={own.letterHeadings} label={t('A letter over each group')} onToggle={() => write({ letterHeadings: !own.letterHeadings })} />
         ) : null}
         <Seg
-          label="Term style"
+          label={t('Term style')}
           options={TERM_STYLES.map((one) => ({ id: one, label: TERM_STYLE_WORDS[one] }))}
           value={own.termStyle}
           onPick={(termStyle) => write({ termStyle })}
         />
         <Seg
-          label="Layout"
+          label={t('Layout')}
           options={[
-            { id: 'run_in' as const, label: 'Term — definition' },
-            { id: 'stacked' as const, label: 'Definition under it' },
+            { id: 'run_in' as const, label: t('Term — definition') },
+            { id: 'stacked' as const, label: t('Definition under it') },
           ]}
           value={own.layout}
           onPick={(layout) => write({ layout })}
@@ -743,15 +745,19 @@ function Card({
     return (
       <section className="dp-card">
         <h3>
-          <span className="dp-num">1</span> Sources
-          <span className="muted small dp-tally">{library.length > 0 && own.fromLibrary ? `${library.length} from the library` : `${own.sources.length} on the page`}</span>
+          <span className="dp-num">1</span> {t('Sources')}
+          <span className="muted small dp-tally">{library.length > 0 && own.fromLibrary ? t('{count} from the library', { count: library.length }) : t('{count} on the page', { count: own.sources.length })}</span>
         </h3>
         {library.length > 0 ? (
           <div className="dp-library" aria-label={t('From the References library')}>
-            <Switch on={own.fromLibrary} label="From the References library" onToggle={() => write({ fromLibrary: !own.fromLibrary })} />
+            <Switch on={own.fromLibrary} label={t('From the References library')} onToggle={() => write({ fromLibrary: !own.fromLibrary })} />
             <p className="muted small">
               {own.fromLibrary
-                ? `The page prints the library’s ${library.length === 1 ? 'one source' : `${library.length} sources`} in ${REFERENCE_STYLE_NAMES[citationSettingsOf(file).style]}, kept current as you cite. Style, order and heading are set in Research → References.${own.sources.length > 0 ? ' The sources typed below wait unprinted.' : ''}`
+                ? `${
+                    library.length === 1
+                      ? t('The page prints the library’s one source in {style}, kept current as you cite. Style, order and heading are set in Research → References.', { style: REFERENCE_STYLE_NAMES[citationSettingsOf(file).style] })
+                      : t('The page prints the library’s {count} sources in {style}, kept current as you cite. Style, order and heading are set in Research → References.', { count: library.length, style: REFERENCE_STYLE_NAMES[citationSettingsOf(file).style] })
+                  }${own.sources.length > 0 ? ` ${t('The sources typed below wait unprinted.')}` : ''}`
                 : t('Off: the page prints the sources typed below, and the library is left out.')}
             </p>
           </div>
@@ -763,7 +769,7 @@ function Card({
               {styleReaches(one) ? (
                 <>
                   <input aria-label={t('Author')} placeholder={t('Last, First')} value={one.author} onChange={(event) => setSource(one.id, { author: event.target.value })} />
-                  <input aria-label={t('Title')} placeholder={t('Title')} value={one.title} onChange={(event) => setSource(one.id, { title: event.target.value })} />
+                  <input aria-label={t('Title')} placeholder={t('Title')} value={t(one.title)} onChange={(event) => setSource(one.id, { title: event.target.value })} />
                   <input aria-label={t('City')} placeholder={t('City')} value={one.city} onChange={(event) => setSource(one.id, { city: event.target.value })} />
                   <input aria-label={t('Publisher')} placeholder={t('Publisher')} value={one.publisher} onChange={(event) => setSource(one.id, { publisher: event.target.value })} />
                   <input aria-label={t('Year')} placeholder={t('Year')} value={one.year} onChange={(event) => setSource(one.id, { year: event.target.value })} />
@@ -793,13 +799,13 @@ function Card({
           {t('+ Add a source')}
         </button>
         <Seg
-          label="Citation style"
+          label={t('Citation style')}
           options={CITATION_STYLES.map((one) => ({ id: one, label: CITATION_STYLE_WORDS[one] }))}
           value={own.style}
           onPick={(style) => write({ style })}
         />
-        <Switch on={own.sortByAuthor} label="Sort by author" onToggle={() => write({ sortByAuthor: !own.sortByAuthor })} />
-        <Switch on={own.hangingIndent} label="Hanging indent" onToggle={() => write({ hangingIndent: !own.hangingIndent })} />
+        <Switch on={own.sortByAuthor} label={t('Sort by author')} onToggle={() => write({ sortByAuthor: !own.sortByAuthor })} />
+        <Switch on={own.hangingIndent} label={t('Hanging indent')} onToggle={() => write({ hangingIndent: !own.hangingIndent })} />
       </section>
     );
   }
@@ -842,15 +848,17 @@ function Card({
                   </span>
                   <span className="muted small">
                     {one.done
-                      ? 'marked'
+                      ? t('marked')
                       : one.hits === 0
-                        ? 'not mentioned in this book'
-                        : `${one.hits} ${one.hits === 1 ? 'place says it' : 'places say it'}`}
+                        ? t('not mentioned in this book')
+                        : one.hits === 1
+                          ? t('1 place says it')
+                          : t('{count} places say it', { count: one.hits })}
                   </span>
                   <button
                     type="button"
                     className="ghost small"
-                    aria-label={`Take ${one.term} off the list`}
+                    aria-label={t('Take {term} off the list', { term: one.term })}
                     onClick={() => onUpdate((current) => dropImportedEntry(current, partId, at))}
                   >
                     ×
@@ -903,8 +911,8 @@ function Card({
               <input aria-label={t('Sign-up link')} placeholder={t('example.com/letters')} value={own.link} onChange={(event) => write({ link: event.target.value })} />
             </label>
             {warning ? <p className="dp-status dp-status-warn">{warning}</p> : null}
-            <Switch on={own.qr} label="Print a code to scan" onToggle={() => write({ qr: !own.qr })} />
-            <Switch on={own.liveLink} label="A live link in the eBook" onToggle={() => write({ liveLink: !own.liveLink })} />
+            <Switch on={own.qr} label={t('Print a code to scan')} onToggle={() => write({ qr: !own.qr })} />
+            <Switch on={own.liveLink} label={t('A live link in the eBook')} onToggle={() => write({ liveLink: !own.liveLink })} />
           </>
         ) : null}
 
@@ -934,10 +942,10 @@ function Card({
               {t('+ Add a question')}
             </button>
             <Seg
-              label="Numbering"
+              label={t('Numbering')}
               options={[
                 { id: 'numbers' as const, label: '1, 2, 3' },
-                { id: 'bullets' as const, label: 'Bullets' },
+                { id: 'bullets' as const, label: t('Bullets') },
               ]}
               value={own.numbering}
               onPick={(numbering) => write({ numbering })}
@@ -953,7 +961,7 @@ function Card({
                   <input
                     aria-label={t('Title')}
                     placeholder={t('Title')}
-                    value={one.title}
+                    value={t(one.title)}
                     onChange={(event) => write({ titles: own.titles.map((two) => (two.id === one.id ? { ...two, title: event.target.value } : two)) })}
                   />
                   {/* The note beside a title may cite (addendum 43 §17); the title itself is a book's name. */}
@@ -1113,7 +1121,7 @@ function Import({
     clear();
     setBusy('Drawing page 1…');
     try {
-      setPages(await readPdfPages(picked, (done, of) => setBusy(`Drawing page ${done} of ${of}…`)));
+      setPages(await readPdfPages(picked, (done, of) => setBusy(t('Drawing page {done} of {of}…', { done, of }))));
     } catch {
       setFailed('That PDF could not be read.');
     } finally {
@@ -1172,12 +1180,12 @@ function Import({
               may not have. */}
           {read && read.skipped.length > 0 ? (
             <p className="muted small">
-              {read.skipped.length === 1 ? '1 line was' : `${read.skipped.length} lines were`} read and left out:{' '}
+              {read.skipped.length === 1 ? t('1 line was read and left out:') : t('{skipped} lines were read and left out:', { skipped: read.skipped.length })}{' '}
               {read.skipped
                 .slice(0, 3)
                 .map((one) => `“${one.line}” (${one.why})`)
                 .join('; ')}
-              {read.skipped.length > 3 ? `, and ${read.skipped.length - 3} more` : ''}.
+              {read.skipped.length > 3 ? t(', and {skipped} more', { skipped: read.skipped.length - 3 }) : ''}.
             </p>
           ) : null}
           <div className="dp-import-ways">
@@ -1232,7 +1240,7 @@ function Seg<T extends string>({
       <div className="dp-seg" role="group" aria-label={label}>
         {options.map((one) => (
           <button key={one.id} type="button" className={value === one.id ? 'on' : ''} aria-pressed={value === one.id} onClick={() => onPick(one.id)}>
-            {one.label}
+            {t(one.label)}
           </button>
         ))}
       </div>

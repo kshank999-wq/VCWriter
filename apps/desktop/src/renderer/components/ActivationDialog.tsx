@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import type { AccountStatus } from '../../preload/index';
 import { useModal } from '../use-modal';
@@ -59,12 +61,12 @@ export function ActivationDialog({ open, account, onSignedIn, onClose }: Activat
   };
 
   return (
-    <dialog ref={dialog} className="track-dialog activation-dialog" aria-label="Activate VC Writer" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog activation-dialog" aria-label={t('Activate VC Writer')} onClose={onClose}>
       {open ? (
         <>
           <header className="track-dialog-title">
-            <span className="bar-title">Activate VC Writer</span>
-            <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+            <span className="bar-title">{t('Activate VC Writer')}</span>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
             </button>
           </header>
@@ -72,9 +74,9 @@ export function ActivationDialog({ open, account, onSignedIn, onClose }: Activat
           <div className="account">
             {done ? (
               <>
-                <p className="notice">This computer is activated. You can write.</p>
+                <p className="notice">{t('This computer is activated. You can write.')}</p>
                 <button type="button" className="primary" onClick={onClose}>
-                  Start writing
+                  {t('Start writing')}
                 </button>
               </>
             ) : !account.signedIn && !byEmail ? (
@@ -84,8 +86,7 @@ export function ActivationDialog({ open, account, onSignedIn, onClose }: Activat
                     on its own; signing in is the other way, for whoever has
                     the account but not the serial to hand. */}
                 <p>
-                  Enter the serial number from your purchase email. Until this computer is activated, your work
-                  opens, prints and exports, but cannot be changed.
+                  {t('Enter the serial number from your purchase email. Until this computer is activated, your work opens, prints and exports, but cannot be changed.')}
                 </p>
                 <form
                   className="inline-form"
@@ -97,34 +98,32 @@ export function ActivationDialog({ open, account, onSignedIn, onClose }: Activat
                   <input
                     value={serial}
                     onChange={(event) => setSerial(event.target.value)}
-                    placeholder="VCW-XXXXX-XXXXX-XXXXX-XXXXX"
-                    aria-label="License serial"
+                    placeholder={t('VCW-XXXXX-XXXXX-XXXXX-XXXXX')}
+                    aria-label={t('License serial')}
                     autoFocus
                   />
                   <button type="submit" className="primary" disabled={busy || serial.trim().length < 6}>
-                    {busy ? 'Activating…' : 'Activate'}
+                    {busy ? t('Activating…') : t('Activate')}
                   </button>
                 </form>
                 <button type="button" className="ghost" onClick={() => setByEmail(true)}>
-                  No serial to hand? Sign in with your email instead
+                  {t('No serial to hand? Sign in with your email instead')}
                 </button>
               </>
             ) : !account.signedIn ? (
               <>
                 <p>
-                  Sign in with the email address you bought VC Writer with. Use the code in the email; the link
-                  in it is for the website.
+                  {t('Sign in with the email address you bought VC Writer with. Use the code in the email; the link in it is for the website.')}
                 </p>
                 <SignInForm onSignedIn={onSignedIn} />
                 <button type="button" className="ghost" onClick={() => setByEmail(false)}>
-                  Use my serial number instead
+                  {t('Use my serial number instead')}
                 </button>
               </>
             ) : (
               <>
                 <p>
-                  Signed in as {account.email}. Activating uses one of your licence’s seats, and works offline
-                  from then on.
+                  {tr('Signed in as {email}. Activating uses one of your licence’s seats, and works offline from then on.', { email: account.email })}
                 </p>
                 <form
                   className="inline-form"
@@ -137,29 +136,21 @@ export function ActivationDialog({ open, account, onSignedIn, onClose }: Activat
                     <input
                       value={serial}
                       onChange={(event) => setSerial(event.target.value)}
-                      placeholder="VCW-XXXXX-XXXXX-XXXXX-XXXXX"
-                      aria-label="License serial"
+                      placeholder={t('VCW-XXXXX-XXXXX-XXXXX-XXXXX')}
+                      aria-label={t('License serial')}
                     />
                   ) : null}
                   <button type="submit" className="primary" disabled={busy}>
-                    {busy ? 'Activating…' : 'Activate this computer'}
+                    {busy ? t('Activating…') : t('Activate this computer')}
                   </button>
                 </form>
                 {withSerial ? null : (
                   <button type="button" className="ghost" onClick={() => setWithSerial(true)}>
-                    Use a serial number instead
+                    {t('Use a serial number instead')}
                   </button>
                 )}
                 <p className="muted">
-                  No licence yet?{' '}
-                  <a href="https://vc-writer.com/purchase" target="_blank" rel="noreferrer">
-                    Buy VC Writer
-                  </a>
-                  . A computer you no longer use can be freed on{' '}
-                  <a href="https://vc-writer.com/account" target="_blank" rel="noreferrer">
-                    your account page
-                  </a>
-                  .
+                  {tr('No licence yet? <0>Buy VC Writer</0>. A computer you no longer use can be freed on <1>your account page</1>.', { 0: (s) => <a href="https://vc-writer.com/purchase" target="_blank" rel="noreferrer">{s}</a>, 1: (s) => <a href="https://vc-writer.com/account" target="_blank" rel="noreferrer">{s}</a> })}
                 </p>
               </>
             )}

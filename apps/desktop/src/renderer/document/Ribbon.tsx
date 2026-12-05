@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { N_, t } from '../i18n';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Editor } from '@tiptap/core';
 import { PAGE_NUMBER_PRESETS, PAPER_SIZES, inchesLabel, pageSize, type DocumentPageSetup, type PageNumberPreset, type StandardPaper } from '@vcwriter/domain';
@@ -24,13 +26,13 @@ import { usePreference } from '../use-split';
 export type RibbonTab = 'file' | 'home' | 'insert' | 'layout' | 'references' | 'review' | 'view';
 
 const TABS: { id: RibbonTab; label: string }[] = [
-  { id: 'file', label: 'File' },
-  { id: 'home', label: 'Home' },
-  { id: 'insert', label: 'Insert' },
-  { id: 'layout', label: 'Layout' },
-  { id: 'references', label: 'References' },
-  { id: 'review', label: 'Review' },
-  { id: 'view', label: 'View' },
+  { id: 'file', label: N_('File') },
+  { id: 'home', label: N_('Home') },
+  { id: 'insert', label: N_('Insert') },
+  { id: 'layout', label: N_('Layout') },
+  { id: 'references', label: N_('References') },
+  { id: 'review', label: N_('Review') },
+  { id: 'view', label: N_('View') },
 ];
 
 export const SIZES = [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
@@ -44,16 +46,16 @@ const HIGHLIGHTS = ['#ffff00', '#00ff00', '#00ffff', '#ff00ff', '#ffc0cb', '#d9d
 const SYMBOLS = ['©', '®', '™', '§', '¶', '†', '‡', '•', '…', '—', '–', '°', '±', '×', '÷', '≈', '≠', '≤', '≥', '€', '£', '¥', '¢', '½', '¼', '¾', '→', '←', '✓'];
 
 export const STYLES: { id: string; label: string }[] = [
-  { id: 'normal', label: 'Normal' },
-  { id: 'title', label: 'Title' },
-  { id: 'subtitle', label: 'Subtitle' },
-  { id: 'h1', label: 'Heading 1' },
-  { id: 'h2', label: 'Heading 2' },
-  { id: 'h3', label: 'Heading 3' },
-  { id: 'h4', label: 'Heading 4' },
-  { id: 'h5', label: 'Heading 5' },
-  { id: 'h6', label: 'Heading 6' },
-  { id: 'quote', label: 'Quote' },
+  { id: 'normal', label: N_('Normal') },
+  { id: 'title', label: N_('Title') },
+  { id: 'subtitle', label: N_('Subtitle') },
+  { id: 'h1', label: N_('Heading 1') },
+  { id: 'h2', label: N_('Heading 2') },
+  { id: 'h3', label: N_('Heading 3') },
+  { id: 'h4', label: N_('Heading 4') },
+  { id: 'h5', label: N_('Heading 5') },
+  { id: 'h6', label: N_('Heading 6') },
+  { id: 'quote', label: N_('Quote') },
 ];
 
 /** Which style the paragraph under the cursor is in, as the gallery names it. */
@@ -80,15 +82,18 @@ export const applyStyle = (editor: Editor, style: string): void => {
 };
 
 const MARGIN_PRESETS: { label: string; margins: DocumentPageSetup['margins'] }[] = [
-  { label: 'Normal', margins: { top: 1, right: 1, bottom: 1, left: 1 } },
-  { label: 'Narrow', margins: { top: 0.5, right: 0.5, bottom: 0.5, left: 0.5 } },
-  { label: 'Moderate', margins: { top: 1, right: 0.75, bottom: 1, left: 0.75 } },
-  { label: 'Wide', margins: { top: 1, right: 2, bottom: 1, left: 2 } },
+  { label: N_('Normal'), margins: { top: 1, right: 1, bottom: 1, left: 1 } },
+  { label: N_('Narrow'), margins: { top: 0.5, right: 0.5, bottom: 0.5, left: 0.5 } },
+  { label: N_('Moderate'), margins: { top: 1, right: 0.75, bottom: 1, left: 0.75 } },
+  { label: N_('Wide'), margins: { top: 1, right: 2, bottom: 1, left: 2 } },
 ];
+
+/** The paragraph alignments, as the ribbon names them. */
+const ALIGN_NAMES = { left: N_('Align left'), center: N_('Align centre'), right: N_('Align right'), justify: N_('Justify') } as const;
 
 /** What a page setup's paper is called. */
 const paperName = (setup: DocumentPageSetup): string =>
-  setup.paper === 'custom' ? `Custom ${inchesLabel(setup.customSize.width, setup.customSize.height)}` : `${PAPER_SIZES[setup.paper].name} ${inchesLabel(PAPER_SIZES[setup.paper].width, PAPER_SIZES[setup.paper].height)}`;
+  setup.paper === 'custom' ? t('Custom {size}', { size: inchesLabel(setup.customSize.width, setup.customSize.height) }) : `${PAPER_SIZES[setup.paper].name} ${inchesLabel(PAPER_SIZES[setup.paper].width, PAPER_SIZES[setup.paper].height)}`;
 
 /** A Letter page drawn small, with its margins: Word's picture beside each margin choice. */
 function MarginThumb({ margins }: { margins: DocumentPageSetup['margins'] }) {
@@ -262,7 +267,7 @@ export function Ribbon(ribbon: RibbonProps) {
   const props: TabProps = { ...ribbon, fonts };
   return (
     <div className="wp-ribbon">
-      <div className="wp-tabs" role="tablist" aria-label="Ribbon">
+      <div className="wp-tabs" role="tablist" aria-label={t('Ribbon')}>
         {TABS.map((one) => (
           <button
             key={one.id}
@@ -272,7 +277,7 @@ export function Ribbon(ribbon: RibbonProps) {
             className={`wp-tab${tab === one.id ? ' active' : ''}`}
             onClick={() => onTab(one.id)}
           >
-            {one.label}
+            {t(one.label)}
           </button>
         ))}
       </div>
@@ -323,26 +328,26 @@ function FileTab({ file }: TabProps) {
   const picker = useRef<HTMLInputElement>(null);
   return (
     <>
-      <Group label="Save">
-        <BigTool label="Save" title="Save (Ctrl+S)" icon={BIG.save} onPress={file.save} />
-        <BigTool label="Save as…" caption="Save As" title="Save a copy under another name or place" icon={BIG.saveAs} onPress={file.saveAs} />
+      <Group label={t('Save')}>
+        <BigTool label={t('Save')} title={t('Save (Ctrl+S)')} icon={BIG.save} onPress={file.save} />
+        <BigTool label={t('Save as…')} caption={t('Save As')} title={t('Save a copy under another name or place')} icon={BIG.saveAs} onPress={file.saveAs} />
       </Group>
-      <Group label="Print">
-        <BigTool label="Print…" caption="Print" title="Print (Ctrl+P)" icon={BIG.print} onPress={file.print} />
+      <Group label={t('Print')}>
+        <BigTool label={t('Print…')} caption={t('Print')} title={t('Print (Ctrl+P)')} icon={BIG.print} onPress={file.print} />
       </Group>
-      <Group label="Export">
-        <BigTool label="Word (.docx)" caption="Word" title="Save as a Word document (.docx)" icon={BIG.word} onPress={file.exportDocx} />
-        <BigTool label="PDF" title="Save as a PDF" icon={BIG.pdf} onPress={file.exportPdf} />
-        <BigTool label="Plain text" caption="Text" title="Save the words alone, as plain text" icon={BIG.text} onPress={file.exportText} />
+      <Group label={t('Export')}>
+        <BigTool label={t('Word (.docx)')} caption={t('Word')} title={t('Save as a Word document (.docx)')} icon={BIG.word} onPress={file.exportDocx} />
+        <BigTool label={t('PDF')} title={t('Save as a PDF')} icon={BIG.pdf} onPress={file.exportPdf} />
+        <BigTool label={t('Plain text')} caption={t('Text')} title={t('Save the words alone, as plain text')} icon={BIG.text} onPress={file.exportText} />
       </Group>
-      <Group label="Bring in">
-        <BigTool label="Insert a file…" caption="Insert File" title="Insert a Word or text file at the cursor" icon={BIG.insertFile} onPress={() => picker.current?.click()} />
+      <Group label={t('Bring in')}>
+        <BigTool label={t('Insert a file…')} caption={t('Insert File')} title={t('Insert a Word or text file at the cursor')} icon={BIG.insertFile} onPress={() => picker.current?.click()} />
         <input
           ref={picker}
           type="file"
           accept=".docx,.txt,.md,.text"
           hidden
-          aria-label="Choose a Word or text file to insert"
+          aria-label={t('Choose a Word or text file to insert')}
           onChange={(event) => {
             const chosen = event.target.files?.[0];
             event.target.value = '';
@@ -357,10 +362,10 @@ function FileTab({ file }: TabProps) {
 /** Word's Change Case. */
 type Case = 'sentence' | 'lower' | 'upper' | 'title' | 'toggle';
 const CASES: { id: Case; label: string }[] = [
-  { id: 'sentence', label: 'Sentence case.' },
+  { id: 'sentence', label: N_('Sentence case.') },
   { id: 'lower', label: 'lowercase' },
-  { id: 'upper', label: 'UPPERCASE' },
-  { id: 'title', label: 'Capitalize Each Word' },
+  { id: 'upper', label: N_('UPPERCASE') },
+  { id: 'title', label: N_('Capitalize Each Word') },
   { id: 'toggle', label: 'tOGGLE cASE' },
 ];
 
@@ -510,10 +515,10 @@ function Drop({
       <button
         type="button"
         className={`wp-tool wp-drop-arrow${!onPress && active ? ' active' : ''}`}
-        aria-label={onPress ? `${label} options` : label}
+        aria-label={onPress ? t('{label} options', { label }) : label}
         aria-haspopup="menu"
         aria-expanded={open}
-        title={onPress ? `${label}: more` : (title ?? label)}
+        title={onPress ? t('{label}: more', { label }) : (title ?? label)}
         tabIndex={-1}
         onMouseDown={press(() => setOpen((was) => !was))}
       >
@@ -636,13 +641,13 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
       const text = await navigator.clipboard.readText();
       if (text) asText(text);
     } catch {
-      onSay('The clipboard could not be read here. Press Ctrl+V to paste.');
+      onSay(t('The clipboard could not be read here. Press Ctrl+V to paste.'));
     }
   };
 
   const clip = (command: 'cut' | 'copy') => {
     editor.commands.focus();
-    if (!document.execCommand(command)) onSay(`Press Ctrl+${command === 'cut' ? 'X' : 'C'} to ${command}.`);
+    if (!document.execCommand(command)) onSay(command === 'cut' ? t('Press Ctrl+X to cut.') : t('Press Ctrl+C to copy.'));
   };
 
   const listKind = (type: 'a' | 'i' | null) =>
@@ -654,36 +659,36 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
 
   return (
     <>
-      <Group label="Clipboard">
+      <Group label={t('Clipboard')}>
         <div className="wp-stack-row">
-          <Drop label="Paste" title="Paste (Ctrl+V)" face={ICONS.paste} caption="Paste" big onPress={() => void paste(false)}>
+          <Drop label={t('Paste')} title={t('Paste (Ctrl+V)')} face={ICONS.paste} caption={t('Paste')} big onPress={() => void paste(false)}>
             {(close) => (
               <>
-                <MenuItem label="Keep source formatting" onPick={() => (close(), void paste(false))} />
-                <MenuItem label="Keep text only" onPick={() => (close(), void paste(true))} />
+                <MenuItem label={t('Keep source formatting')} onPick={() => (close(), void paste(false))} />
+                <MenuItem label={t('Keep text only')} onPick={() => (close(), void paste(true))} />
               </>
             )}
           </Drop>
           <div className="wp-stack">
-            <Tool label="Cut" title="Cut (Ctrl+X)" onPress={() => clip('cut')}>
+            <Tool label={t('Cut')} title={t('Cut (Ctrl+X)')} onPress={() => clip('cut')}>
               {ICONS.cut}
             </Tool>
-            <Tool label="Copy" title="Copy (Ctrl+C)" onPress={() => clip('copy')}>
+            <Tool label={t('Copy')} title={t('Copy (Ctrl+C)')} onPress={() => clip('copy')}>
               {ICONS.copy}
             </Tool>
-            <Tool label="Format painter" title="Format Painter: copy the formatting here, then select text to paint it on" active={painting} onPress={onPaint}>
+            <Tool label={t('Format painter')} title={t('Format Painter: copy the formatting here, then select text to paint it on')} active={painting} onPress={onPaint}>
               {ICONS.painter}
             </Tool>
           </div>
         </div>
       </Group>
 
-      <Group label="Font">
+      <Group label={t('Font')}>
         <div className="wp-rows">
           <div className="wp-row">
             <select
               className="wp-select font"
-              aria-label="Font"
+              aria-label={t('Font')}
               value={family}
               onChange={(event) => {
                 const chosen = event.target.value;
@@ -695,12 +700,12 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
                 else chain().unsetFontFamily().run();
               }}
             >
-              <option value="">Calibri (Body)</option>
+              <option value="">{t('Calibri (Body)')}</option>
               {family && !fonts.groups.some((group) => group.fonts.includes(family)) && !fonts.local?.includes(family) ? (
                 <option value={family}>{family}</option>
               ) : null}
               {fonts.groups.map((group) => (
-                <optgroup key={group.label} label={group.label}>
+                <optgroup key={t(group.label)} label={t(group.label)}>
                   {group.fonts
                     .filter((font) => font !== 'Calibri')
                     .map((font) => (
@@ -711,7 +716,7 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
                 </optgroup>
               ))}
               {fonts.local ? (
-                <optgroup label="On this computer">
+                <optgroup label={t('On this computer')}>
                   {fonts.local.map((font) => (
                     <option key={`local-${font}`} value={font} style={{ fontFamily: font }}>
                       {font}
@@ -719,12 +724,12 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
                   ))}
                 </optgroup>
               ) : fonts.canAskLocal ? (
-                <option value={MORE_FONTS}>All fonts on this computer…</option>
+                <option value={MORE_FONTS}>{t('All fonts on this computer…')}</option>
               ) : null}
             </select>
             <select
               className="wp-select size"
-              aria-label="Font size"
+              aria-label={t('Font size')}
               value={size}
               onChange={(event) => (event.target.value ? chain().setFontSize(`${event.target.value}pt`).run() : chain().unsetFontSize().run())}
             >
@@ -735,18 +740,18 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
                 </option>
               ))}
             </select>
-            <Tool label="Increase font size" title="Grow font (Ctrl+])" onPress={() => stepSize(1)}>
+            <Tool label={t('Increase font size')} title={t('Grow font (Ctrl+])')} onPress={() => stepSize(1)}>
               {ICONS.grow}
             </Tool>
-            <Tool label="Decrease font size" title="Shrink font (Ctrl+[)" onPress={() => stepSize(-1)}>
+            <Tool label={t('Decrease font size')} title={t('Shrink font (Ctrl+[)')} onPress={() => stepSize(-1)}>
               {ICONS.shrink}
             </Tool>
-            <Drop label="Change case" face={<span className="wp-face-text">Aa</span>}>
+            <Drop label={t('Change case')} face={<span className="wp-face-text">{t('Aa')}</span>}>
               {(close) =>
                 CASES.map((one) => (
                   <MenuItem
                     key={one.id}
-                    label={one.label}
+                    label={t(one.label)}
                     onPick={() => {
                       close();
                       changeCase(editor, one.id);
@@ -755,35 +760,35 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
                 ))
               }
             </Drop>
-            <Tool label="Clear formatting" title="Clear all formatting from the selection" onPress={() => chain().unsetAllMarks().run()}>
+            <Tool label={t('Clear formatting')} title={t('Clear all formatting from the selection')} onPress={() => chain().unsetAllMarks().run()}>
               {ICONS.clear}
             </Tool>
           </div>
           <div className="wp-row">
-            <Tool label="Bold" title="Bold (Ctrl+B)" active={editor.isActive('bold')} onPress={() => chain().toggleBold().run()}>
+            <Tool label={t('Bold')} title={t('Bold (Ctrl+B)')} active={editor.isActive('bold')} onPress={() => chain().toggleBold().run()}>
               <b className="wp-face-text">B</b>
             </Tool>
-            <Tool label="Italic" title="Italic (Ctrl+I)" active={editor.isActive('italic')} onPress={() => chain().toggleItalic().run()}>
+            <Tool label={t('Italic')} title={t('Italic (Ctrl+I)')} active={editor.isActive('italic')} onPress={() => chain().toggleItalic().run()}>
               <i className="wp-face-text serif">I</i>
             </Tool>
-            <Tool label="Underline" title="Underline (Ctrl+U)" active={editor.isActive('underline')} onPress={() => chain().toggleUnderline().run()}>
+            <Tool label={t('Underline')} title={t('Underline (Ctrl+U)')} active={editor.isActive('underline')} onPress={() => chain().toggleUnderline().run()}>
               <u className="wp-face-text">U</u>
             </Tool>
-            <Tool label="Strikethrough" active={editor.isActive('strike')} onPress={() => chain().toggleStrike().run()}>
-              <s className="wp-face-text small">ab</s>
+            <Tool label={t('Strikethrough')} active={editor.isActive('strike')} onPress={() => chain().toggleStrike().run()}>
+              <s className="wp-face-text small">{t('ab')}</s>
             </Tool>
-            <Tool label="Subscript" title="Subscript (Ctrl+=)" active={editor.isActive('subscript')} onPress={() => chain().unsetSuperscript().toggleSubscript().run()}>
+            <Tool label={t('Subscript')} title={t('Subscript (Ctrl+=)')} active={editor.isActive('subscript')} onPress={() => chain().unsetSuperscript().toggleSubscript().run()}>
               <span className="wp-face-text small">
                 x<sub>2</sub>
               </span>
             </Tool>
-            <Tool label="Superscript" title="Superscript (Ctrl+Shift+=)" active={editor.isActive('superscript')} onPress={() => chain().unsetSubscript().toggleSuperscript().run()}>
+            <Tool label={t('Superscript')} title={t('Superscript (Ctrl+Shift+=)')} active={editor.isActive('superscript')} onPress={() => chain().unsetSubscript().toggleSuperscript().run()}>
               <span className="wp-face-text small">
                 x<sup>2</sup>
               </span>
             </Tool>
             <span className="wp-divider" />
-            <Drop label="Text highlight colour" face={<HighlightIcon colour={marker} />} onPress={() => chain().setHighlight({ color: marker }).run()}>
+            <Drop label={t('Text highlight colour')} face={<HighlightIcon colour={marker} />} onPress={() => chain().setHighlight({ color: marker }).run()}>
               {(close) => (
                 <Palette
                   colours={HIGHLIGHTS}
@@ -797,7 +802,7 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
                 />
               )}
             </Drop>
-            <Drop label="Font colour" face={<InkIcon colour={ink} />} onPress={() => chain().setColor(ink).run()}>
+            <Drop label={t('Font colour')} face={<InkIcon colour={ink} />} onPress={() => chain().setColor(ink).run()}>
               {(close) => (
                 <Palette
                   colours={INKS}
@@ -815,32 +820,32 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
         </div>
       </Group>
 
-      <Group label="Paragraph">
+      <Group label={t('Paragraph')}>
         <div className="wp-rows">
           <div className="wp-row">
-            <Tool label="Bullets" active={editor.isActive('bulletList')} onPress={() => chain().toggleBulletList().run()}>
+            <Tool label={t('Bullets')} active={editor.isActive('bulletList')} onPress={() => chain().toggleBulletList().run()}>
               {ICONS.bullets}
             </Tool>
-            <Drop label="Numbering" face={ICONS.numbering} active={editor.isActive('orderedList')} onPress={() => (editor.isActive('orderedList') && !listType ? chain().toggleOrderedList().run() : listKind(null))}>
+            <Drop label={t('Numbering')} face={ICONS.numbering} active={editor.isActive('orderedList')} onPress={() => (editor.isActive('orderedList') && !listType ? chain().toggleOrderedList().run() : listKind(null))}>
               {(close) => (
                 <>
                   <MenuItem label="1. 2. 3." active={editor.isActive('orderedList') && !listType} onPick={() => (close(), listKind(null))} />
-                  <MenuItem label="a. b. c." active={editor.isActive('orderedList') && listType === 'a'} onPick={() => (close(), listKind('a'))} />
-                  <MenuItem label="i. ii. iii." active={editor.isActive('orderedList') && listType === 'i'} onPick={() => (close(), listKind('i'))} />
+                  <MenuItem label={t('a. b. c.')} active={editor.isActive('orderedList') && listType === 'a'} onPick={() => (close(), listKind('a'))} />
+                  <MenuItem label={t('i. ii. iii.')} active={editor.isActive('orderedList') && listType === 'i'} onPick={() => (close(), listKind('i'))} />
                 </>
               )}
             </Drop>
-            <Tool label="Decrease indent" onPress={() => (editor.isActive('listItem') ? chain().liftListItem('listItem').run() : chain().indentBlocks(-1).run())}>
+            <Tool label={t('Decrease indent')} onPress={() => (editor.isActive('listItem') ? chain().liftListItem('listItem').run() : chain().indentBlocks(-1).run())}>
               {ICONS.outdent}
             </Tool>
-            <Tool label="Increase indent" onPress={() => (editor.isActive('listItem') ? chain().sinkListItem('listItem').run() : chain().indentBlocks(1).run())}>
+            <Tool label={t('Increase indent')} onPress={() => (editor.isActive('listItem') ? chain().sinkListItem('listItem').run() : chain().indentBlocks(1).run())}>
               {ICONS.indent}
             </Tool>
             <span className="wp-divider" />
-            <Tool label="Sort" title="Sort the selected paragraphs A to Z" onPress={() => sortParagraphs(editor) || onSay('Select two or more paragraphs to sort.')}>
+            <Tool label={t('Sort')} title={t('Sort the selected paragraphs A to Z')} onPress={() => sortParagraphs(editor) || onSay('Select two or more paragraphs to sort.')}>
               {ICONS.sort}
             </Tool>
-            <Tool label="Show formatting marks" title="Show ¶ and other formatting marks (Ctrl+*)" active={view.marks} onPress={() => onView({ marks: !view.marks })}>
+            <Tool label={t('Show formatting marks')} title={t('Show ¶ and other formatting marks (Ctrl+*)')} active={view.marks} onPress={() => onView({ marks: !view.marks })}>
               {ICONS.pilcrow}
             </Tool>
           </div>
@@ -848,8 +853,8 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
             {(['left', 'center', 'right', 'justify'] as const).map((align) => (
               <Tool
                 key={align}
-                label={align === 'justify' ? 'Justify' : `Align ${align === 'center' ? 'centre' : align}`}
-                title={`${align === 'justify' ? 'Justify' : `Align ${align === 'center' ? 'centre' : align}`} (Ctrl+${{ left: 'L', center: 'E', right: 'R', justify: 'J' }[align]})`}
+                label={t(ALIGN_NAMES[align])}
+                title={`${t(ALIGN_NAMES[align])} (Ctrl+${{ left: 'L', center: 'E', right: 'R', justify: 'J' }[align]})`}
                 active={editor.isActive({ textAlign: align })}
                 onPress={() => chain().setTextAlign(align).run()}
               >
@@ -857,10 +862,10 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
               </Tool>
             ))}
             <span className="wp-divider" />
-            <Drop label="Line and paragraph spacing" face={ICONS.spacing}>
+            <Drop label={t('Line and paragraph spacing')} face={ICONS.spacing}>
               {(close) => (
                 <>
-                  <div className="wp-menu-head">Line spacing</div>
+                  <div className="wp-menu-head">{t('Line spacing')}</div>
                   {[1, 1.15, 1.5, 2, 2.5, 3].map((one) => (
                     <MenuItem
                       key={one}
@@ -872,7 +877,7 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
                       }}
                     />
                   ))}
-                  <div className="wp-menu-head">Space after paragraph</div>
+                  <div className="wp-menu-head">{t('Space after paragraph')}</div>
                   {[0, 6, 12, 18, 24].map((one) => (
                     <MenuItem
                       key={one}
@@ -885,7 +890,7 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
                     />
                   ))}
                   <MenuItem
-                    label="Back to the style's spacing"
+                    label={t('Back to the style\'s spacing')}
                     onPick={() => {
                       close();
                       chain().setBlockAttribute('lineHeight', null).setBlockAttribute('spaceAfter', null).run();
@@ -898,8 +903,8 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
         </div>
       </Group>
 
-      <Group label="Styles">
-        <div className="wp-gallery" role="listbox" aria-label="Styles">
+      <Group label={t('Styles')}>
+        <div className="wp-gallery" role="listbox" aria-label={t('Styles')}>
           {STYLE_TILES.map((id) => {
             const one = STYLES.find((each) => each.id === id)!;
             return (
@@ -909,24 +914,24 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
                 role="option"
                 aria-selected={styleNow === id}
                 className={`wp-style-tile${styleNow === id ? ' active' : ''}`}
-                title={one.label}
+                title={t(one.label)}
                 tabIndex={-1}
                 onMouseDown={(event) => {
                   event.preventDefault();
                   applyStyle(editor, id);
                 }}
               >
-                <span className={`wp-style-sample ${id}`}>AaBbCc</span>
-                <span className="wp-style-name">{one.label}</span>
+                <span className={`wp-style-sample ${id}`}>{t('AaBbCc')}</span>
+                <span className="wp-style-name">{t(one.label)}</span>
               </button>
             );
           })}
-          <Drop label="All styles" face={null}>
+          <Drop label={t('All styles')} face={null}>
             {(close) =>
               STYLES.map((one) => (
                 <MenuItem
                   key={one.id}
-                  label={one.label}
+                  label={t(one.label)}
                   active={styleNow === one.id}
                   onPick={() => {
                     close();
@@ -939,23 +944,23 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
         </div>
       </Group>
 
-      <Group label="Editing">
+      <Group label={t('Editing')}>
         <div className="wp-stack">
-          <Tool label="Find" title="Find (Ctrl+F)" onPress={() => onFind('find')} wide>
+          <Tool label={t('Find')} title={t('Find (Ctrl+F)')} onPress={() => onFind('find')} wide>
             {ICONS.find}
-            <span>Find</span>
+            <span>{t('Find')}</span>
           </Tool>
-          <Tool label="Replace" title="Find and replace (Ctrl+H)" onPress={() => onFind('replace')} wide>
+          <Tool label={t('Replace')} title={t('Find and replace (Ctrl+H)')} onPress={() => onFind('replace')} wide>
             {ICONS.replace}
-            <span>Replace</span>
+            <span>{t('Replace')}</span>
           </Tool>
         </div>
       </Group>
 
-      <Group label="Voice">
-        <Tool label={speech.dictating ? 'Stop dictating' : 'Dictate'} title="Speak, and the words are typed at the cursor" active={speech.dictating} onPress={speech.dictate} big>
+      <Group label={t('Voice')}>
+        <Tool label={speech.dictating ? t('Stop dictating') : t('Dictate')} title={t('Speak, and the words are typed at the cursor')} active={speech.dictating} onPress={speech.dictate} big>
           {ICONS.dictate}
-          <span className="wp-caption">{speech.dictating ? 'Stop' : 'Dictate'}</span>
+          <span className="wp-caption">{speech.dictating ? t('Stop') : t('Dictate')}</span>
         </Tool>
       </Group>
     </>
@@ -975,39 +980,39 @@ function InsertTab({ editor, headerFooter }: TabProps) {
   };
   return (
     <>
-      <Group label="Pages">
-        <BigTool label="Page break" caption="Page Break" title="Page break (Ctrl+Enter)" icon={BIG.pageBreak} onPress={() => chain().setPageBreak().run()} />
+      <Group label={t('Pages')}>
+        <BigTool label={t('Page break')} caption={t('Page Break')} title={t('Page break (Ctrl+Enter)')} icon={BIG.pageBreak} onPress={() => chain().setPageBreak().run()} />
       </Group>
-      <Group label="Tables">
-        <Drop label="Table" face={BIG.table} caption="Table" big active={inTable}>
+      <Group label={t('Tables')}>
+        <Drop label={t('Table')} face={BIG.table} caption={t('Table')} big active={inTable}>
           {(close) => (
             <>
-              <MenuItem label="Insert a 3 × 3 table" onPick={() => (close(), chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())} />
+              <MenuItem label={t('Insert a 3 × 3 table')} onPick={() => (close(), chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run())} />
               {inTable ? (
                 <>
-                  <div className="wp-menu-head">This table</div>
-                  <MenuItem label="Row above" onPick={() => (close(), chain().addRowBefore().run())} />
-                  <MenuItem label="Row below" onPick={() => (close(), chain().addRowAfter().run())} />
-                  <MenuItem label="Column left" onPick={() => (close(), chain().addColumnBefore().run())} />
-                  <MenuItem label="Column right" onPick={() => (close(), chain().addColumnAfter().run())} />
-                  {editor.can().mergeCells() ? <MenuItem label="Merge cells" onPick={() => (close(), chain().mergeCells().run())} /> : null}
-                  {editor.can().splitCell() ? <MenuItem label="Split cell" onPick={() => (close(), chain().splitCell().run())} /> : null}
-                  <MenuItem label="Header row on or off" onPick={() => (close(), chain().toggleHeaderRow().run())} />
-                  <MenuItem label="Delete row" onPick={() => (close(), chain().deleteRow().run())} />
-                  <MenuItem label="Delete column" onPick={() => (close(), chain().deleteColumn().run())} />
-                  <MenuItem label="Delete table" onPick={() => (close(), chain().deleteTable().run())} />
+                  <div className="wp-menu-head">{t('This table')}</div>
+                  <MenuItem label={t('Row above')} onPick={() => (close(), chain().addRowBefore().run())} />
+                  <MenuItem label={t('Row below')} onPick={() => (close(), chain().addRowAfter().run())} />
+                  <MenuItem label={t('Column left')} onPick={() => (close(), chain().addColumnBefore().run())} />
+                  <MenuItem label={t('Column right')} onPick={() => (close(), chain().addColumnAfter().run())} />
+                  {editor.can().mergeCells() ? <MenuItem label={t('Merge cells')} onPick={() => (close(), chain().mergeCells().run())} /> : null}
+                  {editor.can().splitCell() ? <MenuItem label={t('Split cell')} onPick={() => (close(), chain().splitCell().run())} /> : null}
+                  <MenuItem label={t('Header row on or off')} onPick={() => (close(), chain().toggleHeaderRow().run())} />
+                  <MenuItem label={t('Delete row')} onPick={() => (close(), chain().deleteRow().run())} />
+                  <MenuItem label={t('Delete column')} onPick={() => (close(), chain().deleteColumn().run())} />
+                  <MenuItem label={t('Delete table')} onPick={() => (close(), chain().deleteTable().run())} />
                 </>
               ) : null}
             </>
           )}
         </Drop>
       </Group>
-      <Group label="Illustrations">
-        <BigTool label="Picture…" caption="Pictures" title="Insert a picture from this computer" icon={BIG.picture} onPress={() => picture.current?.click()} />
-        <Drop label="Shapes" title="Rectangles, ovals, arrows, stars and more" face={BIG.shapes} caption="Shapes" big>
+      <Group label={t('Illustrations')}>
+        <BigTool label={t('Picture…')} caption={t('Pictures')} title={t('Insert a picture from this computer')} icon={BIG.picture} onPress={() => picture.current?.click()} />
+        <Drop label={t('Shapes')} title={t('Rectangles, ovals, arrows, stars and more')} face={BIG.shapes} caption={t('Shapes')} big>
           {(close) => (
             <>
-              <div className="wp-shapes" role="group" aria-label="Shapes">
+              <div className="wp-shapes" role="group" aria-label={t('Shapes')}>
                 {SHAPES.map((shape) => (
                   <Tool
                     key={shape.id}
@@ -1022,17 +1027,17 @@ function InsertTab({ editor, headerFooter }: TabProps) {
                   </Tool>
                 ))}
               </div>
-              <div className="wp-menu-head">Fill</div>
-              <div className="wp-shape-fills" role="group" aria-label="Shape fill">
+              <div className="wp-menu-head">{t('Fill')}</div>
+              <div className="wp-shape-fills" role="group" aria-label={t('Shape fill')}>
                 {[...SHAPE_FILLS, NO_FILL].map((one) => (
                   <button
                     key={one}
                     type="button"
                     className={`wp-swatch${one === NO_FILL ? ' none' : ''}${one === fill ? ' chosen' : ''}`}
                     style={one === NO_FILL ? undefined : { background: one }}
-                    aria-label={one === NO_FILL ? 'No fill' : `Fill ${one}`}
+                    aria-label={one === NO_FILL ? t('No fill') : `Fill ${one}`}
                     aria-pressed={one === fill}
-                    title={one === NO_FILL ? 'Outline only' : one}
+                    title={one === NO_FILL ? t('Outline only') : one}
                     tabIndex={-1}
                     onMouseDown={(event) => {
                       event.preventDefault();
@@ -1051,7 +1056,7 @@ function InsertTab({ editor, headerFooter }: TabProps) {
           type="file"
           accept="image/png,image/jpeg,image/gif"
           hidden
-          aria-label="Choose a picture"
+          aria-label={t('Choose a picture')}
           onChange={(event) => {
             const chosen = event.target.files?.[0];
             event.target.value = '';
@@ -1064,29 +1069,29 @@ function InsertTab({ editor, headerFooter }: TabProps) {
           }}
         />
       </Group>
-      <Group label="Header & footer">
+      <Group label={t('Header & footer')}>
         <BigTool
-          label="Header & footer"
-          caption="Header & Footer"
-          title="Text at the top and foot of every page, with page numbers, the title or the date"
+          label={t('Header & footer')}
+          caption={t('Header & Footer')}
+          title={t('Text at the top and foot of every page, with page numbers, the title or the date')}
           icon={BIG.headerFooter}
           active={headerFooter.open}
           onPress={headerFooter.onToggle}
         />
-        <Drop label="Page numbers" title="Where the page numbers go" face={BIG.pageNumber} caption="Page Number" big active={headerFooter.pageNumbers !== 'none'}>
+        <Drop label={t('Page numbers')} title={t('Where the page numbers go')} face={BIG.pageNumber} caption={t('Page Number')} big active={headerFooter.pageNumbers !== 'none'}>
           {(close) => (
             <>
-              <MenuItem label="None" active={headerFooter.pageNumbers === 'none'} onPick={() => (close(), headerFooter.onPageNumbers('none'))} />
+              <MenuItem label={t('None')} active={headerFooter.pageNumbers === 'none'} onPick={() => (close(), headerFooter.onPageNumbers('none'))} />
               {PAGE_NUMBER_PRESETS.map((preset) => (
                 <MenuItem key={preset.id} label={preset.name} active={headerFooter.pageNumbers === preset.id} onPick={() => (close(), headerFooter.onPageNumbers(preset.id))} />
               ))}
-              {headerFooter.pageNumbers === 'custom' ? <div className="wp-menu-head">Your own, in Header &amp; Footer</div> : null}
+              {headerFooter.pageNumbers === 'custom' ? <div className="wp-menu-head">{t('Your own, in Header & Footer')}</div> : null}
             </>
           )}
         </Drop>
       </Group>
-      <Group label="Links">
-        <Drop label="Link" title="Make the selection a link" face={BIG.link} caption="Link" big active={editor.isActive('link')}>
+      <Group label={t('Links')}>
+        <Drop label={t('Link')} title={t('Make the selection a link')} face={BIG.link} caption={t('Link')} big active={editor.isActive('link')}>
           {(close) => (
             <form
               className="wp-inline-form"
@@ -1098,12 +1103,12 @@ function InsertTab({ editor, headerFooter }: TabProps) {
             >
               <input
                 autoFocus
-                aria-label="Link address"
-                placeholder="https://"
+                aria-label={t('Link address')}
+                placeholder={t('https://')}
                 defaultValue={String(editor.getAttributes('link')['href'] ?? '')}
                 onChange={(event) => setHref(event.target.value)}
               />
-              <button type="submit">Link</button>
+              <button type="submit">{t('Link')}</button>
               {editor.isActive('link') ? (
                 <button
                   type="button"
@@ -1113,25 +1118,25 @@ function InsertTab({ editor, headerFooter }: TabProps) {
                     close();
                   }}
                 >
-                  Remove link
+                  {t('Remove link')}
                 </button>
               ) : null}
             </form>
           )}
         </Drop>
       </Group>
-      <Group label="Text">
+      <Group label={t('Text')}>
         <div className="wp-stack">
-          <LineTool label="Horizontal line" icon={BIG.rule} onPress={() => chain().setHorizontalRule().run()} />
+          <LineTool label={t('Horizontal line')} icon={BIG.rule} onPress={() => chain().setHorizontalRule().run()} />
           <LineTool
-            label="Date"
-            title="Insert today's date"
+            label={t('Date')}
+            title={t('Insert today\'s date')}
             icon={BIG.calendar}
             onPress={() => chain().insertContent(new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })).run()}
           />
-          <Drop label="Symbol" face={<>{BIG.omega}<span>Symbol</span></>}>
+          <Drop label={t('Symbol')} face={<>{BIG.omega}<span>{t('Symbol')}</span></>}>
             {() => (
-              <div className="wp-symbols" role="group" aria-label="Symbols">
+              <div className="wp-symbols" role="group" aria-label={t('Symbols')}>
                 {SYMBOLS.map((symbol) => (
                   <Tool key={symbol} label={`Insert ${symbol}`} title={symbol} onPress={() => chain().insertContent(symbol).run()}>
                     {symbol}
@@ -1159,38 +1164,38 @@ function LayoutTab({ pageSetup, onPageSetup, editor }: TabProps) {
   const spaceAfter = editor.getAttributes(block)['spaceAfter'];
   return (
     <>
-      <Group label="Page setup">
-        <Drop label="Margins" face={BIG.margins} caption="Margins" big>
+      <Group label={t('Page setup')}>
+        <Drop label={t('Margins')} face={BIG.margins} caption={t('Margins')} big>
           {(close) => (
             <>
               {/* As Word shows them (from Ken, 21 November): a picture of the
                   page with its margins, the name, the measurements. */}
               {MARGIN_PRESETS.map((one, index) => (
-                <MenuItem key={one.label} label={one.label} active={preset === index} onPick={() => (close(), onPageSetup({ margins: one.margins }))}>
+                <MenuItem key={t(one.label)} label={t(one.label)} active={preset === index} onPick={() => (close(), onPageSetup({ margins: one.margins }))}>
                   <span className="wp-choice">
                     <MarginThumb margins={one.margins} />
                     <span>
-                      <span className="wp-choice-name">{one.label}</span>
+                      <span className="wp-choice-name">{t(one.label)}</span>
                       <span className="wp-choice-detail">
-                        Top: {one.margins.top}", Bottom: {one.margins.bottom}", Left: {one.margins.left}", Right: {one.margins.right}"
+                        {tr('Top: {top}", Bottom: {bottom}", Left: {left}", Right: {right}"', { top: one.margins.top, bottom: one.margins.bottom, left: one.margins.left, right: one.margins.right })}
                       </span>
                     </span>
                   </span>
                 </MenuItem>
               ))}
               <details className="wp-custom" open={preset < 0}>
-                <summary>Custom margins…</summary>
+                <summary>{t('Custom margins…')}</summary>
                 <div className="wp-margin-fields">
                   {(['top', 'bottom', 'left', 'right'] as const).map((side) => (
                     <label key={side} className="wp-field narrow">
-                      <span>{side[0]!.toUpperCase() + side.slice(1)} (in)</span>
+                      <span>{tr('{side} (in)', { side: side[0]!.toUpperCase() + side.slice(1) })}</span>
                       <input
                         type="number"
                         min={0}
                         max={4}
                         step={0.05}
                         value={pageSetup.margins[side]}
-                        aria-label={`${side} margin, inches`}
+                        aria-label={t('{side} margin, inches', { side })}
                         onChange={(event) => {
                           const value = Number(event.target.value);
                           if (Number.isFinite(value)) onPageSetup({ margins: { [side]: Math.min(4, Math.max(0, value)) } });
@@ -1203,15 +1208,15 @@ function LayoutTab({ pageSetup, onPageSetup, editor }: TabProps) {
             </>
           )}
         </Drop>
-        <Drop label="Orientation" face={BIG.orientation} caption="Orientation" big>
+        <Drop label={t('Orientation')} face={BIG.orientation} caption={t('Orientation')} big>
           {(close) => (
             <>
-              <MenuItem label="Portrait" active={pageSetup.orientation === 'portrait'} onPick={() => (close(), onPageSetup({ orientation: 'portrait' }))} />
-              <MenuItem label="Landscape" active={pageSetup.orientation === 'landscape'} onPick={() => (close(), onPageSetup({ orientation: 'landscape' }))} />
+              <MenuItem label={t('Portrait')} active={pageSetup.orientation === 'portrait'} onPick={() => (close(), onPageSetup({ orientation: 'portrait' }))} />
+              <MenuItem label={t('Landscape')} active={pageSetup.orientation === 'landscape'} onPick={() => (close(), onPageSetup({ orientation: 'landscape' }))} />
             </>
           )}
         </Drop>
-        <Drop label="Size" title={`Paper: ${paperName(pageSetup)}`} face={BIG.size} caption="Size" big>
+        <Drop label={t('Size')} title={t('Paper: {name}', { name: paperName(pageSetup) })} face={BIG.size} caption={t('Size')} big>
           {(close) => (
             <>
               <div className="wp-menu-scroll">
@@ -1224,18 +1229,18 @@ function LayoutTab({ pageSetup, onPageSetup, editor }: TabProps) {
               </div>
               {/* The writer's own (from Ken, 21 November: *also custom size feature*). */}
               <details className="wp-custom" open={pageSetup.paper === 'custom'}>
-                <summary>Custom size…</summary>
+                <summary>{t('Custom size…')}</summary>
                 <div className="wp-margin-fields">
                   {(['width', 'height'] as const).map((side) => (
                     <label key={side} className="wp-field narrow">
-                      <span>{side === 'width' ? 'Width' : 'Height'} (in)</span>
+                      <span>{side === 'width' ? t('Width (in)') : t('Height (in)')}</span>
                       <input
                         type="number"
                         min={1}
                         max={22}
                         step={0.05}
                         value={pageSetup.paper === 'custom' ? pageSetup.customSize[side] : pageSize({ ...pageSetup, orientation: 'portrait' })[side]}
-                        aria-label={`Page ${side}, inches`}
+                        aria-label={t('Page {side}, inches', { side })}
                         onChange={(event) => {
                           const value = Number(event.target.value);
                           if (!Number.isFinite(value)) return;
@@ -1250,21 +1255,21 @@ function LayoutTab({ pageSetup, onPageSetup, editor }: TabProps) {
             </>
           )}
         </Drop>
-        <Drop label="Breaks" face={BIG.breaks} caption="Breaks" big>
-          {(close) => <MenuItem label="Page break — start the next page here" onPick={() => (close(), chain().setPageBreak().run())} />}
+        <Drop label={t('Breaks')} face={BIG.breaks} caption={t('Breaks')} big>
+          {(close) => <MenuItem label={t('Page break — start the next page here')} onPick={() => (close(), chain().setPageBreak().run())} />}
         </Drop>
       </Group>
-      <Group label="Paragraph">
+      <Group label={t('Paragraph')}>
         <div className="wp-stack">
-          <LineTool label="Indent less" title="Move the paragraph left" icon={ICONS.outdent} onPress={() => (editor.isActive('listItem') ? chain().liftListItem('listItem').run() : chain().indentBlocks(-1).run())} />
-          <LineTool label="Indent more" title="Move the paragraph right" icon={ICONS.indent} onPress={() => (editor.isActive('listItem') ? chain().sinkListItem('listItem').run() : chain().indentBlocks(1).run())} />
-          <Drop label="Space after" title="Space after the paragraph" face={<>{ICONS.spacing}<span>Space after: {spaceAfter === null || spaceAfter === undefined ? 'style' : `${spaceAfter} pt`}</span></>}>
+          <LineTool label={t('Indent less')} title={t('Move the paragraph left')} icon={ICONS.outdent} onPress={() => (editor.isActive('listItem') ? chain().liftListItem('listItem').run() : chain().indentBlocks(-1).run())} />
+          <LineTool label={t('Indent more')} title={t('Move the paragraph right')} icon={ICONS.indent} onPress={() => (editor.isActive('listItem') ? chain().sinkListItem('listItem').run() : chain().indentBlocks(1).run())} />
+          <Drop label={t('Space after')} title={t('Space after the paragraph')} face={<>{ICONS.spacing}<span>{spaceAfter === null || spaceAfter === undefined ? t('Space after: style') : t('Space after: {points} pt', { points: spaceAfter })}</span></>}>
             {(close) => (
               <>
                 {[0, 6, 12, 18, 24].map((one) => (
                   <MenuItem key={one} label={`${one} pt`} active={spaceAfter !== null && spaceAfter !== undefined && Number(spaceAfter) === one} onPick={() => (close(), chain().setBlockAttribute('spaceAfter', one).run())} />
                 ))}
-                <MenuItem label="The style's own" onPick={() => (close(), chain().setBlockAttribute('spaceAfter', null).run())} />
+                <MenuItem label={t('The style\'s own')} onPick={() => (close(), chain().setBlockAttribute('spaceAfter', null).run())} />
               </>
             )}
           </Drop>
@@ -1284,25 +1289,25 @@ function ReferencesTab({ references }: TabProps) {
   return (
     <>
       {/* Word's References tab begins with its table of contents (addendum 42 §19). */}
-      <Group label="Table of contents">
-        <BigTool label="Table of contents" caption="Contents" title="A table of contents here, from the document's headings, with the page each is on; it keeps itself current" icon={BIG.contents} onPress={references.onContents} />
+      <Group label={t('Table of contents')}>
+        <BigTool label={t('Table of contents')} caption={t('Contents')} title={t('A table of contents here, from the document\'s headings, with the page each is on; it keeps itself current')} icon={BIG.contents} onPress={references.onContents} />
       </Group>
       {/* Word keeps its notes first on this tab (addendum 42 §18). */}
-      <Group label="Footnotes">
-        <BigTool label="Insert footnote" caption="Footnote" title="A footnote at the cursor, set at the foot of its page (Ctrl+Alt+F)" icon={BIG.footnote} onPress={references.onFootnote} />
-        <BigTool label="Insert endnote" caption="Endnote" title="An endnote at the cursor, set at the end of the document (Ctrl+Alt+D)" icon={BIG.endnote} onPress={references.onEndnote} />
+      <Group label={t('Footnotes')}>
+        <BigTool label={t('Insert footnote')} caption={t('Footnote')} title={t('A footnote at the cursor, set at the foot of its page (Ctrl+Alt+F)')} icon={BIG.footnote} onPress={references.onFootnote} />
+        <BigTool label={t('Insert endnote')} caption={t('Endnote')} title={t('An endnote at the cursor, set at the end of the document (Ctrl+Alt+D)')} icon={BIG.endnote} onPress={references.onEndnote} />
       </Group>
-      <Group label="Citations">
-        <BigTool label="Insert citation" caption="Citation" title="Cite a source from the library at the cursor (Ctrl+Shift+C)" icon={BIG.citation} onPress={references.onCite} />
-        <BigTool label="Bibliography" title="A bibliography here, listing the sources this document cites; it keeps itself current" icon={BIG.bibliography} onPress={references.onBibliography} />
+      <Group label={t('Citations')}>
+        <BigTool label={t('Insert citation')} caption={t('Citation')} title={t('Cite a source from the library at the cursor (Ctrl+Shift+C)')} icon={BIG.citation} onPress={references.onCite} />
+        <BigTool label={t('Bibliography')} title={t('A bibliography here, listing the sources this document cites; it keeps itself current')} icon={BIG.bibliography} onPress={references.onBibliography} />
       </Group>
-      <Group label="Library">
-        <BigTool label="Sources & style" caption="Sources & Style" title="The Reference Library, and how this project cites" icon={BIG.library} onPress={references.onLibrary} />
+      <Group label={t('Library')}>
+        <BigTool label={t('Sources & style')} caption={t('Sources & Style')} title={t('The Reference Library, and how this project cites')} icon={BIG.library} onPress={references.onLibrary} />
         <div className="wp-stack">
-          <LineTool label="Bring in sources" text="Bring in sources…" title="Copy sources from another project's library into this one" icon={BIG.bringIn} onPress={references.onBringIn} />
+          <LineTool label={t('Bring in sources')} text={t('Bring in sources…')} title={t('Copy sources from another project\'s library into this one')} icon={BIG.bringIn} onPress={references.onBringIn} />
           <span className="wp-ribbon-note">{references.style}</span>
           <span className="wp-ribbon-note">
-            {references.cited === 1 ? '1 citation' : `${references.cited} citations`} · {references.library === 1 ? '1 source' : `${references.library} sources`}
+            {references.cited === 1 ? t('1 citation') : t('{count} citations', { count: references.cited })} · {references.library === 1 ? t('1 source') : t('{count} sources', { count: references.library })}
           </span>
         </div>
       </Group>
@@ -1316,61 +1321,61 @@ function ReviewTab({ view, onView, words, characters, speech, comments, changes 
   return (
     <>
       {/* Word's Review tab: comments first (addendum 42 §20). */}
-      <Group label="Comments">
-        <BigTool label="New comment" caption="New Comment" title="A comment on the selected words (Ctrl+Alt+M)" icon={BIG.comment} onPress={comments.onNew} />
+      <Group label={t('Comments')}>
+        <BigTool label={t('New comment')} caption={t('New Comment')} title={t('A comment on the selected words (Ctrl+Alt+M)')} icon={BIG.comment} onPress={comments.onNew} />
         <div className="wp-stack">
-          <LineTool label="Previous comment" text="Previous" title="The comment before this one" icon={BIG.previous} onPress={comments.onPrevious} disabled={comments.count === 0} />
-          <LineTool label="Next comment" text="Next" title="The comment after this one" icon={BIG.next} onPress={comments.onNext} disabled={comments.count === 0} />
-          <LineTool label="Show comments" title="Show or hide the comments beside the page" icon={BIG.eye} active={comments.shown} onPress={comments.onShow} />
+          <LineTool label={t('Previous comment')} text={t('Previous')} title={t('The comment before this one')} icon={BIG.previous} onPress={comments.onPrevious} disabled={comments.count === 0} />
+          <LineTool label={t('Next comment')} text={t('Next')} title={t('The comment after this one')} icon={BIG.next} onPress={comments.onNext} disabled={comments.count === 0} />
+          <LineTool label={t('Show comments')} title={t('Show or hide the comments beside the page')} icon={BIG.eye} active={comments.shown} onPress={comments.onShow} />
         </div>
       </Group>
-      <Group label="Tracking">
+      <Group label={t('Tracking')}>
         <BigTool
-          label="Track changes"
-          caption="Track Changes"
-          title="While on, what is typed is underlined and what is deleted is struck through, until accepted or rejected (Ctrl+Shift+E)"
+          label={t('Track changes')}
+          caption={t('Track Changes')}
+          title={t('While on, what is typed is underlined and what is deleted is struck through, until accepted or rejected (Ctrl+Shift+E)')}
           icon={BIG.track}
           active={changes.tracking}
           onPress={changes.onTrack}
         />
       </Group>
-      <Group label={changes.count === 1 ? 'Changes · 1' : `Changes · ${changes.count}`}>
-        <Drop label="Accept" title="Keep this change and go to the next" face={BIG.accept} caption="Accept" big onPress={none ? () => undefined : changes.onAccept}>
+      <Group label={changes.count === 1 ? t('Changes · 1') : t('Changes · {count}', { count: changes.count })}>
+        <Drop label={t('Accept')} title={t('Keep this change and go to the next')} face={BIG.accept} caption={t('Accept')} big onPress={none ? () => undefined : changes.onAccept}>
           {(close) => (
             <>
-              <MenuItem label="Accept and move to next" onPick={() => (close(), changes.onAccept())} />
-              <MenuItem label="Accept all changes" onPick={() => (close(), changes.onAcceptAll())} />
+              <MenuItem label={t('Accept and move to next')} onPick={() => (close(), changes.onAccept())} />
+              <MenuItem label={t('Accept all changes')} onPick={() => (close(), changes.onAcceptAll())} />
             </>
           )}
         </Drop>
-        <Drop label="Reject" title="Undo this change and go to the next" face={BIG.reject} caption="Reject" big onPress={none ? () => undefined : changes.onReject}>
+        <Drop label={t('Reject')} title={t('Undo this change and go to the next')} face={BIG.reject} caption={t('Reject')} big onPress={none ? () => undefined : changes.onReject}>
           {(close) => (
             <>
-              <MenuItem label="Reject and move to next" onPick={() => (close(), changes.onReject())} />
-              <MenuItem label="Reject all changes" onPick={() => (close(), changes.onRejectAll())} />
+              <MenuItem label={t('Reject and move to next')} onPick={() => (close(), changes.onReject())} />
+              <MenuItem label={t('Reject all changes')} onPick={() => (close(), changes.onRejectAll())} />
             </>
           )}
         </Drop>
         <div className="wp-stack">
-          <LineTool label="Previous change" text="Previous" title="The change before the cursor" icon={BIG.previous} onPress={changes.onPrevious} disabled={none} />
-          <LineTool label="Next change" text="Next" title="The change after the cursor" icon={BIG.next} onPress={changes.onNext} disabled={none} />
+          <LineTool label={t('Previous change')} text={t('Previous')} title={t('The change before the cursor')} icon={BIG.previous} onPress={changes.onPrevious} disabled={none} />
+          <LineTool label={t('Next change')} text={t('Next')} title={t('The change after the cursor')} icon={BIG.next} onPress={changes.onNext} disabled={none} />
         </div>
       </Group>
-      <Group label="Speech">
-        <BigTool label={speech.dictating ? 'Stop dictating' : 'Dictate'} caption={speech.dictating ? 'Stop' : 'Dictate'} title="Speak, and the words are typed at the cursor" icon={ICONS.dictate} active={speech.dictating} onPress={speech.dictate} />
+      <Group label={t('Speech')}>
+        <BigTool label={speech.dictating ? t('Stop dictating') : t('Dictate')} caption={speech.dictating ? t('Stop') : t('Dictate')} title={t('Speak, and the words are typed at the cursor')} icon={ICONS.dictate} active={speech.dictating} onPress={speech.dictate} />
         {speech.canRead && !speech.voicesInstalled ? (
           <BigTool
-            label={speech.voicesProgress !== null ? `Downloading ${Math.round(speech.voicesProgress * 100)}%` : 'Get voices'}
-            title="Read aloud uses VC Writer's natural voices: download them once (about 100 MB, free, works offline)"
+            label={speech.voicesProgress !== null ? t('Downloading {percent}%', { percent: Math.round(speech.voicesProgress * 100) }) : t('Get voices')}
+            title={t('Read aloud uses VC Writer\'s natural voices: download them once (about 100 MB, free, works offline)')}
             icon={BIG.read}
             disabled={speech.voicesProgress !== null}
             onPress={() => void speech.getVoices()}
           />
         ) : (
           <BigTool
-            label={speech.reading ? 'Stop reading' : 'Read aloud'}
-            caption={speech.reading ? 'Stop' : 'Read Aloud'}
-            title={speech.canRead ? 'Hear the selection, or from the cursor to the end' : 'Reading aloud runs in the desktop app'}
+            label={speech.reading ? t('Stop reading') : t('Read aloud')}
+            caption={speech.reading ? t('Stop') : t('Read Aloud')}
+            title={speech.canRead ? t('Hear the selection, or from the cursor to the end') : t('Reading aloud runs in the desktop app')}
             icon={BIG.read}
             active={speech.reading}
             disabled={!speech.canRead}
@@ -1378,15 +1383,15 @@ function ReviewTab({ view, onView, words, characters, speech, comments, changes 
           />
         )}
         <div className="wp-stack">
-          <select className="wp-select" aria-label="Reading speed" value={String(speech.rate)} onChange={(event) => speech.setRate(Number(event.target.value))}>
+          <select className="wp-select" aria-label={t('Reading speed')} value={String(speech.rate)} onChange={(event) => speech.setRate(Number(event.target.value))}>
             {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
               <option key={rate} value={String(rate)}>
-                {rate === 1 ? 'Normal speed' : `${rate}×`}
+                {rate === 1 ? t('Normal speed') : `${rate}×`}
               </option>
             ))}
           </select>
           {speech.voices.length > 0 ? (
-            <select className="wp-select voice" aria-label="Reading voice" value={speech.voiceId} onChange={(event) => speech.setVoiceId(event.target.value)}>
+            <select className="wp-select voice" aria-label={t('Reading voice')} value={speech.voiceId} onChange={(event) => speech.setVoiceId(event.target.value)}>
               {speech.voices.map((voice) => (
                 <option key={voice.id} value={voice.id}>
                   {voice.name}
@@ -1396,18 +1401,18 @@ function ReviewTab({ view, onView, words, characters, speech, comments, changes 
           ) : null}
         </div>
       </Group>
-      <Group label="Proofing">
-        <BigTool label="Spelling" title="Underline misspelled words as you type" icon={BIG.spelling} active={view.spelling} onPress={() => onView({ spelling: !view.spelling })} />
+      <Group label={t('Proofing')}>
+        <BigTool label={t('Spelling')} title={t('Underline misspelled words as you type')} icon={BIG.spelling} active={view.spelling} onPress={() => onView({ spelling: !view.spelling })} />
         <BigTool
-          label="AutoCorrect"
-          title="Put common misspellings right as you type (teh → the). Backspace straight after undoes one. Also in Preferences."
+          label={t('AutoCorrect')}
+          title={t('Put common misspellings right as you type (teh → the). Backspace straight after undoes one. Also in Preferences.')}
           icon={BIG.accept}
           active={autocorrect}
           onPress={() => setAutocorrect(!autocorrect)}
         />
         <div className="wp-stack">
-          <span className="wp-count">{words.toLocaleString()} words</span>
-          <span className="wp-count muted">{characters.toLocaleString()} characters</span>
+          <span className="wp-count">{tr('{words} words', { words: words.toLocaleString() })}</span>
+          <span className="wp-count muted">{tr('{characters} characters', { characters: characters.toLocaleString() })}</span>
         </div>
       </Group>
     </>
@@ -1417,29 +1422,29 @@ function ReviewTab({ view, onView, words, characters, speech, comments, changes 
 function ViewTab({ view, onView }: TabProps) {
   return (
     <>
-      <Group label="Views">
-        <BigTool label="Print layout" caption="Print Layout" title="The pages as they print" icon={BIG.printLayout} active={view.layout === 'print'} onPress={() => onView({ layout: 'print' })} />
-        <BigTool label="Web layout" caption="Web Layout" title="One continuous column, no pages" icon={BIG.webLayout} active={view.layout === 'web'} onPress={() => onView({ layout: 'web' })} />
+      <Group label={t('Views')}>
+        <BigTool label={t('Print layout')} caption={t('Print Layout')} title={t('The pages as they print')} icon={BIG.printLayout} active={view.layout === 'print'} onPress={() => onView({ layout: 'print' })} />
+        <BigTool label={t('Web layout')} caption={t('Web Layout')} title={t('One continuous column, no pages')} icon={BIG.webLayout} active={view.layout === 'web'} onPress={() => onView({ layout: 'web' })} />
       </Group>
-      <Group label="Show">
+      <Group label={t('Show')}>
         <div className="wp-stack">
-          <Tick label="Navigation pane" title="The document's headings down the side" on={view.navigation} onToggle={() => onView({ navigation: !view.navigation })} />
-          <Tick label="Formatting marks" title="Show ¶ at each paragraph's end" on={view.marks} onToggle={() => onView({ marks: !view.marks })} />
-          <Tick label="Spelling underlines" title="Underline misspelled words as you type" on={view.spelling} onToggle={() => onView({ spelling: !view.spelling })} />
+          <Tick label={t('Navigation pane')} title={t('The document\'s headings down the side')} on={view.navigation} onToggle={() => onView({ navigation: !view.navigation })} />
+          <Tick label={t('Formatting marks')} title={t('Show ¶ at each paragraph\'s end')} on={view.marks} onToggle={() => onView({ marks: !view.marks })} />
+          <Tick label={t('Spelling underlines')} title={t('Underline misspelled words as you type')} on={view.spelling} onToggle={() => onView({ spelling: !view.spelling })} />
         </div>
       </Group>
-      <Group label="Zoom">
-        <Drop label="Zoom" face={BIG.zoom} caption="Zoom" big>
+      <Group label={t('Zoom')}>
+        <Drop label={t('Zoom')} face={BIG.zoom} caption={t('Zoom')} big>
           {(close) =>
             [0.5, 0.75, 1, 1.25, 1.5, 2].map((zoom) => (
               <MenuItem key={zoom} label={`${Math.round(zoom * 100)}%`} active={view.fit === 'none' && view.zoom === zoom} onPick={() => (close(), onView({ zoom, fit: 'none' }))} />
             ))
           }
         </Drop>
-        <BigTool label="100%" title="Actual size" icon={<span className="wp-hundred">100</span>} active={view.fit === 'none' && view.zoom === 1} onPress={() => onView({ zoom: 1, fit: 'none' })} />
+        <BigTool label="100%" title={t('Actual size')} icon={<span className="wp-hundred">100</span>} active={view.fit === 'none' && view.zoom === 1} onPress={() => onView({ zoom: 1, fit: 'none' })} />
         <div className="wp-stack">
-          <LineTool label="One page" title="The whole page in the window" icon={BIG.onePage} active={view.fit === 'page'} onPress={() => onView({ fit: 'page', layout: 'print' })} />
-          <LineTool label="Page width" title="The page as wide as the window" icon={BIG.pageWidth} active={view.fit === 'width'} onPress={() => onView({ fit: 'width', layout: 'print' })} />
+          <LineTool label={t('One page')} title={t('The whole page in the window')} icon={BIG.onePage} active={view.fit === 'page'} onPress={() => onView({ fit: 'page', layout: 'print' })} />
+          <LineTool label={t('Page width')} title={t('The page as wide as the window')} icon={BIG.pageWidth} active={view.fit === 'width'} onPress={() => onView({ fit: 'width', layout: 'print' })} />
         </div>
       </Group>
     </>

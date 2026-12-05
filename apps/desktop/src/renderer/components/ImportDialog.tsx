@@ -1,5 +1,5 @@
 import { tr } from '../i18n/rich';
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import { useMemo, useRef, useState } from 'react';
 import {
   ALL_CHAPTER_MARKS,
@@ -213,49 +213,49 @@ const landedNames = (file: ProjectFile, count: number, fallback: readonly string
 /** What the kind is called at the top, and which files it will read. */
 const WORDS: Record<string, { title: string; picker: string; accept: string; explain: string }> = {
   script: {
-    picker: 'Script file',
-    title: 'Import a script',
+    picker: N_('Script file'),
+    title: N_('Import a script'),
     accept: '.fdx,.docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     explain:
-      'A Final Draft document (.fdx), a Word document (.docx) or a PDF. Final Draft says what every line is, so nothing is guessed. A Word document is read by its indents and a PDF by where each line sits on the page — which is what a screenplay’s format actually is — and anything worked out that way is marked. Choose several to bring in a series one episode after another.',
+      N_('A Final Draft document (.fdx), a Word document (.docx) or a PDF. Final Draft says what every line is, so nothing is guessed. A Word document is read by its indents and a PDF by where each line sits on the page — which is what a screenplay’s format actually is — and anything worked out that way is marked. Choose several to bring in a series one episode after another.'),
   },
   novel: {
-    picker: 'Manuscript file',
-    title: 'Import a novel',
+    picker: N_('Manuscript file'),
+    title: N_('Import a novel'),
     accept: '.docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain',
     explain:
-      'A Word document (.docx) or plain text, as one manuscript. A Word document keeps its formatting — the face and size each paragraph was set in. Once it is read you say where the chapters fall, before anything is made.',
+      N_('A Word document (.docx) or plain text, as one manuscript. A Word document keeps its formatting — the face and size each paragraph was set in. Once it is read you say where the chapters fall, before anything is made.'),
   },
   instructional: {
-    picker: 'Book file',
-    title: 'Import an instructional book',
+    picker: N_('Book file'),
+    title: N_('Import an instructional book'),
     accept: '.docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain',
     explain:
-      'A Word document (.docx) or plain text. Its headings become sections, its pictures become figures, and the face and size each paragraph was set in are kept.',
+      N_('A Word document (.docx) or plain text. Its headings become sections, its pictures become figures, and the face and size each paragraph was set in are kept.'),
   },
   stories: {
-    picker: 'Story files',
-    title: 'Add stories to the collection',
+    picker: N_('Story files'),
+    title: N_('Add stories to the collection'),
     accept: '.docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain',
     explain:
-      'One document per story, added after the last story already in this collection. Nothing already here is touched. Once they are read you put them in order and say where each story divides.',
+      N_('One document per story, added after the last story already in this collection. Nothing already here is touched. Once they are read you put them in order and say where each story divides.'),
   },
   episodes: {
-    picker: 'Episode files',
-    title: 'Add episodes to the series',
+    picker: N_('Episode files'),
+    title: N_('Add episodes to the series'),
     accept: '.fdx,.docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     explain:
-      'One document per episode, added after the last episode already in this series. Nothing already here is touched. Each opens on a title page of its own, numbered after the ones already there.',
+      N_('One document per episode, added after the last episode already in this series. Nothing already here is touched. Each opens on a title page of its own, numbered after the ones already there.'),
   },
   collection: {
-    picker: 'Story files',
-    title: 'Import a collection of short stories',
+    picker: N_('Story files'),
+    title: N_('Import a collection of short stories'),
     accept: '.docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain',
     explain:
       // Deliberately naming no unit: the figures and the sentence under the
       // marks both read the noun table, and a third word here would be a
       // third answer to what was found (addendum 16 §6c).
-      'One document per story, chosen all at once or added a file at a time. Once they are read you put them in order and say where each story divides. Every story opens on a page of its own.',
+      N_('One document per story, chosen all at once or added a file at a time. Once they are read you put them in order and say where each story divides. Every story opens on a page of its own.'),
   },
 };
 
@@ -355,7 +355,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
       try {
         read.push(await readPart(one, prose));
       } catch (error) {
-        const message = error instanceof Error ? error.message : `${one.name} could not be read.`;
+        const message = error instanceof Error ? error.message : t('{value} could not be read.', { value: one.name });
         failed.push(files.length === 1 ? message : `${one.name}: ${message}`);
       }
     }
@@ -468,18 +468,16 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
 
   const nouns = nounsFor(format);
   const partNoun = format === 'series' ? 'episode' : isCollection(format) ? 'story' : null;
-  // *Storys* is what `${noun}s` gives, which driving it duly printed.
-  const partPlural = format === 'series' ? 'episodes' : isCollection(format) ? 'stories' : null;
   // The noun table calls a series' work a script, which is true of each
   // episode and not of what the files together make.
-  const wholeNoun = format === 'series' ? 'series' : nouns.work.toLowerCase();
+  const wholeNoun = format === 'series' ? t('series') : t(nouns.work).toLowerCase();
 
   return (
-    <dialog ref={dialog} className="track-dialog import-dialog" aria-label={words.title} onClose={close}>
+    <dialog ref={dialog} className="track-dialog import-dialog" aria-label={t(words.title)} onClose={close}>
       {open ? (
         <>
           <header className="track-dialog-title">
-            <span className="bar-title">{words.title}</span>
+            <span className="bar-title">{t(words.title)}</span>
             <button type="button" className="ghost" aria-label={t('Close')} onClick={close}>
               ×
             </button>
@@ -491,14 +489,14 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
               type="file"
               multiple
               accept={words.accept}
-              aria-label={words.picker}
+              aria-label={t(words.picker)}
               className="import-picker"
               onChange={(event) => {
                 if (event.target.files && event.target.files.length > 0) void read(event.target.files);
               }}
             />
 
-            {stage.kind === 'waiting' && !showLanded ? <p className="muted">{words.explain}</p> : null}
+            {stage.kind === 'waiting' && !showLanded ? <p className="muted">{t(words.explain)}</p> : null}
 
             {/* **What landed, and the offer of the next one** (addendum 33
                 §10, from Ken: *there needs to be a button for next story. And
@@ -509,29 +507,37 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
             {showLanded && landed ? (
               <div className="import-landed">
                 <p>
-                  {landed.names.length === 1 ? (
-                    <>
-                      <strong>{landed.names[0]}</strong> is in.
-                    </>
-                  ) : (
-                    <>
-                      <strong>{landed.names.length}</strong> {partPlural ?? 'documents'} are in: {landed.names.join(', ')}.
-                    </>
-                  )}{' '}
-                  {partNoun && partPlural
-                    ? `${countParts(landed.file)} ${countParts(landed.file) === 1 ? partNoun : partPlural} in the ${wholeNoun} now.`
-                    : ''}
+                  {landed.names.length === 1
+                    ? tr('{name} is in.', { name: <strong>{landed.names[0]}</strong> })
+                    : partNoun === 'episode'
+                      ? tr('{count} episodes are in: {names}.', { count: <strong>{landed.names.length}</strong>, names: landed.names.join(', ') })
+                      : partNoun === 'story'
+                        ? tr('{count} stories are in: {names}.', { count: <strong>{landed.names.length}</strong>, names: landed.names.join(', ') })
+                        : tr('{count} documents are in: {names}.', { count: <strong>{landed.names.length}</strong>, names: landed.names.join(', ') })}{' '}
+                  {partNoun === 'episode'
+                    ? countParts(landed.file) === 1
+                      ? t('1 episode in the series now.')
+                      : t('{count} episodes in the series now.', { count: countParts(landed.file) })
+                    : partNoun === 'story'
+                      ? countParts(landed.file) === 1
+                        ? t('1 story in the {whole} now.', { whole: wholeNoun })
+                        : t('{count} stories in the {whole} now.', { count: countParts(landed.file), whole: wholeNoun })
+                      : ''}
                 </p>
                 <p className="muted small">
                   {ready
-                    ? `Another ${partNoun ?? 'document'} goes on the end, after what is already here. Nothing already in the ${wholeNoun} is touched.`
+                    ? partNoun === 'episode'
+                      ? t('Another episode goes on the end, after what is already here. Nothing already in the series is touched.')
+                      : partNoun === 'story'
+                        ? t('Another story goes on the end, after what is already here. Nothing already in the {whole} is touched.', { whole: wholeNoun })
+                        : t('Another document goes on the end, after what is already here. Nothing already in the {whole} is touched.', { whole: wholeNoun })
                     : t('Opening it…')}
                 </p>
               </div>
             ) : null}
 
             {stage.kind === 'reading' ? (
-              <p className="muted">Reading {stage.count === 1 ? 'the document' : `${stage.count} documents`}…</p>
+              <p className="muted">{stage.count === 1 ? t('Reading the document…') : t('Reading {count} documents…', { count: stage.count })}</p>
             ) : null}
 
             {stage.kind === 'failed' ? (
@@ -569,7 +575,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                 */}
                 {landed || adding ? null : (
                   <label className="field">
-                    Project name
+                    {t('Project name')}
                     <input
                       aria-label={t('Project name')}
                       value={given}
@@ -595,7 +601,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                     they did not mean. */}
                 {landed || adding || (prose && kind !== 'collection') ? null : (
                   <label className="field">
-                    Format
+                    {t('Format')}
                     <select
                       aria-label={t('Format')}
                       value={format}
@@ -651,7 +657,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                     <label className="field">
                       Each {nouns.unit.toLowerCase()} arrives as
                       <select
-                        aria-label={`Each ${nouns.unit.toLowerCase()} arrives as`}
+                        aria-label={t('Each {unit} arrives as', { unit: nouns.unit.toLowerCase() })}
                         value={split}
                         onChange={(event) => setSplit(event.target.value as PassageSplit)}
                       >
@@ -661,7 +667,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                     </label>
                     <p className="muted small">
                       {split === 'chapter'
-                        ? `The ${nouns.unit.toLowerCase()} comes in whole. The ${nouns.unit} and ${nouns.sub} tools on the manuscript bar divide it where you want.`
+                        ? t('The {unit} comes in whole. The {unit2} and {sub} tools on the manuscript bar divide it where you want.', { unit: nouns.unit.toLowerCase(), unit2: nouns.unit, sub: nouns.sub })
                         : `Every paragraph is its own ${nouns.sub.toLowerCase()} on the timeline. Right for a short story; a long book arrives as hundreds of them.`}
                     </p>
                   </>
@@ -675,14 +681,16 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                     <legend>{t('What the document is')}</legend>
                     <label>
                       <input type="radio" name="import-stories" aria-label={t('One story')} checked={stories === 'one'} onChange={() => setStories('one')} />
-                      One story — its headings divide it into sections, and the first names it.
+                      {t('One story — its headings divide it into sections, and the first names it.')}
                     </label>
                     <label>
                       <input type="radio" name="import-stories" aria-label={t('A collection')} checked={stories === 'many'} onChange={() => setStories('many')} />
-                      A collection — each named heading begins a story ({storyHeads.length} of{' '}
-                      {storyHeads.length === 1 ? 'it' : 'them'} here: {storyHeads.slice(0, 3).join(', ')}
-                      {storyHeads.length > 3 ? '…' : ''}). A numeral on its own divides a story rather than
-                      beginning one. More can be added later from File ▸ Import… ▸ More stories.
+                      {storyHeads.length === 1
+                        ? t('A collection — each named heading begins a story (1 of it here: {heads}). A numeral on its own divides a story rather than beginning one. More can be added later from File ▸ Import… ▸ More stories.', { heads: storyHeads.slice(0, 3).join(', ') })
+                        : t('A collection — each named heading begins a story ({count} of them here: {heads}). A numeral on its own divides a story rather than beginning one. More can be added later from File ▸ Import… ▸ More stories.', {
+                            count: storyHeads.length,
+                            heads: `${storyHeads.slice(0, 3).join(', ')}${storyHeads.length > 3 ? '…' : ''}`,
+                          })}
                     </label>
                   </fieldset>
                 ) : format === 'short_story' && parts.length === 1 ? (
@@ -747,17 +755,17 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                                   <span className="muted">{index + 1}.</span> {title}
                                 </span>
                                 <span className="muted">
-                                  {counted.divisions} {counted.divisions === 1 ? nouns.unit.toLowerCase() : nouns.unitPlural.toLowerCase()} ·{' '}
-                                  {counted.words.toLocaleString('en-US')} {counted.words === 1 ? 'word' : 'words'}
+                                  {t('{count} {unit}', { count: counted.divisions, unit: t(counted.divisions === 1 ? nouns.unit : nouns.unitPlural).toLowerCase() })} ·{' '}
+                                  {counted.words === 1 ? t('1 word') : t('{words} words', { words: counted.words.toLocaleString('en-US') })}
                                 </span>
                                 <span className="import-order-moves">
-                                  <button type="button" className="ghost small" aria-label={`Move ${title} up`} disabled={index === 0} onClick={() => move(index, -1)}>
+                                  <button type="button" className="ghost small" aria-label={t('Move {title} up', { title })} disabled={index === 0} onClick={() => move(index, -1)}>
                                     ↑
                                   </button>
                                   <button
                                     type="button"
                                     className="ghost small"
-                                    aria-label={`Move ${title} down`}
+                                    aria-label={t('Move {title} down', { title })}
                                     disabled={index === parts.length - 1}
                                     onClick={() => move(index, 1)}
                                   >
@@ -777,9 +785,12 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                       </>
                     ) : (
                       <p className="muted small" role="note">
-                        {parts.length - 1 === 1 ? t('One more file was chosen and') : `${parts.length - 1} more files were chosen and`} will be left out: a{' '}
-                        {nouns.work.toLowerCase()} is one document. Choose <em>{t('Series or episodic')}</em> or <em>{t('Short stories and collections')}</em> to
-                        bring them in one after another.
+                        {tr(
+                          parts.length - 1 === 1
+                            ? 'One more file was chosen and will be left out: a {work} is one document. Choose <0>Series or episodic</0> or <1>Short stories and collections</1> to bring them in one after another.'
+                            : '{parts} more files were chosen and will be left out: a {work} is one document. Choose <0>Series or episodic</0> or <1>Short stories and collections</1> to bring them in one after another.',
+                          { parts: String(parts.length - 1), work: nouns.work.toLowerCase(), 0: (s) => <em>{s}</em>, 1: (s) => <em>{s}</em> },
+                        )}
                       </p>
                     )}
                   </div>
@@ -865,15 +876,15 @@ function Found({
         <Figure label={prose ? divisionWord : t('Scenes')} value={String(divisions)} />
         {prose ? (
           <>
-            <Figure label="Paragraphs" value={String(count('paragraph') + count('blockquote'))} />
-            <Figure label="Headings" value={String(count('heading'))} />
-            <Figure label="Pictures" value={String(count('figure'))} />
+            <Figure label={t('Paragraphs')} value={String(count('paragraph') + count('blockquote'))} />
+            <Figure label={t('Headings')} value={String(count('heading'))} />
+            <Figure label={t('Pictures')} value={String(count('figure'))} />
           </>
         ) : (
           <>
-            <Figure label="Characters" value={String(script.characters.length)} />
-            <Figure label="Locations" value={String(script.locations.length)} />
-            <Figure label="Speeches" value={String(speeches)} />
+            <Figure label={t('Characters')} value={String(script.characters.length)} />
+            <Figure label={t('Locations')} value={String(script.locations.length)} />
+            <Figure label={t('Speeches')} value={String(speeches)} />
           </>
         )}
       </div>
@@ -907,7 +918,7 @@ function Found({
                 <li key={`${scene.heading}-${index}`}>
                   <span>{scene.heading}</span>
                   <span className="muted">
-                    {scene.elements.length} {scene.elements.length === 1 ? 'paragraph' : 'paragraphs'}
+                    {scene.elements.length === 1 ? t('1 paragraph') : t('{count} paragraphs', { count: scene.elements.length })}
                   </span>
                 </li>
               ))}
@@ -928,9 +939,11 @@ function Found({
                       the cast on purpose (§18); "0 speeches" reads like the
                       reader failed to find their lines. */}
                   {person.speeches === 0
-                    ? 'named in the action'
-                    : `${person.speeches} ${person.speeches === 1 ? 'speech' : 'speeches'}`}{' '}
-                  · {person.scenes} {person.scenes === 1 ? 'scene' : 'scenes'}
+                    ? t('named in the action')
+                    : person.speeches === 1
+                      ? t('1 speech')
+                      : t('{count} speeches', { count: person.speeches })}{' '}
+                  · {person.scenes === 1 ? t('1 scene') : t('{count} scenes', { count: person.scenes })}
                 </span>
               </li>
             ))}
@@ -949,7 +962,7 @@ function Found({
               <li key={place.name}>
                 <span>{place.name}</span>
                 <span className="muted">
-                  {place.scenes} {place.scenes === 1 ? 'scene' : 'scenes'}
+                  {place.scenes === 1 ? t('1 scene') : t('{count} scenes', { count: place.scenes })}
                   {place.where === 'unknown' ? '' : ` · ${place.where}`}
                 </span>
               </li>

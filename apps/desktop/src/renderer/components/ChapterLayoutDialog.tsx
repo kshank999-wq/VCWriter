@@ -170,7 +170,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
     <dialog
       ref={ref}
       className="chapter-layout-dialog"
-      aria-label={`${unit} opening layout`}
+      aria-label={t('{unit} opening layout', { unit })}
       onClose={onClose}
       onCancel={(event) => {
         event.preventDefault();
@@ -181,7 +181,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
         <div className="chl-head-words">
           <h2>{tr('{unit} opening layout', { unit: unit })}</h2>
           <p className="muted small">
-            {placed ? `${placed.label || unit} · ${marker?.title.trim() || 'Untitled'}` : `This project has no ${unit.toLowerCase()} yet.`}
+            {placed ? `${placed.label || unit} · ${marker?.title.trim() || 'Untitled'}` : t('This project has no {unit} yet.', { unit: unit.toLowerCase() })}
           </p>
         </div>
         {chapters.length > 1 ? (
@@ -299,8 +299,8 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
                       none of the three rather than the nearest one. */}
                   <p className="muted small">
                     {sink === null
-                      ? `${style.dropInches.toFixed(2)} in down the page — none of the three.`
-                      : `${style.dropInches.toFixed(2)} in down the page.`}
+                      ? t('{dropInches} in down the page — none of the three.', { dropInches: style.dropInches.toFixed(2) })
+                      : t('{dropInches} in down the page.', { dropInches: style.dropInches.toFixed(2) })}
                   </p>
                 </>
               )}

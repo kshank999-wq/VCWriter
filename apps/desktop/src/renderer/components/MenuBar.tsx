@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { menusFor, matchesAccelerator, prettyAccelerator, type CommandId, type Menu } from '../menus';
 
@@ -82,7 +83,7 @@ export function MenuBar({ menus = menusFor(null), onCommand, checked, disabled, 
   if (native) return null;
 
   return (
-    <div className="menu-bar" ref={bar} role="menubar" aria-label="Menu">
+    <div className="menu-bar" ref={bar} role="menubar" aria-label={t('Menu')}>
       {menus.map((menu) => (
         <MenuButton
           key={menu.id}

@@ -230,7 +230,7 @@ function PromiseList({ title, kind, entries, kept, scenes, onUpdate, onGoToUnit 
                 <button
                   type="button"
                   className="ghost small"
-                  aria-label={`Go to ${entry.scene.label}`}
+                  aria-label={t('Go to {label}', { label: entry.scene.label })}
                   onClick={() => onGoToUnit(entry.scene!.id)}
                 >
                   {t('Go')}

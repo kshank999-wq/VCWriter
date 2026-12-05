@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import {
   LEARNING_AID_KINDS,
@@ -79,7 +80,7 @@ export function LearningAidsPanel({ file, beatId, onUpdate, onGenerate }: Learni
       setOffer(
         result.ok && result.data
           ? result.data
-          : { available: false, reason: result.error ?? 'Suggestions are unavailable.' },
+          : { available: false, reason: result.error ?? t('Suggestions are unavailable.') },
       );
     });
     return () => {
@@ -118,9 +119,9 @@ export function LearningAidsPanel({ file, beatId, onUpdate, onGenerate }: Learni
   return (
     <div className="aids">
       <div className="panel-header">
-        <h3>End of section</h3>
+        <h3>{t('End of section')}</h3>
         <span className="muted small">
-          {hasWords ? 'Optional. Nothing here prints until you put it in the book.' : 'Write the section first.'}
+          {hasWords ? t('Optional. Nothing here prints until you put it in the book.') : t('Write the section first.')}
         </span>
       </div>
 
@@ -196,7 +197,7 @@ function AidBlock({
     <section className={standing?.aid.approved ? 'aid in-book' : 'aid'}>
       <header className="aid-head">
         <h4>{aidTitle(kind)}</h4>
-        <span className="muted small">{standing ? standing.says : 'Nothing written yet.'}</span>
+        <span className="muted small">{standing ? standing.says : t('Nothing written yet.')}</span>
       </header>
 
       {/* The author's. The only thing that prints. */}
@@ -208,7 +209,7 @@ function AidBlock({
       ) : (
         <textarea
           className="aid-text"
-          aria-label={`${aidTitle(kind)} — your words`}
+          aria-label={t('{kind} — your words', { kind: aidTitle(kind) })}
           rows={kind === 'summary' ? 4 : 5}
           placeholder={
             kind === 'summary' ? 'The summary a reader gets at the end of this section' : 'One thing learned per line'
@@ -227,12 +228,12 @@ function AidBlock({
             onChange={(event) => open((current, id) => approveAid(current, id, event.target.checked))}
           />
           {/* Its own control, deliberately separate from accepting. */}
-          <span>In the book</span>
+          <span>{t('In the book')}</span>
         </label>
 
         {onGenerate ? (
           <button type="button" className="ghost small" disabled={busy || !hasWords} onClick={() => void generate()}>
-            {busy ? 'Reading the section…' : standing?.written ? 'Suggest another' : 'Suggest one'}
+            {busy ? t('Reading the section…') : standing?.written ? t('Suggest another') : t('Suggest one')}
           </button>
         ) : null}
       </div>
@@ -246,7 +247,7 @@ function AidBlock({
       {/* The machine's, in its own box and never in the author's. */}
       {standing?.offered ? (
         <div className="aid-offer">
-          <h5>Suggested</h5>
+          <h5>{t('Suggested')}</h5>
           {kind === 'quiz' ? (
             <ul className="aid-offer-questions">
               {aid!.suggestedQuestions.map((one, at) => (
@@ -272,14 +273,14 @@ function AidBlock({
                 })
               }
             >
-              Use this
+              {t('Use this')}
             </button>
             <button type="button" className="ghost small" onClick={() => open((current, id) => discardSuggestion(current, id))}>
-              Discard
+              {t('Discard')}
             </button>
             {/* Said plainly rather than discovered: what pressing it costs. */}
             {standing.written ? (
-              <span className="muted small">Replaces what you wrote. You can put it back.</span>
+              <span className="muted small">{t('Replaces what you wrote. You can put it back.')}</span>
             ) : null}
           </div>
         </div>
@@ -288,7 +289,7 @@ function AidBlock({
       {/* §10's explicit action, made reversible. */}
       {undo && (undo.text.length > 0 || undo.questions.length > 0) ? (
         <div className="aid-undo">
-          <span className="muted small">Your earlier wording is still here.</span>
+          <span className="muted small">{t('Your earlier wording is still here.')}</span>
           <button
             type="button"
             className="ghost small"
@@ -299,10 +300,10 @@ function AidBlock({
               setUndo(null);
             }}
           >
-            Put it back
+            {t('Put it back')}
           </button>
           <button type="button" className="ghost small" onClick={() => setUndo(null)}>
-            Keep the new one
+            {t('Keep the new one')}
           </button>
         </div>
       ) : null}
@@ -328,14 +329,14 @@ function QuestionList({
           <li key={at}>
             <input
               aria-label={`Question ${at + 1}`}
-              placeholder="The question"
+              placeholder={t('The question')}
               value={one.prompt}
               onChange={(event) => edit(at, { prompt: event.target.value })}
             />
             <input
               aria-label={`Answer ${at + 1}`}
               // Empty is ordinary: plenty of books put the answers at the back.
-              placeholder="The answer, if the book prints one"
+              placeholder={t('The answer, if the book prints one')}
               value={one.answer}
               onChange={(event) => edit(at, { answer: event.target.value })}
             />
@@ -344,7 +345,7 @@ function QuestionList({
               className="ghost small danger"
               onClick={() => onChange(questions.filter((_one, index) => index !== at))}
             >
-              Remove
+              {t('Remove')}
             </button>
           </li>
         ))}
@@ -354,7 +355,7 @@ function QuestionList({
         className="ghost small"
         onClick={() => onChange([...questions, { prompt: '', answer: '' }])}
       >
-        + Another question
+        {t('+ Another question')}
       </button>
     </>
   );

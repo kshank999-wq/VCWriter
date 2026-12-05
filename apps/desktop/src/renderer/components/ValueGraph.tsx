@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   valueGraph,
   valueGraphLayout,
@@ -39,16 +40,17 @@ export function ValueGraph({ rows, onGoToUnit }: ValueGraphProps) {
   return (
     <section className="value-graph">
       <h3>
-        The value
+        {t('The value')}
         <span className="muted small grid-count">
           {graph.said === 0
-            ? 'nothing said yet'
-            : `${graph.said} of ${graph.points.length} ${graph.points.length === 1 ? 'scene' : 'scenes'}`}
+            ? t('nothing said yet')
+            : graph.points.length === 1
+              ? t('{said} of 1 scene', { said: graph.said })
+              : t('{said} of {count} scenes', { said: graph.said, count: graph.points.length })}
         </span>
       </h3>
       <p className="muted small commandments-note">
-        Which way each scene moves, added up and drawn in order. The line is the writer&rsquo;s own answers — a
-        scene nobody has answered holds the line rather than flattening it.
+        {t('Which way each scene moves, added up and drawn in order. The line is the writer’s own answers — a scene nobody has answered holds the line rather than flattening it.')}
       </p>
 
       <div className="value-graph-scroll">
@@ -58,7 +60,7 @@ export function ValueGraph({ rows, onGoToUnit }: ValueGraphProps) {
           width={layout.width}
           height={layout.height}
           role="img"
-          aria-label={`The story's value across ${graph.points.length} scenes`}
+          aria-label={t('The story\'s value across {points} scenes', { points: graph.points.length })}
         >
           {/* Where the story started. Everything is read against this. */}
           <line className="value-base" x1={0} y1={layout.base} x2={layout.width} y2={layout.base} />

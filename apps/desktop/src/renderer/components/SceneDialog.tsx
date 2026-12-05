@@ -83,11 +83,11 @@ export function SceneDialog({ file, unitId, onClose, onUpdate, onOpenBeat, onSel
   // dialog on a book is labelled Scene, which is what the sweep is about.
   const noun = unit
     ? unit.kind === 'chapter'
-      ? 'Chapter'
+      ? t('Chapter')
       : unit.kind === 'section'
-        ? 'Section'
-        : 'Scene'
-    : nouns.unit;
+        ? t('Section')
+        : t('Scene')
+    : t(nouns.unit);
 
   return (
     <dialog ref={dialog} className="track-dialog scene-dialog" aria-label={noun} onClose={onClose}>
@@ -169,8 +169,8 @@ function SceneDialogBody({
         </span>
         <input
           className="scene-dialog-name"
-          aria-label={`${noun} name`}
-          placeholder={`Untitled ${noun.toLowerCase()}`}
+          aria-label={t('{thing} name', { thing: noun })}
+          placeholder={t('Untitled {thing}', { thing: noun.toLowerCase() })}
           value={unit.title}
           onChange={(event) => onUpdate((current) => updateUnit(current, unit.id, { title: event.target.value }))}
         />
@@ -183,13 +183,13 @@ function SceneDialogBody({
           role="switch"
           aria-checked={unit.inScript}
           aria-label={`In ${nouns.manuscript.toLowerCase()}`}
-          title={`Off: the ${noun.toLowerCase()} stays here and leaves the ${nouns.manuscript.toLowerCase()}`}
+          title={t('Off: the {noun} stays here and leaves the {manuscript}', { noun: noun.toLowerCase(), manuscript: nouns.manuscript.toLowerCase() })}
           onClick={() => onUpdate((current) => updateUnit(current, unit.id, { inScript: !unit.inScript }))}
         >
           <span className="scene-dialog-ms-track" aria-hidden="true">
             <span />
           </span>
-          {unit.inScript ? `In ${nouns.manuscript.toLowerCase()}` : `Not in the ${nouns.manuscript.toLowerCase()}`}
+          {unit.inScript ? `In ${nouns.manuscript.toLowerCase()}` : t('Not in the {manuscript}', { manuscript: nouns.manuscript.toLowerCase() })}
         </button>
         <button type="button" className="ghost scene-dialog-x" aria-label={t('Close')} onClick={onClose}>
           ×
@@ -206,7 +206,7 @@ function SceneDialogBody({
             keeps a list of its own. Each does the act that makes the
             reading true: one writes a cue, the other opens the tag menu
             (§4b, from Ken). */}
-        <aside className="scene-dialog-side" aria-label={`In this ${noun.toLowerCase()}`}>
+        <aside className="scene-dialog-side" aria-label={t('In this {thing}', { thing: noun.toLowerCase() })}>
           <section>
             <h4>
               Characters <span className="scene-dialog-count">{cast.length}</span>
@@ -273,7 +273,7 @@ function SceneDialogBody({
         <div className="scene-dialog-main scene-dialog-middle">
           <div className="field-row">
             <label className="field">
-              Status
+              {t('Status')}
               <span className="scene-status">
                 <span
                   className="scene-status-dot"
@@ -295,10 +295,10 @@ function SceneDialogBody({
               </span>
             </label>
             <label className="field">
-              Label
+              {t('Label')}
               <input
                 value={unit.sequenceLabel}
-                placeholder={unit.kind === 'chapter' ? 'Ch. 1' : 'Sc. 1'}
+                placeholder={unit.kind === 'chapter' ? t('Ch. 1') : t('Sc. 1')}
                 onChange={(event) => onUpdate((current) => updateUnit(current, unit.id, { sequenceLabel: event.target.value }))}
               />
             </label>
@@ -318,18 +318,18 @@ function SceneDialogBody({
               />
               {turn.said ? (
                 <span className={turn.flat ? 'polarity-flat-chip' : 'muted small'}>
-                  {turn.flat ? t('Flat — it ends where it started') : `Turns ${turn.direction === 1 ? 'up' : 'down'}`}
+                  {turn.flat ? t('Flat — it ends where it started') : turn.direction === 1 ? t('Turns up') : t('Turns down')}
                 </span>
               ) : null}
             </div>
           </div>
 
           <label className="field">
-            Summary
+            {t('Summary')}
             <textarea
               className="scene-prose"
               rows={3}
-              placeholder={`What happens in this ${noun.toLowerCase()}?`}
+              placeholder={t('What happens in this {noun}?', { noun: noun.toLowerCase() })}
               value={unit.summary}
               onChange={(event) => onUpdate((current) => updateUnit(current, unit.id, { summary: event.target.value }))}
             />
@@ -337,7 +337,7 @@ function SceneDialogBody({
           {/* Notes take whatever height is left, so the panel has no dead
               space under it at any size. */}
           <label className="field scene-dialog-notes">
-            Notes
+            {t('Notes')}
             <textarea
               className="scene-prose"
               placeholder={t('Anything to remember while writing it')}
@@ -377,7 +377,7 @@ function SceneDialogBody({
         currentBeatId={null}
         onClose={() => setRewriting(null)}
         onUpdate={onUpdate}
-        placeLabel={`Add as ${nouns.sub.toLowerCase()} in ${unit.title || noun.toLowerCase()}`}
+        placeLabel={t('Add as {sub} in {noun}', { sub: nouns.sub.toLowerCase(), noun: unit.title || noun.toLowerCase() })}
       />
 
       {/* The figures were a grey sentence under the notes, where they read as
@@ -386,15 +386,18 @@ function SceneDialogBody({
           saving on the other side. */}
       <footer className="scene-dialog-foot">
         <span>
-          <strong>{beats.length}</strong> {beats.length === 1 ? nouns.sub.toLowerCase() : nouns.subPlural.toLowerCase()}
+          {tr('{count} {thing}', {
+            count: <strong>{beats.length}</strong>,
+            thing: beats.length === 1 ? t(nouns.sub).toLowerCase() : t(nouns.subPlural).toLowerCase(),
+          })}
         </span>
         <span className="scene-dialog-rule" aria-hidden="true" />
         <span>
-          <strong>{pages < 0.05 ? '0' : pages.toFixed(1)}</strong> pages
+          {tr('{count} pages', { count: <strong>{pages < 0.05 ? '0' : pages.toFixed(1)}</strong> })}
         </span>
         <span className="scene-dialog-rule" aria-hidden="true" />
         <span>
-          <strong>{timecode(pages)}</strong> read time
+          {tr('{time} read time', { time: <strong>{timecode(pages)}</strong> })}
         </span>
         {unit.inScript ? null : (
           <>
@@ -558,8 +561,8 @@ function BeatList({
         disabled={at < 1}
         title={
           at < 1
-            ? `Select a ${sub.toLowerCase()} after the first to cut this ${noun.toLowerCase()} there`
-            : `Cut here: this ${sub.toLowerCase()} and the ones after it become the next ${noun.toLowerCase()}`
+            ? t('Select a {sub} after the first to cut this {noun} there', { sub: sub.toLowerCase(), noun: noun.toLowerCase() })
+            : t('Cut here: this {sub} and the ones after it become the next {noun}', { sub: sub.toLowerCase(), noun: noun.toLowerCase() })
         }
         onClick={onSplit}
       >
@@ -607,7 +610,7 @@ function HeadingFields({
       </select>
       <input
         aria-label={t('Location')}
-        placeholder={hasBeats ? 'LOCATION' : t('Add a beat to give this scene a heading')}
+        placeholder={hasBeats ? t('LOCATION') : t('Add a beat to give this scene a heading')}
         value={place}
         disabled={!hasBeats}
         onChange={(event) => setPlace(event.target.value)}
@@ -707,8 +710,8 @@ function LocationPicker({
         <button
           type="button"
           className="ghost small danger"
-          aria-label={`Delete ${here.name}`}
-          title={`Delete ${here.name}`}
+          aria-label={t('Delete {name}', { name: here.name })}
+          title={t('Delete {name}', { name: here.name })}
           onClick={() => setAsking(true)}
         >
           ×
@@ -754,7 +757,7 @@ function LocationPicker({
           <option value="">{t('Insert a description…')}</option>
           {here.descriptions.map((one) => (
             <option key={one.id} value={one.id as string}>
-              {one.title || 'Untitled'}
+              {one.title || t('Untitled')}
             </option>
           ))}
         </select>

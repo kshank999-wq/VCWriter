@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import type { WritingAccess } from '../use-writing-access';
 
@@ -40,7 +41,7 @@ export function WritingNotice({ access, onActivate }: { access: WritingAccess; o
           // renewing, and it opens where this window can show it.
           onActivate ? (
             <button type="button" className="ghost" onClick={onActivate}>
-              Activate
+              {t('Activate')}
             </button>
           ) : null
         ) : (
@@ -50,16 +51,16 @@ export function WritingNotice({ access, onActivate }: { access: WritingAccess; o
               className="ghost"
               onClick={() => window.open('https://vc-writer.com/account', '_blank', 'noreferrer')}
             >
-              Renew
+              {t('Renew')}
             </button>
             <button type="button" className="ghost" disabled={access.checking} onClick={access.recheck}>
-              {access.checking ? 'Checking…' : 'Check again'}
+              {access.checking ? t('Checking…') : t('Check again')}
             </button>
           </>
         )}
         {access.warning ? (
           <button type="button" className="ghost" onClick={() => setPut(true)}>
-            Dismiss
+            {t('Dismiss')}
           </button>
         ) : null}
       </span>

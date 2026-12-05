@@ -1,3 +1,4 @@
+import { tr } from '../i18n/rich';
 import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
@@ -112,7 +113,7 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
     setStored(savedIntoLibrary(library, template));
     onUpdate((current) => nameFormatOverrides(current, name));
     setNaming('');
-    setSaid(replacing ? `Saved over ${name}.` : `Saved ${name} to your templates on this computer.`);
+    setSaid(replacing ? t('Saved over {value}.', { value: name }) : t('Saved {value} to your templates on this computer.', { value: name }));
   };
 
   const apply = (template: CustomTemplate) => {
@@ -122,7 +123,7 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
 
   const remove = (template: CustomTemplate) => {
     setStored(library.filter((one) => one.id !== template.id));
-    setSaid(`${template.name} removed from your templates. Projects already set in it keep their page.`);
+    setSaid(t('{template} removed from your templates. Projects already set in it keep their page.', { template: template.name }));
   };
 
   return (
@@ -131,7 +132,7 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
         <>
           <header className="track-dialog-title">
             <span className="bar-title">
-              Customise — {overrides.templateName || SCRIPT_FORMAT_WORDS[base].label}
+              {t('Customise — {name}', { name: overrides.templateName || t(SCRIPT_FORMAT_WORDS[base].label) })}
             </span>
             <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
@@ -141,8 +142,7 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
           <div className="format-inspector-body">
             <div className="format-inspector-controls">
               <p className="muted small">
-                Built on <strong>{SCRIPT_FORMAT_WORDS[base].label}</strong>. Columns are characters of twelve-point
-                Courier, ten to the inch, counted from the left margin.
+                {tr('Built on <0>{name}</0>. Columns are characters of twelve-point Courier, ten to the inch, counted from the left margin.', { name: t(SCRIPT_FORMAT_WORDS[base].label), 0: (s) => <strong>{s}</strong> })}
               </p>
               <table className="format-rows">
                 <thead>
@@ -169,7 +169,7 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
                             max={layout.columns - 1}
                             aria-label={`${name} indent`}
                             value={row.indent}
-                            title={`The preset's: ${row.preset.indent}`}
+                            title={t('The preset\'s: {indent}', { indent: row.preset.indent })}
                             onChange={(event) => whole(event.target.valueAsNumber, 0, (indent) => set(row.type, { indent }))}
                           />
                         </td>
@@ -180,14 +180,14 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
                             max={layout.columns}
                             aria-label={`${name} width`}
                             value={row.width}
-                            title={`The preset's: ${row.preset.width}`}
+                            title={t('The preset\'s: {width}', { width: row.preset.width })}
                             onChange={(event) => whole(event.target.valueAsNumber, 1, (width) => set(row.type, { width }))}
                           />
                         </td>
                         <td>
                           <input
                             type="checkbox"
-                            aria-label={`${name} in capitals`}
+                            aria-label={t('{value} in capitals', { value: name })}
                             checked={row.uppercase}
                             onChange={(event) => set(row.type, { uppercase: event.target.checked })}
                           />
@@ -205,8 +205,8 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
                             <button
                               type="button"
                               className="ghost small"
-                              aria-label={`Put ${name} back as the preset has it`}
-                              title={`Put back: indent ${row.preset.indent}, width ${row.preset.width}`}
+                              aria-label={t('Put {value} back as the preset has it', { value: name })}
+                              title={t('Put back: indent {indent}, width {width}', { indent: row.preset.indent, width: row.preset.width })}
                               onClick={() =>
                                 set(row.type, { indent: null, width: null, uppercase: null, centred: null })
                               }
@@ -228,7 +228,7 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
                   disabled={!changed}
                   onClick={() => {
                     onUpdate((current) => restoreFormatDefaults(current));
-                    setSaid(`Back to ${SCRIPT_FORMAT_WORDS[base].label} as bundled.`);
+                    setSaid(t('Back to {label} as bundled.', { label: t(SCRIPT_FORMAT_WORDS[base].label) }));
                   }}
                 >
                   {t('Restore defaults')}

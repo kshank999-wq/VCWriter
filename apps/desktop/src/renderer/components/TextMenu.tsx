@@ -1,10 +1,11 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { ContextMenu, type MenuEntry } from './ContextMenu';
 import { addToDictionary, checkWord, ignoreWord, setProjectWords, strongerVerbsOf, synonymsOf, verbEntry, warmSpelling } from '../spelling';
 import { openVerbDictionary } from './VerbDictionary';
 import { offsetAtPoint, wordAt } from '../writing-edit';
 
-/** `document.execCommand`, where the browser has it (a test DOM does not). */
+/** t('document.execCommand'), where the browser has it (a test DOM does not). */
 const exec = (name: string, value?: string): boolean =>
   typeof document.execCommand === 'function' ? document.execCommand(name, false, value) : false;
 
@@ -19,11 +20,11 @@ export const wordEntries = (word: string, replace: (text: string) => void, optio
   const entries: MenuEntry[] = [];
   const checked = options.spelling === false ? { misspelled: false, suggestions: [] } : checkWord(word);
   if (checked.misspelled) {
-    if (checked.suggestions.length === 0) entries.push({ label: 'No spelling suggestions', disabled: 'The dictionary has nothing close', onPick: () => undefined });
+    if (checked.suggestions.length === 0) entries.push({ label: t('No spelling suggestions'), disabled: t('The dictionary has nothing close'), onPick: () => undefined });
     for (const suggestion of checked.suggestions) entries.push({ label: suggestion, onPick: () => replace(suggestion) });
     entries.push(
-      { label: 'Add to Dictionary', note: `“${word}” is not marked again.`, onPick: () => addToDictionary(word) },
-      { label: 'Ignore', onPick: () => ignoreWord(word) },
+      { label: t('Add to Dictionary'), note: t('“{word}” is not marked again.', { word }), onPick: () => addToDictionary(word) },
+      { label: t('Ignore'), onPick: () => ignoreWord(word) },
       'rule',
     );
     return entries;
@@ -36,16 +37,16 @@ export const wordEntries = (word: string, replace: (text: string) => void, optio
    */
   const stronger = strongerVerbsOf(word, 6);
   if (stronger.length > 0) {
-    entries.push({ heading: `Stronger verbs for “${word}”` });
+    entries.push({ heading: t('Stronger verbs for “{word}”', { word }) });
     for (const one of stronger) entries.push({ label: one, onPick: () => replace(one) });
   }
   if (verbEntry(word)) {
-    entries.push({ label: 'Verb dictionary…', note: 'Every meaning, with its stronger verbs', onPick: () => openVerbDictionary(word, replace) });
+    entries.push({ label: t('Verb dictionary…'), note: t('Every meaning, with its stronger verbs'), onPick: () => openVerbDictionary(word, replace) });
   }
   if (stronger.length > 0 || verbEntry(word)) entries.push('rule');
   const alike = synonymsOf(word, 8);
   if (alike.length > 0) {
-    entries.push({ heading: `Synonyms for “${word}”` });
+    entries.push({ heading: t('Synonyms for “{word}”', { word }) });
     for (const one of alike) entries.push({ label: one, onPick: () => replace(one) });
     entries.push('rule');
   }
@@ -223,13 +224,13 @@ export function TextMenu({ words = [] }: { words?: readonly string[] }) {
   const oneWord = caught.word.trim().length > 0 && !/\s/.test(caught.word.trim());
   const misspelledFirst = !caught.readOnly && oneWord && caught.spelling && isMisspelled(caught.word);
   const entries: MenuEntry[] = [
-    ...(caught.readOnly ? [] : ([{ label: 'Cut', disabled: nothing, onPick: command('cut') }] as MenuEntry[])),
-    { label: 'Copy', disabled: nothing, onPick: command('copy') },
+    ...(caught.readOnly ? [] : ([{ label: t('Cut'), disabled: nothing, onPick: command('cut') }] as MenuEntry[])),
+    { label: t('Copy'), disabled: nothing, onPick: command('copy') },
     ...(caught.readOnly
       ? []
       : ([
           {
-            label: 'Paste',
+            label: t('Paste'),
             onPick: () => {
               caught.restore();
               if (exec('paste')) return;
@@ -244,7 +245,7 @@ export function TextMenu({ words = [] }: { words?: readonly string[] }) {
           },
         ] as MenuEntry[])),
     {
-      label: 'Select All',
+      label: t('Select All'),
       onPick: () => {
         element.focus();
         if (isTextBox(element)) element.select();
@@ -255,12 +256,12 @@ export function TextMenu({ words = [] }: { words?: readonly string[] }) {
       ? []
       : ([
           'rule',
-          { label: 'Undo', onPick: () => press(element, 'z') },
-          { label: 'Redo', onPick: () => press(element, 'z', true) },
+          { label: t('Undo'), onPick: () => press(element, 'z') },
+          { label: t('Redo'), onPick: () => press(element, 'z', true) },
         ] as MenuEntry[])),
     ...(caught.readOnly || !oneWord || misspelledFirst ? [] : (['rule', ...wordEntries(caught.word, caught.replace, { spelling: caught.spelling })] as MenuEntry[])),
   ];
   // A misspelling's suggestions come first, ahead of Cut and Copy.
   if (misspelledFirst) entries.unshift(...wordEntries(caught.word, caught.replace), 'rule');
-  return <ContextMenu x={caught.x} y={caught.y} label="Editing" entries={entries} onClose={() => setCaught(null)} />;
+  return <ContextMenu x={caught.x} y={caught.y} label={t('Editing')} entries={entries} onClose={() => setCaught(null)} />;
 }

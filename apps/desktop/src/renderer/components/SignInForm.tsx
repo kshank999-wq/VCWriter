@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useState } from "react";
 import type { AccountStatus } from "../../preload/index";
 
@@ -53,8 +55,8 @@ export function SignInForm({ onSignedIn }: { onSignedIn(status: AccountStatus): 
             type="email"
             required
             value={email}
-            placeholder="you@example.com"
-            aria-label="Email address"
+            placeholder={t('you@example.com')}
+            aria-label={t('Email address')}
             onChange={(event) => setEmail(event.target.value)}
           />
           <button
@@ -77,8 +79,8 @@ export function SignInForm({ onSignedIn }: { onSignedIn(status: AccountStatus): 
             inputMode="numeric"
             autoComplete="one-time-code"
             value={code}
-            placeholder="Code from the email"
-            aria-label="Sign-in code"
+            placeholder={t('Code from the email')}
+            aria-label={t('Sign-in code')}
             onChange={(event) => setCode(event.target.value)}
           />
           <button
@@ -93,14 +95,14 @@ export function SignInForm({ onSignedIn }: { onSignedIn(status: AccountStatus): 
             className="ghost"
             onClick={() => setStage("email")}
           >
-            Use a different address
+            {t('Use a different address')}
           </button>
         </form>
       )}
 
       {stage === "code" ? (
         <p className="muted">
-          We sent a code to {email}. It expires shortly.
+          {tr('We sent a code to {email}. It expires shortly.', { email: email })}
         </p>
       ) : null}
       {error ? (

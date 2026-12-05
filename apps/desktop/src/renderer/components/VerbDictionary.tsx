@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { useModal } from '../use-modal';
 import { loadVerbs, verbEntry } from '../spelling';
@@ -46,24 +48,24 @@ export function VerbDictionary() {
   };
 
   return (
-    <dialog ref={dialog} className="track-dialog verb-dictionary" aria-label="Verb dictionary" onClose={() => setAsked(null)}>
+    <dialog ref={dialog} className="track-dialog verb-dictionary" aria-label={t('Verb dictionary')} onClose={() => setAsked(null)}>
       {asked ? (
         <>
           <header>
             <h3>
               Verb dictionary <span className="muted">— “{asked.word}”</span>
             </h3>
-            <button type="button" className="ghost" aria-label="Close" onClick={() => setAsked(null)}>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={() => setAsked(null)}>
               ×
             </button>
           </header>
           <div className="verb-dictionary-body">
             {!entry ? (
-              <p className="muted">Reading the dictionary…</p>
+              <p className="muted">{t('Reading the dictionary…')}</p>
             ) : (
               <>
                 <p className="muted small">
-                  Click a word to put it in place of “{asked.word}”. Only that word changes.
+                  {tr('Click a word to put it in place of “{word}”. Only that word changes.', { word: asked.word })}
                 </p>
                 <ol className="verb-senses">
                   {entry.senses.map((sense, index) => (
@@ -71,7 +73,7 @@ export function VerbDictionary() {
                       <p className="verb-meaning">{sense.meaning}</p>
                       {sense.stronger.length > 0 ? (
                         <div className="verb-words">
-                          <span className="verb-words-label">Stronger</span>
+                          <span className="verb-words-label">{t('Stronger')}</span>
                           {sense.stronger.map((word) => (
                             <button key={word} type="button" className="chip" onClick={() => pick(word)}>
                               {word}
@@ -81,7 +83,7 @@ export function VerbDictionary() {
                       ) : null}
                       {sense.synonyms.length > 0 ? (
                         <div className="verb-words">
-                          <span className="verb-words-label">Same meaning</span>
+                          <span className="verb-words-label">{t('Same meaning')}</span>
                           {sense.synonyms.map((word) => (
                             <button key={word} type="button" className="chip" onClick={() => pick(word)}>
                               {word}
@@ -92,7 +94,7 @@ export function VerbDictionary() {
                     </li>
                   ))}
                 </ol>
-                <p className="muted small verb-credit">From WordNet, Princeton University.</p>
+                <p className="muted small verb-credit">{t('From WordNet, Princeton University.')}</p>
               </>
             )}
           </div>

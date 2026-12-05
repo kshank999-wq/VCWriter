@@ -1,3 +1,4 @@
+import { tr } from '../i18n/rich';
 import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
@@ -216,7 +217,7 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
             >
               {scenes.map((scene) => (
                 <option key={scene.unitId} value={scene.position}>
-                  {scene.position}. {scene.title || 'Untitled'}
+                  {scene.position}. {scene.title || t('Untitled')}
                 </option>
               ))}
             </select>
@@ -230,7 +231,7 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
             >
               {scenes.map((scene) => (
                 <option key={scene.unitId} value={scene.position}>
-                  {scene.position}. {scene.title || 'Untitled'}
+                  {scene.position}. {scene.title || t('Untitled')}
                 </option>
               ))}
             </select>
@@ -272,11 +273,14 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
           cast looks like a story with half the cast in it. */}
       {range ? (
         <p className="charmap-showing muted small">
-          {describeRange(file, range)} — {map.nodes.length}{' '}
-          {map.nodes.length === 1 ? 'person speaks' : 'people speak'}{' '}
-          {Math.min(range.from, range.to) === Math.max(range.from, range.to) ? 'in it' : 'in them'}. A
-          relationship somebody wrote down is still drawn; only what the script itself says is counted
-          inside the stretch.
+          {Math.min(range.from, range.to) === Math.max(range.from, range.to)
+            ? map.nodes.length === 1
+              ? t('{range} — 1 person speaks in it.', { range: describeRange(file, range) })
+              : t('{range} — {count} people speak in it.', { range: describeRange(file, range), count: map.nodes.length })
+            : map.nodes.length === 1
+              ? t('{range} — 1 person speaks in them.', { range: describeRange(file, range) })
+              : t('{range} — {count} people speak in them.', { range: describeRange(file, range), count: map.nodes.length })}{' '}
+          {t('A relationship somebody wrote down is still drawn; only what the script itself says is counted inside the stretch.')}
         </p>
       ) : null}
 
@@ -345,7 +349,7 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
                     y={y1 + (y2 - y1) * 0.45 - 6}
                     textAnchor="middle"
                   >
-                    {scenes === 1 ? '1 scene' : `${scenes} scenes`}
+                    {scenes === 1 ? t('1 scene') : t('{count} scenes', { count: scenes })}
                   </text>
                 )}
               </g>
@@ -358,7 +362,7 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
               className={`charmap-node ring-${Math.min(node.ring, 2)}`}
               onClick={() => onOpenCreator(node.characterId)}
               role="button"
-              aria-label={`Open ${node.name}`}
+              aria-label={t('Open {name}', { name: node.name })}
             >
               <circle cx={at(node.x)} cy={at(node.y)} r={node.ring === 0 && focusId !== '' ? 15 : 11} />
               <text x={at(node.x)} y={at(node.y) - 22} textAnchor="middle" className="charmap-name">
@@ -405,7 +409,7 @@ function EdgeDetail({
   onClose(): void;
 }) {
   const nameOf = (id: string) =>
-    file.characters.find((one) => (one.id as string) === id)?.name ?? 'Somebody';
+    file.characters.find((one) => (one.id as string) === id)?.name ?? t('Somebody');
 
   const side = (rows: CharacterRelationship[], from: string, to: string) => (
     <section>
@@ -438,7 +442,7 @@ function EdgeDetail({
               <button
                 type="button"
                 className="ghost small"
-                aria-label={`Remove how ${nameOf(from)} sees ${nameOf(to)}`}
+                aria-label={t('Remove how {from} sees {to}', { from: nameOf(from), to: nameOf(to) })}
                 title={t('Removes this reading only. The other direction is untouched.')}
                 onClick={() => onUpdate((current) => removeRelationship(current, one.id))}
               >
@@ -446,7 +450,7 @@ function EdgeDetail({
               </button>
             </div>
             <textarea
-              aria-label={`Where it stands, ${nameOf(from)} to ${nameOf(to)}`}
+              aria-label={t('Where it stands, {from} to {to}', { from: nameOf(from), to: nameOf(to) })}
               rows={2}
               placeholder={t('Where it stands now')}
               value={one.state}
@@ -473,12 +477,16 @@ function EdgeDetail({
           both readings because on an unnamed line it is the only thing there. */}
       {edge.together ? (
         <p className="charmap-together muted small">
-          They speak in{' '}
-          <strong>
-            {edge.together.scenes === 1 ? '1 scene' : `${edge.together.scenes} scenes`}
-          </strong>{' '}
-          together, across{' '}
-          {edge.together.beats === 1 ? '1 beat' : `${edge.together.beats} beats`}.
+          {tr(
+            edge.together.scenes === 1
+              ? edge.together.beats === 1
+                ? 'They speak in <0>1 scene</0> together, across 1 beat.'
+                : 'They speak in <0>1 scene</0> together, across {beats} beats.'
+              : edge.together.beats === 1
+                ? 'They speak in <0>{scenes} scenes</0> together, across 1 beat.'
+                : 'They speak in <0>{scenes} scenes</0> together, across {beats} beats.',
+            { scenes: String(edge.together.scenes), beats: String(edge.together.beats), 0: (s) => <strong>{s}</strong> },
+          )}
         </p>
       ) : null}
 
@@ -509,7 +517,7 @@ function NameIt({
   return (
     <div className="charmap-name-it">
       <select
-        aria-label={`What ${fromName} is to ${toName}`}
+        aria-label={t('What {fromName} is to {toName}', { fromName, toName })}
         value={kind}
         onChange={(event) => setKind(event.target.value as RelationshipKind)}
       >

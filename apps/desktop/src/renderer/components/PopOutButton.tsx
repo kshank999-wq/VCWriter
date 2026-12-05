@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /**
  * The control that takes a room out to a window of its own (addendum 02 §8).
  *
@@ -12,8 +13,8 @@ export function PopOutButton({ what, onPopOut }: { what: string; onPopOut(): voi
     <button
       type="button"
       className="ghost"
-      aria-label={`Open ${what} in its own window`}
-      title={`Open ${what} in its own window — put it on another monitor`}
+      aria-label={t('Open {what} in its own window', { what: t(what) })}
+      title={t('Open {what} in its own window — put it on another monitor', { what: t(what) })}
       onClick={onPopOut}
     >
       ⧉

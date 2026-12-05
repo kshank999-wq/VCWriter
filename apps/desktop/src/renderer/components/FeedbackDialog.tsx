@@ -168,7 +168,7 @@ export function FeedbackDialog({
           {mayContact && !signedIn ? (
             <label className="feedback-email">
               {t('Your email address')}
-              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" />
+              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t('name@example.com')} />
             </label>
           ) : null}
           {/* Gathered by itself, so the message can be just the words (from Ken,
@@ -178,7 +178,7 @@ export function FeedbackDialog({
           <p className="feedback-context muted small" aria-label={t('Sent with your message')}>
             {t('Sent with it, by itself:')}{' '}
             {[
-              context ? `VC Writer ${context.appVersion}` : null,
+              context ? t('VC Writer {appVersion}', { appVersion: context.appVersion }) : null,
               system,
               language,
               t('the {screen} screen', { screen: t(VIEWS.find((one) => one.id === screen)?.label ?? screen) }),

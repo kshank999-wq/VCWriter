@@ -579,11 +579,11 @@ function Rail({
                       // The colour is the whole information here, so it is in
                       // the name as well as in the dot — a dot alone says
                       // nothing to somebody not looking at it.
-                      aria-label={`${label} — ${USAGE_WORDS[row.colour ?? 'red']}`}
+                      aria-label={t('{label} — {usage}', { label, usage: t(USAGE_WORDS[row.colour ?? 'red']) })}
                       title={
                         row.colour === 'green'
-                          ? 'In the writing — open it to see where'
-                          : 'On deck — open it and say where it landed'
+                          ? t('In the writing — open it to see where')
+                          : t('On deck — open it and say where it landed')
                       }
                       onClick={() => onOpen(row)}
                     >
@@ -816,7 +816,7 @@ function Overview({
               <button
                 type="button"
                 className="ghost small"
-                aria-label={`Remove the link ${word}`}
+                aria-label={t('Remove the link {word}', { word })}
                 onClick={() => patch({ tags: person.tags.filter((one) => one !== word) })}
               >
                 ×
@@ -867,7 +867,7 @@ function Overview({
               <button
                 type="button"
                 className="ghost small"
-                aria-label={`Remove the field ${one.name.trim() || 'with no name'}`}
+                aria-label={one.name.trim() ? t('Remove the field {name}', { name: one.name.trim() }) : t('Remove the field with no name')}
                 onClick={() => onUpdate((current) => removeCustomField(current, person.id, one.id))}
               >
                 ×
@@ -928,7 +928,7 @@ function AtAGlance({ glance }: { glance: Glance }) {
       <div className="creator-card-row">
         <span className="creator-card-label">{t('Arc points in the story')}</span>
         <span className="muted small">
-          {glance.arc.total === 0 ? t('No arc yet') : `${glance.arc.placed} of ${glance.arc.total}`}
+          {glance.arc.total === 0 ? t('No arc yet') : t('{placed} of {total}', { placed: glance.arc.placed, total: glance.arc.total })}
         </span>
       </div>
       {glance.arc.total === 0 ? null : (
@@ -1341,7 +1341,7 @@ function TraitStack({
         {(['green', 'red', 'grey'] as const).map((colour) => (
           <span key={colour} className="creator-legend-row">
             <i className={`creator-dot ${DOT_CLASS[colour]}`} aria-hidden="true" />
-            {USAGE_WORDS[colour]}
+            {t(USAGE_WORDS[colour])}
           </span>
         ))}
         <p className="muted small">
@@ -1468,7 +1468,7 @@ function TraitCard({
             <button
               type="button"
               className="ghost small"
-              aria-label={`Stop saying it pulls against ${one.name}`}
+              aria-label={t('Stop saying it pulls against {value}', { value: one.name })}
               onClick={() => onUpdate((current) => setConflict(current, trait.id, one.id, false))}
             >
               ×
@@ -1480,7 +1480,7 @@ function TraitCard({
           type="button"
           className="creator-card-more"
           aria-expanded={settings}
-          aria-label={`Settings for ${trait.name}`}
+          aria-label={t('Settings for {trait}', { trait: trait.name })}
           title={t('When it shows, how much of them it is, how it reads, what it pulls against')}
           onClick={onSettings}
         >
@@ -1489,7 +1489,7 @@ function TraitCard({
         <button
           type="button"
           className="item-x"
-          aria-label={`Remove the trait ${trait.name}`}
+          aria-label={t('Remove the trait {trait}', { trait: trait.name })}
           title={t('Removes the trait. What you wrote under it is unfiled, not deleted.')}
           onClick={() => onUpdate((current) => removeTrait(current, trait.id))}
         >
@@ -1634,8 +1634,8 @@ function TraitCard({
               aria-label={t('The moment')}
               placeholder={
                 whole.items.length === 0
-                  ? 'What shows it — an action, a habit, a choice, a prop'
-                  : 'Another moment — an action, a habit, a choice, a prop'
+                  ? t('What shows it — an action, a habit, a choice, a prop')
+                  : t('Another moment — an action, a habit, a choice, a prop')
               }
               value={adding}
               onChange={(event) => setAdding(event.target.value)}
@@ -1726,7 +1726,7 @@ function MomentRow({
           {USAGE_WORDS[row.colour]}
         </button>
         <select
-          aria-label={`File ${row.item.text}`}
+          aria-label={t('File {text}', { text: row.item.text })}
           value={(row.item.traitId as string) ?? ''}
           onChange={(event) =>
             onUpdate((current) =>
@@ -1753,8 +1753,8 @@ function MomentRow({
           aria-label={row.item.retired ? t('Put it back on deck') : t('Set it aside')}
           title={
             row.item.retired
-              ? 'Back on deck — still to place.'
-              : 'Set aside: kept, but no longer counted as work outstanding.'
+              ? t('Back on deck — still to place.')
+              : t('Set aside: kept, but no longer counted as work outstanding.')
           }
           onClick={() =>
             onUpdate((current) =>
@@ -1767,7 +1767,7 @@ function MomentRow({
         <button
           type="button"
           className="ghost small"
-          aria-label={`Delete ${row.item.text}`}
+          aria-label={t('Delete {text}', { text: row.item.text })}
           title={t('Delete it outright.')}
           onClick={() => onUpdate((current) => removeCharacterization(current, row.item.id))}
         >
@@ -2163,7 +2163,7 @@ function ArcLine({
    * find out what an arc is.
    */
   arcId: CharacterArcId | null;
-  /** Which stop's details are open below, by `ArcStop.key`. */
+  /** Which stop's details are open below, by t('ArcStop.key'). */
   chosen: string | null;
   onChoose(key: string | null): void;
   onUpdate: CharacterCreatorProps['onUpdate'];
@@ -2268,7 +2268,7 @@ function ArcLine({
                   <button
                     type="button"
                     className="arc-gap-line"
-                    aria-label={`Put a moment before ${stop.title}`}
+                    aria-label={t('Put a moment before {title}', { title: stop.title })}
                     title={t('Double-click to put a moment in here')}
                     onDoubleClick={() => setOpening(at)}
                     onKeyDown={(event) => {
@@ -2301,7 +2301,7 @@ function ArcLine({
               {stop.where ? <span className="arc-stop-where muted">{stop.where}</span> : null}
               {stop.links.length > 0 ? (
                 <span className="arc-stop-links muted">
-                  {stop.links.length === 1 ? '1 link' : `${stop.links.length} links`}
+                  {stop.links.length === 1 ? t('1 link') : t('{count} links', { count: stop.links.length })}
                 </span>
               ) : null}
             </button>
@@ -2370,7 +2370,7 @@ function ArcStopPanel({
       </header>
 
       <textarea
-        aria-label={stop.kind === 'point' ? 'What happens' : stop.title}
+        aria-label={stop.kind === 'point' ? t('What happens') : stop.title}
         rows={2}
         placeholder={stop.placeholder}
         value={stop.text}
@@ -2404,7 +2404,7 @@ function ArcStopPanel({
                   <button
                     type="button"
                     className="ghost small"
-                    aria-label={`Unlink ${link.label}`}
+                    aria-label={t('Unlink {label}', { label: link.label })}
                     onClick={() => onUpdate((current) => unlink(current, link.linkId))}
                   >
                     ×
@@ -2511,7 +2511,7 @@ function Arc({
   const [adding, setAdding] = useState('');
   const [addingKind, setAddingKind] = useState<ArcPointKind>('movement');
   const [open, setOpen] = useState<ArcPointId | null>(null);
-  /** Which stop on the line is open, by `ArcStop.key` (§4e). */
+  /** Which stop on the line is open, by t('ArcStop.key') (§4e). */
   const [stop, setStop] = useState<string | null>(null);
 
   useEffect(() => {
@@ -2651,7 +2651,7 @@ function Arc({
           type="button"
           className={affects === row.point.id ? 'creator-item-state open' : 'creator-item-state'}
           aria-expanded={affects === row.point.id}
-          aria-label={`Arcs moved by: ${row.point.text}`}
+          aria-label={t('Arcs moved by: {text}', { text: row.point.text })}
           title={t('Whose arcs this moment moves, and whose move it')}
           onClick={() => setAffects(affects === row.point.id ? null : row.point.id)}
         >
@@ -2683,8 +2683,8 @@ function Arc({
           aria-label={row.point.retired ? t('Put it back on deck') : t('Set it aside')}
           title={
             row.point.retired
-              ? 'Back on deck — still to place.'
-              : 'Set aside: kept, but no longer counted as work outstanding.'
+              ? t('Back on deck — still to place.')
+              : t('Set aside: kept, but no longer counted as work outstanding.')
           }
           onClick={() =>
             onUpdate((current) => updateArcPoint(current, row.point.id, { retired: !row.point.retired }))
@@ -2943,7 +2943,7 @@ function HowItChanges({
                 <option value="">{t('Not placed yet')}</option>
                 {units.map((unit) => (
                   <option key={unit.id} value={unit.id as string}>
-                    {unit.title.trim() || `Untitled ${nouns.unit.toLowerCase()}`}
+                    {unit.title.trim() || t('Untitled {thing}', { thing: t(nouns.unit).toLowerCase() })}
                   </option>
                 ))}
               </select>
@@ -3087,7 +3087,7 @@ function Relationships({
           <button
             type="button"
             className="ghost small"
-            aria-label={`Remove how ${outward ? 'they see' : 'they are seen by'} ${entry.otherName}`}
+            aria-label={outward ? t('Remove how they see {name}', { name: entry.otherName }) : t('Remove how they are seen by {name}', { name: entry.otherName })}
             title={t('Removes this reading only. The other direction is untouched.')}
             onClick={() => onUpdate((current) => removeRelationship(current, rel.id))}
           >

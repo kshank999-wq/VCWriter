@@ -153,7 +153,7 @@ export function NarrativePlayPanel({
 
           {played.brokenAt !== null ? (
             <p className="play-broken">
-              This path stops working at step {played.brokenAt + 1}:{' '}
+              {t('This path stops working at step {step}:', { step: played.brokenAt + 1 })}{' '}
               {played.steps[played.brokenAt]?.refused.map((one) => one.says).join('; ')}
             </p>
           ) : null}

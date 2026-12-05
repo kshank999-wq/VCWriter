@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   ARC_LINK_VERB_NAMES,
@@ -81,7 +82,7 @@ export function CharacterWorkPanel({ file, beatId, onUpdate }: CharacterWorkPane
         <button type="button" className="ghost twisty" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? '▾' : '▸'}
         </button>
-        <h3>Character work</h3>
+        <h3>{t('Character work')}</h3>
         <span className="count muted">{here.length}</span>
       </header>
 
@@ -99,7 +100,7 @@ export function CharacterWorkPanel({ file, beatId, onUpdate }: CharacterWorkPane
                     type="button"
                     className="ghost danger"
                     aria-label={`Unpin ${work.text}`}
-                    title="Takes the pin. The writing itself is not touched."
+                    title={t('Takes the pin. The writing itself is not touched.')}
                     onClick={() => unpin(work)}
                   >
                     ×
@@ -108,7 +109,7 @@ export function CharacterWorkPanel({ file, beatId, onUpdate }: CharacterWorkPane
               ))}
             </ul>
           ) : (
-            <p className="muted empty">Nothing of anybody's plan has landed here yet.</p>
+            <p className="muted empty">{t('Nothing of anybody\'s plan has landed here yet.')}</p>
           )}
 
           {turning.length > 0 ? (
@@ -145,7 +146,7 @@ export function CharacterWorkPanel({ file, beatId, onUpdate }: CharacterWorkPane
                         queue.here.includes(work) ? 'in-beat draggable-work' : 'draggable-work'
                       }
                       draggable
-                      title="Drag it onto any beat in the script, or press + Here for this one."
+                      title={t('Drag it onto any beat in the script, or press + Here for this one.')}
                       onDragStart={(event) =>
                         carryWork(event.dataTransfer, {
                           ownerKind: work.kind,
@@ -161,11 +162,11 @@ export function CharacterWorkPanel({ file, beatId, onUpdate }: CharacterWorkPane
                       <button
                         type="button"
                         className="ghost small"
-                        aria-label={`Pin ${work.text} here`}
-                        title="It lands in this beat, and turns green."
+                        aria-label={t('Pin {text} here', { text: work.text })}
+                        title={t('It lands in this beat, and turns green.')}
                         onClick={() => pin(work)}
                       >
-                        + Here
+                        {t('+ Here')}
                       </button>
                     </li>
                   ))}

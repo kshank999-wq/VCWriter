@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 
 interface InlineTextProps {
@@ -36,11 +37,11 @@ export function InlineText({ value, placeholder, className, ariaLabel, onCommit,
     setEditing(true);
   };
 
-  const label = value.length > 0 ? value : <span className="muted">{placeholder ?? 'Untitled'}</span>;
+  const label = value.length > 0 ? value : <span className="muted">{placeholder ?? t('Untitled')}</span>;
 
   if (!editing && begin === 'doubleClick') {
     return (
-      <span className={`inline-text ${className ?? ''}`} title="Double-click to rename" onDoubleClick={start}>
+      <span className={`inline-text ${className ?? ''}`} title={t('Double-click to rename')} onDoubleClick={start}>
         {label}
       </span>
     );
@@ -51,10 +52,10 @@ export function InlineText({ value, placeholder, className, ariaLabel, onCommit,
       <button
         type="button"
         className={`inline-text ${className ?? ''}`}
-        title="Click to rename"
+        title={t('Click to rename')}
         // Without this a screen reader announces "Main Plot, button" and never
         // says what Main Plot is, or that the button renames it (§15).
-        aria-label={`${ariaLabel}: ${value.length > 0 ? value : (placeholder ?? 'Untitled')}`}
+        aria-label={`${ariaLabel}: ${value.length > 0 ? value : (placeholder ?? t('Untitled'))}`}
         onClick={start}
       >
         {label}

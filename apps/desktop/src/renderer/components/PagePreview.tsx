@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useMemo, useState } from 'react';
 import { Paper } from './Paper';
 import {
@@ -124,7 +126,7 @@ export function PagePreview({
   return (
     <div className="preview">
       <div className="preview-toolbar">
-        <div className="tabs" role="tablist" aria-label="Preview scope">
+        <div className="tabs" role="tablist" aria-label={t('Preview scope')}>
           <button
             type="button"
             role="tab"
@@ -132,7 +134,7 @@ export function PagePreview({
             className={scope === 'project' ? 'tab selected' : 'tab'}
             onClick={() => setScope('project')}
           >
-            Whole {scriptWordFor(file.project.format)}
+            {tr('Whole {scriptWordFor}', { scriptWordFor: scriptWordFor(file.project.format) })}
           </button>
           <button
             type="button"
@@ -143,37 +145,37 @@ export function PagePreview({
             onClick={() => setScope('unit')}
           >
             {/* The noun table's word: a book says section, a script scene. */}
-            This {nounsFor(file.project.format).unit.toLowerCase()}
+            {t('This {unit}', { unit: t(nounsFor(file.project.format).unit).toLowerCase() })}
           </button>
         </div>
 
         <span className="muted">
-          {pages.length} {pages.length === 1 ? 'page' : 'pages'}
+          {pages.length === 1 ? t('1 page') : t('{count} pages', { count: pages.length })}
         </span>
 
         {/* Off by default: beat titles are authoring metadata, and printing
             them is an explicit choice for a reference copy (§5.3). */}
-        <label className="toggle" title="Print an annotated reference copy">
+        <label className="toggle" title={t('Print an annotated reference copy')}>
           <input
             type="checkbox"
             checked={includeBeatTitles}
             disabled={scope === 'unit'}
             onChange={(event) => onToggleBeatTitles(event.target.checked)}
           />
-          Show beat titles
+          {t('Show beat titles')}
         </label>
 
         {/* A book's leaves between chapters. A script has none, so the
             control is not there to puzzle over (§11). */}
         {chapters ? (
-          <label className="toggle" title="Print the page each chapter opens with">
+          <label className="toggle" title={t('Print the page each chapter opens with')}>
             <input
               type="checkbox"
               checked={includeChapterPages}
               disabled={scope === 'unit'}
               onChange={(event) => onToggleChapterPages(event.target.checked)}
             />
-            Chapter pages
+            {t('Chapter pages')}
           </label>
         ) : null}
 
@@ -181,34 +183,34 @@ export function PagePreview({
             out from this very pagination, so what is drawn here is what
             prints. */}
         {indexable ? (
-          <label className="toggle" title="Print the index at the back of the book">
+          <label className="toggle" title={t('Print the index at the back of the book')}>
             <input
               type="checkbox"
               checked={includeBookIndex}
               disabled={scope === 'unit'}
               onChange={(event) => onToggleBookIndex(event.target.checked)}
             />
-            Index
+            {t('Index')}
           </label>
         ) : null}
 
         <div className="preview-actions">
           {onPageSetup ? (
             <button type="button" className="ghost" onClick={onPageSetup}>
-              Page setup…
+              {t('Page setup…')}
             </button>
           ) : null}
           <button type="button" onClick={onPrint} disabled={busy}>
-            Print…
+            {t('Print…')}
           </button>
           <button type="button" className="primary" onClick={onExportPdf} disabled={busy}>
-            {busy ? 'Working…' : 'Export PDF'}
+            {busy ? t('Working…') : t('Export PDF')}
           </button>
         </div>
       </div>
 
       <p className="muted small preview-purpose">
-        The {scriptWord} as it will print: the same pages as Print and Export PDF, made from what is written on the Write page.
+        {tr('The {scriptWord} as it will print: the same pages as Print and Export PDF, made from what is written on the Write page.', { scriptWord: scriptWord })}
       </p>
 
       {message ? <p className="notice preview-message">{message}</p> : null}
@@ -216,17 +218,18 @@ export function PagePreview({
       {scope === 'project' && written.manuscript === 0 ? (
         <div className="notice preview-empty" role="status">
           <p>
-            <strong>Nothing to print yet.</strong> The {scriptWord} has no writing in it: the pages here come from the text on the Write page.
+            {tr('<0>Nothing to print yet.</0> The {scriptWord} has no writing in it: the pages here come from the text on the Write page.', { 0: (s) => <strong>{s}</strong>, scriptWord: scriptWord })}
           </p>
           {written.plans > 0 ? (
             <p className="muted small">
-              The Outliner has {written.plans} {written.plans === 1 ? 'word' : 'words'} of notes that are not in the {scriptWord} yet. Notes are
-              plans; put a row on the track and write it on the Write page to see it here.
+              {written.plans === 1
+                ? t('The Outliner has 1 word of notes that are not in the {scriptWord} yet. Notes are plans; put a row on the track and write it on the Write page to see it here.', { scriptWord })
+                : t('The Outliner has {count} words of notes that are not in the {scriptWord} yet. Notes are plans; put a row on the track and write it on the Write page to see it here.', { count: written.plans, scriptWord })}
             </p>
           ) : null}
           {onWrite ? (
             <button type="button" onClick={onWrite}>
-              Go to Write
+              {t('Go to Write')}
             </button>
           ) : null}
         </div>
@@ -234,10 +237,10 @@ export function PagePreview({
         <div className="notice preview-empty" role="status">
           <p>
             This {nouns.unit.toLowerCase()} has nothing written in it yet.
-            {written.manuscript > 0 ? ` The whole ${scriptWord} has ${written.manuscript} words.` : ''}
+            {written.manuscript > 0 ? t(' The whole {scriptWord} has {manuscript} words.', { scriptWord, manuscript: written.manuscript }) : ''}
           </p>
           <button type="button" onClick={() => setScope('project')}>
-            Show the whole {scriptWord}
+            {tr('Show the whole {scriptWord}', { scriptWord: scriptWord })}
           </button>
         </div>
       ) : null}

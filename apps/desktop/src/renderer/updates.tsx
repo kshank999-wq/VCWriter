@@ -137,7 +137,7 @@ export const updates = {
     if (!result.ok || !result.data) {
       // Offline, the download already in hand still installs.
       if (downloaded) set({ phase: 'ready', message: t('VC Writer {version} is downloaded and checked, ready to install.', { version: downloaded }) });
-      else set({ phase: 'error', message: result.error ?? 'vc-writer.com could not be asked about updates.' });
+      else set({ phase: 'error', message: result.error ?? t('vc-writer.com could not be asked about updates.') });
       return;
     }
     const { decision, currentVersion } = result.data;
@@ -392,7 +392,7 @@ export function UpdateNotice() {
         ) : null}
         {banner.acts.includes('open') ? (
           <button type="button" className="ghost" onClick={() => updates.openDialog()}>
-            Check for Updates…
+            {t('Check for Updates…')}
           </button>
         ) : null}
         {banner.acts.includes('byHand') ? (

@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { importChoices, projectUntouched, type ImportKind, type ProjectFile } from '@vcwriter/domain';
 import { useModal } from '../use-modal';
 
@@ -63,18 +65,18 @@ export function ImportChooser({ open, file, onClose, onChoose }: ImportChooserPr
   );
 
   return (
-    <dialog ref={dialog} className="track-dialog import-chooser" aria-label="Import" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog import-chooser" aria-label={t('Import')} onClose={onClose}>
       {open ? (
         <>
           <header className="track-dialog-title">
-            <span className="bar-title">Import</span>
-            <button type="button" className="ghost" aria-label="Close" onClick={onClose}>
+            <span className="bar-title">{t('Import')}</span>
+            <button type="button" className="ghost" aria-label={t('Close')} onClick={onClose}>
               ×
             </button>
           </header>
 
           <div className="page-setup-body">
-            <h4>A new project</h4>
+            <h4>{t('A new project')}</h4>
             {/* **What becomes of the one that is open** (addendum 33 §10,
                 from Ken: *instead of adding it at the end it erased
                 everything I did and all my work is gone*). It used to be
@@ -84,7 +86,7 @@ export function ImportChooser({ open, file, onClose, onChoose }: ImportChooserPr
                 own, so it is said once under it rather than on four rows. */}
             {format !== null ? (
               <p className="muted small">
-                The project you have open is saved and stays as it is. This one opens in a file of its own.
+                {t('The project you have open is saved and stays as it is. This one opens in a file of its own.')}
               </p>
             ) : null}
             {/*
@@ -104,15 +106,14 @@ export function ImportChooser({ open, file, onClose, onChoose }: ImportChooserPr
             */}
             {file && into.length > 0 && projectUntouched(file) ? (
               <p className="muted small">
-                “{file.project.title}” has nothing in it yet. This makes a second project beside it — the rows under{' '}
-                <em>Into this project</em> fill the one you have.
+                {tr('“{title}” has nothing in it yet. This makes a second project beside it — the rows under <0>Into this project</0> fill the one you have.', { title: file.project.title, 0: (s) => <em>{s}</em> })}
               </p>
             ) : null}
             <ul className="import-choices">{making.map(row)}</ul>
 
             {into.length > 0 ? (
               <>
-                <h4>Into this project</h4>
+                <h4>{t('Into this project')}</h4>
                 <ul className="import-choices">{into.map(row)}</ul>
               </>
             ) : (
@@ -120,14 +121,14 @@ export function ImportChooser({ open, file, onClose, onChoose }: ImportChooserPr
               // for their notes should be told where the door is rather than
               // left looking for a row that is not drawn.
               <p className="muted small">
-                Notes, pictures and more stories go into a project that is open. Open or start one first.
+                {t('Notes, pictures and more stories go into a project that is open. Open or start one first.')}
               </p>
             )}
           </div>
 
           <footer className="page-setup-actions">
             <button type="button" className="ghost" onClick={onClose}>
-              Cancel
+              {t('Cancel')}
             </button>
           </footer>
         </>

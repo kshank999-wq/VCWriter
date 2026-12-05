@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import type { ReactNode } from 'react';
 import {
   hasBookIndex,
@@ -172,11 +172,11 @@ export function PageSetup({
           <div className="page-setup-body">
             <h4>{t('The document')}</h4>
             <Check
-              label="Print the title page"
+              label={t('Print the title page')}
               on={setup.includeTitlePage}
               onChange={(includeTitlePage) => set({ includeTitlePage })}
             >
-              Title page
+              {t('Title page')}
               {/* What it says is its own screen: a title page is a page of
                   the document, not a checkbox's worth of settings. */}
               <button
@@ -195,11 +195,11 @@ export function PageSetup({
                 prints none, `hasChapterPages`' rule for the leaf below. */}
             {hasCastPage(file.project.format) ? (
               <Check
-                label="Print the cast page"
+                label={t('Print the cast page')}
                 on={setup.includeCastPage}
                 onChange={(includeCastPage) => set({ includeCastPage })}
               >
-                Cast page
+                {t('Cast page')}
                 {onEditCastPage ? (
                   <button
                     type="button"
@@ -217,51 +217,50 @@ export function PageSetup({
 
             {contents ? (
               <Check
-                label="Contents page"
+                label={t('Contents page')}
                 on={setup.includeContentsPage}
                 onChange={(includeContentsPage) => set({ includeContentsPage })}
               >
                 {prose
-                  ? 'Contents — the chapters and the page each opens on'
+                  ? t('Contents — the chapters and the page each opens on')
                   : t('Contents — what is in the stack, at the front of it')}
               </Check>
             ) : null}
 
             {indexable ? (
               <Check
-                label="Index"
+                label={t('Index')}
                 on={setup.includeBookIndex}
                 onChange={(includeBookIndex) => set({ includeBookIndex })}
               >
-                The index at the back — the page numbers are worked out every
-                time, so they follow the writing
+                {t('The index at the back — the page numbers are worked out every time, so they follow the writing')}
               </Check>
             ) : null}
 
             {leaves ? (
               <Check
-                label="Chapter pages"
+                label={t('Chapter pages')}
                 on={setup.includeChapterPages}
                 onChange={(includeChapterPages) => set({ includeChapterPages })}
               >
-                The page each chapter opens with
+                {t('The page each chapter opens with')}
               </Check>
             ) : null}
 
             <Check
-              label={`${nouns.unit} headings`}
+              label={t('{unit} headings', { unit: t(nouns.unit) })}
               on={setup.includeSceneHeadings}
               onChange={(includeSceneHeadings) => set({ includeSceneHeadings })}
             >
-              {nouns.unit} headings
+              {t('{unit} headings', { unit: t(nouns.unit) })}
             </Check>
 
             <Check
-              label="Page numbers"
+              label={t('Page numbers')}
               on={setup.includePageNumbers}
               onChange={(includePageNumbers) => set({ includePageNumbers })}
             >
-              Page numbers, from page two
+              {t('Page numbers, from page two')}
             </Check>
 
             {/* §6.4: the two ways a prose page marks a new paragraph. One or
@@ -271,15 +270,15 @@ export function PageSetup({
                 <h4>{t('Paragraphs')}</h4>
                 <div className="paragraph-style" role="radiogroup" aria-label={t('Paragraph style')}>
                   <Style
-                    label="Indented"
+                    label={t('Indented')}
                     on={paragraphStyle !== 'blocked'}
                     onChange={() => onParagraphStyle('indented')}
                     sample={['    The lamp went out.', 'She did not', 'move for a long time.', '    Then she did.']}
                   >
-                    Standard manuscript format: paragraphs run on, each new one indented five spaces.
+                    {t('Standard manuscript format: paragraphs run on, each new one indented five spaces.')}
                   </Style>
                   <Style
-                    label="Blocked"
+                    label={t('Blocked')}
                     on={paragraphStyle === 'blocked'}
                     onChange={() => onParagraphStyle('blocked')}
                     sample={['The lamp went out.', 'She did not', 'move for a long time.', '', 'Then she did.']}
@@ -310,12 +309,12 @@ export function PageSetup({
                     <Style
                       key={id}
                       group="script-format"
-                      label={SCRIPT_FORMAT_WORDS[id].label}
+                      label={t(SCRIPT_FORMAT_WORDS[id].label)}
                       on={scriptFormat === id}
                       onChange={() => onScriptFormat(id)}
                       sample={SCRIPT_FORMAT_WORDS[id].sample}
                     >
-                      {SCRIPT_FORMAT_WORDS[id].says}
+                      {t(SCRIPT_FORMAT_WORDS[id].says)}
                     </Style>
                   ))}
                 </div>
@@ -324,7 +323,9 @@ export function PageSetup({
                 {onCustomiseFormat ? (
                   <p className="format-customised small">
                     {hasFormatOverrides(file)
-                      ? `Set as ${formatOverridesOf(file).templateName || `${SCRIPT_FORMAT_WORDS[scriptFormat].label}, with your changes`}. Choosing another preset keeps the changes over it.`
+                      ? formatOverridesOf(file).templateName
+                        ? t('Set as {name}. Choosing another preset keeps the changes over it.', { name: formatOverridesOf(file).templateName })
+                        : t('Set as {name}, with your changes. Choosing another preset keeps the changes over it.', { name: t(SCRIPT_FORMAT_WORDS[scriptFormat].label) })
                       : t('Exactly as bundled.')}{' '}
                     <button
                       type="button"
@@ -342,23 +343,22 @@ export function PageSetup({
                 {/* §6.5: a network episode breaks for the commercials; a
                     feature and a streaming script do not. */}
                 <Check
-                  label="Act breaks"
+                  label={t('Act breaks')}
                   on={file.settings.actBreaks ?? false}
                   onChange={onActBreaks}
                 >
-                  Each act on a page of its own, named at the head and closed with END OF — a network
-                  episode, not a feature or a streaming one
+                  {t('Each act on a page of its own, named at the head and closed with END OF — a network episode, not a feature or a streaming one')}
                 </Check>
               </>
             )}
 
             {prose ? null : (
               <Check
-                label="Scene numbers"
+                label={t('Scene numbers')}
                 on={setup.includeSceneNumbers}
                 onChange={(includeSceneNumbers) => set({ includeSceneNumbers })}
               >
-                Scene numbers, in the margins — a shooting script, not a draft
+                {t('Scene numbers, in the margins — a shooting script, not a draft')}
               </Check>
             )}
 
@@ -371,11 +371,11 @@ export function PageSetup({
               <>
                 <h4>{t('Numbering')}</h4>
                 <Check
-                  label={`${nouns.unitPlural} are numbered`}
+                  label={t('{unitPlural} are numbered', { unitPlural: nouns.unitPlural })}
                   on={numbersDivisions(file)}
                   onChange={(on) => onSectionNumbering(on ? 'decimal' : 'none')}
                 >
-                  {`${nouns.unitPlural} and ${nouns.subPlural.toLowerCase()} are numbered`}
+                  {t('{unitPlural} and {subPlural} are numbered', { unitPlural: nouns.unitPlural, subPlural: nouns.subPlural.toLowerCase() })}
                 </Check>
                 <p className="muted small">{describeNumbering(file)}</p>
               </>
@@ -390,23 +390,23 @@ export function PageSetup({
             </p>
 
             <Check
-              label={`${nouns.sub} titles`}
+              label={t('{sub} titles', { sub: t(nouns.sub) })}
               on={setup.includeBeatTitles}
               onChange={(includeBeatTitles) => set({ includeBeatTitles })}
             >
-              {nouns.sub} titles
+              {t('{sub} titles', { sub: t(nouns.sub) })}
             </Check>
 
             <Check
-              label={`${nouns.unit} summary`}
+              label={t('{unit} summary', { unit: t(nouns.unit) })}
               on={setup.includeSceneSummary}
               onChange={(includeSceneSummary) => set({ includeSceneSummary })}
             >
-              Each {nouns.unit.toLowerCase()}’s summary
+              {t('Each {unit}’s summary', { unit: t(nouns.unit).toLowerCase() })}
             </Check>
 
             <Check
-              label={`Links in the ${nouns.unit.toLowerCase()}`}
+              label={t('Links in the {unit}', { unit: nouns.unit.toLowerCase() })}
               on={setup.includeSceneLinks}
               onChange={(includeSceneLinks) => set({ includeSceneLinks })}
             >
@@ -414,16 +414,16 @@ export function PageSetup({
             </Check>
 
             <Check
-              label="Date and time"
+              label={t('Date and time')}
               on={setup.includePrintedAt}
               onChange={(includePrintedAt) => set({ includePrintedAt })}
             >
-              The day and time it was printed
+              {t('The day and time it was printed')}
             </Check>
 
             <h4>{t('Marking')}</h4>
             <label className="field">
-              Watermark
+              {t('Watermark')}
               <input
                 aria-label={t('Watermark')}
                 placeholder={t('Nothing, or DRAFT — NOT FOR CIRCULATION')}
@@ -433,8 +433,9 @@ export function PageSetup({
             </label>
 
             <p className="muted">
-              {pages} {pages === 1 ? 'page' : 'pages'} as this stands. The Preview page shows the same pages this will
-              print.
+              {pages === 1
+                ? t('1 page as this stands. The Preview page shows the same pages this will print.')
+                : t('{count} pages as this stands. The Preview page shows the same pages this will print.', { count: pages })}
             </p>
           </div>
 
@@ -496,58 +497,58 @@ function Check({
  */
 export const SCRIPT_FORMAT_WORDS: Record<ScriptFormat, { label: string; says: string; sample: readonly string[] }> = {
   us: {
-    label: 'US single-camera',
-    says: 'US Letter, and what Final Draft opens on: the cue out at 3.7", the speech a narrow column down the middle. Laid out for reading, and for the page-a-minute rule.',
+    label: N_('US single-camera'),
+    says: N_('US Letter, and what Final Draft opens on: the cue out at 3.7", the speech a narrow column down the middle. Laid out for reading, and for the page-a-minute rule.'),
     sample: ['INT. DINER - DAY', '', 'The bell rings.', '', '       SARAH', '    (whispering)', '  You came.'],
   },
   us_multi: {
-    label: 'US multi-camera',
-    says: 'The traditional sitcom, shot on a stage: the speech double spaced so the cast can write between the lines, and everything not spoken in capitals. Half an hour runs forty-odd pages.',
+    label: N_('US multi-camera'),
+    says: N_('The traditional sitcom, shot on a stage: the speech double spaced so the cast can write between the lines, and everything not spoken in capitals. Half an hour runs forty-odd pages.'),
     sample: ['INT. DINER - DAY', '', 'THE BELL RINGS.', '', '     SARAH', '  You came.', '', '  I did not think you would.'],
   },
   bbc: {
-    label: 'BBC drama',
-    says: 'A4, the cue in at 2.5" with the speech a wide block directly under it, and a double blank line at every change of setting.',
+    label: N_('BBC drama'),
+    says: N_('A4, the cue in at 2.5" with the speech a wide block directly under it, and a double blank line at every change of setting.'),
     sample: ['INT. DINER - DAY', '', 'The bell rings.', '', '', '  SARAH', '  You came, and I did not', '  think you would.'],
   },
   bbc_taped: {
-    label: 'BBC taped',
-    says: 'The studio layout: the cue out in the left margin beside the speech rather than above it, leaving the whole right of the page clear for the crew’s camera cues.',
+    label: N_('BBC taped'),
+    says: N_('The studio layout: the cue out in the left margin beside the speech rather than above it, leaving the whole right of the page clear for the crew’s camera cues.'),
     sample: ['INT. DINER - DAY', '', 'The bell rings.', '', '', 'SARAH   You came, and I', '        did not think you', '        would.'],
   },
   stage_us_modern: {
-    label: 'US modern play',
-    says: 'The Dramatists Guild’s modern sample. The cue centred over the speech, the speech across the full column, and the stage directions in a narrower region to the right.',
+    label: N_('US modern play'),
+    says: N_('The Dramatists Guild’s modern sample. The cue centred over the speech, the speech across the full column, and the stage directions in a narrower region to the right.'),
     sample: ['ACT ONE', '', '      SARAH', 'You came, and I did not think', 'you would.', '', '        She does not move.'],
   },
   stage_us_traditional: {
-    label: 'US traditional play',
-    says: 'The older American arrangement: the same centred cue over a narrower speech, with the stage directions set apart as their own indented block.',
+    label: N_('US traditional play'),
+    says: N_('The older American arrangement: the same centred cue over a narrower speech, with the stage directions set apart as their own indented block.'),
     sample: ['ACT ONE', '', '      SARAH', '  You came, and I did not', '  think you would.', '', '    She does not move.'],
   },
   stage_us_publisher: {
-    label: 'US publisher reading copy',
-    says: 'A Samuel French-inspired reading copy: compact, the cue set in from the left rather than centred. A house style and not an acceptance rule — a publisher’s own instructions come first.',
+    label: N_('US publisher reading copy'),
+    says: N_('A Samuel French-inspired reading copy: compact, the cue set in from the left rather than centred. A house style and not an acceptance rule — a publisher’s own instructions come first.'),
     sample: ['ACT ONE', '', '          SARAH', 'You came, and I did not think', 'you would.', '', '   She does not move.'],
   },
   stage_uk_bbc: {
-    label: 'UK BBC stage',
-    says: 'A4, from the BBC Writersroom stage sample of 2004 — an older sample rather than current UK submission rules. The cue at the left with the speech beginning on the same line, and the directions in capitals to the right.',
+    label: N_('UK BBC stage'),
+    says: N_('A4, from the BBC Writersroom stage sample of 2004 — an older sample rather than current UK submission rules. The cue at the left with the speech beginning on the same line, and the directions in capitals to the right.'),
     sample: ['ACT I SCENE 1', '', 'THE BELL RINGS.', '', 'SARAH   You came, and I did', '        not think you would.', '', '            SHE DOES NOT MOVE.'],
   },
   stage_uk_contemporary: {
-    label: 'UK contemporary play',
-    says: 'A4, the common side-by-side arrangement rather than the only one: the name at the left with the spoken text in a column beside it, and the speech in ordinary case.',
+    label: N_('UK contemporary play'),
+    says: N_('A4, the common side-by-side arrangement rather than the only one: the name at the left with the spoken text in a column beside it, and the speech in ordinary case.'),
     sample: ['Scene One', '', 'The bell rings.', '', 'SARAH You came, and I did', '      not think you would.', '', '      She does not move.'],
   },
   stage_eu_continental: {
-    label: 'Continental reading copy',
-    says: 'A4. There is no single Europe-wide convention, so this is a configurable reading copy and nothing more: the role label at the left with the speech as a block beside it.',
+    label: N_('Continental reading copy'),
+    says: N_('A4. There is no single Europe-wide convention, so this is a configurable reading copy and nothing more: the role label at the left with the speech as a block beside it.'),
     sample: ['Scene One', '', 'The bell rings.', '', 'SARAH', '  You came, and I did not', '  think you would.', '', '  She does not move.'],
   },
   stage_us_musical: {
-    label: 'US musical',
-    says: 'The modern play with a song in it: the number’s title centred, and the lyrics in capitals in a narrower column inside the speech so the sung words stand apart from the spoken. A starting point — a licensing house’s own instructions come first.',
+    label: N_('US musical'),
+    says: N_('The modern play with a song in it: the number’s title centred, and the lyrics in capitals in a narrower column inside the speech so the sung words stand apart from the spoken. A starting point — a licensing house’s own instructions come first.'),
     sample: ['#3 — OUT OF THE RAIN', '', '      SARAH', '     OUT OF THE RAIN', '     AND INTO THE LIGHT', 'You hear it too?', '', '        They waltz to the door.'],
   },
 };

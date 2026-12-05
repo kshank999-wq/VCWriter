@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { beatPeek, describePeek, type BeatPeek, type ProjectFile } from '@vcwriter/domain';
 
@@ -114,11 +115,11 @@ export function BeatPeekLayer({ file }: { file: ProjectFile }) {
         <p className="beat-peek-summary">{peek.summary}</p>
       ) : peek.standsIn ? (
         <>
-          <span className="muted small">Nothing described yet. It opens:</span>
+          <span className="muted small">{t('Nothing described yet. It opens:')}</span>
           <p className="beat-peek-opening">{peek.opening}</p>
         </>
       ) : (
-        <p className="muted small">Nothing described, and nothing written yet.</p>
+        <p className="muted small">{t('Nothing described, and nothing written yet.')}</p>
       )}
       {peek.summary && peek.opening ? <p className="beat-peek-opening">{peek.opening}</p> : null}
       {/* What the row's own keys do, which the native tooltip used to say —

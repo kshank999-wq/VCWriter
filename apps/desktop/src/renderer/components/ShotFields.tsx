@@ -62,9 +62,9 @@ export function ShotFields({ row, onUpdate, showNumber = true }: { row: AvRow; o
       {showNumber ? <h4 className="shot-fields-number">{tr('Shot {number}', { number: row.number })}</h4> : null}
       <div className="shot-fields-pair">
         <label className="field">
-          Shot type
+          {t('Shot type')}
           <ShotPicker
-            label={`Shot type of shot ${row.number}`}
+            label={t('Shot type of shot {number}', { number: row.number })}
             placeholder={t('Cowboy shot, Close-up…')}
             value={row.shotType}
             list={SHOT_TYPES}
@@ -72,9 +72,9 @@ export function ShotFields({ row, onUpdate, showNumber = true }: { row: AvRow; o
           />
         </label>
         <label className="field">
-          Camera move
+          {t('Camera move')}
           <ShotPicker
-            label={`Camera move of shot ${row.number}`}
+            label={t('Camera move of shot {number}', { number: row.number })}
             placeholder={t('Static, Push in…')}
             value={row.cameraMove}
             list={CAMERA_MOVES}
@@ -83,33 +83,33 @@ export function ShotFields({ row, onUpdate, showNumber = true }: { row: AvRow; o
         </label>
       </div>
       <label className="field">
-        Description
+        {t('Description')}
         <textarea
           rows={3}
-          aria-label={`Description of shot ${row.number}`}
+          aria-label={t('Description of shot {number}', { number: row.number })}
           placeholder={t('What is seen')}
           value={row.visual}
           onChange={(event) => onUpdate((current) => setRowVisual(current, id, event.target.value))}
         />
       </label>
       <label className="field">
-        Audio
+        {t('Audio')}
         <textarea
           rows={3}
-          aria-label={`Audio of shot ${row.number}`}
+          aria-label={t('Audio of shot {number}', { number: row.number })}
           placeholder={t('What is heard')}
           value={row.audioTyped}
           onChange={(event) => onUpdate((current) => setRowAudio(current, id, event.target.value))}
         />
       </label>
       <div className="shot-fields-times">
-        <Seconds label="Header (s)" value={row.head} onSet={(seconds) => onUpdate((current) => setRowHead(current, id, seconds))} />
+        <Seconds label={t('Header (s)')} value={row.head} onSet={(seconds) => onUpdate((current) => setRowHead(current, id, seconds))} />
         <Seconds
           label={row.estimated ? t('Dialogue (s, est.)') : t('Dialogue (s)')}
           value={row.dialogue}
           onSet={(seconds) => onUpdate((current) => setRowDialogue(current, id, seconds))}
         />
-        <Seconds label="Tail (s)" value={row.tail} onSet={(seconds) => onUpdate((current) => setRowTail(current, id, seconds))} />
+        <Seconds label={t('Tail (s)')} value={row.tail} onSet={(seconds) => onUpdate((current) => setRowTail(current, id, seconds))} />
         <span className="muted small shot-fields-rt">{tr('Runs {formatRt}', { formatRt: formatRt(row.seconds) })}</span>
       </div>
     </div>
@@ -178,7 +178,7 @@ export function SegmentDialog({
           </header>
           <div className="shot-dialog-body">
             <label className="field">
-              Name
+              {t('Name')}
               <input
                 value={unit.title}
                 placeholder={t('Name of the segment')}
@@ -186,7 +186,7 @@ export function SegmentDialog({
               />
             </label>
             <label className="field">
-              What it is for
+              {t('What it is for')}
               <textarea
                 rows={2}
                 value={unit.summary}

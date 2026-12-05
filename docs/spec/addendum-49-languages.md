@@ -120,12 +120,29 @@ Reports, Read back, Script options, Graphics, the Index and the episode list
 are in Spanish. The Creator's counts and summaries, which the domain says in
 English, are built in the renderer from the same counts.
 
+## §12 Pass 8: the rest of the renderer (5 December 2026)
+
+The remaining 83 files: the Document workspace and its ribbon, the
+References panel and citation dialogs, Page setup, the back-matter, title,
+chapter and designed-page dialogs, Reports, Import, Activation, the phone
+inbox and transfer, the Graveyard, and the long tail. About 1,160 phrases.
+
+- Sentences assembled from template strings are whole `t()` sentences with
+  named values, so Spanish can reorder them. Where the English made a
+  sentence from a fragment plus a tail ("{n} citations have" … "lost their
+  source"), each count is now its own whole sentence.
+- Labels in module-level tables (ribbon tabs and margin presets, script
+  format presets, import wording, title-page parts) are marked with `N_()`
+  and translated where they are drawn.
+- Values that only look like words stay out of `t()`: CSS classes, storage
+  and preference keys, SVG paths, select values, selectors. A selector that
+  finds a field by its label builds the label with the same `t()` call.
+
 ## Still English
 
-- Every other screen: the workspace's remaining panels and dialogs, the
-  Document workspace and its ribbon, Account. They are
-  translated a pass at a time, module by module; each pass adds its phrases
-  to `es.ts`, and the test holds it complete.
+- Every screen of the renderer is now in `es.ts`, and the test holds it
+  complete. A user's own words (sample project content, names they typed)
+  stay as typed.
 - Sentences the domain writes in full (a page's offer, a blank's note, Edit
   Check's findings on an English book) are still English.
 - AutoCorrect's list is English (said so in Spanish under Preferences).

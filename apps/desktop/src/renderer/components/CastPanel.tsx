@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import {
   addCharacter,
@@ -76,16 +77,16 @@ export function CastPanel({ file, onUpdate, onOpenCreator }: CastPanelProps) {
                 <button
                   type="button"
                   className="ghost small"
-                  aria-label={`Add someone to ${group.name}`}
+                  aria-label={t('Add someone to {group}', { group: group.name })}
                   onClick={() => setAddingTo(group.category!.id)}
                 >
-                  + Character
+                  {t('+ Character')}
                 </button>
                 <button
                   type="button"
                   className="ghost small"
-                  aria-label={`Remove the heading ${group.name}`}
-                  title="Removes the heading. The people under it are unfiled, not deleted."
+                  aria-label={t('Remove the heading {group}', { group: group.name })}
+                  title={t('Removes the heading. The people under it are unfiled, not deleted.')}
                   onClick={() => onUpdate((current) => removeCharacterCategory(current, group.category!.id))}
                 >
                   ×
@@ -104,8 +105,8 @@ export function CastPanel({ file, onUpdate, onOpenCreator }: CastPanelProps) {
             >
               <input
                 autoFocus
-                aria-label="Name"
-                placeholder="MAEVE"
+                aria-label={t('Name')}
+                placeholder={t('MAEVE')}
                 value={adding}
                 onChange={(event) => setAdding(event.target.value)}
                 onBlur={() => add(group.category!.id)}
@@ -114,7 +115,7 @@ export function CastPanel({ file, onUpdate, onOpenCreator }: CastPanelProps) {
           ) : null}
 
           {group.characters.length === 0 ? (
-            <p className="muted small">Nobody under this heading yet.</p>
+            <p className="muted small">{t('Nobody under this heading yet.')}</p>
           ) : (
             <ul className="cast-list">
               {group.characters.map((person) => (
@@ -143,9 +144,9 @@ export function CastPanel({ file, onUpdate, onOpenCreator }: CastPanelProps) {
           }
         }}
       >
-        <input name="heading" aria-label="New heading" placeholder="Another heading — The precinct" />
+        <input name="heading" aria-label={t('New heading')} placeholder={t('Another heading — The precinct')} />
         <button type="submit" className="ghost small">
-          + Heading
+          {t('+ Heading')}
         </button>
       </form>
     </div>
@@ -187,7 +188,7 @@ function CastRow({
         onCommit={(name) => onUpdate((current) => updateCharacter(current, person.id, { name }))}
       />
       <select
-        aria-label={`Heading for ${person.name}`}
+        aria-label={t('Heading for {person}', { person: person.name })}
         value={(person.categoryId as string) ?? ''}
         onChange={(event) =>
           onUpdate((current) =>
@@ -197,7 +198,7 @@ function CastRow({
           )
         }
       >
-        <option value="">Not filed</option>
+        <option value="">{t('Not filed')}</option>
         {headings.map((heading) => (
           <option key={heading.id} value={heading.id}>
             {heading.name}
@@ -205,9 +206,9 @@ function CastRow({
         ))}
       </select>
       <input
-        aria-label={`What ${person.name} is`}
+        aria-label={t('What {person} is', { person: person.name })}
         className="cast-note"
-        placeholder="Who they are, in a line"
+        placeholder={t('Who they are, in a line')}
         value={person.description}
         onChange={(event) =>
           onUpdate((current) => updateCharacter(current, person.id, { description: event.target.value }))
@@ -218,10 +219,10 @@ function CastRow({
           type="button"
           className="ghost small"
           aria-label={`Build ${person.name}`}
-          title="Traits, how they show, and what is still on deck"
+          title={t('Traits, how they show, and what is still on deck')}
           onClick={() => onOpenCreator(person.id)}
         >
-          Build
+          {t('Build')}
         </button>
       ) : null}
       {/* A character is a lot of work — traits, characterization, an arc, who
@@ -238,10 +239,10 @@ function CastRow({
               setAsking(false);
             }}
           >
-            Delete
+            {t('Delete')}
           </button>
           <button type="button" className="ghost small" onClick={() => setAsking(false)}>
-            Keep
+            {t('Keep')}
           </button>
         </span>
       ) : (

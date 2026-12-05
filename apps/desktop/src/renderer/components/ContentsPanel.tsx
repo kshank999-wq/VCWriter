@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useMemo, useState, type DragEvent } from 'react';
 import {
   contentsNumber,
@@ -173,9 +175,11 @@ export function ContentsPanel({
           describeContentsRow(row, file),
           // Said in the name as well as drawn, because *planned* is the one
           // thing about a box that is not in its words (§4c).
-          row.planned ? 'planned' : '',
+          row.planned ? t('planned') : '',
           row.notes.length > 0
-            ? `${row.notes.length} note${row.notes.length === 1 ? '' : 's'}`
+            ? row.notes.length === 1
+              ? t('1 note')
+              : t('{count} notes', { count: row.notes.length })
             : '',
         ]
           .filter(Boolean)
@@ -197,14 +201,14 @@ export function ContentsPanel({
         }}
       >
         <span className="toc-number">{contentsNumber(row) || '—'}</span>
-        <span className="toc-title">{row.title || <em>Untitled</em>}</span>
+        <span className="toc-title">{row.title || <em>{t('Untitled')}</em>}</span>
         {/* The count is what the box is for: how much is waiting here. A box
             with nothing in it says nothing rather than drawing a 0, which on a
             fresh book would be a wall of zeroes saying the same thing. */}
         {row.notes.length > 0 ? (
           <span className="toc-count">
             {row.notes.length}
-            {row.written > 0 ? <span className="toc-done"> · {row.written} in</span> : null}
+            {row.written > 0 ? <span className="toc-done">{tr('· {written} in', { written: row.written })}</span> : null}
           </span>
         ) : null}
       </button>
@@ -216,8 +220,7 @@ export function ContentsPanel({
       <header className="toc-head">
         <p className="muted small">{said}</p>
         <p className="muted small">
-          The chapters are the Outliner's. Drop a note on one to say where in the book it
-          belongs — the note keeps the folder it is in.
+          {t('The chapters are the Outliner\'s. Drop a note on one to say where in the book it belongs — the note keeps the folder it is in.')}
         </p>
       </header>
 
@@ -227,13 +230,13 @@ export function ContentsPanel({
           are drawn nowhere. Absent once everything is placed, the header
           sentence already saying so. */}
       {loose.length > 0 ? (
-        <section className="toc-shelf" aria-label="Notes not placed yet">
+        <section className="toc-shelf" aria-label={t('Notes not placed yet')}>
           <h5>
-            Not placed yet
+            {t('Not placed yet')}
             <span className="muted small">
               {' · '}
               {chosen
-                ? `drag one onto a box, or press it to file it under ${describeContentsRow(chosen, file)}`
+                ? t('drag one onto a box, or press it to file it under {chosen}', { chosen: describeContentsRow(chosen, file) })
                 : 'drag one onto a box, or choose a box and press one'}
             </span>
           </h5>
@@ -253,7 +256,7 @@ export function ContentsPanel({
                   onClick={() => (chosen ? fileInto(item.id, chosen.place) : onOpenNote?.(item))}
                   title={chosen ? filingOffer(file, item.id, chosen.place).says : item.title}
                 >
-                  {item.title || <em>Untitled</em>}
+                  {item.title || <em>{t('Untitled')}</em>}
                 </button>
               </li>
             ))}
@@ -263,8 +266,7 @@ export function ContentsPanel({
 
       {rows.length === 0 ? (
         <p className="muted">
-          Nothing to list yet. Chapters and sections are made in the Outliner, and turn up here
-          once they are.
+          {t('Nothing to list yet. Chapters and sections are made in the Outliner, and turn up here once they are.')}
         </p>
       ) : (
         <>
@@ -272,7 +274,7 @@ export function ContentsPanel({
             <section className="toc-group">
               {/* Named only where there is a second group to tell it from:
                   a heading over the only list on the screen says nothing. */}
-              {plans.length > 0 ? <h5>In the book</h5> : null}
+              {plans.length > 0 ? <h5>{t('In the book')}</h5> : null}
               <div className="toc-boxes">{inBook.map(box)}</div>
             </section>
           ) : null}
@@ -284,13 +286,11 @@ export function ContentsPanel({
           {plans.length > 0 ? (
             <section className={`toc-group toc-plans${inBook.length > 0 ? ' after' : ''}`}>
               <h5>
-                Planned in the Outliner
-                <span className="muted small"> · not in the book yet</span>
+                {tr('Planned in the Outliner<0> · not in the book yet</0>', { 0: (s) => <span className="muted small">{s}</span> })}
               </h5>
               <div className="toc-boxes">{plans.map(box)}</div>
               <p className="toc-plans-note">
-                Filing a note here changes nothing in the Outliner. When you add the chapter to
-                the track its notes come with it.
+                {t('Filing a note here changes nothing in the Outliner. When you add the chapter to the track its notes come with it.')}
               </p>
             </section>
           ) : null}
@@ -313,7 +313,7 @@ export function ContentsPanel({
                   chosen.place.kind === 'chapter' ? onOpenChapter(chosen.place.markerId) : undefined
                 }
               >
-                Set this chapter's page…
+                {t('Set this chapter\'s page…')}
               </button>
               {/* Under the control it belongs to rather than running on beside
                   it: which control a note is about is said by the gap
@@ -322,15 +322,14 @@ export function ContentsPanel({
                   this stylesheet — that addendum's finding, and it would have
                   drawn at full body colour between the button and the notes. */}
               <p className="toc-route-note">
-                Its title, whether the number prints, and what it covers. A double-click on
-                the box above opens the same screen.
+                {t('Its title, whether the number prints, and what it covers. A double-click on the box above opens the same screen.')}
               </p>
             </div>
           ) : null}
 
           {chosen.notes.length === 0 ? (
             <p className="muted small">
-              Nothing filed here yet. Drag a note onto the box above.
+              {t('Nothing filed here yet. Drag a note onto the box above.')}
             </p>
           ) : (
             <ul className="toc-notes">
@@ -354,7 +353,7 @@ export function ContentsPanel({
                       className="ghost small"
                       onClick={() => onUpdate((current) => unfileNote(current, item.id))}
                     >
-                      Take it off
+                      {t('Take it off')}
                     </button>
                   </li>
                 );

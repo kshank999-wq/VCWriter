@@ -1,3 +1,4 @@
+import { tr } from '../i18n/rich';
 import { N_, t, useLanguage } from '../i18n';
 import { inTextField } from './TextMenu';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react';
@@ -783,7 +784,7 @@ export function SculptorWindow({
               </option>
             ))}
             <option value="all">{t('Full detail')}</option>
-            <optgroup label="By depth">
+            <optgroup label={t('By depth')}>
               {Array.from({ length: Math.max(maxDepth + 2, 4) }, (_, depth) => (
                 <option key={depth} value={`depth:${depth}`}>
                   Level {depth}
@@ -924,7 +925,7 @@ export function SculptorWindow({
               {t('PNG image')}
             </button>
             <button type="button" className="ghost small" disabled={exporting} onClick={() => void exportMap('pdf', 'shown')}>
-              PDF
+              {t('PDF')}
             </button>
             <p className="muted small">{t('The whole story, every card open')}</p>
             <button type="button" className="ghost small" disabled={exporting} onClick={() => void exportMap('png', 'everything')}>
@@ -1128,7 +1129,7 @@ export function SculptorWindow({
               if (!from || !to) return null;
               const curve = linkCurve(positionOf(from), positionOf(to));
               const first = line.links[0]!;
-              const text = `${first.label.trim() || sculptLinkTypeName(first.type)}${line.links.length > 1 ? ` ×${line.links.length}` : ''}${line.aggregated ? ' (inside)' : ''}`;
+              const text = `${first.label.trim() || sculptLinkTypeName(first.type)}${line.links.length > 1 ? ` ×${line.links.length}` : ''}${line.aggregated ? ` ${t('(inside)')}` : ''}`;
               return (
                 <button
                   key={`label-${line.fromId}>${line.toId}`}
@@ -1320,7 +1321,11 @@ export function SculptorWindow({
               return entity ? entityTitle(file, entity) || t('this item') : t('this item');
             })(),
           })}
-          comfort={t('Its {count} placement(s) and what is under them go. Anything it stands for in the project, such as a character in the cast, stays.', { count: placementsOfEntity(board, removingEntity).length })}
+          comfort={
+            placementsOfEntity(board, removingEntity).length === 1
+              ? t('Its 1 placement and what is under it go. Anything it stands for in the project, such as a character in the cast, stays.')
+              : t('Its {count} placements and what is under them go. Anything it stands for in the project, such as a character in the cast, stays.', { count: placementsOfEntity(board, removingEntity).length })
+          }
           onCancel={() => setRemovingEntity(null)}
           onConfirm={() => {
             const id = removingEntity;
@@ -1376,10 +1381,9 @@ export function SculptorWindow({
       {importing ? (
         <div className="sc-modal" role="dialog" aria-label={t('Import a story map')}>
           <div className="sc-modal-box">
-            <h3>Import “{describeMapJson(importing.map).title}”</h3>
+            <h3>{tr('Import “{describeMapJson}”', { describeMapJson: describeMapJson(importing.map).title })}</h3>
             <p className="muted small">
-              {describeMapJson(importing.map).cards} cards, {describeMapJson(importing.map).definitions} reusable items,{' '}
-              {describeMapJson(importing.map).connections} connections. Nothing already here is changed.
+              {tr('{describeMapJson} cards, {describeMapJson2} reusable items, {describeMapJson3} connections. Nothing already here is changed.', { describeMapJson: describeMapJson(importing.map).cards, describeMapJson2: describeMapJson(importing.map).definitions, describeMapJson3: describeMapJson(importing.map).connections })}
             </p>
             <label className="sc-check">
               <input type="radio" name="sc-import-where" checked={!importing.into} onChange={() => setImporting({ ...importing, into: false })} />
@@ -1638,7 +1642,9 @@ function OutlinePanel({
       ) : (
         <>
           <p className="muted small">
-            Drag a row onto a card to put it inside, or onto the canvas. Click to place it {hasSelection ? 'under the selected card' : 'at the top'}. Everything under it comes too.
+            {hasSelection
+              ? t('Drag a row onto a card to put it inside, or onto the canvas. Click to place it under the selected card. Everything under it comes too.')
+              : t('Drag a row onto a card to put it inside, or onto the canvas. Click to place it at the top. Everything under it comes too.')}
           </p>
           <div className="sc-outline-folding">
             <button type="button" className="ghost small" onClick={() => setClosed(new Set(rows.filter((row) => row.childCount > 0).map((row) => row.item.id as string)))}>
@@ -1660,7 +1666,7 @@ function OutlinePanel({
                       type="button"
                       className="sc-outline-fold"
                       aria-expanded={open}
-                      aria-label={`${open ? 'Fold' : 'Unfold'} ${title}`}
+                      aria-label={`${open ? t('Fold') : t('Unfold')} ${title}`}
                       onClick={() => toggle(id)}
                     >
                       {open ? '▾' : '▸'}
@@ -1791,17 +1797,21 @@ function Card({
       {!far ? (
         <span className="sc-card-sub muted">
           {typeName}
-          {context ? ` · ${titleOf(file, board, context) || 'its character'}` : ''}
-          {shared > 1 ? ` · in ${shared} places` : ''}
-          {isBound(node) ? ' · in the script' : ''}
+          {context ? ` · ${titleOf(file, board, context) || t('its character')}` : ''}
+          {shared > 1 ? t(' · in {shared} places', { shared }) : ''}
+          {isBound(node) ? ` · ${t('in the script')}` : ''}
         </span>
       ) : null}
       {summary.total > 0 ? (
         <button
           type="button"
           className="sc-dots"
-          title={`${card.folded ? 'Folded: ' : ''}${sayNested(summary)}. Click to ${card.folded ? 'open' : 'fold'}; double-click to open as its own map.`}
-          aria-label={`${card.folded ? 'Open' : 'Fold'} ${title || 'this card'}: ${sayNested(summary)}`}
+          title={`${card.folded ? t('Folded: ') : ''}${sayNested(summary)}. ${card.folded ? t('Click to open; double-click to open as its own map.') : t('Click to fold; double-click to open as its own map.')}`}
+          aria-label={
+            card.folded
+              ? t('Open {title}: {summary}', { title: title || t('this card'), summary: sayNested(summary) })
+              : t('Fold {title}: {summary}', { title: title || t('this card'), summary: sayNested(summary) })
+          }
           onPointerDown={(event) => event.stopPropagation()}
           onClick={(event) => {
             event.stopPropagation();
@@ -1820,12 +1830,12 @@ function Card({
         </button>
       ) : null}
       {linksInside > 0 ? (
-        <span className="sc-inside" title={`${linksInside} connection(s) between cards folded inside this one`}>
+        <span className="sc-inside" title={linksInside === 1 ? t('1 connection between cards folded inside this one') : t('{count} connections between cards folded inside this one', { count: linksInside })}>
           ⇄{linksInside}
         </span>
       ) : null}
       {linksOutside > 0 ? (
-        <span className="sc-outside" title={`${linksOutside} connection(s) to cards outside this map`}>
+        <span className="sc-outside" title={linksOutside === 1 ? t('1 connection to cards outside this map') : t('{count} connections to cards outside this map', { count: linksOutside })}>
           ↗{linksOutside}
         </span>
       ) : null}
@@ -2053,11 +2063,11 @@ function Inspector({
         </label>
         {node.kind === 'custom' || node.kind === 'note' ? (
           <label className="field">
-            <span>Kind of {node.kind === 'custom' ? 'item' : 'note'}</span>
+            <span>{node.kind === 'custom' ? t('Kind of item') : t('Kind of note')}</span>
             <input
               key={`${node.id as string}-sub`}
               defaultValue={node.subtype}
-              placeholder={node.kind === 'custom' ? 'Location, Reveal…' : 'Optional'}
+              placeholder={node.kind === 'custom' ? t('Location, Reveal…') : t('Optional')}
               onBlur={(event) => onWrite((current, id) => updateNode(current, id, node.id, { subtype: event.target.value }))}
             />
           </label>
@@ -2065,7 +2075,7 @@ function Inspector({
       </div>
       {scene && node.kind !== 'scene' ? (
         <p className="muted small">
-          In the scene <button type="button" className="link-button" onClick={() => onSelect(scene.id)}>{titleOf(file, board, scene) || 'Untitled'}</button>
+          {t('In the scene')} <button type="button" className="link-button" onClick={() => onSelect(scene.id)}>{titleOf(file, board, scene) || 'Untitled'}</button>
           {actor ? (
             <>
               {' '}· done by <button type="button" className="link-button" onClick={() => onSelect(actor.id)}>{titleOf(file, board, actor) || 'its character'}</button>
@@ -2074,7 +2084,7 @@ function Inspector({
         </p>
       ) : null}
       <label className="field">
-        <span>{entity && !entity.sourceKind ? 'Description (shared)' : 'Description'}</span>
+        <span>{entity && !entity.sourceKind ? t('Description (shared)') : t('Description')}</span>
         <textarea
           key={`${node.id as string}-note`}
           rows={3}
@@ -2106,7 +2116,11 @@ function Inspector({
       {entity?.sourceKind === 'character' || entity?.sourceKind === 'research' || entity?.sourceKind === 'location' ? (
         onOpenResearch ? (
           <button type="button" className="ghost small" onClick={onOpenResearch}>
-            Open {entity.sourceKind === 'character' ? 'character' : entity.sourceKind} in Research
+            {entity.sourceKind === 'character'
+              ? t('Open character in Research')
+              : entity.sourceKind === 'research'
+                ? t('Open research in Research')
+                : t('Open location in Research')}
           </button>
         ) : null
       ) : null}
@@ -2123,7 +2137,7 @@ function Inspector({
                 <button type="button" className="link-button" onClick={() => onSelectLink(link.id)}>
                   {outgoing || !link.directed ? '' : '← '}
                   {sculptLinkTypeName(link.type)}
-                  {outgoing && link.directed ? ' →' : ''} {other ? titleOf(file, board, other) || 'Untitled' : '?'}
+                  {outgoing && link.directed ? ' →' : ''} {other ? titleOf(file, board, other) || t('Untitled') : '?'}
                   {link.label ? ` (${link.label})` : ''}
                 </button>
               </li>
@@ -2175,7 +2189,7 @@ function Binding({
   const what = kind === 'unit' ? nouns.unit.toLowerCase() : nouns.sub.toLowerCase();
 
   if (bound) {
-    const name = bound.kind === 'unit' ? `${bound.unit.sequenceLabel || ''} ${bound.unit.title || 'Untitled'}`.trim() : bound.beat.title.trim() || 'Untitled';
+    const name = bound.kind === 'unit' ? `${bound.unit.sequenceLabel || ''} ${bound.unit.title || t('Untitled')}`.trim() : bound.beat.title.trim() || t('Untitled');
     const firstBeat =
       bound.kind === 'beat' ? bound.beat.id : file.beats.filter((beat) => beat.unitId === bound.unit.id).sort((a, b) => (a.orderKey < b.orderKey ? -1 : 1))[0]?.id;
     return (
@@ -2185,9 +2199,11 @@ function Binding({
         </p>
         {step ? (
           <p className="small">
-            Here it comes {step.canvasFirst ? 'before' : 'after'} {step.otherTitle}; in the script, {step.canvasFirst ? 'after' : 'before'}.{' '}
+            {step.canvasFirst
+              ? t('Here it comes before {other}; in the script, after.', { other: step.otherTitle })
+              : t('Here it comes after {other}; in the script, before.', { other: step.otherTitle })}{' '}
             <button type="button" className="ghost small" onClick={() => onWrite((current, id) => followCanvas(current, id, node.id))}>
-              Move the {what} to match
+              {tr('Move the {what} to match', { what: what })}
             </button>
           </p>
         ) : null}
@@ -2220,14 +2236,14 @@ function Binding({
       <p className="muted small">{t('Only on the map so far. Nothing in the script changes until you say so.')}</p>
       {offer.refusal === null ? (
         <button type="button" className="ghost small" onClick={() => onTrack(node.id)}>
-          {sayTrackOffer(offer, node, nouns)} (create in VC Writer)
+          {tr('{sayTrackOffer} (create in VC Writer)', { sayTrackOffer: sayTrackOffer(offer, node, nouns) })}
         </button>
       ) : (
         <p className="muted small">{offer.refusal}.</p>
       )}
       {candidates.length > 0 ? (
         <label className="field">
-          <span>or link an existing {what}</span>
+          <span>{tr('or link an existing {what}', { what: what })}</span>
           <select
             aria-label={t('Link this card to an existing {thing}', { thing: what })}
             value=""
@@ -2276,7 +2292,7 @@ function LinkInspector({
         <strong>{t('Connection')}</strong>
       </header>
       <p className="small">
-        {from ? titleOf(file, board, from) || 'Untitled' : '?'} {link.directed ? '→' : '—'} {to ? titleOf(file, board, to) || 'Untitled' : '?'}
+        {from ? titleOf(file, board, from) || t('Untitled') : '?'} {link.directed ? '→' : '—'} {to ? titleOf(file, board, to) || t('Untitled') : '?'}
       </p>
       <label className="field">
         <span>{t('Kind')}</span>
@@ -2405,7 +2421,7 @@ function Library({
       .map((unit) => ({
         key: `u:${unit.id as string}`,
         group: 'scenes' as const,
-        name: `${unit.sequenceLabel ? `${unit.sequenceLabel} ` : ''}${unit.title || 'Untitled'}`,
+        name: `${unit.sequenceLabel ? `${unit.sequenceLabel} ` : ''}${unit.title || t('Untitled')}`,
         type: 'scene',
         payload: { kind: 'unit', id: unit.id as string } as Payload,
         favourite: false,
@@ -2564,7 +2580,7 @@ function CastPrompt({ file, onCancel, onPick, onCreate }: { file: ProjectFile; o
           </button>
           {wanted && !exact ? (
             <button type="button" onClick={() => onCreate(name.trim())}>
-              Add “{name.trim()}” to the cast
+              {tr('Add “{name}” to the cast', { name: name.trim() })}
             </button>
           ) : null}
         </div>

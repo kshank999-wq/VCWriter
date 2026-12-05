@@ -1,4 +1,4 @@
-import { t, useLanguage } from '../i18n';
+import { N_, t, useLanguage } from '../i18n';
 import { useMemo, useState, type DragEvent } from 'react';
 import { folderFolded, noteUsed, outlineFolders, type NotePlace, type OutlineFolder, type ProjectFile, type ResearchItem, type ResearchItemId } from '@vcwriter/domain';
 
@@ -48,11 +48,11 @@ export interface OutlineSidebarProps {
 }
 
 const KIND_LABEL: Record<OutlineFolder['kind'], string> = {
-  chapter: 'Chapter',
-  section: 'Section',
-  subsection: 'Subsection',
-  idea: 'Idea',
-  heading: 'Heading',
+  chapter: N_('Chapter'),
+  section: N_('Section'),
+  subsection: N_('Subsection'),
+  idea: N_('Idea'),
+  heading: N_('Heading'),
 };
 
 const KIND_MARK: Record<OutlineFolder['kind'], string> = {
@@ -155,7 +155,7 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
               if (hiddenBy.hidden) return null;
               const open = !closed.has(folder.key);
               const hasInside = folder.notes.length > 0 || (folders[index + 1]?.depth ?? -1) > folder.depth;
-              const label = `${folder.number ? `${folder.number} ` : ''}${folder.title || KIND_LABEL[folder.kind]}`;
+              const label = `${folder.number ? `${folder.number} ` : ''}${folder.title || t(KIND_LABEL[folder.kind])}`;
               return (
                 <li key={folder.key} className={`research-outline-folder kind-${folder.kind}`}>
                   {fromBook && !folder.fromOutline && folders[index - 1]?.fromOutline ? (
@@ -176,7 +176,7 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
                       type="button"
                       className="research-outline-toggle research-outline-fold"
                       aria-expanded={open}
-                      aria-label={`${open ? 'Fold' : 'Unfold'} ${label}`}
+                      aria-label={open ? t('Fold {label}', { label }) : t('Unfold {label}', { label })}
                       disabled={!hasInside}
                       onClick={() => fold([folder], open)}
                     >
@@ -187,11 +187,11 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
                     <button
                       type="button"
                       className={`research-outline-toggle research-outline-open${openKey === folder.key ? ' open' : ''}`}
-                      aria-label={`Open ${label}`}
+                      aria-label={t('Open {label}', { label })}
                       title={folder.notes.length > 0 ? (folder.notes.length === 1 ? t('See the note filed here') : t('See the {count} notes filed here', { count: folder.notes.length })) : t('Nothing filed here yet — drag a note onto it')}
                       onClick={() => onOpenFolder?.(folder)}
                     >
-                      <span className="research-outline-mark" title={KIND_LABEL[folder.kind]}>
+                      <span className="research-outline-mark" title={t(KIND_LABEL[folder.kind])}>
                         {KIND_MARK[folder.kind]}
                       </span>
                       <span className="research-outline-title">{label}</span>
@@ -239,7 +239,7 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
                               <button
                                 type="button"
                                 className="research-outline-back"
-                                aria-label={`Back to notes: ${note.title}`}
+                                aria-label={t('Back to notes: {title}', { title: note.title })}
                                 title={t('Back to the notes, to drag onto another part')}
                                 onClick={() => onBackToNotes(note)}
                               >

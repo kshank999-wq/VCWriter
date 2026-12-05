@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PREVIEW_DEVICES, PREVIEW_SIZES, previewDocument, previewSections, type EbookPackage, type PreviewDevice } from '@vcwriter/domain';
 
@@ -73,8 +75,8 @@ export function EbookPreview({ pkg }: EbookPreviewProps) {
     <div className="ebook-preview">
       <div className="ebook-preview-bar">
         <label className="field">
-          Device
-          <select aria-label="Preview device" value={device.id} onChange={(event) => setDeviceId(event.target.value)}>
+          {t('Device')}
+          <select aria-label={t('Preview device')} value={device.id} onChange={(event) => setDeviceId(event.target.value)}>
             {PREVIEW_DEVICES.map((one) => (
               <option key={one.id} value={one.id}>
                 {one.name}
@@ -83,8 +85,8 @@ export function EbookPreview({ pkg }: EbookPreviewProps) {
           </select>
         </label>
         <label className="field">
-          Section
-          <select aria-label="Preview section" value={at} onChange={(event) => setAt(Number(event.target.value))}>
+          {t('Section')}
+          <select aria-label={t('Preview section')} value={at} onChange={(event) => setAt(Number(event.target.value))}>
             {sections.map((one, index) => (
               <option key={one.href} value={index}>
                 {one.title}
@@ -93,15 +95,15 @@ export function EbookPreview({ pkg }: EbookPreviewProps) {
           </select>
         </label>
         {pkg.layout === 'reflowable' ? (
-          <span className="ebook-preview-size" role="group" aria-label="Type size">
-            <button type="button" className="tool" aria-label="Smaller type" disabled={PREVIEW_SIZES.indexOf(size) <= 0} onClick={() => setSize(PREVIEW_SIZES[PREVIEW_SIZES.indexOf(size) - 1] ?? size)}>
+          <span className="ebook-preview-size" role="group" aria-label={t('Type size')}>
+            <button type="button" className="tool" aria-label={t('Smaller type')} disabled={PREVIEW_SIZES.indexOf(size) <= 0} onClick={() => setSize(PREVIEW_SIZES[PREVIEW_SIZES.indexOf(size) - 1] ?? size)}>
               A−
             </button>
             <span className="muted small">{Math.round(size * 100)}%</span>
             <button
               type="button"
               className="tool"
-              aria-label="Larger type"
+              aria-label={t('Larger type')}
               disabled={PREVIEW_SIZES.indexOf(size) >= PREVIEW_SIZES.length - 1}
               onClick={() => setSize(PREVIEW_SIZES[PREVIEW_SIZES.indexOf(size) + 1] ?? size)}
             >
@@ -110,16 +112,16 @@ export function EbookPreview({ pkg }: EbookPreviewProps) {
           </span>
         ) : null}
         <span className="toolbar-spacer" />
-        <button type="button" className="tool" aria-label="Previous screen" onClick={() => turn(-1)} disabled={screen === 0 && at === 0}>
+        <button type="button" className="tool" aria-label={t('Previous screen')} onClick={() => turn(-1)} disabled={screen === 0 && at === 0}>
           ‹
         </button>
         <span className="muted small ebook-preview-count">
-          {pkg.layout === 'fixed' ? `Page ${at + 1} of ${sections.length}` : `Screen ${screen + 1} of ${screens}`}
+          {pkg.layout === 'fixed' ? t('Page {at} of {sections}', { at: at + 1, sections: sections.length }) : t('Screen {screen} of {screens}', { screen: screen + 1, screens })}
         </span>
         <button
           type="button"
           className="tool"
-          aria-label="Next screen"
+          aria-label={t('Next screen')}
           onClick={() => turn(1)}
           disabled={screen >= screens - 1 && at >= sections.length - 1}
         >
@@ -142,14 +144,13 @@ export function EbookPreview({ pkg }: EbookPreviewProps) {
               onLoad={measure}
             />
           ) : (
-            <p className="muted small">Nothing to show.</p>
+            <p className="muted small">{t('Nothing to show.')}</p>
           )}
         </div>
         </div>
       </div>
       <p className="muted small">
-        {device.note}. {device.width} × {device.height} pixels as a reading app lays them out; a reader’s own pagination and face will differ, and this is
-        the file the store receives rather than any one store’s rendering of it.
+        {tr('{note}. {width} × {height} pixels as a reading app lays them out; a reader’s own pagination and face will differ, and this is the file the store receives rather than any one store’s rendering of it.', { note: device.note, width: device.width, height: device.height })}
       </p>
     </div>
   );

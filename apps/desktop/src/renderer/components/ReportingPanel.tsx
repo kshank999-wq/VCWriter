@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 
 /**
@@ -30,7 +31,7 @@ export function ReportingPanel() {
 
   return (
     <div className="account">
-      <h2>Error reports</h2>
+      <h2>{t('Error reports')}</h2>
       <label className="checkbox">
         <input
           type="checkbox"
@@ -38,12 +39,10 @@ export function ReportingPanel() {
           disabled={!loaded}
           onChange={(event) => void toggle(event.target.checked)}
         />
-        Send an error report when something goes wrong
+        {t('Send an error report when something goes wrong')}
       </label>
       <p className="muted">
-        A report says what broke, in which version of VC Writer, and on which operating system. It never
-        includes your writing, your notes, your project titles or where your files are kept — file paths are
-        removed before anything is sent. This is off until you turn it on.
+        {t('A report says what broke, in which version of VC Writer, and on which operating system. It never includes your writing, your notes, your project titles or where your files are kept — file paths are removed before anything is sent. This is off until you turn it on.')}
       </p>
     </div>
   );

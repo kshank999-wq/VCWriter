@@ -1,3 +1,5 @@
+import { tr } from './i18n/rich';
+import { t } from './i18n';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BeatPeekLayer } from './components/BeatPeekLayer';
 import {
@@ -140,7 +142,7 @@ export default function Satellite({ pane }: { pane: PaneKey }) {
     return (
       <div className="satellite workspace">
         <p className="muted empty-state">
-          {project.hubGone ? 'The workspace window closed.' : 'Waiting for the workspace…'}
+          {project.hubGone ? t('The workspace window closed.') : t('Waiting for the workspace…')}
         </p>
       </div>
     );
@@ -150,7 +152,7 @@ export default function Satellite({ pane }: { pane: PaneKey }) {
     <div className={`satellite workspace${paper ? ' script-paper' : ''}`}>
       {project.hubGone ? (
         <p className="error banner" role="alert">
-          The workspace window closed, so this one can no longer save. Reopen the project and this window will follow.
+          {t('The workspace window closed, so this one can no longer save. Reopen the project and this window will follow.')}
         </p>
       ) : null}
       <WritingNotice access={access} />
@@ -322,13 +324,13 @@ function Section({
   const beatId = beatIdOf(pane);
   if (beatId) {
     const beat = findBeat(file, beatId as BeatId);
-    if (!beat) return <p className="muted empty-state">This beat is no longer in the project.</p>;
+    if (!beat) return <p className="muted empty-state">{t('This beat is no longer in the project.')}</p>;
     // A short-form shot in a window of its own is the shot's fields, as everywhere else.
     if (shortForm) {
       const row = shotRow(file, beat.id);
       return (
         <div className="satellite-body writer-window shot-window">
-          {row ? <ShotFields row={row} onUpdate={onUpdate} /> : <p className="muted empty-state">This shot is no longer on the sheet.</p>}
+          {row ? <ShotFields row={row} onUpdate={onUpdate} /> : <p className="muted empty-state">{t('This shot is no longer on the sheet.')}</p>}
         </div>
       );
     }
@@ -531,7 +533,7 @@ function Section({
     // showing the tracks and claiming to be whatever it had asked for.
     return (
       <p className="muted empty-state">
-        This build has no section called “{pane}”. Close this window and open it from the workspace’s Window menu.
+        {tr('This build has no section called “{pane}”. Close this window and open it from the workspace’s Window menu.', { pane: pane })}
       </p>
     );
   }

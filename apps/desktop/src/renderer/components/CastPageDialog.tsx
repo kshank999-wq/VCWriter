@@ -118,7 +118,7 @@ export function CastPageDialog({ file, open, onClose, onUpdate }: CastPageDialog
                       checked={page.order === 'appearance'}
                       onChange={() => writePage({ order: 'appearance' })}
                     />{' '}
-                    As they enter
+                    {t('As they enter')}
                   </label>
                   <label>
                     <input
@@ -127,7 +127,7 @@ export function CastPageDialog({ file, open, onClose, onUpdate }: CastPageDialog
                       checked={page.order === 'importance'}
                       onChange={() => writePage({ order: 'importance' })}
                     />{' '}
-                    By the cast’s headings
+                    {t('By the cast’s headings')}
                   </label>
                 </div>
               </div>
@@ -154,28 +154,28 @@ export function CastPageDialog({ file, open, onClose, onUpdate }: CastPageDialog
                         </label>
                       </legend>
                       <input
-                        aria-label={`${person.name}: the line under the name`}
+                        aria-label={t('{person}: the line under the name', { person: person.name })}
                         value={casting.description}
                         placeholder={t('her brother, a schoolteacher')}
                         onChange={(event) => writeCasting(person.id, { description: event.target.value })}
                       />
                       <div className="cast-role-facts">
                         <input
-                          aria-label={`${person.name}: playing age`}
+                          aria-label={t('{person}: playing age', { person: person.name })}
                           value={casting.playingAge}
                           placeholder={t('Playing age: 40s')}
                           onChange={(event) => writeCasting(person.id, { playingAge: event.target.value })}
                         />
                         {musical ? (
                           <input
-                            aria-label={`${person.name}: vocal range`}
+                            aria-label={t('{person}: vocal range', { person: person.name })}
                             value={casting.vocalRange}
                             placeholder={t('Range: mezzo-soprano')}
                             onChange={(event) => writeCasting(person.id, { vocalRange: event.target.value })}
                           />
                         ) : null}
                         <select
-                          aria-label={`${person.name}: doubled with`}
+                          aria-label={t('{person}: doubled with', { person: person.name })}
                           value={(casting.doubles as string | null) ?? ''}
                           onChange={(event) =>
                             writeCasting(person.id, {

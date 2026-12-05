@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import {
   archiveFolders,
@@ -61,7 +62,7 @@ export function PhoneGroups({
     const said = await window.vcwriter.listPhoneNotes();
     setLoading(false);
     if (!said.ok || !said.data) {
-      setError(said.error ?? 'The phone’s notes could not be read');
+      setError(said.error ?? t('The phone’s notes could not be read'));
       return;
     }
     setError(null);
@@ -91,14 +92,16 @@ export function PhoneGroups({
         if (written && !written.ok) unrecorded += 1;
       }
       setDone(
-        `${result.filed.length} note${result.filed.length === 1 ? '' : 's'} from “${title}” filed in this project and moved to the archive.` +
-          (unrecorded ? ` ${unrecorded} could not be marked as transferred on the server, so they may show here again.` : ''),
+        (result.filed.length === 1
+          ? t('1 note from “{title}” filed in this project and moved to the archive.', { title })
+          : t('{count} notes from “{title}” filed in this project and moved to the archive.', { count: result.filed.length, title })) +
+          (unrecorded ? t(' {unrecorded} could not be marked as transferred on the server, so they may show here again.', { unrecorded }) : ''),
       );
       if (open === key) setOpen(null);
       await load();
       onTransferred?.();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Those notes could not be transferred');
+      setError(cause instanceof Error ? cause.message : t('Those notes could not be transferred'));
     } finally {
       setBusy(false);
     }
@@ -108,18 +111,17 @@ export function PhoneGroups({
     <div className="mobile-inbox phone-groups">
       <header className="mobile-inbox-head">
         <p className="muted small">
-          Every note waiting on the phone that this project&rsquo;s inbox does not show, by the project it was
-          dictated into. Transfer a group to file its notes here; they move to the Archive.
+          {t('Every note waiting on the phone that this project’s inbox does not show, by the project it was dictated into. Transfer a group to file its notes here; they move to the Archive.')}
         </p>
         <button type="button" className="ghost small" onClick={() => void load()} disabled={loading}>
-          {loading ? 'Looking…' : 'Refresh'}
+          {loading ? t('Looking…') : t('Refresh')}
         </button>
       </header>
       {error ? <p className="muted small mobile-inbox-error">{error}</p> : null}
       {done ? <p className="notice small" role="status">{done}</p> : null}
 
       {groups.length === 0 ? (
-        <p className="muted empty-state">{loading ? 'Looking for notes…' : 'Nothing else waiting on the phone.'}</p>
+        <p className="muted empty-state">{loading ? t('Looking for notes…') : t('Nothing else waiting on the phone.')}</p>
       ) : (
         <ul className="phone-group-list">
           {groups.map((group) => {
@@ -132,7 +134,7 @@ export function PhoneGroups({
                     <span className="count muted">{group.notes.length}</span>
                   </button>
                   <button type="button" className="raised small" disabled={busy} onClick={() => void transfer(key, group.notes, group.title)}>
-                    Transfer to this project
+                    {t('Transfer to this project')}
                   </button>
                 </div>
                 {open === key ? (
@@ -172,7 +174,7 @@ export function NoteArchive({ file, refresh = 0 }: { file: ProjectFile; refresh?
     const said = await window.vcwriter.listArchivedNotes();
     setLoading(false);
     if (!said.ok || !said.data) {
-      setError(said.error ?? 'The archive could not be read');
+      setError(said.error ?? t('The archive could not be read'));
       return;
     }
     setError(null);
@@ -187,7 +189,7 @@ export function NoteArchive({ file, refresh = 0 }: { file: ProjectFile; refresh?
     if (ids.length === 0 || !window.confirm(question)) return;
     const said = await window.vcwriter?.deleteCaptures?.(ids);
     if (said && !said.ok) {
-      setError(said.error ?? 'Those notes could not be deleted');
+      setError(said.error ?? t('Those notes could not be deleted'));
       return;
     }
     setNotes((now) => now.filter((one) => !ids.includes(one.id as string)));
@@ -200,11 +202,10 @@ export function NoteArchive({ file, refresh = 0 }: { file: ProjectFile; refresh?
     <div className="mobile-inbox note-archive">
       <header className="mobile-inbox-head">
         <p className="muted small">
-          Notes from the phone that have been transferred, in a folder for each day and project. Their words are
-          in the project already; this is the backup. A deleted folder or note goes to Recently deleted for 30 days.
+          {t('Notes from the phone that have been transferred, in a folder for each day and project. Their words are in the project already; this is the backup. A deleted folder or note goes to Recently deleted for 30 days.')}
         </p>
         <button type="button" className="ghost small" onClick={() => void load()} disabled={loading}>
-          {loading ? 'Looking…' : 'Refresh'}
+          {loading ? t('Looking…') : t('Refresh')}
         </button>
         {notes.length > 0 ? (
           <button
@@ -213,17 +214,19 @@ export function NoteArchive({ file, refresh = 0 }: { file: ProjectFile; refresh?
             onClick={() =>
               void remove(
                 notes.map((one) => one.id as string),
-                `Delete all ${notes.length} archived note${notes.length === 1 ? '' : 's'}? What they became in your projects stays.`,
+                notes.length === 1
+                  ? t('Delete all 1 archived note? What they became in your projects stays.')
+                  : t('Delete all {count} archived notes? What they became in your projects stays.', { count: notes.length }),
               )
             }
           >
-            Delete all
+            {t('Delete all')}
           </button>
         ) : null}
       </header>
       {error ? <p className="muted small mobile-inbox-error">{error}</p> : null}
       {folders.length === 0 ? (
-        <p className="muted empty-state">{loading ? 'Looking…' : 'The archive is empty.'}</p>
+        <p className="muted empty-state">{loading ? t('Looking…') : t('The archive is empty.')}</p>
       ) : (
         // **A folder per day and project** (addendum 27 §29, from Ken: *put it
         // in a single folder… by date and by title of that project… and then
@@ -245,15 +248,21 @@ export function NoteArchive({ file, refresh = 0 }: { file: ProjectFile; refresh?
                 <button
                   type="button"
                   className="ghost small danger-text"
-                  aria-label={`Delete the folder ${dayName(folder.day)} — ${folder.title}`}
+                  aria-label={t('Delete the folder {day} — {title}', { day: dayName(folder.day), title: folder.title })}
                   onClick={() =>
                     void remove(
                       folder.notes.map((one) => one.id as string),
-                      `Delete the folder “${dayName(folder.day)} — ${folder.title}” and its ${folder.notes.length} note${folder.notes.length === 1 ? '' : 's'}? What they became in your project stays.`,
+                      folder.notes.length === 1
+                        ? t('Delete the folder “{day} — {title}” and its 1 note? What they became in your project stays.', { day: dayName(folder.day), title: folder.title })
+                        : t('Delete the folder “{day} — {title}” and its {count} notes? What they became in your project stays.', {
+                            day: dayName(folder.day),
+                            title: folder.title,
+                            count: folder.notes.length,
+                          }),
                     )
                   }
                 >
-                  Delete folder
+                  {t('Delete folder')}
                 </button>
               </div>
               {open === folder.key ? (
@@ -269,10 +278,10 @@ export function NoteArchive({ file, refresh = 0 }: { file: ProjectFile; refresh?
                         <button
                           type="button"
                           className="ghost small"
-                          aria-label="Delete this archived note"
-                          onClick={() => void remove([note.id as string], 'Delete this archived note? What it became in your project stays.')}
+                          aria-label={t('Delete this archived note')}
+                          onClick={() => void remove([note.id as string], t('Delete this archived note? What it became in your project stays.'))}
                         >
-                          Delete
+                          {t('Delete')}
                         </button>
                       </div>
                       <p className="mobile-text">{note.rawText || captureTitle(note)}</p>
@@ -304,7 +313,7 @@ export function RecentlyDeletedNotes({ refresh = 0 }: { refresh?: number }) {
     const answer = await window.vcwriter.listDeletedNotes();
     setLoading(false);
     if (!answer.ok || !answer.data) {
-      setError(answer.error ?? 'Recently deleted could not be read');
+      setError(answer.error ?? t('Recently deleted could not be read'));
       return;
     }
     setError(null);
@@ -318,11 +327,11 @@ export function RecentlyDeletedNotes({ refresh = 0 }: { refresh?: number }) {
   const restore = async (ids: string[]) => {
     const answer = await window.vcwriter?.restoreDeletedNotes?.(ids);
     if (answer && !answer.ok) {
-      setError(answer.error ?? 'Those notes could not be restored');
+      setError(answer.error ?? t('Those notes could not be restored'));
       return;
     }
     const count = answer?.data ?? 0;
-    setSaid(count === 1 ? 'Restored.' : `${count} notes restored.`);
+    setSaid(count === 1 ? t('Restored.') : t('{count} notes restored.', { count }));
     await load();
   };
 
@@ -330,7 +339,7 @@ export function RecentlyDeletedNotes({ refresh = 0 }: { refresh?: number }) {
     if (ids.length === 0 || !window.confirm(question)) return;
     const answer = await window.vcwriter?.removeDeletedNotes?.(ids);
     if (answer && !answer.ok) {
-      setError(answer.error ?? 'Those notes could not be removed');
+      setError(answer.error ?? t('Those notes could not be removed'));
       return;
     }
     setNotes((now) => now.filter((one) => !ids.includes(one.id)));
@@ -341,22 +350,22 @@ export function RecentlyDeletedNotes({ refresh = 0 }: { refresh?: number }) {
     <div className="mobile-inbox recently-deleted">
       <header className="mobile-inbox-head">
         <p className="muted small">
-          Notes deleted on the phone, here or on the website stay here for 30 days. Restore puts a note back where it was.
+          {t('Notes deleted on the phone, here or on the website stay here for 30 days. Restore puts a note back where it was.')}
         </p>
         <button type="button" className="ghost small" onClick={() => void load()} disabled={loading}>
-          {loading ? 'Looking…' : 'Refresh'}
+          {loading ? t('Looking…') : t('Refresh')}
         </button>
         {notes.length > 1 ? (
           <>
             <button type="button" className="ghost small" onClick={() => void restore(all)}>
-              Restore all
+              {t('Restore all')}
             </button>
             <button
               type="button"
               className="ghost small danger-text"
-              onClick={() => void remove(all, `Remove all ${notes.length} notes for good? They cannot be restored after this.`)}
+              onClick={() => void remove(all, t('Remove all {notes} notes for good? They cannot be restored after this.', { notes: notes.length }))}
             >
-              Empty
+              {t('Empty')}
             </button>
           </>
         ) : null}
@@ -364,25 +373,25 @@ export function RecentlyDeletedNotes({ refresh = 0 }: { refresh?: number }) {
       {error ? <p className="muted small mobile-inbox-error">{error}</p> : null}
       {said ? <p className="notice small" role="status">{said}</p> : null}
       {notes.length === 0 ? (
-        <p className="muted empty-state">{loading ? 'Looking…' : 'Nothing has been deleted.'}</p>
+        <p className="muted empty-state">{loading ? t('Looking…') : t('Nothing has been deleted.')}</p>
       ) : (
         <ul className="mobile-list">
           {notes.map((note) => (
             <li key={note.id} className="mobile-note">
               <div className="mobile-note-head">
-                <strong className="mobile-subject">{note.filedInto ?? 'Phone note'}</strong>
+                <strong className="mobile-subject">{note.filedInto ?? t('Phone note')}</strong>
                 <span className="muted small">
-                  {when(note.capturedAt)} · {note.daysLeft === 1 ? '1 day left' : `${note.daysLeft} days left`}
+                  {when(note.capturedAt)} · {note.daysLeft === 1 ? t('1 day left') : t('{daysLeft} days left', { daysLeft: note.daysLeft })}
                 </span>
                 <button type="button" className="ghost small" onClick={() => void restore([note.id])}>
-                  Restore
+                  {t('Restore')}
                 </button>
                 <button
                   type="button"
                   className="ghost small danger-text"
-                  onClick={() => void remove([note.id], 'Remove this note for good? It cannot be restored after this.')}
+                  onClick={() => void remove([note.id], t('Remove this note for good? It cannot be restored after this.'))}
                 >
-                  Delete now
+                  {t('Delete now')}
                 </button>
               </div>
               <p className="mobile-text">{note.text || '(no text)'}</p>

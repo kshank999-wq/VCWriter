@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { CommentListing } from '@vcwriter/domain';
 
@@ -76,7 +78,7 @@ function Card({
         <span className="muted small">{when(comment.createdAt)}</span>
       </header>
       {item.orphan ? (
-        <p className="wp-comment-passage orphan">Its passage was deleted.</p>
+        <p className="wp-comment-passage orphan">{t('Its passage was deleted.')}</p>
       ) : (
         <p className="wp-comment-passage" title={item.passage}>
           “{item.passage.length > 80 ? `${item.passage.slice(0, 80)}…` : item.passage}”
@@ -92,11 +94,11 @@ function Card({
           }}
         >
           <textarea
-            aria-label="The comment"
+            aria-label={t('The comment')}
             autoFocus
             rows={3}
             value={draft}
-            placeholder="Your comment"
+            placeholder={t('Your comment')}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -123,10 +125,10 @@ function Card({
                 setWriting(false);
               }}
             >
-              Cancel
+              {t('Cancel')}
             </button>
             <button type="submit" className="small" disabled={draft.trim().length === 0}>
-              {comment.text ? 'Save' : 'Post'}
+              {comment.text ? t('Save') : t('Post')}
             </button>
           </div>
         </form>
@@ -154,18 +156,18 @@ function Card({
                 setReply('');
               }}
             >
-              <input aria-label="Reply" placeholder="Reply…" value={reply} onChange={(event) => setReply(event.target.value)} />
+              <input aria-label={t('Reply')} placeholder={t('Reply…')} value={reply} onChange={(event) => setReply(event.target.value)} />
             </form>
           ) : null}
           <div className="wp-comment-actions">
             <button type="button" className="ghost small" onClick={() => setWriting(true)}>
-              Edit
+              {t('Edit')}
             </button>
             <button type="button" className="ghost small" onClick={() => onResolve(comment.id, !comment.resolved)}>
-              {comment.resolved ? 'Reopen' : 'Resolve'}
+              {comment.resolved ? t('Reopen') : t('Resolve')}
             </button>
             <button type="button" className="ghost small danger-text" onClick={() => onDelete(comment.id)}>
-              Delete
+              {t('Delete')}
             </button>
           </div>
         </>
@@ -178,23 +180,23 @@ export function CommentsPane(props: CommentsPaneProps) {
   const { listing, active, editing, author, readOnly, onAuthor, onClose } = props;
   const open = listing.filter((one) => !one.comment.resolved).length;
   return (
-    <aside className="wp-comments" aria-label="Comments">
+    <aside className="wp-comments" aria-label={t('Comments')}>
       <header className="wp-comments-head">
         <h3>
-          Comments <span className="muted small">{open} open</span>
+          Comments <span className="muted small">{tr('{open} open', { open: open })}</span>
         </h3>
-        <button type="button" className="ghost" aria-label="Hide comments" onClick={onClose}>
+        <button type="button" className="ghost" aria-label={t('Hide comments')} onClick={onClose}>
           ×
         </button>
       </header>
       {!readOnly ? (
         <label className="wp-comments-author small">
           Commenting as{' '}
-          <input aria-label="Your name for comments" value={author} placeholder="Your name" onChange={(event) => onAuthor(event.target.value)} />
+          <input aria-label={t('Your name for comments')} value={author} placeholder={t('Your name')} onChange={(event) => onAuthor(event.target.value)} />
         </label>
       ) : null}
       {listing.length === 0 ? (
-        <p className="muted small">Select some words and press New comment on the Review tab (Ctrl+Alt+M).</p>
+        <p className="muted small">{t('Select some words and press New comment on the Review tab (Ctrl+Alt+M).')}</p>
       ) : (
         listing.map((item) => (
           <Card

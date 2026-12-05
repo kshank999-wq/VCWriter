@@ -222,7 +222,7 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
                     }
                   />
                   <textarea
-                    aria-label={`Description: ${one.title || 'untitled'}`}
+                    aria-label={one.title ? t('Description: {title}', { title: one.title }) : t('Description: untitled')}
                     rows={3}
                     value={one.body}
                     onChange={(event) =>
@@ -256,7 +256,7 @@ export function LocationsPanel({ file, onUpdate, onGoToUnit }: LocationsPanelPro
                 {scenes.map((unit, at) => (
                   <li key={unit.id}>
                     <span className="muted small">{tr('Scene {at}', { at: at + 1 })}</span>
-                    <span>{unit.title || 'Untitled'}</span>
+                    <span>{unit.title || t('Untitled')}</span>
                     {onGoToUnit ? (
                       <button type="button" className="ghost small" onClick={() => onGoToUnit(unit.id)}>
                         {t('Go to it')}
@@ -324,8 +324,8 @@ function LocationRow({
         <button
           type="button"
           className="ghost small danger item-x"
-          aria-label={`Delete ${location.name || 'Unnamed'}`}
-          title={`Delete ${location.name || 'Unnamed'}`}
+          aria-label={location.name ? t('Delete {name}', { name: location.name }) : t('Delete Unnamed')}
+          title={location.name ? t('Delete {name}', { name: location.name }) : t('Delete Unnamed')}
           onClick={() => setAsking(true)}
         >
           ×
@@ -335,7 +335,7 @@ function LocationRow({
         <div className="row-ask">
           <span className="muted small">
             {used > 0
-              ? `${used} ${used === 1 ? 'scene names' : 'scenes name'} it, and their headings keep the name. `
+              ? `${used === 1 ? t('1 scene names it, and their headings keep the name.') : t('{count} scenes name it, and their headings keep the name.', { count: used })} `
               : t('Nothing uses it. ')}
             {describeDeleting(file, { kind: 'location', id: location.id as string })}
           </span>

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useRef } from 'react';
 import { BAND_SLOTS, HEADER_FOOTER_FIELDS, type BandSlot, type DocumentHeaderFooter } from '@vcwriter/domain';
 
@@ -43,14 +44,14 @@ export function HeaderFooterBar({ value, readOnly, onChange, onClose }: HeaderFo
   };
 
   return (
-    <section className="wp-hf" aria-label="Header and footer">
+    <section className="wp-hf" aria-label={t('Header and footer')}>
       {(['header', 'footer'] as const).map((band) => (
         <div key={band} className="wp-hf-band">
-          <span className="wp-hf-name">{band === 'header' ? 'Header' : 'Footer'}</span>
+          <span className="wp-hf-name">{band === 'header' ? t('Header') : t('Footer')}</span>
           {BAND_SLOTS.map((slot) => (
             <input
               key={slot}
-              aria-label={`${band === 'header' ? 'Header' : 'Footer'}, ${SLOT_NAMES[slot]}`}
+              aria-label={`${band === 'header' ? t('Header') : t('Footer')}, ${SLOT_NAMES[slot]}`}
               placeholder={SLOT_NAMES[slot]}
               className={`wp-hf-slot ${slot}`}
               value={value[band][slot]}
@@ -64,14 +65,14 @@ export function HeaderFooterBar({ value, readOnly, onChange, onClose }: HeaderFo
         </div>
       ))}
       <div className="wp-hf-tools">
-        <span className="muted small">Insert:</span>
+        <span className="muted small">{t('Insert:')}</span>
         {HEADER_FOOTER_FIELDS.map((field) => (
           <button
             key={field.token}
             type="button"
             className="ghost small"
             disabled={readOnly}
-            title={`Put ${field.token} where the cursor was: filled in on each page`}
+            title={t('Put {token} where the cursor was: filled in on each page', { token: field.token })}
             // Mouse-down, so the box keeps its cursor.
             onMouseDown={(event) => {
               event.preventDefault();
@@ -88,11 +89,11 @@ export function HeaderFooterBar({ value, readOnly, onChange, onClose }: HeaderFo
             disabled={readOnly}
             onChange={(event) => onChange({ firstPage: event.target.checked })}
           />
-          On the first page too
+          {t('On the first page too')}
         </label>
         <span className="spacer" />
         <button type="button" className="ghost small" onClick={onClose}>
-          Close
+          {t('Close')}
         </button>
       </div>
     </section>

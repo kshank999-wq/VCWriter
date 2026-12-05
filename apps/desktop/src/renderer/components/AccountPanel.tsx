@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { LicensePanel } from "./LicensePanel";
 import { SignInForm } from "./SignInForm";
 import { ReportingPanel } from "./ReportingPanel";
@@ -26,11 +27,9 @@ export function AccountPanel({
     return (
       <>
         <div className="account">
-          <h2>Sync is not set up in this build</h2>
+          <h2>{t('Sync is not set up in this build')}</h2>
           <p className="muted">
-            VC Writer works fully without it — your projects are files on this
-            computer. Sync and VC Writer Notes need the Supabase keys to be
-            present when the app is built.
+            {t('VC Writer works fully without it — your projects are files on this computer. Sync and VC Writer Notes need the Supabase keys to be present when the app is built.')}
           </p>
         </div>
         <ReportingPanel />
@@ -42,14 +41,13 @@ export function AccountPanel({
     return (
       <>
         <div className="account">
-          <h2>Signed in</h2>
+          <h2>{t('Signed in')}</h2>
           <p className="muted">{status.email}</p>
           <p className="muted">
-            Notes captured on your phone appear here for review. Nothing is
-            added to a project until you approve it.
+            {t('Notes captured on your phone appear here for review. Nothing is added to a project until you approve it.')}
           </p>
           <button type="button" onClick={onSignOut}>
-            Sign out
+            {t('Sign out')}
           </button>
         </div>
         <LicensePanel />
@@ -61,11 +59,9 @@ export function AccountPanel({
   return (
     <>
       <div className="account">
-        <h2>Sign in</h2>
+        <h2>{t('Sign in')}</h2>
         <p className="muted">
-          Signing in activates this computer, syncs this project and brings in
-          notes captured on your phone. Your projects stay files on this
-          computer either way.
+          {t('Signing in activates this computer, syncs this project and brings in notes captured on your phone. Your projects stay files on this computer either way.')}
         </p>
 
         <SignInForm onSignedIn={onSignedIn} />

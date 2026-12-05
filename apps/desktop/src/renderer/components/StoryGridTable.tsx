@@ -68,11 +68,13 @@ export function StoryGridTable({ file, onUpdate, onGoToUnit }: StoryGridTablePro
       <ValueGraph rows={all} {...(onGoToUnit ? { onGoToUnit } : {})} />
 
       <h3>
-        The grid
+        {t('The grid')}
         <span className="muted small grid-count">
           {rows.length === all.length
-            ? `${all.length} ${all.length === 1 ? 'scene' : 'scenes'}`
-            : `${rows.length} of ${all.length}`}
+            ? all.length === 1
+              ? t('1 scene')
+              : t('{count} scenes', { count: all.length })
+            : t('{shown} of {count}', { shown: rows.length, count: all.length })}
         </span>
       </h3>
       <p className="muted small commandments-note">
@@ -81,15 +83,15 @@ export function StoryGridTable({ file, onUpdate, onGoToUnit }: StoryGridTablePro
 
       <div className="grid-controls">
         <label className="toggle">
-          Show
+          {t('Show')}
           <select
-            aria-label={`Which ${nouns.unitPlural.toLowerCase()} to show`}
+            aria-label={t('Which {unitPlural} to show', { unitPlural: nouns.unitPlural.toLowerCase() })}
             value={view.show}
             onChange={(event) => setView({ ...view, show: event.target.value as GridView['show'] })}
           >
             {(Object.keys(GRID_SHOW_NAMES) as GridView['show'][]).map((show) => (
               <option key={show} value={show}>
-                {GRID_SHOW_NAMES[show]}
+                {t(GRID_SHOW_NAMES[show])}
               </option>
             ))}
           </select>
@@ -97,7 +99,7 @@ export function StoryGridTable({ file, onUpdate, onGoToUnit }: StoryGridTablePro
 
         {acts.length > 0 ? (
           <label className="toggle">
-            In
+            {t('In')}
             <select
               aria-label={t('Which act')}
               value={view.act}
@@ -114,7 +116,7 @@ export function StoryGridTable({ file, onUpdate, onGoToUnit }: StoryGridTablePro
         ) : null}
 
         <label className="toggle">
-          Order
+          {t('Order')}
           <select
             aria-label={t('What order')}
             value={view.sort}
@@ -149,7 +151,7 @@ export function StoryGridTable({ file, onUpdate, onGoToUnit }: StoryGridTablePro
                   {t('Shift')}
                 </th>
                 {COMMANDMENTS.map((which) => (
-                  <th key={which} scope="col" title={COMMANDMENT_ASKS[which]}>
+                  <th key={which} scope="col" title={t(COMMANDMENT_ASKS[which])}>
                     {t(COMMANDMENT_NAMES[which])}
                   </th>
                 ))}
@@ -203,8 +205,8 @@ function Row({
         {row.act ? <span className="muted small under">{row.act}</span> : null}
       </th>
       <td className="grid-num muted small">
-        {row.pages} {row.pages === 1 ? 'p' : 'pp'}
-        <span className="under">{row.words} w</span>
+        {row.pages === 1 ? t('1 p') : t('{count} pp', { count: row.pages })}
+        <span className="under">{t('{count} w', { count: row.words })}</span>
       </td>
       <td>
         <input
@@ -248,8 +250,8 @@ function Row({
               // way the event column offers its suggestion. A scene that has
               // been read and has none of this one says so, because an empty
               // cell that is *known* empty is the useful kind (addendum 04 §4).
-              placeholder={found || (row.read ? 'none found' : COMMANDMENT_ASKS[which])}
-              title={found ? `The read found: ${found}` : undefined}
+              placeholder={found || (row.read ? t('none found') : t(COMMANDMENT_ASKS[which]))}
+              title={found ? t('The read found: {found}', { found }) : undefined}
               className={found && row.commandments[which].length === 0 ? 'grid-offered' : undefined}
               value={row.commandments[which]}
               onChange={(event) => onSetCommandment(which, event.target.value)}

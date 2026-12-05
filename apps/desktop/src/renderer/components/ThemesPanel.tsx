@@ -312,7 +312,7 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
         {ownerId ? (
           <>
             <h3>
-              Where it appears ({count.total})
+              {t('Where it appears ({total})', { total: count.total })}
               {count.orphans > 0 ? <span className="thematic-lost">{tr('· {orphans} lost', { orphans: count.orphans })}</span> : null}
             </h3>
             <p className="muted small">

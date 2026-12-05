@@ -162,11 +162,11 @@ export function NoteRewrite({
     }
     onUpdate(() => result.file);
     const into = result.file.units.find((one) => one.id === result.unitId);
-    setSaid(`On the track${into ? ` in ${into.title || 'its section'}` : ''}.`);
+    setSaid(!into ? t('On the track.') : into.title ? t('On the track in {title}.', { title: into.title }) : t('On the track in its section.'));
   };
 
   return (
-    <dialog ref={dialog} className="note-rewrite" aria-label={`Rewrite ${item.title}`} onClose={onClose} onCancel={onClose}>
+    <dialog ref={dialog} className="note-rewrite" aria-label={t('Rewrite {title}', { title: item.title })} onClose={onClose} onCancel={onClose}>
       <header className="note-rewrite-head">
         {/* The title is retyped here too (from Ken: *a lot of times it's
             dictated in and it's wrong, or misspelled*). Saved as typed. */}
@@ -251,13 +251,13 @@ export function NoteRewrite({
                   key={choice.kind}
                   type="button"
                   disabled={!textToPlace(item)}
-                  title={`Add it under ${addTo.under} as ${choice.label.toLowerCase()}. The note goes to the archive.`}
+                  title={t('Add it under {under} as {label}. The note goes to the archive.', { under: addTo.under, label: choice.label.toLowerCase() })}
                   onClick={() => {
                     addTo.onAdd(choice.kind);
                     onClose();
                   }}
                 >
-                  Add as {choice.label.toLowerCase()}
+                  {t('Add as {label}', { label: choice.label.toLowerCase() })}
                 </button>
               ))
             : null}
@@ -277,7 +277,9 @@ export function NoteRewrite({
                 ? t('Place on page again')
                 : t('Place on page')
               : placeLabel
-                ? `${placeLabel}${used ? ' again' : ''}`
+                ? used
+                  ? t('{label} again', { label: placeLabel })
+                  : placeLabel
                 : used
                   ? t('Place on the track again')
                   : t('Place on the track')}

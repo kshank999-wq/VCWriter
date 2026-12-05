@@ -1,3 +1,4 @@
+import { N_, t } from '../i18n';
 import { useMemo, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import {
@@ -70,10 +71,10 @@ const KIND_NAMES: Record<ExtractKind, string> = {
 };
 
 const STATUS_NAMES: Record<ExtractStatus, string> = {
-  unassigned: 'Unassigned',
-  ready: 'Ready',
-  exported: 'Exported',
-  failed: 'Failed',
+  unassigned: N_('Unassigned'),
+  ready: N_('Ready'),
+  exported: N_('Exported'),
+  failed: N_('Failed'),
 };
 
 interface ExtractSidebarProps {
@@ -112,10 +113,10 @@ export function ExtractSidebar(props: ExtractSidebarProps) {
   const [naming, setNaming] = useState<string | null>(null);
 
   return (
-    <aside className="wp-extract-sidebar" aria-label="Extract and Organize">
+    <aside className="wp-extract-sidebar" aria-label={t('Extract and Organize')}>
       <header className="wp-extract-head">
-        <strong>Extract &amp; Organize</strong>
-        <button type="button" className="ghost" aria-label="Close Extract and Organize" onClick={onClose}>
+        <strong>{t('Extract & Organize')}</strong>
+        <button type="button" className="ghost" aria-label={t('Close Extract and Organize')} onClick={onClose}>
           ×
         </button>
       </header>
@@ -132,18 +133,18 @@ export function ExtractSidebar(props: ExtractSidebarProps) {
             setEditing(true);
           }}
         >
-          <input autoFocus aria-label="New palette name" placeholder="e.g. Math Instruction" value={naming} onChange={(event) => setNaming(event.target.value)} />
+          <input autoFocus aria-label={t('New palette name')} placeholder={t('e.g. Math Instruction')} value={naming} onChange={(event) => setNaming(event.target.value)} />
           <button type="submit" disabled={!naming.trim()}>
-            Create
+            {t('Create')}
           </button>
           <button type="button" className="ghost" onClick={() => setNaming(null)}>
-            Cancel
+            {t('Cancel')}
           </button>
         </form>
       ) : (
         <div className="wp-extract-row">
           <select
-            aria-label="Palette"
+            aria-label={t('Palette')}
             value={palette?.id ?? ''}
             onChange={(event) => {
               onPalette(event.target.value as ExtractPaletteId);
@@ -157,10 +158,10 @@ export function ExtractSidebar(props: ExtractSidebarProps) {
             ))}
           </select>
           <button type="button" className="ghost" disabled={readOnly} onClick={() => setNaming('')}>
-            New…
+            {t('New…')}
           </button>
           <button type="button" className={editing ? 'ghost active' : 'ghost'} aria-pressed={editing} disabled={readOnly || !palette} onClick={() => setEditing(!editing)}>
-            Edit
+            {t('Edit')}
           </button>
         </div>
       )}
@@ -169,7 +170,7 @@ export function ExtractSidebar(props: ExtractSidebarProps) {
         <PaletteEditor file={file} paletteId={palette.id} onUpdate={onUpdate} onPalette={onPalette} onDone={() => setEditing(false)} />
       ) : (
         <>
-          <div className="wp-extract-buttons" role="group" aria-label="Categories">
+          <div className="wp-extract-buttons" role="group" aria-label={t('Categories')}>
             {categories.map((category) => {
               const count = extractsInCategory(file, category.id);
               return (
@@ -180,8 +181,8 @@ export function ExtractSidebar(props: ExtractSidebarProps) {
                   style={{ '--extract-color': category.color } as React.CSSProperties}
                   disabled={!hasSelection || readOnly}
                   tabIndex={-1}
-                  title={hasSelection ? `Extract the selection into ${category.label}` : 'Select text first'}
-                  aria-label={`Extract into ${category.label}`}
+                  title={hasSelection ? t('Extract the selection into {label}', { label: category.label }) : t('Select text first')}
+                  aria-label={t('Extract into {label}', { label: category.label })}
                   onMouseDown={(event) => {
                     // Before the page loses its selection (the WP spec's focus rule).
                     event.preventDefault();
@@ -196,13 +197,13 @@ export function ExtractSidebar(props: ExtractSidebarProps) {
             })}
           </div>
           <p className="wp-extract-hint" role="status" aria-live="polite">
-            {notice ?? (hasSelection ? 'Press a category to extract the selection.' : 'Select text first, then press a category.')}
+            {notice ?? (hasSelection ? t('Press a category to extract the selection.') : t('Select text first, then press a category.'))}
           </p>
         </>
       )}
 
-      <div className="wp-extract-row" role="radiogroup" aria-label="Extracted passages in the document">
-        <span className="muted small">Extracted text:</span>
+      <div className="wp-extract-row" role="radiogroup" aria-label={t('Extracted passages in the document')}>
+        <span className="muted small">{t('Extracted text:')}</span>
         {(['normal', 'gray', 'hide'] as const).map((mode) => (
           <button
             key={mode}
@@ -213,7 +214,7 @@ export function ExtractSidebar(props: ExtractSidebarProps) {
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onDisplay(mode)}
           >
-            {mode === 'normal' ? 'Normal' : mode === 'gray' ? 'Gray' : 'Hide'}
+            {mode === 'normal' ? t('Normal') : mode === 'gray' ? t('Gray') : t('Hide')}
           </button>
         ))}
       </div>
@@ -260,12 +261,12 @@ function Bins({ file, document, editor, onUpdate, paletteId, onRemove, onReveal,
             kind: { name: 'VC Writer extract bundle', extension: 'json' },
           })
         : await window.vcwriter.saveFile({
-            name: `${base} extracts.csv`,
+            name: t('{base} extracts.csv', { base }),
             bytes: new TextEncoder().encode(extractsCsv(file, ids)),
             mediaType: 'text/csv',
             kind: { name: 'CSV', extension: 'csv' },
           });
-    if (!result.ok) setSaid(result.error ?? 'The file could not be saved.');
+    if (!result.ok) setSaid(result.error ?? t('The file could not be saved.'));
     else if (result.data?.path) setSaid(`Saved ${result.data.path}`);
   };
 
@@ -277,8 +278,8 @@ function Bins({ file, document, editor, onUpdate, paletteId, onRemove, onReveal,
   const report = async (to: 'pdf' | 'print') => {
     const filter = [
       scope === 'palette' ? palettesOf(file).find((one) => one.id === paletteId)?.name : null,
-      status !== 'all' ? `${STATUS_NAMES[status]} only` : null,
-      query.trim() ? `Matching “${query.trim()}”` : null,
+      status !== 'all' ? t('{status} only', { status: t(STATUS_NAMES[status]) }) : null,
+      query.trim() ? t('Matching “{query}”', { query: query.trim() }) : null,
     ]
       .filter(Boolean)
       .join(' · ');
@@ -290,12 +291,12 @@ function Bins({ file, document, editor, onUpdate, paletteId, onRemove, onReveal,
     };
     if (to === 'print') {
       const printed = await window.vcwriter.print(input);
-      if (!printed.ok) setSaid(printed.error ?? 'The report could not be printed.');
+      if (!printed.ok) setSaid(printed.error ?? t('The report could not be printed.'));
       return;
     }
     const result = await window.vcwriter.exportPdf(input);
-    if (!result.ok) setSaid(result.error ?? 'The report could not be saved.');
-    else if (result.data?.path) setSaid(`Saved ${result.data.path}`);
+    if (!result.ok) setSaid(result.error ?? t('The report could not be saved.'));
+    else if (result.data?.path) setSaid(t('Saved {path}', { path: result.data.path }));
   };
 
   const importBundle = async (chosen: File) => {
@@ -308,61 +309,65 @@ function Bins({ file, document, editor, onUpdate, paletteId, onRemove, onReveal,
     onUpdate((current) => importExtractBundle(current, read.bundle, document.id).file);
     setSaid(
       counted.added === 0
-        ? `Nothing new in ${chosen.name}: ${counted.skipped === 1 ? 'its extract is' : 'all of its extracts are'} already here.`
-        : `Imported ${counted.added} ${counted.added === 1 ? 'extract' : 'extracts'} from ${chosen.name}${counted.skipped ? ` (${counted.skipped} already here)` : ''}.`,
+        ? counted.skipped === 1
+          ? t('Nothing new in {name}: its extract is already here.', { name: chosen.name })
+          : t('Nothing new in {name}: all of its extracts are already here.', { name: chosen.name })
+        : `${counted.added === 1 ? t('Imported 1 extract from {name}', { name: chosen.name }) : t('Imported {count} extracts from {name}', { count: counted.added, name: chosen.name })}${
+            counted.skipped ? ` ${t('({count} already here)', { count: counted.skipped })}` : ''
+          }.`,
     );
   };
 
   return (
-    <section className="wp-bins" aria-label="Bins">
+    <section className="wp-bins" aria-label={t('Bins')}>
       <div className="wp-extract-row">
-        <strong className="small">Bins</strong>
+        <strong className="small">{t('Bins')}</strong>
         <span className="muted small">{total}</span>
         <span className="spacer" />
-        <select aria-label="Which bins" value={scope} onChange={(event) => setScope(event.target.value as 'palette' | 'all')}>
-          <option value="palette">This palette</option>
-          <option value="all">All categories</option>
+        <select aria-label={t('Which bins')} value={scope} onChange={(event) => setScope(event.target.value as 'palette' | 'all')}>
+          <option value="palette">{t('This palette')}</option>
+          <option value="all">{t('All categories')}</option>
         </select>
         <button
           type="button"
           className="ghost small"
           disabled={readOnly || showing.length === 0}
-          title="Send every extract listed here to a project"
+          title={t('Send every extract listed here to a project')}
           onClick={() => onSend(showing)}
         >
-          Send {showing.length === total ? 'all' : showing.length}…
+          {showing.length === total ? t('Send all…') : t('Send {count}…', { count: showing.length })}
         </button>
       </div>
       <div className="wp-extract-row">
-        <input type="search" aria-label="Search extracts" placeholder="Search extracts" value={query} onChange={(event) => setQuery(event.target.value)} />
-        <select aria-label="Status" value={status} onChange={(event) => setStatus(event.target.value as ExtractStatus | 'all')}>
-          <option value="all">Any status</option>
+        <input type="search" aria-label={t('Search extracts')} placeholder={t('Search extracts')} value={query} onChange={(event) => setQuery(event.target.value)} />
+        <select aria-label={t('Status')} value={status} onChange={(event) => setStatus(event.target.value as ExtractStatus | 'all')}>
+          <option value="all">{t('Any status')}</option>
           {(Object.keys(STATUS_NAMES) as ExtractStatus[]).map((one) => (
             <option key={one} value={one}>
-              {STATUS_NAMES[one]}
+              {t(STATUS_NAMES[one])}
             </option>
           ))}
         </select>
       </div>
       <div className="wp-extract-row wp-bins-files">
-        <button type="button" className="ghost small" disabled={showing.length === 0} title="The extracts listed, bin by bin, as a PDF" onClick={() => void report('pdf')}>
-          Report PDF
+        <button type="button" className="ghost small" disabled={showing.length === 0} title={t('The extracts listed, bin by bin, as a PDF')} onClick={() => void report('pdf')}>
+          {t('Report PDF')}
         </button>
-        <button type="button" className="ghost small" disabled={showing.length === 0} title="Print the extracts listed, bin by bin" onClick={() => void report('print')}>
-          Print report
+        <button type="button" className="ghost small" disabled={showing.length === 0} title={t('Print the extracts listed, bin by bin')} onClick={() => void report('print')}>
+          {t('Print report')}
         </button>
-        <button type="button" className="ghost small" disabled={showing.length === 0} title="The extracts listed, with their palettes, as one file another VC Writer can import" onClick={() => void save('bundle')}>
-          Export bundle
+        <button type="button" className="ghost small" disabled={showing.length === 0} title={t('The extracts listed, with their palettes, as one file another VC Writer can import')} onClick={() => void save('bundle')}>
+          {t('Export bundle')}
         </button>
-        <button type="button" className="ghost small" disabled={showing.length === 0} title="The extracts listed, one row each, for a spreadsheet" onClick={() => void save('csv')}>
-          Export CSV
+        <button type="button" className="ghost small" disabled={showing.length === 0} title={t('The extracts listed, one row each, for a spreadsheet')} onClick={() => void save('csv')}>
+          {t('Export CSV')}
         </button>
         <label className={`ghost small wp-file-button${readOnly ? ' disabled' : ''}`}>
-          Import bundle…
+          {t('Import bundle…')}
           <input
             type="file"
             accept=".json,application/json"
-            aria-label="Import bundle"
+            aria-label={t('Import bundle')}
             disabled={readOnly}
             hidden
             onChange={(event) => {
@@ -378,7 +383,7 @@ function Bins({ file, document, editor, onUpdate, paletteId, onRemove, onReveal,
           {said}
         </p>
       ) : null}
-      {bins.length === 0 ? <p className="muted small">Nothing extracted{scope === 'palette' ? ' with this palette' : ''} yet.</p> : null}
+      {bins.length === 0 ? <p className="muted small">{scope === 'palette' ? t('Nothing extracted with this palette yet.') : t('Nothing extracted yet.')}</p> : null}
       {bins.map((bin) => {
         const shown = bin.extracts.filter((extract) => matchesExtract(extract, query, status));
         if (filtering && shown.length === 0) return null;
@@ -393,8 +398,8 @@ function Bins({ file, document, editor, onUpdate, paletteId, onRemove, onReveal,
             >
               <span className="swatch" style={{ background: bin.category.color }} aria-hidden />
               <span className="label">{bin.category.label}</span>
-              {bin.category.enabled ? null : <span className="muted small">(button off)</span>}
-              <span className="count">{filtering ? `${shown.length} of ${bin.extracts.length}` : bin.extracts.length}</span>
+              {bin.category.enabled ? null : <span className="muted small">{t('(button off)')}</span>}
+              <span className="count">{filtering ? t('{at} of {count}', { at: shown.length, count: bin.extracts.length }) : bin.extracts.length}</span>
             </button>
             {expanded ? (
               <ul className="wp-bin-items">
@@ -473,21 +478,21 @@ function ExtractItem({
             setRenaming(null);
           }}
         >
-          <input autoFocus aria-label="Extract title" value={renaming} onChange={(event) => setRenaming(event.target.value)} onBlur={(event) => event.currentTarget.form?.requestSubmit()} />
+          <input autoFocus aria-label={t('Extract title')} value={renaming} onChange={(event) => setRenaming(event.target.value)} onBlur={(event) => event.currentTarget.form?.requestSubmit()} />
         </form>
       ) : (
-        <button type="button" className="wp-bin-title" title="Show where this came from" onClick={onReveal} disabled={!inPage}>
+        <button type="button" className="wp-bin-title" title={t('Show where this came from')} onClick={onReveal} disabled={!inPage}>
           {extract.title || 'Untitled extract'}
         </button>
       )}
       <p className="wp-bin-text">{extract.textPlain}</p>
       <div className="wp-bin-flags">
-        {!inPage ? <span className="flag">Source removed</span> : null}
+        {!inPage ? <span className="flag">{t('Source removed')}</span> : null}
         {changed ? (
           <>
-            <span className="flag">Source changed</span>
+            <span className="flag">{t('Source changed')}</span>
             <button type="button" className="ghost small" disabled={readOnly} onClick={onResync}>
-              Update from source
+              {t('Update from source')}
             </button>
           </>
         ) : null}
@@ -499,32 +504,32 @@ function ExtractItem({
       </div>
       <div className="wp-bin-actions">
         <button type="button" className="small" disabled={readOnly} onClick={onSend}>
-          Send…
+          {t('Send…')}
         </button>
         <button type="button" className="ghost small" disabled={readOnly} onClick={onAddToOutline}>
-          Add to outline
+          {t('Add to outline')}
         </button>
         <select
-          aria-label="Status"
+          aria-label={t('Status')}
           value={extract.status}
           disabled={readOnly}
           onChange={(event) => onUpdate((current) => updateExtract(current, extract.id, { status: event.target.value as ExtractStatus }))}
         >
           {(Object.keys(STATUS_NAMES) as ExtractStatus[]).map((one) => (
             <option key={one} value={one}>
-              {STATUS_NAMES[one]}
+              {t(STATUS_NAMES[one])}
             </option>
           ))}
         </select>
         <select
-          aria-label="Move to"
+          aria-label={t('Move to')}
           value=""
           disabled={readOnly}
           onChange={(event) => {
             if (event.target.value) onUpdate((current) => moveExtract(current, extract.id, event.target.value as ExtractCategoryId));
           }}
         >
-          <option value="">Move to…</option>
+          <option value="">{t('Move to…')}</option>
           {categories
             .filter((one) => one.category.id !== extract.categoryId)
             .map((one) => (
@@ -533,27 +538,27 @@ function ExtractItem({
               </option>
             ))}
         </select>
-        <button type="button" className="ghost small" aria-label="Move up" disabled={readOnly || first} onClick={() => onUpdate((current) => nudgeExtract(current, extract.id, -1))}>
+        <button type="button" className="ghost small" aria-label={t('Move up')} disabled={readOnly || first} onClick={() => onUpdate((current) => nudgeExtract(current, extract.id, -1))}>
           ↑
         </button>
-        <button type="button" className="ghost small" aria-label="Move down" disabled={readOnly || last} onClick={() => onUpdate((current) => nudgeExtract(current, extract.id, 1))}>
+        <button type="button" className="ghost small" aria-label={t('Move down')} disabled={readOnly || last} onClick={() => onUpdate((current) => nudgeExtract(current, extract.id, 1))}>
           ↓
         </button>
         <button type="button" className="ghost small" disabled={readOnly} onClick={() => setRenaming(extract.title)}>
-          Rename
+          {t('Rename')}
         </button>
         {confirming ? (
           <>
             <button type="button" className="ghost small danger" onClick={onRemove}>
-              Delete extract
+              {t('Delete extract')}
             </button>
             <button type="button" className="ghost small" onClick={() => setConfirming(false)}>
-              Keep
+              {t('Keep')}
             </button>
           </>
         ) : (
-          <button type="button" className="ghost small" disabled={readOnly} onClick={() => setConfirming(true)} title="Delete this extract. The passage stays in the document.">
-            Delete…
+          <button type="button" className="ghost small" disabled={readOnly} onClick={() => setConfirming(true)} title={t('Delete this extract. The passage stays in the document.')}>
+            {t('Delete…')}
           </button>
         )}
       </div>
@@ -585,32 +590,32 @@ function PaletteEditor({
   return (
     <div className="wp-palette-editor">
       <label className="wp-extract-row">
-        <span className="small">Name</span>
+        <span className="small">{t('Name')}</span>
         <input
-          aria-label="Palette name"
+          aria-label={t('Palette name')}
           value={name}
           onChange={(event) => setName(event.target.value)}
           onBlur={() => onUpdate((current) => renamePalette(current, paletteId, name))}
         />
       </label>
-      <ul className="wp-category-list" aria-label="Buttons">
+      <ul className="wp-category-list" aria-label={t('Buttons')}>
         {categories.map((category, index) => (
           <li key={category.id} className="wp-category-edit">
             <input
               type="color"
-              aria-label={`${category.label} colour`}
+              aria-label={t('{label} colour', { label: category.label })}
               value={/^#[0-9a-f]{6}$/i.test(category.color) ? category.color : '#8fa8c4'}
               onChange={(event) => onUpdate((current) => updateCategory(current, category.id, { color: event.target.value }))}
             />
             <input
-              aria-label={`${category.label} label`}
+              aria-label={t('{label} label', { label: category.label })}
               defaultValue={category.label}
               onBlur={(event) => onUpdate((current) => updateCategory(current, category.id, { label: event.target.value }))}
             />
             <select
-              aria-label={`${category.label} goes to`}
+              aria-label={t('{label} goes to', { label: category.label })}
               value={category.kind}
-              title="What it becomes when sent to another module"
+              title={t('What it becomes when sent to another module')}
               onChange={(event) => onUpdate((current) => updateCategory(current, category.id, { kind: event.target.value as ExtractKind }))}
             >
               {extractKindSchema.options.map((kind) => (
@@ -620,16 +625,16 @@ function PaletteEditor({
               ))}
             </select>
             <input
-              aria-label={`${category.label} default shelf`}
+              aria-label={t('{label} default shelf', { label: category.label })}
               defaultValue={category.targetShelf ?? ''}
-              placeholder="Shelf: by kind"
-              title="The research shelf this button's extracts go to when sent. Left empty, the kind decides. Made in the project if it is not there."
+              placeholder={t('Shelf: by kind')}
+              title={t('The research shelf this button\'s extracts go to when sent. Left empty, the kind decides. Made in the project if it is not there.')}
               onBlur={(event) => onUpdate((current) => updateCategory(current, category.id, { targetShelf: event.target.value }))}
             />
-            <button type="button" className="ghost small" aria-label={`Move ${category.label} up`} disabled={index === 0} onClick={() => onUpdate((current) => moveCategory(current, category.id, -1))}>
+            <button type="button" className="ghost small" aria-label={t('Move {title} up', { title: category.label })} disabled={index === 0} onClick={() => onUpdate((current) => moveCategory(current, category.id, -1))}>
               ↑
             </button>
-            <button type="button" className="ghost small" aria-label={`Move ${category.label} down`} disabled={index === categories.length - 1} onClick={() => onUpdate((current) => moveCategory(current, category.id, 1))}>
+            <button type="button" className="ghost small" aria-label={t('Move {title} down', { title: category.label })} disabled={index === categories.length - 1} onClick={() => onUpdate((current) => moveCategory(current, category.id, 1))}>
               ↓
             </button>
             <button
@@ -639,7 +644,7 @@ function PaletteEditor({
               onClick={() => {
                 const result = removeCategory(file, category.id);
                 onUpdate(() => result.file);
-                setMessage(result.disabled ? `${category.label} has extracts, so its button is off and its bin is kept.` : `${category.label} removed.`);
+                setMessage(result.disabled ? t('{label} has extracts, so its button is off and its bin is kept.', { label: category.label }) : t('{label} removed.', { label: category.label }));
               }}
             >
               ×
@@ -656,9 +661,9 @@ function PaletteEditor({
           setLabel('');
         }}
       >
-        <input aria-label="New button" placeholder="Add a button, e.g. Addition" value={label} onChange={(event) => setLabel(event.target.value)} />
+        <input aria-label={t('New button')} placeholder={t('Add a button, e.g. Addition')} value={label} onChange={(event) => setLabel(event.target.value)} />
         <button type="submit" disabled={!label.trim()}>
-          Add
+          {t('Add')}
         </button>
       </form>
       <div className="wp-extract-row">
@@ -666,12 +671,12 @@ function PaletteEditor({
           type="button"
           className="ghost small"
           onClick={() => {
-            const made = duplicatePalette(file, paletteId, `${palette.name} copy`);
+            const made = duplicatePalette(file, paletteId, t('{name} copy', { name: palette.name }));
             onUpdate(() => made.file);
             onPalette(made.palette.id);
           }}
         >
-          Duplicate palette
+          {t('Duplicate palette')}
         </button>
         {palette.builtIn ? null : (
           <button
@@ -685,12 +690,12 @@ function PaletteEditor({
               onDone();
             }}
           >
-            {file.extracts.some((extract) => categoriesOf(file, paletteId).some((one) => one.id === extract.categoryId)) ? 'Archive palette' : 'Delete palette'}
+            {file.extracts.some((extract) => categoriesOf(file, paletteId).some((one) => one.id === extract.categoryId)) ? t('Archive palette') : t('Delete palette')}
           </button>
         )}
         <span className="spacer" />
         <button type="button" onClick={onDone}>
-          Done
+          {t('Done')}
         </button>
       </div>
       {message ? <p className="muted small">{message}</p> : null}

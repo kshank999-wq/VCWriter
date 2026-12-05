@@ -51,7 +51,7 @@ interface ReportsProps {
   onExportNarrative?(): void;
 }
 
-/** "Mon 8 Sep" — a day as a person reads it, from a `YYYY-MM-DD`. */
+/** "Mon 8 Sep" — a day as a person reads it, from a t('YYYY-MM-DD'). */
 const asDay = (day: string): string => {
   const date = new Date(`${day}T12:00:00`);
   if (Number.isNaN(date.getTime())) return day;
@@ -132,13 +132,13 @@ export function Reports({
           {open === 'writing' ? (
             <div className="report-body">
               <div className="report-figures">
-                <Figure label="Days written" value={String(report.days)} />
-                <Figure label="Time at it" value={asDuration(report.minutes)} />
-                <Figure label="Words" value={signed(report.words)} />
-                <Figure label="Words an hour" value={String(report.wordsPerHour)} />
-                <Figure label="Streak" value={report.streak > 0 ? `${report.streak} days` : '—'} />
+                <Figure label={t('Days written')} value={String(report.days)} />
+                <Figure label={t('Time at it')} value={asDuration(report.minutes)} />
+                <Figure label={t('Words')} value={signed(report.words)} />
+                <Figure label={t('Words an hour')} value={String(report.wordsPerHour)} />
+                <Figure label={t('Streak')} value={report.streak > 0 ? `${report.streak} days` : '—'} />
                 <Figure
-                  label="Longest streak"
+                  label={t('Longest streak')}
                   value={report.longestStreak > 0 ? `${report.longestStreak} days` : '—'}
                 />
               </div>
@@ -172,7 +172,7 @@ export function Reports({
                               type="button"
                               className="ghost report-day"
                               aria-expanded={showing}
-                              title={`The sittings on ${asDay(row.day)}`}
+                              title={t('The sittings on {day}', { day: asDay(row.day) })}
                               onClick={() => setExpanded(showing ? null : row.day)}
                             >
                               {tr('Day {index}', { index: index + 1 })}
@@ -215,20 +215,20 @@ export function Reports({
             // drew underneath it.
             <div className="report-body">
               <div className="report-figures">
-                <Figure label="Words" value={stats.wordCount.toLocaleString()} />
-                <Figure label="Pages" value={String(pages)} />
+                <Figure label={t('Words')} value={stats.wordCount.toLocaleString()} />
+                <Figure label={t('Pages')} value={String(pages)} />
                 <Figure label={nouns.unitPlural} value={String(stats.unitCount)} />
                 <Figure label={nouns.subPlural} value={String(stats.beatCount)} />
-                <Figure label="Written" value={`${stats.writtenBeatCount} of ${stats.beatCount}`} />
-                <Figure label="Markers" value={String(markers.length)} />
-                <Figure label="Plot tracks" value={String(stats.trackCount)} />
+                <Figure label={t('Written')} value={`${stats.writtenBeatCount} of ${stats.beatCount}`} />
+                <Figure label={t('Markers')} value={String(markers.length)} />
+                <Figure label={t('Plot tracks')} value={String(stats.trackCount)} />
                 <Figure
-                  label="Research not used"
+                  label={t('Research not used')}
                   value={String(stats.unusedResearchCount)}
                   title={t('Open the research, showing only what nothing points at')}
                   onClick={onShowUnusedResearch}
                 />
-                <Figure label="Setups unpaid" value={String(stats.unresolvedSetupCount)} />
+                <Figure label={t('Setups unpaid')} value={String(stats.unresolvedSetupCount)} />
               </div>
               <p className="muted">
                 {t('Pages are the pages this would print, with the page setup as it stands. A page is a minute of screen time, which is why the two numbers agree.')}

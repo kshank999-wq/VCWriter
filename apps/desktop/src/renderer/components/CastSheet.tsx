@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { castRoleLine, type CastPageContent } from '@vcwriter/domain';
 
 /**
@@ -12,7 +14,7 @@ export function CastSheet({ page }: { page: CastPageContent }) {
     <div className="cast-page-sheet">
       <h2 className="sheet-cast-heading">{page.heading}</h2>
       {page.roles.length === 0 ? (
-        <p className="sheet-cast-empty">Nobody is listed yet.</p>
+        <p className="sheet-cast-empty">{t('Nobody is listed yet.')}</p>
       ) : (
         <ul className="sheet-cast-roles">
           {page.roles.map((role) => {
@@ -28,14 +30,14 @@ export function CastSheet({ page }: { page: CastPageContent }) {
       )}
       {page.doubling.length > 0 ? (
         <div className="sheet-cast-block">
-          <p>DOUBLING</p>
+          <p>{t('DOUBLING')}</p>
           {page.doubling.map((chain) => (
             <p key={chain.join('/')}>{chain.join(' / ')}</p>
           ))}
         </div>
       ) : null}
-      {page.time ? <p className="sheet-cast-block">TIME: {page.time}</p> : null}
-      {page.place ? <p className="sheet-cast-block">PLACE: {page.place}</p> : null}
+      {page.time ? <p className="sheet-cast-block">{tr('TIME: {time}', { time: page.time })}</p> : null}
+      {page.place ? <p className="sheet-cast-block">{tr('PLACE: {place}', { place: page.place })}</p> : null}
       {page.notes ? <p className="sheet-cast-block sheet-cast-notes">{page.notes}</p> : null}
     </div>
   );

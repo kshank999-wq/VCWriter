@@ -231,7 +231,11 @@ export function StoryView({
         return current;
       }
       const noun = kind === 'unit' ? nouns.unit : nouns.sub;
-      setDivideNote(`${noun} made from ${made.elements} ${made.elements === 1 ? 'paragraph' : 'paragraphs'}.`);
+      setDivideNote(
+        made.elements === 1
+          ? t('{thing} made from 1 paragraph.', { thing: t(noun) })
+          : t('{thing} made from {count} paragraphs.', { thing: t(noun), count: made.elements }),
+      );
       return made.file;
     });
   };
@@ -391,20 +395,20 @@ export function StoryView({
   const sceneHeader = (unit: StructuralUnit) => (
     <header
       className="scene-name"
-      title={onOpenUnit ? `Double-click to open this ${nouns.unit.toLowerCase()}` : undefined}
+      title={onOpenUnit ? t('Double-click to open this {unit}', { unit: nouns.unit.toLowerCase() }) : undefined}
       onDoubleClick={() => onOpenUnit?.(unit.id)}
     >
       {numbered ? (
         // Read rather than typed: the number is where this one falls, so a
         // box to correct it in would be a box that could be wrong.
-        <span className="bar-number" title={`${nouns.unit} number, worked out from where it falls`}>
+        <span className="bar-number" title={t('{thing} number, worked out from where it falls', { thing: t(nouns.unit) })}>
           {numbers.units.get(unit.id as string) ?? ''}
         </span>
       ) : (
         <input
           className="bar-label"
           aria-label={t('Sequence label')}
-          placeholder={prose ? 'Ch.' : 'Sc.'}
+          placeholder={prose ? t('Ch.') : t('Sc.')}
           value={unit.sequenceLabel}
           onChange={(event) =>
             onUpdate((current) => updateUnit(current, unit.id, { sequenceLabel: event.target.value }))
@@ -413,7 +417,7 @@ export function StoryView({
       )}
       <input
         className="bar-title"
-        aria-label={`${nouns.unit} title`}
+        aria-label={t('{thing} title', { thing: t(nouns.unit) })}
         placeholder={t('Untitled {thing}', { thing: t(nouns.unit).toLowerCase() })}
         value={unit.title}
         onChange={(event) => onUpdate((current) => updateUnit(current, unit.id, { title: event.target.value }))}
@@ -428,18 +432,18 @@ export function StoryView({
     <header
       className="beat-name"
       data-beat={beat.id}
-      data-keys={onOpenBeat ? `Double-click to open this ${nouns.sub.toLowerCase()}` : undefined}
+      data-keys={onOpenBeat ? t('Double-click to open this {thing}', { thing: t(nouns.sub).toLowerCase() }) : undefined}
       onClick={() => onSelectBeat(beat.id)}
       onDoubleClick={() => onOpenBeat?.(beat.id)}
     >
       {numbered ? (
-        <span className="bar-number" title={`${nouns.sub} number, worked out from where it falls`}>
+        <span className="bar-number" title={t('{thing} number, worked out from where it falls', { thing: t(nouns.sub) })}>
           {numbers.subs.get(beat.id as string) ?? ''}
         </span>
       ) : null}
       <input
         ref={registerTitle(beat.id)}
-        aria-label={`${nouns.sub} title (not printed)`}
+        aria-label={t('{sub} title (not printed)', { sub: nouns.sub })}
         placeholder={t('What happens in this {thing}', { thing: t(nouns.sub).toLowerCase() })}
         value={beat.title}
         onFocus={() => onSelectBeat(beat.id)}
@@ -567,7 +571,7 @@ export function StoryView({
       <ManuscriptDataLists file={file} />
 
       {focusMode ? null : (
-        <div className="script-options" role="group" aria-label={`${nouns.manuscript} display`}>
+        <div className="script-options" role="group" aria-label={t('{thing} display', { thing: t(nouns.manuscript) })}>
           {/* Everything about how the page looks is behind the gear now: the
               bar above the page should be the page's, not a control panel. */}
           <button
@@ -617,8 +621,8 @@ export function StoryView({
               {divide ? (
                 <span className="divide-note" role="status">
                   {divide.from
-                    ? `Now click the paragraph where the ${(divide.kind === 'unit' ? nouns.unit : nouns.sub).toLowerCase()} ends. Esc to stop.`
-                    : `Click the paragraph where the ${(divide.kind === 'unit' ? nouns.unit : nouns.sub).toLowerCase()} starts.`}
+                    ? t('Now click the paragraph where the {thing} ends. Esc to stop.', { thing: t(divide.kind === 'unit' ? nouns.unit : nouns.sub).toLowerCase() })
+                    : t('Click the paragraph where the {thing} starts.', { thing: t(divide.kind === 'unit' ? nouns.unit : nouns.sub).toLowerCase() })}
                 </span>
               ) : divideNote ? (
                 <span className="divide-note muted" role="status">
@@ -666,7 +670,7 @@ export function StoryView({
             <section
               key={index}
               className={`${display.headings ? 'page-sheet' : 'page-sheet no-headings'}${spacing}`}
-              aria-label={`Page ${index + 1}`}
+              aria-label={t('Page {number}', { number: index + 1 })}
             >
               <span className="page-sheet-number" aria-hidden="true">
                 {index + 1}.
@@ -744,7 +748,7 @@ export function StoryView({
                   {headed ? (
                     <BookHeadingLine
                       heading={sectionHeading(file, unit, numbers)}
-                      untitled={`Untitled ${nouns.unit.toLowerCase()}`}
+                      untitled={t('Untitled {thing}', { thing: t(nouns.unit).toLowerCase() })}
                       onToggle={(shown) => onUpdate((current) => updateUnit(current, unit.id, { headingShown: shown }))}
                     />
                   ) : null}
@@ -763,7 +767,7 @@ export function StoryView({
                     {headed && !isSectionText(file, beat) ? (
                       <BookHeadingLine
                         heading={subsectionHeading(file, beat, numbers)}
-                        untitled={`Untitled ${nouns.sub.toLowerCase()}`}
+                        untitled={t('Untitled {thing}', { thing: t(nouns.sub).toLowerCase() })}
                         onToggle={(shown) => onUpdate((current) => updateBeat(current, beat.id, { headingShown: shown }))}
                       />
                     ) : null}
@@ -775,7 +779,7 @@ export function StoryView({
                     is a `chapter` by kind and a Section by name. */}
                 {beats.length === 0 ? (
                   <p className="muted collapsed-note">
-                    Nothing in this {nouns.unit.toLowerCase()} is in the {nouns.manuscript.toLowerCase()}.
+                    {t('Nothing in this {unit} is in the {manuscript}.', { unit: nouns.unit.toLowerCase(), manuscript: nouns.manuscript.toLowerCase() })}
                   </p>
                 ) : null}
               </section>

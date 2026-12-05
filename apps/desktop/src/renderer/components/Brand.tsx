@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /**
  * The VC Writer wordmark (docs/brand.md).
  *
@@ -13,7 +14,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
         width="160"
         height="20"
         role="img"
-        aria-label="VC Writer"
+        aria-label={t('VC Writer')}
       >
         <defs>
           <linearGradient id="vcw-gold-c" x1="0" y1="0" x2="0" y2="1">
@@ -40,7 +41,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <svg className="wordmark-svg" viewBox="0 0 360 150" width="360" height="150" role="img" aria-label="VC Writer">
+    <svg className="wordmark-svg" viewBox="0 0 360 150" width="360" height="150" role="img" aria-label={t('VC Writer')}>
       <defs>
         <linearGradient id="vcw-gold" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#efd48a" />

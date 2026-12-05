@@ -81,7 +81,7 @@ export function TrackDialog({ file, trackId, onClose, onUpdate }: TrackDialogPro
           <div className="track-dialog-body with-scenes">
             <div className="track-dialog-main">
             <label className="field">
-              Summary
+              {t('Summary')}
               <textarea
                 rows={4}
                 placeholder={t('What this thread of the story is about')}
@@ -90,7 +90,7 @@ export function TrackDialog({ file, trackId, onClose, onUpdate }: TrackDialogPro
               />
             </label>
             <label className="field">
-              Arc
+              {t('Arc')}
               <textarea
                 rows={10}
                 placeholder={t('How it develops: where it starts, what turns it, where it ends')}
@@ -104,7 +104,9 @@ export function TrackDialog({ file, trackId, onClose, onUpdate }: TrackDialogPro
             {scene ? <SceneFacts file={file} unitId={scene.id} /> : null}
 
             <p className="muted">
-              {scenes.length} {scenes.length === 1 ? 'scene' : 'scenes'} in this plot. Changes are kept as you type.
+              {scenes.length === 1
+                ? t('1 scene in this plot. Changes are kept as you type.')
+                : t('{count} scenes in this plot. Changes are kept as you type.', { count: scenes.length })}
             </p>
             </div>
 
@@ -152,7 +154,7 @@ function SceneFacts({ file, unitId }: { file: ProjectFile; unitId: StructuralUni
 
   return (
     <div className="scene-facts">
-      <h4>{unit?.title || 'This scene'}</h4>
+      <h4>{unit?.title || t('This scene')}</h4>
 
       {unit && unit.summary.trim().length > 0 ? <p className="scene-facts-summary">{unit.summary}</p> : null}
 

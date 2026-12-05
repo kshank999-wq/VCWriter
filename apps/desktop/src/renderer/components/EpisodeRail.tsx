@@ -129,15 +129,15 @@ function EpisodeRow({
         type="button"
         className={current ? 'episode-row current' : 'episode-row'}
         aria-current={current ? 'true' : undefined}
-        title={`Go to ${episode.label} · double-click for its title page`}
+        title={t('Go to {label} · double-click for its title page', { label: episode.label })}
         onClick={onGo}
         onDoubleClick={onOpenTitlePage}
       >
         <span className="episode-label">{episode.label}</span>
         <span className="episode-title">{name}</span>
         <span className="episode-figures muted">
-          {episode.units.length} {episode.units.length === 1 ? 'scene' : 'scenes'} · {episode.words.toLocaleString()}{' '}
-          {episode.words === 1 ? 'word' : 'words'}
+          {episode.units.length === 1 ? t('1 scene') : t('{count} scenes', { count: episode.units.length })} ·{' '}
+          {episode.words === 1 ? t('1 word') : t('{count} words', { count: episode.words.toLocaleString() })}
         </span>
         {cast.length > 0 ? (
           <span className="episode-cast muted">
@@ -166,7 +166,7 @@ function EpisodeRow({
         <button
           type="button"
           className="ghost small episode-remove"
-          aria-label={`Remove ${episode.label}`}
+          aria-label={t('Remove {label}', { label: episode.label })}
           disabled={refusal !== null}
           title={refusal ?? t('Take this episode out of the series')}
           onClick={() => setAsking(true)}

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import {
   REFERENCE_FIELDS,
@@ -89,25 +90,25 @@ export function ReferenceForm({ reference, readOnly = false, onChange }: Referen
            as it came, so its parts can be copied into the fields below. Once
            it has a title the style sets it from the fields instead — and a
            note whose parts were read (§20) keeps it to check them by. */
-        <div className="ref-as-written" aria-label="As written in Word">
-          <span className="ref-as-written-name">As written in Word</span>
+        <div className="ref-as-written" aria-label={t('As written in Word')}>
+          <span className="ref-as-written-name">{t('As written in Word')}</span>
           <span className="ref-as-written-text">
             <InlineText text={reference.asWritten} />
           </span>
           <span className="muted small">
             {reference.title.trim()
               ? 'The style now sets it from the fields below. Check them against this.'
-              : 'It prints like this until it has a title. Fill in the fields below and the style takes over.'}
+              : t('It prints like this until it has a title. Fill in the fields below and the style takes over.')}
           </span>
           {reference.title.trim() && !readOnly ? (
             <button type="button" className="ghost small" onClick={() => onChange({ asWritten: '' })}>
-              Forget the Word text
+              {t('Forget the Word text')}
             </button>
           ) : null}
         </div>
       ) : null}
       <div className="ref-field type">
-        <label htmlFor={`ref-${reference.id}-type`}>Kind of source</label>
+        <label htmlFor={`ref-${reference.id}-type`}>{t('Kind of source')}</label>
         <select
           id={`ref-${reference.id}-type`}
           value={reference.type}
@@ -122,34 +123,34 @@ export function ReferenceForm({ reference, readOnly = false, onChange }: Referen
         </select>
       </div>
       <div className="ref-field short">
-        <label htmlFor={`ref-${reference.id}-short`}>Short code</label>
+        <label htmlFor={`ref-${reference.id}-short`}>{t('Short code')}</label>
         <input
           id={`ref-${reference.id}-short`}
           value={reference.shortCode}
-          placeholder="Smith2024 — yours, never printed"
+          placeholder={t('Smith2024 — yours, never printed')}
           readOnly={readOnly}
           onChange={(event) => onChange({ shortCode: event.target.value })}
         />
       </div>
       {fields.map(field)}
       <div className="ref-field tags">
-        <label htmlFor={`ref-${reference.id}-tags`}>Tags</label>
+        <label htmlFor={`ref-${reference.id}-tags`}>{t('Tags')}</label>
         <ListText
           id={`ref-${reference.id}-tags`}
           value={reference.tags.join(', ')}
-          placeholder="history, primary source"
+          placeholder={t('history, primary source')}
           readOnly={readOnly}
           split={(text) => text.split(',')}
           onCommit={(items) => onChange({ tags: [...new Set(items)] })}
         />
       </div>
       <div className="ref-field notes">
-        <label htmlFor={`ref-${reference.id}-notes`}>Notes</label>
+        <label htmlFor={`ref-${reference.id}-notes`}>{t('Notes')}</label>
         <textarea
           id={`ref-${reference.id}-notes`}
           rows={3}
           value={reference.notes}
-          placeholder="Your own notes on the source. Not printed."
+          placeholder={t('Your own notes on the source. Not printed.')}
           readOnly={readOnly}
           onChange={(event) => onChange({ notes: event.target.value })}
         />

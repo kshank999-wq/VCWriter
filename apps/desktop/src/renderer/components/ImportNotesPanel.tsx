@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { useMemo, useRef, useState } from 'react';
 import {
   batchesInOrder,
@@ -127,9 +129,9 @@ export function ImportNotesPanel({ file, onUpdate }: ImportNotesPanelProps) {
   return (
     <div className="importer">
       <div className="panel-header">
-        <h3>Bring in notes and graphics</h3>
+        <h3>{t('Bring in notes and graphics')}</h3>
         <span className="muted small">
-          Notes land as research, pictures land in the graphics library. Nothing is written over.
+          {t('Notes land as research, pictures land in the graphics library. Nothing is written over.')}
         </span>
       </div>
 
@@ -146,15 +148,15 @@ export function ImportNotesPanel({ file, onUpdate }: ImportNotesPanelProps) {
           void take(event.dataTransfer.files);
         }}
       >
-        <p>{busy ? 'Reading…' : 'Drop files or a folder here'}</p>
+        <p>{busy ? t('Reading…') : t('Drop files or a folder here')}</p>
         <button type="button" className="button" disabled={busy} onClick={() => picker.current?.click()}>
-          Choose files…
+          {t('Choose files…')}
         </button>
         <input
           ref={picker}
           type="file"
           multiple
-          aria-label="Choose files to import"
+          aria-label={t('Choose files to import')}
           style={{ display: 'none' }}
           onChange={(event) => {
             void take(event.target.files);
@@ -165,21 +167,20 @@ export function ImportNotesPanel({ file, onUpdate }: ImportNotesPanelProps) {
           <label className="check">
             <input type="checkbox" checked={toInbox} onChange={(event) => setToInbox(event.target.checked)} />
             {/* §4's staging area, and a real shelf rather than a modal. */}
-            <span>Hold them in Imported until I classify them</span>
+            <span>{t('Hold them in Imported until I classify them')}</span>
           </label>
         ) : null}
       </div>
 
       <p className="muted small">
-        Markdown is split on its headings, because those are divisions you already made. Plain text
-        comes in whole — a blank line is not a heading, and un-splitting is harder than splitting.
+        {t('Markdown is split on its headings, because those are divisions you already made. Plain text comes in whole — a blank line is not a heading, and un-splitting is harder than splitting.')}
       </p>
 
       {latest ? <BatchReport batch={latest} lead /> : null}
 
       {past.length > 0 ? (
         <section className="importer-history">
-          <h4>Earlier imports</h4>
+          <h4>{t('Earlier imports')}</h4>
           {past
             .filter((one) => one.id !== latest?.id)
             .map((one) => (
@@ -205,8 +206,7 @@ function BatchReport({ batch, lead = false }: { batch: ImportBatch; lead?: boole
     <article className={lead ? 'note-import-batch lead' : 'note-import-batch'}>
       <h5>{describeBatch(batch)}</h5>
       <p className="muted small">
-        {new Date(batch.createdAt).toLocaleString()} · {itemsMadeBy(batch)} notes ·{' '}
-        {graphicsMadeBy(batch)} graphics
+        {tr('{createdAt} · {itemsMadeBy} notes · {graphicsMadeBy} graphics', { createdAt: new Date(batch.createdAt).toLocaleString(), itemsMadeBy: itemsMadeBy(batch), graphicsMadeBy: graphicsMadeBy(batch) })}
       </p>
       {missed.length > 0 ? (
         <ul className="note-import-warnings">

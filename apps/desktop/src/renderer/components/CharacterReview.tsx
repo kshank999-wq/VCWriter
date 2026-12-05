@@ -399,7 +399,7 @@ function ScriptPresence({
       {unknownCues.length === 0 ? null : (
         <section className="review-group">
           <h4>
-            Speaking, but not in the cast
+            {t('Speaking, but not in the cast')}
             <span className="count muted">{unknownCues.length}</span>
           </h4>
           <ul className="review-list">
@@ -419,7 +419,7 @@ function ScriptPresence({
       {silent.length === 0 ? null : (
         <section className="review-group">
           <h4>
-            In the cast, not yet speaking
+            {t('In the cast, not yet speaking')}
             <span className="count muted">{silent.length}</span>
           </h4>
           <ul className="review-list">

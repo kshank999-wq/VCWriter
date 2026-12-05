@@ -609,7 +609,7 @@ function ThreadRow({
               <li key={moment.node.id} className={moment.resolved ? undefined : 'gone'}>
                 <span className="links-moment-where">{moment.where}</span>
                 <input
-                  aria-label={`What this moment is: ${moment.where}`}
+                  aria-label={t('What this moment is: {where}', { where: moment.where })}
                   placeholder={t('What this moment is')}
                   value={moment.node.note}
                   onChange={(event) =>

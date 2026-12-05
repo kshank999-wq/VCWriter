@@ -1,4 +1,4 @@
-import { t, useLanguage } from '../i18n';
+import { N_, t, useLanguage } from '../i18n';
 import { Fragment, useCallback, useEffect, useRef, useMemo, useState } from 'react';
 import {
   defaultMarkerKind,
@@ -570,8 +570,12 @@ export function MasterTimeline({
                 shortForm
                   ? undefined
                   : byWords
-                    ? `${wordsLabel(unitWords[index] ?? 0)} words in this ${nounsFor(file.project.format).unit.toLowerCase()} · ${wordsLabel(runningWords[index] ?? 0)} to the end of it`
-                    : `Page ${Math.floor(span.startPage) + 1} · ${timecode(span.startPage)}`
+                    ? t('{words} words in this {thing} · {running} to the end of it', {
+                        words: wordsLabel(unitWords[index] ?? 0),
+                        thing: t(nounsFor(file.project.format).unit).toLowerCase(),
+                        running: wordsLabel(runningWords[index] ?? 0),
+                      })
+                    : t('Page {page} · {time}', { page: Math.floor(span.startPage) + 1, time: timecode(span.startPage) })
               }
             >
               {byWords ? (
@@ -598,10 +602,10 @@ export function MasterTimeline({
               {shortForm
                 ? formatRt(sheet?.seconds ?? 0)
                 : byWords
-                  ? `${wordsLabel(runningWords.at(-1) ?? 0)} words`
+                  ? t('{words} words', { words: wordsLabel(runningWords.at(-1) ?? 0) })
                   : layout.totalPages < 0.05
                   ? ''
-                  : `${Math.ceil(layout.totalPages)} pp. · ${timecode(layout.totalPages)}`}
+                  : t('{pages} pp. · {time}', { pages: Math.ceil(layout.totalPages), time: timecode(layout.totalPages) })}
             </span>
           </div>
 
@@ -655,7 +659,7 @@ export function MasterTimeline({
           {shortForm ? null : (
             <>
               <div className="row-head">
-                {isCollection(file.project.format) ? 'Stories' : `${markerNoun(defaultMarkerKind(file.project.format))}s`}
+                {isCollection(file.project.format) ? t('Stories') : markersWord(markerNoun(defaultMarkerKind(file.project.format)))}
               </div>
               <ActsRow
                 layout={layout}
@@ -916,13 +920,13 @@ function ActsRow({
           <InlineText
             value={band.marker.title}
             placeholder={band.marker.kind}
-            ariaLabel="Act title"
+            ariaLabel={t('Act title')}
             className="act-title"
             onCommit={(title) => onUpdate((current) => updateMarker(current, band.marker.id, { title }))}
           />
           {bandWords && !narrow ? (
             <span className="band-words muted" title={t('Words in this chapter')}>
-              {bandWords(band.fromIndex, band.toIndex).toLocaleString()} words
+              {t('{words} words', { words: bandWords(band.fromIndex, band.toIndex).toLocaleString() })}
             </span>
           ) : null}
           <button
@@ -1232,7 +1236,7 @@ function TrackRow({
       'rule' as const,
       {
         label: t('Split the {unit} before this {sub}', { unit: unitWord, sub: subWord }),
-        disabled: index === 0 ? `It is the first ${subWord} of the ${unitWord} already` : null,
+        disabled: index === 0 ? t('It is the first {subWord} of the {unitWord} already', { subWord, unitWord }) : null,
         onPick: () => onUpdate((current) => splitUnit(current, unitId, beat.id).file),
       },
       { label: t('Carry it into a new {thing}', { thing: unitWord }), onPick: () => onUpdate((current) => beatIntoNewUnit(current, beat.id).file) },
@@ -1266,7 +1270,7 @@ function TrackRow({
     const offer =
       pair.length > 1
         ? unitsJoin(file, pair, unitWord)
-        : { may: false as const, why: `It is the first ${unitWord} on the track.` };
+        : { may: false as const, why: t('It is the first {unitWord} on the track.', { unitWord }) };
     return [
       ...(onOpenUnit ? [{ label: t('Open the {thing}', { thing: unitWord }), onPick: () => onOpenUnit(unitId) }] : []),
       ...(beatsForUnit(file, unitId)[0] ? [...goEntries(beatsForUnit(file, unitId)[0]!.id), 'rule' as const] : []),
@@ -1486,7 +1490,7 @@ function TrackRow({
             }${dropClass(drag.dropTarget, unit.id)}`}
             style={{ borderTopColor: track.color }}
             data-unit-block={unit.id}
-            title={unit.inScript ? undefined : `Switched off: not in the script`}
+            title={unit.inScript ? undefined : t('Switched off: not in the script')}
             onDragOver={(event) => unitDragOver(event, unit.id)}
             onDragLeave={() => drag.clearHover(unit.id)}
             onDrop={(event) => dropWithEdge(event, span.index)}
@@ -1510,7 +1514,7 @@ function TrackRow({
               title={describeSpanAt(
                 file,
                 unit.id as string,
-                onOpenUnit ? `Click to select, double-click to open` : undefined,
+                onOpenUnit ? t('Click to select, double-click to open') : undefined,
               )}
               onClick={(event) => {
                 if (event.shiftKey && selectedUnitId && selectedUnitId !== unit.id) {
@@ -1531,7 +1535,7 @@ function TrackRow({
                     onSelectUnit?.(unit.id, track.id);
                   }
                 }
-                openMenu(event, `What to do with this ${unitWord}`, unitMenu(unit.id, Boolean(collapsed)));
+                openMenu(event, t('What to do with this {unitWord}', { unitWord }), unitMenu(unit.id, Boolean(collapsed)));
               }}
               onDragStart={(event) => {
                 event.stopPropagation();
@@ -1577,7 +1581,7 @@ function TrackRow({
                   ? unit.title
                     ? `— ${unit.title}`
                     : ''
-                  : unit.title || `Untitled ${nouns.unit.toLowerCase()}`}
+                  : unit.title || t('Untitled {thing}', { thing: t(nouns.unit).toLowerCase() })}
               </span>
               <button
                 type="button"
@@ -1664,7 +1668,7 @@ function TrackRow({
                         setMarkedTo(null);
                         onSelectBeat(beat.id);
                       }
-                      openMenu(event, `What to do with this ${subWord}`, beatMenu(unit.id, beat, beatIndex));
+                      openMenu(event, t('What to do with this {subWord}', { subWord }), beatMenu(unit.id, beat, beatIndex));
                     }}
                   >
                     <button
@@ -1704,8 +1708,8 @@ function TrackRow({
                         {/* A book's section text is the section's own words, under its heading (from Ken, 21 November). */}
                         {/* Its own name always (from Ken, 21 November), the number only where its heading prints. */}
                         {isSectionText(file, beat) && !beat.title.trim()
-                          ? 'Section text'
-                          : numberedTitle(numbers.subs.get(beat.id as string) ?? '', beat.title, `Untitled ${nouns.sub.toLowerCase()}`)}
+                          ? t('Section text')
+                          : numberedTitle(numbers.subs.get(beat.id as string) ?? '', beat.title, t('Untitled {thing}', { thing: t(nouns.sub).toLowerCase() }))}
                       </span>
                       {/* Who speaks in the beat, as the cast's colours (addendum 02 §6). */}
                       <span className="cast" aria-hidden="true">
@@ -1870,11 +1874,13 @@ function FrameStrip({ rows, onSelectBeat }: { rows: AvRow[]; onSelectBeat(beatId
           // Each frame at the width of the time it holds, so running an eye
           // along the strip is looking at the cut (addendum 05 §3a).
           style={{ flexGrow: Math.max(1, row.seconds) }}
-          title={row.frame ? row.frame.name || (row.moving ? 'A clip' : 'A frame') : 'No frame yet'}
+          title={row.frame ? row.frame.name || (row.moving ? t('A clip') : t('A frame')) : t('No frame yet')}
           aria-label={
             row.frame
-              ? `${row.moving ? 'Clip' : 'Frame'}: ${row.frame.name || 'untitled'}`
-              : 'A shot with no frame yet'
+              ? row.moving
+                ? t('Clip: {name}', { name: row.frame.name || t('untitled') })
+                : t('Frame: {name}', { name: row.frame.name || t('untitled') })
+              : t('A shot with no frame yet')
           }
           onClick={() => onSelectBeat(row.beatId)}
         >
@@ -2020,3 +2026,13 @@ function ThematicRow({
     </div>
   );
 }
+
+/** The markers' band heading, the plural of the marker's noun as a whole word. */
+const MARKER_PLURALS: Record<string, string> = {
+  Act: N_('Acts'),
+  Chapter: N_('Chapters'),
+  Episode: N_('Episodes'),
+  Part: N_('Parts'),
+  Sequence: N_('Sequences'),
+};
+const markersWord = (noun: string): string => (MARKER_PLURALS[noun] ? t(MARKER_PLURALS[noun]) : `${noun}s`);

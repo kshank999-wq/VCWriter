@@ -1,3 +1,5 @@
+import { tr } from '../i18n/rich';
+import { t } from '../i18n';
 import { Fragment } from 'react';
 import {
   LAYOUT_OF_TEMPLATE,
@@ -25,7 +27,7 @@ import { TitleSheet } from './TitleSheet';
 export function Paper({
   pages,
   chapterStyle,
-  empty = 'Nothing written yet.',
+  empty,
 }: {
   pages: Page[];
   /**
@@ -50,12 +52,12 @@ export function Paper({
           }
           aria-label={
             page.contents
-              ? 'Contents'
+              ? t('Contents')
               : page.index
-                ? `Index, page ${page.number}`
+                ? t('Index, page {number}', { number: page.number })
                 : page.titlePage
-                ? `Title page: ${page.titlePage.episode || page.titlePage.title}`
-                : `Page ${page.number}`
+                ? t('Title page: {title}', { title: page.titlePage.episode || page.titlePage.title })
+                : t('Page {number}', { number: page.number })
           }
         >
           {page.number > 1 ? <span className="paper-number">{page.number}.</span> : null}
@@ -87,7 +89,7 @@ export function Paper({
           )}
         </section>
       ))}
-      {pages.length === 0 ? <p className="muted empty">{empty}</p> : null}
+      {pages.length === 0 ? <p className="muted empty">{empty ?? t('Nothing written yet.')}</p> : null}
     </div>
   );
 }
@@ -107,14 +109,14 @@ function ContentsLeaf({ contents }: { contents: ContentsPage }) {
   return (
     <div className="contents-leaf-block">
       <h1 className="contents-series">{contents.title || 'Untitled'}</h1>
-      <p className="contents-heading">Contents</p>
+      <p className="contents-heading">{t('Contents')}</p>
       <div className="contents-list">
         {stack ? (
           <div className="contents-row contents-head">
             <span className="contents-label" />
             <span className="contents-title" />
-            <span className="contents-pages">Length</span>
-            <span className="contents-sheet">Sheet</span>
+            <span className="contents-pages">{t('Length')}</span>
+            <span className="contents-sheet">{t('Sheet')}</span>
           </div>
         ) : null}
         {contents.entries.map((entry) => (
@@ -124,7 +126,7 @@ function ContentsLeaf({ contents }: { contents: ContentsPage }) {
               <span className="contents-title">{entry.title}</span>
               {stack ? (
                 <span className="contents-pages">
-                  {entry.pages} {entry.pages === 1 ? 'page' : 'pages'}
+                  {entry.pages === 1 ? t('1 page') : t('{count} pages', { count: entry.pages })}
                 </span>
               ) : null}
               <span className="contents-sheet">{stack ? entry.sheet : entry.page}</span>
@@ -160,7 +162,7 @@ function IndexEntry({ heading, level }: { heading: IndexHeading; level: 'term' |
       <span className="index-term">{heading.term}</span>
       <span className="index-pages">
         {heading.see.length > 0 ? (
-          <em className="index-see">see {heading.see.join('; ')}</em>
+          <em className="index-see">{tr('see {see}', { see: heading.see.join('; ') })}</em>
         ) : (
           <>
             {heading.runs.map((run, at) => (
@@ -172,7 +174,7 @@ function IndexEntry({ heading, level }: { heading: IndexHeading; level: 'term' |
               </span>
             ))}
             {heading.seeAlso.length > 0 ? (
-              <em className="index-see-also"> see also {heading.seeAlso.join('; ')}</em>
+              <em className="index-see-also">{tr('see also {seeAlso}', { seeAlso: heading.seeAlso.join('; ') })}</em>
             ) : null}
           </>
         )}
@@ -191,7 +193,7 @@ function IndexLeaf({ index }: { index: IndexPage }) {
             <div className="index-letter">
               {group.letter}
               {index.continuing === group.letter && at === 0 ? (
-                <span className="index-continued"> (continued)</span>
+                <span className="index-continued"> {t('(continued)')}</span>
               ) : null}
             </div>
             {group.headings.map((heading) => (

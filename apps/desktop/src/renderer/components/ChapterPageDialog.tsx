@@ -821,7 +821,7 @@ export function ChapterStyleFields({
       <label className="field">
         <span>{t('Face')}</span>
         <select
-          aria-label={`${nouns.division} page face`}
+          aria-label={t('{division} page face', { division: nouns.division })}
           value={style.face}
           onChange={(event) => onUpdate((current) => setChapterPageStyle(current, { face: event.target.value as TypeFace }))}
         >
@@ -834,12 +834,12 @@ export function ChapterStyleFields({
       </label>
 
       <Line
-        label="The number"
+        label={t('The number')}
         style={style.number}
         onPatch={(patch) => onUpdate((current) => setChapterLineStyle(current, 'number', patch))}
       />
       <Line
-        label="The name"
+        label={t('The name')}
         style={style.title}
         onPatch={(patch) => onUpdate((current) => setChapterLineStyle(current, 'title', patch))}
       />
@@ -849,7 +849,7 @@ export function ChapterStyleFields({
           number and the name above them do not: a chapter opening's layout
           places those, so a second answer here could only disagree with it. */}
       <Line
-        label="The lines under it"
+        label={t('The lines under it')}
         style={style.epigraph}
         tracking={false}
         align
@@ -858,7 +858,7 @@ export function ChapterStyleFields({
       />
       {book ? (
         <Line
-          label="The summary"
+          label={t('The summary')}
           style={style.summary}
           tracking={false}
           align
@@ -883,7 +883,7 @@ export function ChapterStyleFields({
               book does not print is a control that lies (§12). */}
           {style.showContentsHead ? (
             <Line
-              label="The words over it"
+              label={t('The words over it')}
               style={style.contentsHead}
               align
               fonts={fonts}
@@ -891,7 +891,7 @@ export function ChapterStyleFields({
             />
           ) : null}
           <Line
-            label="The contents"
+            label={t('The contents')}
             style={style.contents}
             tracking={false}
             align
@@ -1011,7 +1011,7 @@ export function PagePlacementFields({
       </label>
       <label className="field">
         <span>
-          Above the first paragraph — {placement.openingLines} {placement.openingLines === 1 ? 'line' : 'lines'}
+          {placement.openingLines === 1 ? t('Above the first paragraph — 1 line') : t('Above the first paragraph — {count} lines', { count: placement.openingLines })}
         </span>
         <input
           type="range"
@@ -1083,7 +1083,7 @@ export function PagePlacementFields({
           back is one press rather than three sliders returned by eye. */}
       {placesItself(marker) ? (
         <p className="muted small">
-          This page is set on its own. Every other {unit} follows the book.{' '}
+          {t('This page is set on its own. Every other {unit} follows the book.', { unit })}{' '}
           <button
             type="button"
             className="ghost link"

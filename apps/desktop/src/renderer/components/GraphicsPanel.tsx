@@ -178,7 +178,7 @@ export function GraphicsPanel({ file, onUpdate, onGoToBeat }: GraphicsPanelProps
                     <span className="muted small">
                       {tr('Figure {number} · Chapter {unitIndex}', { number: one.number, unitIndex: one.unitIndex + 1 })}
                     </span>
-                    <span>{one.caption || 'No caption'}</span>
+                    <span>{one.caption || t('No caption')}</span>
                     {onGoToBeat ? (
                       <button type="button" className="ghost small" onClick={() => onGoToBeat(one.beatId)}>
                         {t('Go to it')}
@@ -194,8 +194,10 @@ export function GraphicsPanel({ file, onUpdate, onGoToBeat }: GraphicsPanelProps
                 <span className="graphics-confirm">
                   <span className="muted small">
                     {where.length === 0
-                      ? 'Nothing in the book uses it.'
-                      : `${where.length} ${where.length === 1 ? 'figure keeps' : 'figures keep'} its place and reads as missing. The writing around them is untouched.`}
+                      ? t('Nothing in the book uses it.')
+                      : where.length === 1
+                        ? t('1 figure keeps its place and reads as missing. The writing around them is untouched.')
+                        : t('{count} figures keep its place and reads as missing. The writing around them is untouched.', { count: where.length })}
                   </span>
                   <button
                     type="button"
@@ -222,7 +224,7 @@ export function GraphicsPanel({ file, onUpdate, onGoToBeat }: GraphicsPanelProps
         ) : (
           <p className="muted empty">
             {figures.length > 0
-              ? 'Every picture this book used has been removed from the library.'
+              ? t('Every picture this book used has been removed from the library.')
               : t('Drop a picture to start the library.')}
           </p>
         )}

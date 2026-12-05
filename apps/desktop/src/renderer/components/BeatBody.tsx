@@ -298,7 +298,7 @@ const dictationHelp = (kind: ReturnType<typeof dictationKind>): string =>
         'as a sentence of its own to start that kind of line.',
       ].join('\n')
     : [
-        `This build has no speech service. Put the cursor in a line and ${systemDictationKey()}.`,
+        t('This build has no speech service. Put the cursor in a line and {systemDictationKey}.', { systemDictationKey: systemDictationKey() }),
         '',
         'Say “new line” to start the next element; Tab changes what kind it is.',
         'Naming a style aloud cannot work on this path.',
@@ -897,7 +897,7 @@ export function BeatBody({
     });
 
     if (!started) {
-      setVoiceNote(`No speech service in this build — ${systemDictationKey()} and dictate into the line.`);
+      setVoiceNote(t('No speech service in this build — {systemDictationKey} and dictate into the line.', { systemDictationKey: systemDictationKey() }));
       return;
     }
     listening.current = started;
@@ -977,9 +977,9 @@ export function BeatBody({
     const citation = at ? citationByKey(file, at.key) : null;
     const library = referencesOf(file);
     const name = (one: (typeof library)[number]) => {
-      const who = referenceCreator(one) || 'Unknown';
+      const who = referenceCreator(one) || t('Unknown');
       const year = /\d{4}/.exec(one.date)?.[0];
-      return `${who}${year ? `, ${year}` : ''} — ${one.title || 'Untitled'}`.slice(0, 90);
+      return `${who}${year ? `, ${year}` : ''} — ${one.title || t('Untitled')}`.slice(0, 90);
     };
     const choose = (value: string) => {
       if (value === NEW_SOURCE) {
@@ -1021,7 +1021,7 @@ export function BeatBody({
               {(() => {
                 const source = file.references.find((one) => one.id === citation.referenceId);
                 if (!source) return 'source missing';
-                return citation.form === 'author-date' ? formatInText(source, citation, 'apa') : 'a note in the book’s citation style';
+                return citation.form === 'author-date' ? formatInText(source, citation, 'apa') : t('a note in the book’s citation style');
               })()}
             </span>
             <label className="quote-page">
@@ -1795,7 +1795,7 @@ export function BeatBody({
      */
     const across = at.span ?? null;
     const picked = value.slice(from, to);
-    const nothing = across || picked.length > 0 ? null : 'Select some words first';
+    const nothing = across || picked.length > 0 ? null : t('Select some words first');
     const entries: MenuEntry[] = [
       {
         label: t('Cut'),
@@ -1878,9 +1878,9 @@ export function BeatBody({
     const none = at.text.length === 0 ? t('Nothing on this line yet') : null;
     const entries: MenuEntry[] = [
       {
-        label: `Split the ${nouns.unit.toLowerCase()} here`,
-        disabled: firstOfUnit ? `This line already opens the ${nouns.unit.toLowerCase()}` : null,
-        note: firstOfUnit ? null : `The words from here become a ${nouns.unit.toLowerCase()} of their own.`,
+        label: t('Split the {unit} here', { unit: nouns.unit.toLowerCase() }),
+        disabled: firstOfUnit ? t('This line already opens the {unit}', { unit: nouns.unit.toLowerCase() }) : null,
+        note: firstOfUnit ? null : t('The words from here become a {unit} of their own.', { unit: nouns.unit.toLowerCase() }),
         onPick: () => onUpdate((current) => splitUnitBefore(current, at.elementId as string).file),
       },
       {
@@ -1889,9 +1889,9 @@ export function BeatBody({
         // at that point, where the cursor is at*). It read *New beat from
         // here*, which is the same act described from the other end and did
         // not read as the pair it is.
-        label: `Split the ${nouns.sub.toLowerCase()} here`,
-        disabled: firstOfBeat ? `This line already opens the ${nouns.sub.toLowerCase()}` : null,
-        note: firstOfBeat ? null : `The words from here become a ${nouns.sub.toLowerCase()} of their own.`,
+        label: t('Split the {sub} here', { sub: nouns.sub.toLowerCase() }),
+        disabled: firstOfBeat ? t('This line already opens the {sub}', { sub: nouns.sub.toLowerCase() }) : null,
+        note: firstOfBeat ? null : t('The words from here become a {sub} of their own.', { sub: nouns.sub.toLowerCase() }),
         onPick: () => onUpdate((current) => splitBeatBefore(current, at.elementId as string).file),
       },
       'rule',
@@ -1937,7 +1937,7 @@ export function BeatBody({
     // a script, and absent on a book whose library is empty: *put a picture
     // here* with nothing to put is not an offer.
     if (isProseFormat(file.project.format) && graphicsInOrder(file).length > 0) {
-      entries.push({ label: `Put a ${isInstructional(file.project.format) ? 'figure' : 'picture'} here…`, onPick: () => setPlacing({ elementId: at.elementId }) });
+      entries.push({ label: isInstructional(file.project.format) ? t('Put a figure here…') : t('Put a picture here…'), onPick: () => setPlacing({ elementId: at.elementId }) });
     }
     return entries;
   };
@@ -2080,7 +2080,7 @@ export function BeatBody({
         <ContextMenu
           x={caught.x}
           y={caught.y}
-          label="What to do with this writing"
+          label={t('What to do with this writing')}
           entries={[...editingEntries(caught), ...writingMenu(caught), ...(menuExtra && menuExtra.length > 0 ? (['rule', ...menuExtra] as MenuEntry[]) : [])]}
           onClose={() => setCaught(null)}
         />
@@ -2317,9 +2317,9 @@ function FigureRow({
         </p>
       )}
       <figcaption>
-        <span className="figure-number">Figure {number ?? '—'}</span>
+        <span className="figure-number">{t('Figure {number}', { number: number ?? '—' })}</span>
         <input
-          aria-label={`Figure ${number ?? ''} caption`}
+          aria-label={t('Figure {number} caption', { number: number ?? '' })}
           placeholder={t('What prints under it')}
           value={element.text}
           readOnly={readOnly}
@@ -2697,7 +2697,7 @@ function CollectIntoBackMatter({
     <div
       className="caught-dialog"
       role="dialog"
-      aria-label={kind === 'glossary' ? 'Add to the glossary' : 'Add to the appendix'}
+      aria-label={kind === 'glossary' ? t('Add to the glossary') : t('Add to the appendix')}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -2766,7 +2766,7 @@ function CollectIntoBackMatter({
           {t('Cancel')}
         </button>
         <button type="button" className="ghost small" disabled={!offer.can} onClick={save}>
-          {kind === 'glossary' ? 'Add the term' : 'Add the passage'}
+          {kind === 'glossary' ? t('Add the term') : t('Add the passage')}
         </button>
       </div>
     </div>
@@ -2914,7 +2914,7 @@ export function PlantSetupOrPayoff({
         <span>{t('What this one does — in your words')}</span>
         <input
           aria-label={t('What this point does')}
-          placeholder={kind === 'setup' ? 'She notices the drawer is locked' : 'She fires it'}
+          placeholder={kind === 'setup' ? t('She notices the drawer is locked') : t('She fires it')}
           value={note}
           onChange={(event) => setNote(event.target.value)}
         />
@@ -2924,7 +2924,7 @@ export function PlantSetupOrPayoff({
 
       <p className="muted small">
         {chosen && kind === 'setup'
-          ? `${chosen.readiness.says} Whether this one counts depends on where it falls against the payoff.`
+          ? t('{says} Whether this one counts depends on where it falls against the payoff.', { says: chosen.readiness.says })
           : t('Only setups that fall before the payoff count towards it.')}
       </p>
 
@@ -2938,7 +2938,7 @@ export function PlantSetupOrPayoff({
           disabled={recordId === '' && newTitle.trim().length === 0}
           onClick={save}
         >
-          {kind === 'setup' ? 'Plant it' : 'Pay it off'}
+          {kind === 'setup' ? t('Plant it') : t('Pay it off')}
         </button>
       </div>
     </div>
@@ -3058,16 +3058,16 @@ function TagThematic({
       </div>
 
       <label className="field">
-        <span>{kind === 'theme' ? 'Which theme' : 'Which motif'}</span>
+        <span>{kind === 'theme' ? t('Which theme') : t('Which motif')}</span>
         <select
           autoFocus
-          aria-label={kind === 'theme' ? 'Theme' : 'Motif'}
+          aria-label={kind === 'theme' ? t('Theme') : t('Motif')}
           value={targetId}
           onChange={(event) => setOwnerId(event.target.value)}
         >
           {list.map((one) => (
             <option key={one.id} value={one.id as string}>
-              {one.name || (kind === 'theme' ? 'Untitled theme' : 'Untitled motif')}
+              {one.name || (kind === 'theme' ? t('Untitled theme') : t('Untitled motif'))}
             </option>
           ))}
           <option value="">{t('Something new…')}</option>
@@ -3077,10 +3077,10 @@ function TagThematic({
       {targetId === '' ? (
         <>
           <label className="field">
-            <span>{kind === 'theme' ? 'The idea it carries' : 'What recurs'}</span>
+            <span>{kind === 'theme' ? t('The idea it carries') : t('What recurs')}</span>
             <input
-              aria-label={kind === 'theme' ? 'New theme' : 'New motif'}
-              placeholder={kind === 'theme' ? 'What a town owes its dead' : 'the bell'}
+              aria-label={kind === 'theme' ? t('New theme') : t('New motif')}
+              placeholder={kind === 'theme' ? t('What a town owes its dead') : t('the bell')}
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
             />
@@ -3118,7 +3118,7 @@ function TagThematic({
         <span>{t('What this moment does (optional)')}</span>
         <input
           aria-label={t('What this moment does')}
-          placeholder={kind === 'theme' ? 'This is where it turns' : 'The first time it is heard'}
+          placeholder={kind === 'theme' ? t('This is where it turns') : t('The first time it is heard')}
           value={note}
           onChange={(event) => setNote(event.target.value)}
         />
@@ -3227,7 +3227,7 @@ function AddToThread({
         >
           {threads.map((one) => (
             <option key={one.id} value={one.id as string}>
-              {one.name || 'Untitled thread'}
+              {one.name || t('Untitled thread')}
             </option>
           ))}
           <option value="">{t('A new thread…')}</option>
@@ -3381,7 +3381,7 @@ function PutAFigureHere({
         >
           {graphics.map((one) => (
             <option key={one.id} value={one.id as string}>
-              {one.name || 'Untitled'}
+              {one.name || t('Untitled')}
             </option>
           ))}
         </select>

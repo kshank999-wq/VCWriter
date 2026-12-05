@@ -80,7 +80,7 @@ export function NewEpisodeDialog({ file, open, onClose, onCreate, onGo }: NewEpi
 
           <div className="page-setup-body">
             <label className="field">
-              What is it called
+              {t('What is it called')}
               <input
                 autoFocus
                 aria-label={t('Episode name')}
@@ -133,22 +133,24 @@ export function NewEpisodeDialog({ file, open, onClose, onCreate, onGo }: NewEpi
             </label>
 
             <label className="field">
-              Where it is plotted
+              {t('Where it is plotted')}
               <select
                 aria-label={t('Where it is plotted')}
                 value={carry.tracks}
                 onChange={(event) => setCarry({ ...carry, tracks: event.target.value as EpisodeCarry['tracks'] })}
               >
-                <option value="series">On the series&rsquo; own plot tracks</option>
+                <option value="series">{t('On the series’ own plot tracks')}</option>
                 <option value="fresh">{t('On a fresh track for this episode')}</option>
               </select>
             </label>
 
             <p className="muted">
               {coming === 0
-                ? 'Nobody carried over — the episode starts with an empty cast.'
-                : `${coming} ${coming === 1 ? 'character comes' : 'characters come'} over. `}
-              None of the writing does: the episode starts with a scene of its own and nothing in it.
+                ? t('Nobody carried over — the episode starts with an empty cast.')
+                : coming === 1
+                  ? t('1 character comes over.')
+                  : t('{coming} characters come over.', { coming })}{' '}
+              {t('None of the writing does: the episode starts with a scene of its own and nothing in it.')}
             </p>
           </div>
 
