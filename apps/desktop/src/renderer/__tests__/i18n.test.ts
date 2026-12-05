@@ -70,6 +70,12 @@ describe('saying a phrase', () => {
     expect(t('A phrase nobody has translated', undefined, 'es')).toBe('A phrase nobody has translated');
   });
 
+  it('tells apart one English word used for two things, by the context after the bar', () => {
+    expect(t('Down|polarity', undefined, 'en')).toBe('Down');
+    expect(t('Down|polarity', undefined, 'es')).toBe('Baja');
+    expect(t('Down', undefined, 'es')).toBe('Alto');
+  });
+
   it('follows the language chosen, and this computer’s by default', () => {
     expect(currentLanguage()).toBe('en'); // jsdom's computer speaks English
     setLanguageChoice('es');

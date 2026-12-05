@@ -9,13 +9,14 @@ import {
   type SyncConflict,
 } from "@vcwriter/domain";
 import type { SnapshotSummary } from "../../preload/index";
+import { N_, t, useLanguage } from "../i18n";
 
 const REASON_LABEL: Record<string, string> = {
-  autosave: "Autosave",
-  manual: "Manual",
-  pre_migration: "Before a format upgrade",
-  pre_sync: "Before a sync that had conflicts",
-  pre_transfer: "Before extracts were sent in",
+  autosave: N_("Autosave"),
+  manual: N_("Manual"),
+  pre_migration: N_("Before a format upgrade"),
+  pre_sync: N_("Before a sync that had conflicts"),
+  pre_transfer: N_("Before extracts were sent in"),
 };
 
 const when = (iso: string): string => new Date(iso).toLocaleString();
@@ -59,6 +60,7 @@ export function RecoveryPanel({
   onRestoreSnapshot,
   onConflictResolved,
 }: Props) {
+  useLanguage();
   const [snapshots, setSnapshots] = useState<SnapshotSummary[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -77,14 +79,14 @@ export function RecoveryPanel({
   const restoreVersion = (conflict: SyncConflict) => {
     if (!canRestore(file, conflict)) {
       setError(
-        `“${conflict.label}” cannot be put back on its own — the scene it belonged to is gone. Restore a snapshot from before the sync instead.`,
+        t("“{label}” cannot be put back on its own — the scene it belonged to is gone. Restore a snapshot from before the sync instead.", { label: conflict.label }),
       );
       return;
     }
     onRestoreVersion(restoreDiscardedVersion(file, conflict));
     onConflictResolved(conflict.id);
     setMessage(
-      `Put back the other version of “${conflict.label}”. It will go out on the next sync.`,
+      t("Put back the other version of “{label}”. It will go out on the next sync.", { label: conflict.label }),
     );
     setError(null);
   };
@@ -100,12 +102,12 @@ export function RecoveryPanel({
     setBusy(false);
 
     if (!result.ok || !result.data) {
-      setError(result.error ?? "That snapshot could not be restored");
+      setError(result.error ?? t("That snapshot could not be restored"));
       return;
     }
     onRestoreSnapshot(result.data);
     setMessage(
-      `Restored the copy from ${when(snapshot.createdAt)}. The version you had was snapshotted first.`,
+      t("Restored the copy from {when}. The version you had was snapshotted first.", { when: when(snapshot.createdAt) }),
     );
     void refresh();
   };
@@ -125,11 +127,10 @@ export function RecoveryPanel({
     <div className="recovery">
       {syncs ? (
         <section>
-          <h2>Overwritten by a sync</h2>
+          <h2>{t('Overwritten by a sync')}</h2>
           {conflicts.length === 0 ? (
             <p className="muted">
-              Nothing has been overwritten. Conflicts from a sync are listed
-              here.
+              {t("Nothing has been overwritten. Conflicts from a sync are listed here.")}
             </p>
           ) : (
             <ul className="recovery-list">
@@ -142,23 +143,15 @@ export function RecoveryPanel({
                       <div>
                         <strong>{conflict.label}</strong>
                         <p className="muted">
-                          Kept the version from{" "}
-                          {conflict.kept === "local"
-                            ? "this computer"
-                            : "elsewhere"}{" "}
-                          (
-                          {when(
+                          {t(
                             conflict.kept === "local"
-                              ? conflict.localUpdatedAt
-                              : conflict.remoteUpdatedAt,
+                              ? "Kept the version from this computer ({kept}). The other was written {other}."
+                              : "Kept the version from elsewhere ({kept}). The other was written {other}.",
+                            {
+                              kept: when(conflict.kept === "local" ? conflict.localUpdatedAt : conflict.remoteUpdatedAt),
+                              other: when(conflict.kept === "local" ? conflict.remoteUpdatedAt : conflict.localUpdatedAt),
+                            },
                           )}
-                          ). The other was written{" "}
-                          {when(
-                            conflict.kept === "local"
-                              ? conflict.remoteUpdatedAt
-                              : conflict.localUpdatedAt,
-                          )}
-                          .
                         </p>
                       </div>
                       <div className="recovery-actions">
@@ -169,7 +162,7 @@ export function RecoveryPanel({
                               setExpanded(open ? null : conflict.id)
                             }
                           >
-                            {open ? "Hide" : "Show what was overwritten"}
+                            {open ? t("Hide") : t("Show what was overwritten")}
                           </button>
                         ) : null}
                         <button
@@ -177,7 +170,7 @@ export function RecoveryPanel({
                           className="primary"
                           onClick={() => restoreVersion(conflict)}
                         >
-                          Put that version back
+                          {t('Put that version back')}
                         </button>
                       </div>
                     </div>
@@ -193,14 +186,14 @@ export function RecoveryPanel({
       ) : null}
 
       <section>
-        <h2>Snapshots</h2>
+        <h2>{t('Snapshots')}</h2>
         {/* **One copy of the promise, and it differs by host** (addendum 33
             §12): on a disk these sit beside the project, and in a browser
             they are in that browser — which is the one thing somebody
             relying on this net has to be told. */}
-        <p className="muted">{describeRecoveryPoints(path)}</p>
+        <p className="muted">{t(describeRecoveryPoints(path))}</p>
         {snapshots.length === 0 ? (
-          <p className="muted">No snapshots yet for this project.</p>
+          <p className="muted">{t('No snapshots yet for this project.')}</p>
         ) : (
           <ul className="recovery-list">
             {snapshots.map((snapshot) => (
@@ -215,7 +208,7 @@ export function RecoveryPanel({
                     <p className="muted">
                       {snapshot.label?.trim()
                         ? when(snapshot.createdAt)
-                        : (REASON_LABEL[snapshot.reason] ?? snapshot.reason)}
+                        : (REASON_LABEL[snapshot.reason] ? t(REASON_LABEL[snapshot.reason]!) : snapshot.reason)}
                       {snapshot.sizeBytes > 0
                         ? ` · ${size(snapshot.sizeBytes)}`
                         : ""}
@@ -226,7 +219,7 @@ export function RecoveryPanel({
                     disabled={busy}
                     onClick={() => void restore(snapshot)}
                   >
-                    Restore
+                    {t('Restore')}
                   </button>
                 </div>
               </li>

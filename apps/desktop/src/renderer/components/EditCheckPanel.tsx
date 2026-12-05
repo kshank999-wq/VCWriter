@@ -30,6 +30,7 @@ import {
 } from '@vcwriter/domain';
 import { grammarHits, type GrammarProgress } from '../grammar-check';
 import { AiCheckPanel } from './AiCheckPanel';
+import { N_, t, useLanguage } from '../i18n';
 
 /**
  * **The Edit Check** — the Editors' first tab, refined to the VC Writer Editor
@@ -64,15 +65,16 @@ interface Props {
 type Show = 'open' | 'new' | 'deferred' | 'done' | 'all';
 type Weight = 'all' | 'error' | 'concern' | 'info';
 
-const SEVERITY_WORDS = { error: 'Error', concern: 'Possible concern', info: 'Note' } as const;
-const STATUS_WORDS: Record<EditStatus, string> = { open: 'Open', fixed: 'Fixed', dismissed: 'Dismissed', intentional: 'Intentional', deferred: 'Deferred' };
-const CONFIDENCE_WORDS = { high: 'Sure', medium: 'Fairly sure', low: 'Unsure — worth a look' } as const;
+const SEVERITY_WORDS = { error: N_('Error'), concern: N_('Possible concern'), info: N_('Note') } as const;
+const STATUS_WORDS: Record<EditStatus, string> = { open: N_('Open'), fixed: N_('Fixed'), dismissed: N_('Dismissed'), intentional: N_('Intentional'), deferred: N_('Deferred') };
+const CONFIDENCE_WORDS = { high: N_('Sure'), medium: N_('Fairly sure'), low: N_('Unsure — worth a look') } as const;
 const CATEGORY_ORDER: EditCategory[] = ['spelling', 'grammar', 'punctuation', 'format', 'pov', 'story', 'structure', 'clarity', 'verbs', 'style', 'pacing'];
 
 /** Where the writer was in the review, kept for the visit so Go to manuscript and back lands on the same finding (spec §5). */
 const remembered = new Map<string, string>();
 
 export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, onGoTo, onReturnToWriting, aiCheckAsked = 0 }: Props) {
+  useLanguage();
   const review = useMemo(() => editReviewOf(file), [file]);
   const profile = useMemo(() => editorProfileOf(file), [file]);
   const mode = editModeOf(file);
@@ -135,7 +137,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
     // Asked of the file as shown first, so a refusal can say why.
     const trial = applyFix(file, finding.key);
     if (!trial.done) {
-      setNotice(trial.why ?? 'That fix could not be made.');
+      setNotice(trial.why ?? t('That fix could not be made.'));
       return;
     }
     onUpdate((current) => applyFix(current, finding.key).file);
@@ -184,7 +186,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
     cancel.current = null;
     setRunning(null);
     if (controller.signal.aborted) {
-      setNotice('Check cancelled. Nothing changed.');
+      setNotice(t('Check cancelled. Nothing changed.'));
       return;
     }
     onUpdate((current) => {
@@ -193,7 +195,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
       return runEditCheck(current, { scope, outside: hits.filter((one) => before.get(one.elementId) === now.get(one.elementId)) });
     });
     setShow('open');
-    setNotice(grammarWorked ? null : 'Spelling and grammar could not run this time; the other checks did.');
+    setNotice(grammarWorked ? null : t('Spelling and grammar could not run this time; the other checks did.'));
   };
 
   const changeProfile = (patch: Parameters<typeof setEditorProfile>[1]) => onUpdate((current) => setEditorProfile(current, patch));
@@ -211,49 +213,49 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
       <header className="edit-check-bar">
         <div className="edit-check-settings">
           <label>
-            <span className="muted small">Rules</span>
+            <span className="muted small">{t('Rules')}</span>
             <select value={profile.mode} onChange={(event) => changeProfile({ mode: event.target.value as 'auto' | 'prose' | 'screenplay' })}>
-              <option value="auto">{mode === 'prose' ? 'Prose' : 'Screenwriting'} (this format)</option>
-              <option value="prose">Prose</option>
-              <option value="screenplay">Screenwriting</option>
+              <option value="auto">{t('{rules} (this format)', { rules: mode === 'prose' ? t('Prose') : t('Screenwriting') })}</option>
+              <option value="prose">{t('Prose')}</option>
+              <option value="screenplay">{t('Screenwriting')}</option>
             </select>
           </label>
           <label>
-            <span className="muted small">Spelling</span>
+            <span className="muted small">{t('Spelling')}</span>
             <select value={profile.dialect} onChange={(event) => changeProfile({ dialect: event.target.value as typeof profile.dialect })}>
-              <option value="american">American</option>
-              <option value="british">British</option>
-              <option value="canadian">Canadian</option>
-              <option value="australian">Australian</option>
+              <option value="american">{t('American')}</option>
+              <option value="british">{t('British')}</option>
+              <option value="canadian">{t('Canadian')}</option>
+              <option value="australian">{t('Australian')}</option>
             </select>
           </label>
           {mode === 'prose' ? (
             <>
               <label>
-                <span className="muted small">Point of view</span>
+                <span className="muted small">{t('Point of view')}</span>
                 <select value={profile.pov} onChange={(event) => changeProfile({ pov: event.target.value as PointOfView })}>
                   {(Object.keys(POV_NAMES) as PointOfView[]).map((one) => (
                     <option key={one} value={one}>
-                      {POV_NAMES[one]}
+                      {t(POV_NAMES[one])}
                     </option>
                   ))}
                 </select>
               </label>
               <label>
-                <span className="muted small">Tense</span>
+                <span className="muted small">{t('Tense')}</span>
                 <select value={profile.tense} onChange={(event) => changeProfile({ tense: event.target.value as NarrativeTense })}>
-                  <option value="unspecified">Mixed / unspecified</option>
-                  <option value="past">Past</option>
-                  <option value="present">Present</option>
+                  <option value="unspecified">{t('Mixed / unspecified')}</option>
+                  <option value="past">{t('Past')}</option>
+                  <option value="present">{t('Present')}</option>
                 </select>
               </label>
               {profile.pov === 'third_limited' || profile.pov === 'third_rotating' ? (
                 <details className="edit-check-viewpoint">
                   <summary>
-                    <span className="muted small">Viewpoint</span> {profile.viewpoint.length > 0 ? profile.viewpoint.join(', ') : 'Choose…'}
+                    <span className="muted small">{t('Viewpoint')}</span> {profile.viewpoint.length > 0 ? profile.viewpoint.join(', ') : t('Choose…')}
                   </summary>
                   <div>
-                    {file.characters.length === 0 ? <p className="muted small">No characters in this project yet.</p> : null}
+                    {file.characters.length === 0 ? <p className="muted small">{t('No characters in this project yet.')}</p> : null}
                     {file.characters.map((one) => (
                       <label key={one.id} className="toggle">
                         <input
@@ -277,33 +279,33 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
 
         <div className="edit-check-run">
           <span className="muted small">
-            {checkedAt ? `Last check ${checkedAt.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}` : 'Not checked yet'}
+            {checkedAt ? t('Last check {when}', { when: checkedAt.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) }) : t('Not checked yet')}
           </span>
-          <select value={scopeKind} onChange={(event) => setScopeKind(event.target.value as EditScope['kind'])} aria-label="What to check">
-            <option value="all">Whole project</option>
+          <select value={scopeKind} onChange={(event) => setScopeKind(event.target.value as EditScope['kind'])} aria-label={t('What to check')}>
+            <option value="all">{t('Whole project')}</option>
             <option value="unit" disabled={!currentUnitId}>
-              Current section
+              {t('Current section')}
             </option>
             <option value="beat" disabled={!currentBeatId}>
-              Current beat
+              {t('Current beat')}
             </option>
           </select>
           {running ? (
             <>
               <span className="edit-check-progress" role="status">
-                Checking… {running.total > 0 ? `${Math.round((running.done / running.total) * 100)}%` : ''}
+                {t('Checking…')} {running.total > 0 ? `${Math.round((running.done / running.total) * 100)}%` : ''}
               </span>
               <button type="button" className="ghost" onClick={() => cancel.current?.abort()}>
-                Cancel
+                {t('Cancel')}
               </button>
             </>
           ) : (
             <>
               <button type="button" className="primary" onClick={() => void run()}>
-                Run Edit Check
+                {t('Run Edit Check')}
               </button>
-              <button type="button" className="ghost" onClick={() => setAiOpen(true)} title="Paid with edit credits. Points out problems; never rewrites.">
-                AI check…
+              <button type="button" className="ghost" onClick={() => setAiOpen(true)} title={t('Paid with edit credits. Points out problems; never rewrites.')}>
+                {t('AI check…')}
               </button>
             </>
           )}
@@ -314,7 +316,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
           ) : null}
           {onReturnToWriting ? (
             <button type="button" className="ghost" onClick={onReturnToWriting}>
-              Return to writing
+              {t('Return to writing')}
             </button>
           ) : null}
         </div>
@@ -324,7 +326,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
         <AiCheckPanel
           file={file}
           scope={scope}
-          scopeName={scope.kind === 'all' ? 'The whole project' : scope.kind === 'unit' ? 'The current section' : 'The current beat'}
+          scopeName={scope.kind === 'all' ? t('The whole project') : scope.kind === 'unit' ? t('The current section') : t('The current beat')}
           onUpdate={onUpdate}
           onClose={() => setAiOpen(false)}
           onDone={(message) => {
@@ -338,66 +340,64 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
         <p className="notice banner" role="status">
           {notice}
           <button type="button" className="ghost small" onClick={() => setNotice(null)}>
-            Dismiss
+            {t('Dismiss')}
           </button>
         </p>
       ) : null}
 
       {review.checkedAt === null ? (
         <div className="edit-check-empty">
-          <h3>Check your writing</h3>
+          <h3>{t('Check your writing')}</h3>
           <p className="muted">
-            The Edit Check reads the manuscript for spelling, grammar, punctuation, point of view and tense, and the habits that weaken a
-            page — and changes nothing. It finds; you decide. Set the point of view and tense above, then run it at the end of a session and
-            work through the review when you come back.
+            {t('The Edit Check reads the manuscript for spelling, grammar, punctuation, point of view and tense, and the habits that weaken a page — and changes nothing. It finds; you decide. Set the point of view and tense above, then run it at the end of a session and work through the review when you come back.')}
           </p>
         </div>
       ) : (
         <div className="edit-check-body">
-          <nav className="edit-check-queue" aria-label="Findings">
+          <nav className="edit-check-queue" aria-label={t('Findings')}>
             <div className="edit-check-filters">
-              <select value={show} onChange={(event) => setShow(event.target.value as Show)} aria-label="Which findings">
-                <option value="open">Open ({tally.open})</option>
-                <option value="new">New since last check</option>
-                <option value="deferred">Deferred</option>
-                <option value="done">Done with</option>
+              <select value={show} onChange={(event) => setShow(event.target.value as Show)} aria-label={t('Which findings')}>
+                <option value="open">{t('Open')} ({tally.open})</option>
+                <option value="new">{t('New since last check')}</option>
+                <option value="deferred">{t('Deferred')}</option>
+                <option value="done">{t('Done with')}</option>
                 <option value="all">All ({tally.total})</option>
               </select>
-              <select value={weight} onChange={(event) => setWeight(event.target.value as Weight)} aria-label="How serious">
-                <option value="all">Every kind</option>
-                <option value="error">Errors</option>
-                <option value="concern">Possible concerns</option>
-                <option value="info">Notes</option>
+              <select value={weight} onChange={(event) => setWeight(event.target.value as Weight)} aria-label={t('How serious')}>
+                <option value="all">{t('Every kind')}</option>
+                <option value="error">{t('Errors')}</option>
+                <option value="concern">{t('Possible concerns')}</option>
+                <option value="info">{t('Notes')}</option>
               </select>
             </div>
             {(file.settings.editorIgnoredRules ?? []).length > 0 ? (
               <details className="rules-off">
-                <summary className="muted small">{(file.settings.editorIgnoredRules ?? []).length} switched off</summary>
+                <summary className="muted small">{t('{count} switched off', { count: (file.settings.editorIgnoredRules ?? []).length })}</summary>
                 {(file.settings.editorIgnoredRules ?? []).map((kind) => (
                   <button key={kind} type="button" className="ghost small" onClick={() => onUpdate((current) => setEditorRule(current, kind, true))}>
                     ↩ {(FINDING_LABELS as Record<string, string>)[kind] ?? kind.replace(/^harper-/, '').replace(/-/g, ' ')}
                   </button>
                 ))}
-                <p className="muted small">Switched back on, a rule is checked from the next run.</p>
+                <p className="muted small">{t('Switched back on, a rule is checked from the next run.')}</p>
               </details>
             ) : null}
             <div className="edit-check-categories">
               <button type="button" className={only === null ? 'chip on' : 'chip'} onClick={() => setOnly(null)}>
-                All
+                {t('All')}
               </button>
               {CATEGORY_ORDER.filter((one) => tally.byCategory[one]).map((one) => (
                 <button key={one} type="button" className={only === one ? 'chip on' : 'chip'} onClick={() => setOnly(only === one ? null : one)}>
-                  {EDIT_CATEGORY_NAMES[one]} <span className="count">{tally.byCategory[one]!.open}</span>
+                  {t(EDIT_CATEGORY_NAMES[one])} <span className="count">{tally.byCategory[one]!.open}</span>
                 </button>
               ))}
             </div>
             {visible.length === 0 ? (
-              <p className="muted small edit-check-none">{tally.open === 0 ? 'Nothing left to review.' : 'Nothing here with these filters.'}</p>
+              <p className="muted small edit-check-none">{tally.open === 0 ? t('Nothing left to review.') : t('Nothing here with these filters.')}</p>
             ) : (
               grouped.map((group) => (
                 <section key={group.category}>
                   <h4>
-                    {EDIT_CATEGORY_NAMES[group.category]} <span className="muted">{group.items.length}</span>
+                    {t(EDIT_CATEGORY_NAMES[group.category])} <span className="muted">{group.items.length}</span>
                   </h4>
                   <ul>
                     {group.items.map((one) => {
@@ -412,7 +412,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
                           >
                             <span className="edit-check-snippet">“{one.quote.trim().slice(0, 40) || '␣'}”</span>
                             <span className="edit-check-why muted small">{one.message}</span>
-                            {status !== 'open' ? <span className="edit-check-status small">{STATUS_WORDS[status]}</span> : null}
+                            {status !== 'open' ? <span className="edit-check-status small">{t(STATUS_WORDS[status])}</span> : null}
                           </button>
                         </li>
                       );
@@ -423,7 +423,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
             )}
           </nav>
 
-          <main className="edit-check-passage" aria-label="The passage">
+          <main className="edit-check-passage" aria-label={t('The passage')}>
             {selected && place ? (
               <>
                 <header>
@@ -432,10 +432,10 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
                   </span>
                   <span className="edit-check-passage-tools">
                     <button type="button" className="ghost small" onClick={() => setWide(!wide)}>
-                      {wide ? 'Less context' : 'About a page of context'}
+                      {wide ? t('Less context') : t('About a page of context')}
                     </button>
                     <button type="button" className="ghost small" onClick={() => onGoTo(selected.beatId)}>
-                      Go to manuscript
+                      {t('Go to manuscript')}
                     </button>
                   </span>
                 </header>
@@ -450,7 +450,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
                           value={line.text}
                           autoFocus
                           rows={Math.max(2, Math.ceil(line.text.length / 70))}
-                          aria-label="Edit this line"
+                          aria-label={t('Edit this line')}
                           onChange={(event) => {
                             const text = event.target.value;
                             onUpdate((current) => {
@@ -483,77 +483,77 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
                   )}
                 </div>
                 {anchor?.state === 'stale' ? (
-                  <p className="muted small">The words this was about have changed since the check. Run it again to see this passage afresh.</p>
+                  <p className="muted small">{t('The words this was about have changed since the check. Run it again to see this passage afresh.')}</p>
                 ) : null}
               </>
             ) : (
-              <p className="muted">Choose a finding.</p>
+              <p className="muted">{t('Choose a finding.')}</p>
             )}
           </main>
 
-          <aside className="edit-check-detail" aria-label="About this finding">
+          <aside className="edit-check-detail" aria-label={t('About this finding')}>
             {selected ? (
               <>
-                <p className={`edit-check-weight ${selected.severity}`}>{SEVERITY_WORDS[selected.severity]}</p>
+                <p className={`edit-check-weight ${selected.severity}`}>{t(SEVERITY_WORDS[selected.severity])}</p>
                 <h3>{selected.message}</h3>
                 <p>{selected.rule}</p>
                 <dl className="edit-check-facts">
-                  <dt>Category</dt>
-                  <dd>{EDIT_CATEGORY_NAMES[selected.category]}</dd>
-                  <dt>How sure</dt>
-                  <dd>{CONFIDENCE_WORDS[selected.confidence]}</dd>
-                  <dt>Status</dt>
-                  <dd>{STATUS_WORDS[statusOf(review, selected)]}</dd>
+                  <dt>{t('Category')}</dt>
+                  <dd>{t(EDIT_CATEGORY_NAMES[selected.category])}</dd>
+                  <dt>{t('How sure')}</dt>
+                  <dd>{t(CONFIDENCE_WORDS[selected.confidence])}</dd>
+                  <dt>{t('Status')}</dt>
+                  <dd>{t(STATUS_WORDS[statusOf(review, selected)])}</dd>
                 </dl>
                 <div className="edit-check-actions">
                   {selected.fix !== null ? (
-                    <button type="button" className="primary" disabled={anchor?.state === 'stale'} onClick={() => accept(selected)} title="A (only this change)">
-                      Accept fix: “{selected.quote || '␣'}” → “{selected.fix || 'nothing'}”
+                    <button type="button" className="primary" disabled={anchor?.state === 'stale'} onClick={() => accept(selected)} title={t('A (only this change)')}>
+                      {t('Accept fix: “{from}” → “{to}”', { from: selected.quote || '␣', to: selected.fix || t('nothing') })}
                     </button>
                   ) : null}
                   <button type="button" onClick={() => setEditing(true)} title="E">
-                    Edit it yourself
+                    {t('Edit it yourself')}
                   </button>
                   <button type="button" onClick={() => decide(selected, 'dismissed')} title="D">
-                    Dismiss
+                    {t('Dismiss')}
                   </button>
                   <button type="button" onClick={() => decide(selected, 'intentional')} title="I">
-                    Mark intentional
+                    {t('Mark intentional')}
                   </button>
                   <button type="button" onClick={() => decide(selected, 'deferred')} title="F">
-                    Defer
+                    {t('Defer')}
                   </button>
                   {statusOf(review, selected) !== 'open' ? (
                     <button type="button" className="ghost" onClick={() => onUpdate((current) => decideFinding(current, selected.key, 'open'))}>
-                      Open it again
+                      {t('Open it again')}
                     </button>
                   ) : null}
                   {selected.category === 'spelling' ? (
                     <button type="button" className="ghost" onClick={() => onUpdate((current) => addToEditorDictionary(current, selected.quote))}>
-                      Add “{selected.quote}” to the project dictionary
+                      {t('Add “{word}” to the project dictionary', { word: selected.quote })}
                     </button>
                   ) : null}
                   <button
                     type="button"
                     className="ghost small"
-                    title="Stop checking this kind of thing in this project"
+                    title={t('Stop checking this kind of thing in this project')}
                     onClick={() => onUpdate((current) => switchOffRule(current, selected.ruleId))}
                   >
-                    Stop checking this rule
+                    {t('Stop checking this rule')}
                   </button>
                 </div>
                 <p className="muted small edit-check-keys">
-                  ↑ ↓ to move · A accept · E edit · D dismiss · I intentional · F defer
+                  {t('↑ ↓ to move · A accept · E edit · D dismiss · I intentional · F defer')}
                 </p>
                 <div className="edit-check-nav">
                   <button type="button" className="ghost" disabled={indexOf <= 0} onClick={() => step(-1)}>
-                    ‹ Previous
+                    {t('‹ Previous')}
                   </button>
                   <span className="muted small">
-                    {indexOf + 1} of {visible.length}
+                    {t('{count} of {total}', { count: indexOf + 1, total: visible.length })}
                   </span>
                   <button type="button" className="ghost" disabled={indexOf >= visible.length - 1} onClick={() => step(1)}>
-                    Next ›
+                    {t('Next ›')}
                   </button>
                 </div>
               </>

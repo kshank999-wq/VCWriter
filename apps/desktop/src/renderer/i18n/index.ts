@@ -78,8 +78,15 @@ const fill = (phrase: string, vars?: Record<string, string | number>): string =>
  */
 export const t = (english: string, vars?: Record<string, string | number>, language: LanguageId = currentLanguage()): string => {
   const pack = language === 'en' ? undefined : PACKS[language];
-  return fill(pack?.[english] ?? english, vars);
+  return fill(pack?.[english] ?? english.replace(CONTEXT, ''), vars);
 };
+
+/**
+ * A word English uses for two things takes a context after a bar —
+ * `t('Down|polarity')` — so a language that says them differently can. The
+ * English is the word before the bar.
+ */
+const CONTEXT = /\|[a-z ]+$/;
 
 /**
  * For a component: re-renders when the language changes, so a choice made in

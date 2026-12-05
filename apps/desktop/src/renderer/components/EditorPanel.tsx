@@ -18,6 +18,7 @@ import {
   editReviewOf,
   tallyReview,
 } from '@vcwriter/domain';
+import { t, useLanguage } from '../i18n';
 import { EditCheckPanel } from './EditCheckPanel';
 import { IndexPanel } from './IndexPanel';
 import { PopOutButton } from './PopOutButton';
@@ -77,7 +78,7 @@ type Tab = 'daily' | 'final' | 'grid' | 'index' | 'polarity';
 const readWhen = (read: { readAt: string; model: string }): string => {
   const when = read.readAt
     ? new Date(read.readAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-    : 'just now';
+    : t('just now');
   return read.model ? `${when} · ${read.model}` : when;
 };
 
@@ -111,6 +112,7 @@ export function EditorPanel({
   const indexed = hasBookIndex(file.project.format);
   // A tab that is not there cannot be the one that is open: closing a project
   // and opening a screenplay would otherwise leave the Index showing.
+  useLanguage();
   const [tab, setTab] = useState<Tab>(openOn ?? 'daily');
   const openTab: Tab = tab === 'index' && !indexed ? 'daily' : tab;
   // Every scene's turn, for the count on the tab (addendum 13 §3).
@@ -148,7 +150,7 @@ export function EditorPanel({
       setReadable(
         result.ok && result.data
           ? result.data
-          : { available: false, reason: result.error ?? 'AI review is unavailable.' },
+          : { available: false, reason: result.error ?? t('AI review is unavailable.') },
       );
     });
     return () => {
@@ -166,7 +168,7 @@ export function EditorPanel({
     });
     setReading(null);
     if (!result.ok || !result.data) {
-      setError(result.error ?? 'The structural read failed');
+      setError(result.error ?? t('The structural read failed'));
       return;
     }
     const verdict = result.data as SceneVerdict;
@@ -176,7 +178,7 @@ export function EditorPanel({
   return (
     <div className="editor-panel">
       <div className="panel-header">
-        <div className="tabs" role="tablist" aria-label="Editor">
+        <div className="tabs" role="tablist" aria-label={t('Editor')}>
           <button
             type="button"
             role="tab"
@@ -184,7 +186,7 @@ export function EditorPanel({
             className={openTab === 'daily' ? 'tab selected' : 'tab'}
             onClick={() => setTab('daily')}
           >
-            Edit Check{reviewLeft > 0 ? ` (${reviewLeft})` : ''}
+            {t('Edit Check')}{reviewLeft > 0 ? ` (${reviewLeft})` : ''}
           </button>
           <button
             type="button"
@@ -193,7 +195,7 @@ export function EditorPanel({
             className={openTab === 'final' ? 'tab selected' : 'tab'}
             onClick={() => setTab('final')}
           >
-            Final ({report.findings.length})
+            {t('Final')} ({report.findings.length})
           </button>
           {/* What the story owes, and how much of it is answered. The count is
               the one number the tab exists to show (addendum 04 §3). */}
@@ -204,7 +206,7 @@ export function EditorPanel({
             className={openTab === 'grid' ? 'tab selected' : 'tab'}
             onClick={() => setTab('grid')}
           >
-            Story Grid ({grid.keptObligatory + grid.keptConventions}/{grid.promises.length})
+            {t('Story Grid')} ({grid.keptObligatory + grid.keptConventions}/{grid.promises.length})
           </button>
           {/* Where each scene begins and ends (addendum 13). The count is the
               one number worth showing: how many are flat. */}
@@ -215,7 +217,7 @@ export function EditorPanel({
             className={openTab === 'polarity' ? 'tab selected' : 'tab'}
             onClick={() => setTab('polarity')}
           >
-            Polarity ({polarity.flat} flat)
+            {t('Polarity ({count} flat)', { count: polarity.flat })}
           </button>
           {/* A book's index, and only a book's (addendum 10 §2). */}
           {indexed ? (
@@ -226,7 +228,7 @@ export function EditorPanel({
               className={openTab === 'index' ? 'tab selected' : 'tab'}
               onClick={() => setTab('index')}
             >
-              Index ({(file.indexMarks ?? []).length})
+              {t('Index')} ({(file.indexMarks ?? []).length})
             </button>
           ) : null}
         </div>
@@ -241,12 +243,12 @@ export function EditorPanel({
           <>
             {onPrintGrid ? (
               <button type="button" className="ghost" disabled={busy} onClick={onPrintGrid}>
-                Print…
+                {t('Print…')}
               </button>
             ) : null}
             {onExportGrid ? (
               <button type="button" className="ghost" disabled={busy} onClick={onExportGrid}>
-                {busy ? 'Working…' : 'Export PDF…'}
+                {busy ? t('Working…') : t('Export PDF…')}
               </button>
             ) : null}
           </>
@@ -288,9 +290,8 @@ export function EditorPanel({
       ) : (
         <div className="final-review">
           <p className="muted">
-            {report.totals.scenes} scenes · {report.totals.pages} pages · {report.totals.words} words ·{' '}
-            {report.totals.gridded} of {report.totals.scenes} read
-            {report.totals.reviewed > 0 ? ` · ${report.totals.reviewed} read structurally` : ''}
+            {t('{scenes} scenes · {pages} pages · {words} words · {gridded} of {scenes} read', { scenes: report.totals.scenes, pages: report.totals.pages, words: report.totals.words, gridded: report.totals.gridded })}
+            {report.totals.reviewed > 0 ? ` · ${t('{count} read structurally', { count: report.totals.reviewed })}` : ''}
           </p>
 
           {report.findings.length > 0 ? (
@@ -298,7 +299,7 @@ export function EditorPanel({
               {report.findings.map((finding) => (
                 <li key={finding.id} className={`finding ${finding.severity}`}>
                   <span className={finding.severity === 'blocking' ? 'chip used' : 'chip suggested'}>
-                    {finding.severity === 'blocking' ? 'blocking' : 'question'}
+                    {finding.severity === 'blocking' ? t('blocking') : t('question')}
                   </span>
                   <div className="finding-body">
                     <p className="finding-message">{finding.message}</p>
@@ -308,20 +309,20 @@ export function EditorPanel({
               ))}
             </ul>
           ) : (
-            <p className="muted empty">Nothing structural to raise.</p>
+            <p className="muted empty">{t('Nothing structural to raise.')}</p>
           )}
 
           {/* The shape of the whole, where the acts have been marked. */}
           {report.acts.length > 0 ? (
-            <section className="act-shape" aria-label="The shape of the acts">
-              <h3>The shape</h3>
+            <section className="act-shape" aria-label={t('The shape of the acts')}>
+              <h3>{t('The shape')}</h3>
               <div className="act-bar">
                 {report.acts.map((act) => (
                   <div
                     key={act.label}
                     className="act-slice"
                     style={{ flexGrow: Math.max(act.share, 0.02) }}
-                    title={`${act.label}: scenes ${act.from}–${act.to}, ${act.pages} pages`}
+                    title={t('{act}: scenes {from}–{to}, {pages} pages', { act: act.label, from: act.from, to: act.to, pages: act.pages })}
                   >
                     <span className="act-slice-name">{act.label}</span>
                     <span className="act-slice-share muted">{Math.round(act.share * 100)}%</span>
@@ -333,8 +334,8 @@ export function EditorPanel({
 
           {/* Who is in the story, and where. Not a judgement — a map. */}
           {report.arcs.length > 0 ? (
-            <section className="arc-map" aria-label="Where each character is">
-              <h3>Who is where</h3>
+            <section className="arc-map" aria-label={t('Where each character is')}>
+              <h3>{t('Who is where')}</h3>
               <ul>
                 {report.arcs.slice(0, 10).map((arc) => (
                   <li key={arc.name}>
@@ -352,8 +353,8 @@ export function EditorPanel({
                       ))}
                     </span>
                     <span className="muted small">
-                      {arc.appearances.length} of {report.scenes.length}
-                      {arc.longestGap > 0 ? ` · away ${arc.longestGap}` : ''}
+                      {t('{count} of {total}', { count: arc.appearances.length, total: report.scenes.length })}
+                      {arc.longestGap > 0 ? ` · ${t('away {gap}', { gap: arc.longestGap })}` : ''}
                     </span>
                   </li>
                 ))}
@@ -364,7 +365,7 @@ export function EditorPanel({
           {/* The grid itself: the Story Grid's question asked of every scene,
               and answered by the writer. It works with no key and no
               connection, which is the point of it being here (§8.2). */}
-          <h3>The grid</h3>
+          <h3>{t('The grid')}</h3>
           <p className="muted small">
             What is at stake in each scene, and which way it moves. The structural read proposes an answer; this is
             yours, and it is the one the checks above are reading.
@@ -373,10 +374,10 @@ export function EditorPanel({
             <thead>
               <tr>
                 <th scope="col">{nouns.unit}</th>
-                <th scope="col">At stake</th>
-                <th scope="col">Moves</th>
-                <th scope="col">Turns on</th>
-                <th scope="col">Why it is here</th>
+                <th scope="col">{t('At stake')}</th>
+                <th scope="col">{t('Moves')}</th>
+                <th scope="col">{t('Turns on')}</th>
+                <th scope="col">{t('Why it is here')}</th>
               </tr>
             </thead>
             <tbody>
@@ -388,42 +389,42 @@ export function EditorPanel({
                     <th scope="row">
                       <span className="muted small">{scene.position}</span> {scene.label}
                       <span className="muted small under">
-                        {scene.pages} {scene.pages === 1 ? 'page' : 'pages'} · {scene.words} words
+                        {scene.pages === 1 ? t('1 page') : t('{count} pages', { count: scene.pages })} · {t('{count} words', { count: scene.words })}
                       </span>
                     </th>
                     <td>
                       <input
-                        aria-label={`What is at stake in ${scene.label}`}
-                        placeholder="trust / betrayal"
+                        aria-label={t('What is at stake in {scene}', { scene: scene.label })}
+                        placeholder={t('trust / betrayal')}
                         value={scene.grid.value}
                         onChange={(event) => set({ value: event.target.value })}
                       />
                     </td>
                     <td>
                       <select
-                        aria-label={`Which way ${scene.label} moves`}
+                        aria-label={t('Which way {scene} moves', { scene: scene.label })}
                         value={scene.grid.polarity}
                         onChange={(event) => set({ polarity: event.target.value as SceneGrid['polarity'] })}
                       >
                         <option value="">—</option>
-                        <option value="up">Up</option>
-                        <option value="down">Down</option>
-                        <option value="mixed">Both</option>
-                        <option value="flat">Not at all</option>
+                        <option value="up">{t('Up|polarity')}</option>
+                        <option value="down">{t('Down|polarity')}</option>
+                        <option value="mixed">{t('Both')}</option>
+                        <option value="flat">{t('Not at all')}</option>
                       </select>
                     </td>
                     <td>
                       <input
-                        aria-label={`Where ${scene.label} turns`}
-                        placeholder="the line that changes it"
+                        aria-label={t('Where {scene} turns', { scene: scene.label })}
+                        placeholder={t('the line that changes it')}
                         value={scene.grid.turn}
                         onChange={(event) => set({ turn: event.target.value })}
                       />
                     </td>
                     <td>
                       <input
-                        aria-label={`Why ${scene.label} is here`}
-                        placeholder="what the script would lose without it"
+                        aria-label={t('Why {scene} is here', { scene: scene.label })}
+                        placeholder={t('what the script would lose without it')}
                         value={scene.grid.purpose}
                         onChange={(event) => set({ purpose: event.target.value })}
                       />
@@ -434,7 +435,7 @@ export function EditorPanel({
             </tbody>
           </table>
 
-          <h3>{nouns.unit} by {nouns.unit.toLowerCase()}</h3>
+          <h3>{t('{unit} by {unit_lower}', { unit: t(nouns.unit), unit_lower: t(nouns.unit).toLowerCase() })}</h3>
           <ul className="scene-list">
             {report.scenes.map((scene) => {
               const read = scene.aiVerdict;
@@ -445,7 +446,7 @@ export function EditorPanel({
                     {scene.position}. {scene.label}
                   </strong>
                   <span className="muted small">
-                    {scene.pages} {scene.pages === 1 ? 'page' : 'pages'} · {scene.words} words
+                    {scene.pages === 1 ? t('1 page') : t('{count} pages', { count: scene.pages })} · {t('{count} words', { count: scene.words })}
                     {scene.speakers.length > 0 ? ` · ${scene.speakers.join(', ')}` : ''}
                   </span>
                   <button
@@ -454,24 +455,24 @@ export function EditorPanel({
                     disabled={!readable.available || reading !== null || scene.words === 0}
                     title={
                       scene.words === 0
-                        ? 'There is nothing written in this scene yet'
-                        : (readable.reason ?? 'Ask for a structural read of this scene')
+                        ? t('There is nothing written in this scene yet')
+                        : (readable.reason ?? t('Ask for a structural read of this scene'))
                     }
                     onClick={() => void readScene(scene.unitId, scene.label, scene.position)}
                   >
-                    {reading === scene.unitId ? 'Reading…' : read ? 'Read again' : 'Read scene'}
+                    {reading === scene.unitId ? t('Reading…') : read ? t('Read again') : t('Read scene')}
                   </button>
                 </header>
 
                 {read ? (
                   <dl className="verdict">
-                    <dt>Opens</dt>
+                    <dt>{t('Opens')}</dt>
                     <dd>{read.opening}</dd>
-                    <dt>Changes</dt>
+                    <dt>{t('Changes')}</dt>
                     <dd>{read.change}</dd>
-                    <dt>Value</dt>
+                    <dt>{t('Value')}</dt>
                     <dd>{read.valueShift}</dd>
-                    <dt>Purpose</dt>
+                    <dt>{t('Purpose')}</dt>
                     <dd>{read.purpose}</dd>
                     {/*
                       The five commandments at scene scale (addendum 04 §4).
@@ -479,19 +480,19 @@ export function EditorPanel({
                       the useful part — a scene that raises a dilemma and ends
                       before anyone chooses says so here.
                     */}
-                    <dt>Inciting incident</dt>
-                    <dd>{read.inciting ?? <span className="muted">Nothing upsets the balance here.</span>}</dd>
-                    <dt>Progressive complication</dt>
-                    <dd>{read.turn ?? <span className="muted">No turn found.</span>}</dd>
-                    <dt>Crisis</dt>
-                    <dd>{read.crisis ?? <span className="muted">No dilemma is reached.</span>}</dd>
-                    <dt>Climax</dt>
-                    <dd>{read.climax ?? <span className="muted">Nobody chooses.</span>}</dd>
-                    <dt>Resolution</dt>
-                    <dd>{read.resolution ?? <span className="muted">It does not settle.</span>}</dd>
+                    <dt>{t('Inciting incident')}</dt>
+                    <dd>{read.inciting ?? <span className="muted">{t('Nothing upsets the balance here.')}</span>}</dd>
+                    <dt>{t('Progressive complication')}</dt>
+                    <dd>{read.turn ?? <span className="muted">{t('No turn found.')}</span>}</dd>
+                    <dt>{t('Crisis')}</dt>
+                    <dd>{read.crisis ?? <span className="muted">{t('No dilemma is reached.')}</span>}</dd>
+                    <dt>{t('Climax')}</dt>
+                    <dd>{read.climax ?? <span className="muted">{t('Nobody chooses.')}</span>}</dd>
+                    <dt>{t('Resolution')}</dt>
+                    <dd>{read.resolution ?? <span className="muted">{t('It does not settle.')}</span>}</dd>
                     {read.concerns.length > 0 ? (
                       <>
-                        <dt>Concerns</dt>
+                        <dt>{t('Concerns')}</dt>
                         <dd>
                           <ul>
                             {read.concerns.map((concern) => (
@@ -501,7 +502,7 @@ export function EditorPanel({
                         </dd>
                       </>
                     ) : null}
-                    <dt>Read</dt>
+                    <dt>{t('Read')}</dt>
                     <dd className="muted small verdict-foot">
                       <span>{readWhen(read)}</span>
                       {/*
@@ -513,29 +514,29 @@ export function EditorPanel({
                       <button
                         type="button"
                         className="ghost"
-                        title="Copy this reading into the story grid as your own"
+                        title={t('Copy this reading into the story grid as your own')}
                         onClick={() =>
                           onUpdate((current) =>
                             setSceneGrid(current, scene.unitId, gridFromRead(read)),
                           )
                         }
                       >
-                        Take this as mine
+                        {t('Take this as mine')}
                       </button>
                       <button
                         type="button"
                         className="ghost"
-                        title="Forget this reading"
+                        title={t('Forget this reading')}
                         onClick={() => onUpdate((current) => setSceneRead(current, scene.unitId, null))}
                       >
-                        Discard
+                        {t('Discard')}
                       </button>
                     </dd>
                   </dl>
                 ) : (
                   <p className="muted small">
                     {/* The deterministic pass deliberately does not guess at this. */}
-                    Whether this scene turns has not been read yet.
+                    {t('Whether this scene turns has not been read yet.')}
                   </p>
                 )}
               </li>

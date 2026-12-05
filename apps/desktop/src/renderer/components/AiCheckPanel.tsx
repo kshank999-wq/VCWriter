@@ -15,6 +15,7 @@ import {
   type ProjectFile,
 } from '@vcwriter/domain';
 import { openEditCredits } from '../help-links';
+import { t, useLanguage } from '../i18n';
 
 /**
  * **The AI check** (addendum 47): the paid half of the Edit Check. Opus reads
@@ -71,6 +72,7 @@ interface Props {
 }
 
 export function AiCheckPanel({ file, scope, scopeName, onUpdate, onClose, onDone }: Props) {
+  useLanguage();
   const bridge = typeof window === 'undefined' ? undefined : window.vcwriter;
   const [standing, setStanding] = useState<{ signedIn: boolean; configured: boolean; balance: number } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -90,12 +92,12 @@ export function AiCheckPanel({ file, scope, scopeName, onUpdate, onClose, onDone
 
   const refresh = () => {
     if (!bridge?.editCredits) {
-      setProblem('The AI check needs a connection to vc-writer.com.');
+      setProblem(t('The AI check needs a connection to vc-writer.com.'));
       return;
     }
     void bridge.editCredits().then((result) => {
       if (result.ok && result.data) setStanding(result.data);
-      else setProblem(result.error ?? 'Your edit credits could not be read.');
+      else setProblem(result.error ?? t('Your edit credits could not be read.'));
     });
   };
   useEffect(refresh, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -122,7 +124,7 @@ export function AiCheckPanel({ file, scope, scopeName, onUpdate, onClose, onDone
       });
       const answer = result.data;
       if (!result.ok || !answer) {
-        setProblem(`${result.error ?? 'The AI check failed.'} ${index > 0 ? `The first ${index} of ${runs.length} parts were checked.` : ''}`.trim());
+        setProblem(`${result.error ?? t('The AI check failed.')} ${index > 0 ? t('The first {count} of {total} parts were checked.', { count: index, total: runs.length }) : ''}`.trim());
         break;
       }
       const beatOf = new Map(run.map((line) => [line.id, line.beatId]));
@@ -142,43 +144,46 @@ export function AiCheckPanel({ file, scope, scopeName, onUpdate, onClose, onDone
     }
     setProgress(null);
     if (charged > 0) {
-      onDone(`AI check: ${found} ${found === 1 ? 'thing' : 'things'} to look at. ${creditsLabel(charged)} credits used.`);
+      onDone(
+        found === 1
+          ? t('AI check: 1 thing to look at. {credits} credits used.', { credits: creditsLabel(charged) })
+          : t('AI check: {count} things to look at. {credits} credits used.', { count: found, credits: creditsLabel(charged) }),
+      );
     }
   };
 
   return (
-    <section className="ai-check" aria-label="AI check">
+    <section className="ai-check" aria-label={t('AI check')}>
       <header>
-        <h3>AI check</h3>
+        <h3>{t('AI check')}</h3>
         <button type="button" className="ghost small" onClick={onClose} disabled={progress !== null}>
-          Close
+          {t('Close')}
         </button>
       </header>
       <p className="muted small">
-        Reads {scopeName.toLowerCase()} for point-of-view slips, unclear pronouns, continuity, telling, dialogue, pacing and dropped
-        setups, and adds what it finds to this review. <strong>It points out problems; it never rewrites a word.</strong>
+        {t('Reads {scope} for point-of-view slips, unclear pronouns, continuity, telling, dialogue, pacing and dropped setups, and adds what it finds to this review.', { scope: scopeName.toLowerCase() })}{' '}
+        <strong>{t('It points out problems; it never rewrites a word.')}</strong>
       </p>
       <dl className="ai-check-figures">
         <div>
-          <dt>Words</dt>
+          <dt>{t('Words')}</dt>
           <dd>{estimate.words.toLocaleString()}</dd>
         </div>
         <div>
-          <dt>Cost</dt>
-          <dd>{creditsLabel(estimate.charge)} credits</dd>
+          <dt>{t('Cost')}</dt>
+          <dd>{t('{credits} credits', { credits: creditsLabel(estimate.charge) })}</dd>
         </div>
         <div>
-          <dt>You have</dt>
-          <dd>{standing ? `${creditsLabel(standing.balance)} credits` : '…'}</dd>
+          <dt>{t('You have')}</dt>
+          <dd>{standing ? t('{credits} credits', { credits: creditsLabel(standing.balance) }) : '…'}</dd>
         </div>
       </dl>
       <p className="muted small">
-        One credit checks 1,000 words; each part checked is charged at least one. Your passage is sent to Anthropic&rsquo;s Claude to be
-        read, and nothing else from the project goes with it.
+        {t('One credit checks 1,000 words; each part checked is charged at least one. Your passage is sent to Anthropic’s Claude to be read, and nothing else from the project goes with it.')}
       </p>
-      {standing && !standing.signedIn ? <p className="notice">Sign in (File → Account…) to use the AI check.</p> : null}
-      {standing && standing.signedIn && !standing.configured ? <p className="notice">The AI check is not available just now.</p> : null}
-      {standing?.signedIn && short ? <p className="notice">You need {creditsLabel(estimate.charge - standing.balance)} more credits for this.</p> : null}
+      {standing && !standing.signedIn ? <p className="notice">{t('Sign in (File → Account…) to use the AI check.')}</p> : null}
+      {standing && standing.signedIn && !standing.configured ? <p className="notice">{t('The AI check is not available just now.')}</p> : null}
+      {standing?.signedIn && short ? <p className="notice">{t('You need {credits} more credits for this.', { credits: creditsLabel(estimate.charge - standing.balance) })}</p> : null}
       {problem ? (
         <p className="error" role="alert">
           {problem}
@@ -188,15 +193,15 @@ export function AiCheckPanel({ file, scope, scopeName, onUpdate, onClose, onDone
         {progress ? (
           <>
             <span role="status">
-              Checking part {progress.done + 1} of {progress.total}…
+              {t('Checking part {count} of {total}…', { count: progress.done + 1, total: progress.total })}
             </span>
             <button type="button" className="ghost" onClick={() => (stop.current = true)}>
-              Stop after this part
+              {t('Stop after this part')}
             </button>
           </>
         ) : (
           <button type="button" className="primary" disabled={!ready} onClick={() => void start()}>
-            Check for {creditsLabel(estimate.charge)} credits
+            {t('Check for {credits} credits', { credits: creditsLabel(estimate.charge) })}
           </button>
         )}
         <button
@@ -207,10 +212,10 @@ export function AiCheckPanel({ file, scope, scopeName, onUpdate, onClose, onDone
             setTimeout(refresh, 60_000);
           }}
         >
-          Buy edit credits…
+          {t('Buy edit credits…')}
         </button>
         <button type="button" className="ghost small" onClick={refresh} disabled={progress !== null}>
-          Refresh balance
+          {t('Refresh balance')}
         </button>
       </div>
     </section>

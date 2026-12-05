@@ -10,6 +10,7 @@ import {
   type LineType,
   type ParagraphAlign,
 } from '@vcwriter/domain';
+import { N_, t, useLanguage } from '../i18n';
 
 /**
  * **The writing screen's toolbar** (addendum 02 §19a, from Ken: *there's no
@@ -43,9 +44,9 @@ export interface WritingToolbarProps {
 }
 
 const MARKS: ReadonlyArray<{ mark: InlineMark; label: string; glyph: string; key: string }> = [
-  { mark: 'bold', label: 'Bold', glyph: 'B', key: 'B' },
-  { mark: 'italic', label: 'Italic', glyph: 'I', key: 'I' },
-  { mark: 'underline', label: 'Underline', glyph: 'U', key: 'U' },
+  { mark: 'bold', label: N_('Bold'), glyph: 'B', key: 'B' },
+  { mark: 'italic', label: N_('Italic'), glyph: 'I', key: 'I' },
+  { mark: 'underline', label: N_('Underline'), glyph: 'U', key: 'U' },
 ];
 
 /**
@@ -72,6 +73,7 @@ const AlignGlyph = ({ align }: { align: ParagraphAlign }) => (
 );
 
 export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: WritingToolbarProps) {
+  useLanguage();
   const customId = useId();
   const [custom, setCustom] = useState('#b4232a');
   /**
@@ -86,8 +88,8 @@ export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: Wri
   const ownInk = ink !== null && !TEXT_INKS.some((one) => one.value === ink);
 
   return (
-    <div className="writing-tools" role="group" aria-label="How the writing is set">
-      <div className="wt-group" role="group" aria-label="Emphasis">
+    <div className="writing-tools" role="group" aria-label={t('How the writing is set')}>
+      <div className="wt-group" role="group" aria-label={t('Emphasis')}>
         {MARKS.map((one) => (
           <button
             key={one.mark}
@@ -95,8 +97,8 @@ export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: Wri
             className={`wt-mark wt-${one.mark}`}
             // The key is named here because this is where somebody will read
             // it — the whole reason the buttons exist.
-            title={`${one.label} — Ctrl/Cmd+${one.key}. Goes round the words you have picked.`}
-            aria-label={one.label}
+            title={t('{mark} — Ctrl/Cmd+{key}. Goes round the words you have picked.', { mark: t(one.label), key: one.key })}
+            aria-label={t(one.label)}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onMark(one.mark)}
           >
@@ -106,23 +108,23 @@ export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: Wri
       </div>
 
       {onCite ? (
-        <div className="wt-group" role="group" aria-label="Citations">
+        <div className="wt-group" role="group" aria-label={t('Citations')}>
           <button
             type="button"
             className="wt-cite"
-            title="Cite a source here — Ctrl/Cmd+Shift+C. The marker goes after the words you have picked, and its note at the foot of the page."
-            aria-label="Insert citation"
+            title={t('Cite a source here — Ctrl/Cmd+Shift+C. The marker goes after the words you have picked, and its note at the foot of the page.')}
+            aria-label={t('Insert citation')}
             onMouseDown={(event) => event.preventDefault()}
             onClick={onCite}
           >
-            Cite
+            {t('Cite')}
           </button>
         </div>
       ) : null}
 
       {type ? (
         <>
-          <div className="wt-group" role="group" aria-label="How the paragraph is ranged">
+          <div className="wt-group" role="group" aria-label={t('How the paragraph is ranged')}>
             {PARAGRAPH_ALIGNS.map((align) => (
               <button
                 key={align}
@@ -133,8 +135,8 @@ export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: Wri
                 // centred a paragraph by mistake must be able to undo it with
                 // the control they used.
                 aria-pressed={at.align === align}
-                title={`${ALIGN_WORDS[align]} — the whole ${noun.toLowerCase()} the cursor is in`}
-                aria-label={ALIGN_WORDS[align]}
+                title={t('{align} — the whole {noun} the cursor is in', { align: t(ALIGN_WORDS[align]), noun: t(noun).toLowerCase() })}
+                aria-label={t(ALIGN_WORDS[align])}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onType({ align: at.align === align ? null : align })}
               >
@@ -144,9 +146,9 @@ export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: Wri
           </div>
 
           <label className="wt-size">
-            <span className="muted">Size</span>
+            <span className="muted">{t('Size')}</span>
             <select
-              aria-label="Text size"
+              aria-label={t('Text size')}
               value={at.size === null ? '' : String(at.size)}
               onChange={(event) => onType({ size: event.target.value === '' ? null : Number(event.target.value) })}
             >
@@ -154,7 +156,7 @@ export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: Wri
                   size, which is what every paragraph takes until somebody
                   says otherwise. A list whose default sits last reads as
                   though something had been picked (§18). */}
-              <option value="">The book’s</option>
+              <option value="">{t('The book’s')}</option>
               {TEXT_SIZES.map((size) => (
                 <option key={size} value={size}>
                   {size} pt
@@ -163,13 +165,13 @@ export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: Wri
             </select>
           </label>
 
-          <div className="wt-group wt-inks" role="group" aria-label="Ink">
+          <div className="wt-group wt-inks" role="group" aria-label={t('Ink')}>
             <button
               type="button"
               className={ink === null ? 'wt-ink wt-ink-none on' : 'wt-ink wt-ink-none'}
               aria-pressed={ink === null}
-              title="The book’s own ink"
-              aria-label="Default ink"
+              title={t('The book’s own ink')}
+              aria-label={t('Default ink')}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onType({ colour: null })}
             >
@@ -185,8 +187,8 @@ export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: Wri
                 // printed book, and this is the only place that can say so.
                 style={{ '--swatch': one.value } as React.CSSProperties}
                 aria-pressed={ink === one.value}
-                title={one.label}
-                aria-label={one.label}
+                title={t(one.label)}
+                aria-label={t(one.label)}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onType({ colour: one.value })}
               >
@@ -197,7 +199,7 @@ export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: Wri
               className={ownInk ? 'wt-ink wt-ink-own on' : 'wt-ink wt-ink-own'}
               style={{ '--swatch': ownInk ? (ink as string) : custom } as React.CSSProperties}
               htmlFor={customId}
-              title="An ink of your own"
+              title={t('An ink of your own')}
             >
               {/* **It says it is a picker rather than a seventh colour.**
                   Drawn with the same letter as its neighbours it was a red A
@@ -209,7 +211,7 @@ export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: Wri
               <input
                 id={customId}
                 type="color"
-                aria-label="An ink of your own"
+                aria-label={t('An ink of your own')}
                 value={ownInk ? (ink as string) : custom}
                 onChange={(event) => {
                   const picked = event.target.value;
@@ -225,7 +227,7 @@ export function WritingToolbar({ type, line, noun, onMark, onType, onCite }: Wri
       {/* Where the line between the two halves falls, said rather than found
           by pressing — three words picked and **Centred** moves the whole
           paragraph, and nothing else on the screen could explain why. */}
-      <span className="wt-note muted small" title={TYPE_REACH_NOTE}>
+      <span className="wt-note muted small" title={t(TYPE_REACH_NOTE)}>
         ?
       </span>
     </div>

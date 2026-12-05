@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { contributorsIn, type ProjectFile } from '@vcwriter/domain';
 import { useRoom } from '../room';
+import { t, useLanguage } from '../i18n';
 
 /**
  * Whose draft this is, above the work (addendum 07 §6.2).
@@ -31,6 +32,7 @@ export const RoomBar = ({
    */
   looking: 'script' | 'research';
 }): React.ReactElement | null => {
+  useLanguage();
   const room = useRoom();
   const { identity, byAuthor, you, author, readOnly, only, setOnly, cleanReading, setCleanReading } = room;
 
@@ -45,7 +47,7 @@ export const RoomBar = ({
   // recorded version it is whoever wrote it, and saying otherwise would be the
   // one mistake §3.4 exists to prevent.
   const master = identity.showing === 'master';
-  const whose = master ? 'The master' : author ? `${author.name}’s draft` : 'A draft';
+  const whose = master ? t('The master') : author ? t('{name}’s draft', { name: author.name }) : t('A draft');
   // Which room this window belongs to, from the address the room's dashboard
   // opened it with (`/preview?room=<id>`), so the way back goes to that room.
   const roomId = roomIdFrom(typeof window === 'undefined' ? '' : window.location.search);
@@ -63,7 +65,7 @@ export const RoomBar = ({
           room. You can either exit the room … or return to the dashboard*). */}
       <span className="room-where">
         <span className="room-badge" title={identity.roomName}>
-          Writers Room
+          {t('Writers Room')}
         </span>
         {roomId ? (
           // Navigation, never submission (spec v1.1 §6.1): back to the task this
@@ -71,13 +73,13 @@ export const RoomBar = ({
           <a
             className="room-link"
             href={`/rooms/${encodeURIComponent(roomId)}?view=tasks${task ? `&task=${encodeURIComponent(task)}` : ''}`}
-            title="Back to the room. This does not submit anything; your draft is saved as you go."
+            title={t('Back to the room. This does not submit anything; your draft is saved as you go.')}
           >
-            Back to Writer’s Room
+            {t('Back to Writer’s Room')}
           </a>
         ) : null}
-        <a className="room-link" href="/rooms" title="Your work in the room is saved as you go">
-          Exit the room
+        <a className="room-link" href="/rooms" title={t('Your work in the room is saved as you go')}>
+          {t('Exit the room')}
         </a>
       </span>
 
@@ -87,8 +89,8 @@ export const RoomBar = ({
         {author?.title && !master ? <span className="muted">{author.title}</span> : null}
         <span className="muted">{identity.label || identity.roomName}</span>
         {readOnly ? (
-          <span className="room-reading" title="A version cannot be changed once it exists">
-            Read only
+          <span className="room-reading" title={t('A version cannot be changed once it exists')}>
+            {t('Read only')}
           </span>
         ) : null}
         {readOnly && you && author && you.authorId !== author.authorId ? (
@@ -122,7 +124,7 @@ export const RoomBar = ({
 
       <label className="room-clean">
         <input type="checkbox" checked={cleanReading} onChange={(event) => setCleanReading(event.target.checked)} />
-        Clean reading
+        {t('Clean reading')}
       </label>
     </div>
   );
@@ -172,9 +174,9 @@ function MasterMoved({ roomId }: { roomId: string }): React.ReactElement | null 
   if (!moved) return null;
   return (
     <span className="room-moved" role="status">
-      Master has changed since this draft{moved.label ? ` (now ${moved.label})` : ''}.{' '}
+      {moved.label ? t('Master has changed since this draft (now {label}).', { label: moved.label }) : t('Master has changed since this draft.')}{' '}
       <a href={`/preview?room=${encodeURIComponent(roomId)}&version=${encodeURIComponent(moved.versionId)}`} target="_blank" rel="noreferrer">
-        Read it
+        {t('Read it')}
       </a>{' '}
       <button
         type="button"
@@ -188,7 +190,7 @@ function MasterMoved({ roomId }: { roomId: string }): React.ReactElement | null 
           setMoved(null);
         }}
       >
-        Got it
+        {t('Got it')}
       </button>
     </span>
   );
@@ -244,7 +246,7 @@ function SubmitWork({
     setBusy(false);
 
     if (!result.ok) {
-      setError(result.error ?? 'It could not be sent.');
+      setError(result.error ?? t('It could not be sent.'));
       return;
     }
     setOpen(false);
@@ -252,8 +254,8 @@ function SubmitWork({
     setForId('');
     setSaid(
       kind === 'research'
-        ? 'Sent to the room’s ideas. Your draft is untouched.'
-        : 'Sent for review. Your draft is untouched — carry on.',
+        ? t('Sent to the room’s ideas. Your draft is untouched.')
+        : t('Sent for review. Your draft is untouched — carry on.'),
     );
   };
 
@@ -268,7 +270,7 @@ function SubmitWork({
       <button
         type="button"
         className="room-send"
-        title="Send this draft for review. Nothing is copied out of it and nothing on your desk changes."
+        title={t('Send this draft for review. Nothing is copied out of it and nothing on your desk changes.')}
         onClick={() => {
           if (!open) {
             setKind(looking);
@@ -295,35 +297,34 @@ function SubmitWork({
           setOpen(!open);
         }}
       >
-        Submit
+        {t('Submit')}
       </button>
 
       {open ? (
-        <span className="room-submit-pop" role="dialog" aria-label="Submit this draft">
+        <span className="room-submit-pop" role="dialog" aria-label={t('Submit this draft')}>
           <label className="field">
-            <span>What is it?</span>
+            <span>{t('What is it?')}</span>
             <select value={kind} onChange={(event) => setKind(event.target.value as 'script' | 'research')}>
-              <option value="script">A pass on the script — to the review queue</option>
-              <option value="research">Research and ideas — to the room’s ideas</option>
+              <option value="script">{t('A pass on the script — to the review queue')}</option>
+              <option value="research">{t('Research and ideas — to the room’s ideas')}</option>
             </select>
           </label>
           {mine.length > 0 ? (
             <label className="field">
-              <span>What is it for?</span>
+              <span>{t('What is it for?')}</span>
               <select value={forId} onChange={(event) => setForId(event.target.value)}>
                 {mine.map((one) => (
                   <option key={one.id} value={one.id}>
-                    Assignment: {one.title}
-                    {one.dueOn ? ` (due ${one.dueOn})` : ''}
+                    {one.dueOn ? t('Assignment: {title} (due {date})', { title: one.title, date: one.dueOn }) : t('Assignment: {title}', { title: one.title })}
                   </option>
                 ))}
-                <option value="">My own work, not an assignment</option>
+                <option value="">{t('My own work, not an assignment')}</option>
               </select>
             </label>
           ) : null}
           <input
-            aria-label="What to call it"
-            placeholder="What is this pass? (optional)"
+            aria-label={t('What to call it')}
+            placeholder={t('What is this pass? (optional)')}
             value={note}
             onChange={(event) => setNote(event.target.value)}
             onKeyDown={(event) => {
@@ -336,10 +337,10 @@ function SubmitWork({
           {error ? <span className="error small">{error}</span> : null}
           <span className="room-submit-row">
             <button type="button" className="ghost small" onClick={() => setOpen(false)} disabled={busy}>
-              Not yet
+              {t('Not yet')}
             </button>
             <button type="button" className="button small" onClick={() => void submit()} disabled={busy}>
-              {busy ? 'Sending…' : 'Send it'}
+              {busy ? t('Sending…') : t('Send it')}
             </button>
           </span>
         </span>

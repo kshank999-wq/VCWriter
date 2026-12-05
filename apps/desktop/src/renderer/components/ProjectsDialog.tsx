@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useModal } from '../use-modal';
+import { t, useLanguage } from '../i18n';
 import {
   NO_PROJECTS,
   deleteRefusal,
@@ -56,6 +57,7 @@ export function ProjectsDialog({
    */
   bin: { name: string; recoverable: boolean };
 }) {
+  useLanguage();
   const [entries, setEntries] = useState<ProjectEntry[] | null>(null);
   const [asking, setAsking] = useState<ProjectEntry | null>(null);
   const [busy, setBusy] = useState(false);
@@ -70,7 +72,7 @@ export function ProjectsDialog({
       setError(null);
     } else {
       setEntries([]);
-      setError(result.error ?? 'The list could not be read.');
+      setError(result.error ?? t('The list could not be read.'));
     }
   }, []);
 
@@ -88,35 +90,35 @@ export function ProjectsDialog({
     setAsking(null);
 
     if (!result.ok) {
-      setError(result.error ?? 'It could not be deleted.');
+      setError(result.error ?? t('It could not be deleted.'));
       return;
     }
     setError(null);
     setSaid(
       result.data?.deleted
         ? result.data.recoverable
-          ? `“${projectName(entry)}” is in the ${bin.name}.`
-          : `“${projectName(entry)}” is gone.`
-        : `“${projectName(entry)}” is off the list. The file was already gone.`,
+          ? t('“{name}” is in the {bin}.', { name: projectName(entry), bin: bin.name })
+          : t('“{name}” is gone.', { name: projectName(entry) })
+        : t('“{name}” is off the list. The file was already gone.', { name: projectName(entry) }),
     );
     await load();
     onChanged?.();
   };
 
   return (
-    <dialog ref={dialog} className="track-dialog projects-dialog" aria-label="Projects on this machine" onClose={onClose}>
+    <dialog ref={dialog} className="track-dialog projects-dialog" aria-label={t('Projects on this machine')} onClose={onClose}>
       {open ? (
         <>
         <header className="track-dialog-title">
-          <span className="bar-title">Projects on this machine</span>
-          <button type="button" className="ghost" aria-label="Close the project list" onClick={onClose}>
+          <span className="bar-title">{t('Projects on this machine')}</span>
+          <button type="button" className="ghost" aria-label={t('Close the project list')} onClick={onClose}>
             ×
           </button>
         </header>
 
         <div className="projects-body">
           {entries === null ? (
-            <p className="muted small">Reading the list…</p>
+            <p className="muted small">{t('Reading the list…')}</p>
           ) : entries.length === 0 ? (
             <p className="muted small">{NO_PROJECTS}</p>
           ) : (
@@ -136,10 +138,10 @@ export function ProjectsDialog({
                       type="button"
                       className="ghost danger"
                       disabled={Boolean(refusal) || busy}
-                      aria-label={`Delete ${projectName(entry)}`}
+                      aria-label={t('Delete {name}', { name: projectName(entry) })}
                       onClick={() => setAsking(entry)}
                     >
-                      Delete
+                      {t('Delete')}
                     </button>
                   </li>
                 );
@@ -161,10 +163,10 @@ export function ProjectsDialog({
 
         <footer className="projects-foot">
           <p className="small muted">
-            A project is the whole thing — its script, its research, its boards and its outlines.
+            {t('A project is the whole thing — its script, its research, its boards and its outlines.')}
           </p>
           <button type="button" className="button" onClick={onClose}>
-            Done
+            {t('Done')}
           </button>
         </footer>
 
@@ -186,10 +188,10 @@ export function ProjectsDialog({
               </p>
               <div className="sculpt-sure-row">
                 <button type="button" className="button" disabled={busy} onClick={() => setAsking(null)}>
-                  Keep it
+                  {t('Keep it')}
                 </button>
                 <button type="button" className="ghost danger" disabled={busy} onClick={() => void remove(asking)}>
-                  {busy ? 'Deleting…' : 'Delete it'}
+                  {busy ? t('Deleting…') : t('Delete it')}
                 </button>
               </div>
             </div>
