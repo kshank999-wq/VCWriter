@@ -271,7 +271,7 @@ export interface WritingStanding {
  * from Ken: *read-only until activated*).
  */
 export const NOT_ACTIVATED_NOTICE =
-  'This computer is not activated yet. Sign in and activate VC Writer to write. Until then your work opens, prints and exports, but cannot be changed.';
+  'This computer is not activated yet. Activate VC Writer with your serial number to write. Until then your work opens, prints and exports, but cannot be changed.';
 
 /**
  * Why it ended, in the writer's terms.

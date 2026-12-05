@@ -1,4 +1,4 @@
-import { useEffect, useRef, useId } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
@@ -64,6 +64,19 @@ export function ContextMenu({ x, y, label, entries: given, onClose }: ContextMen
       entry !== 'rule' || (index > 0 && index < all.length - 1 && all[index - 1] !== 'rule'),
   );
   const panel = useRef<HTMLDivElement>(null);
+  /**
+   * **As long as the window allows, not a scroll** (from Ken, 5 December: *we
+   * shouldn't have to scroll down, just make it longer*). Measured once it is
+   * drawn: a menu that would run off the bottom moves up until it fits, and
+   * only one taller than the whole window scrolls.
+   */
+  const [lift, setLift] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const box = panel.current?.getBoundingClientRect();
+    if (!box || typeof window === 'undefined') return;
+    const room = window.innerHeight - 8;
+    if (box.bottom > room) setLift(Math.max(8, room - box.height));
+  }, [x, y, given.length]);
   /** For joining an item to the note under it. */
   const id = useId();
 
@@ -99,7 +112,10 @@ export function ContextMenu({ x, y, label, entries: given, onClose }: ContextMen
         watching = true;
       }),
     );
-    const scrolled = () => {
+    const scrolled = (event: Event) => {
+      // Scrolling the menu itself is reading it, not leaving it (from Ken,
+      // 5 December: *when I go to scroll down … it just shuts*).
+      if (event.target instanceof Node && panel.current?.contains(event.target)) return;
       if (watching) onClose();
     };
     window.addEventListener('scroll', scrolled, true);
@@ -131,7 +147,7 @@ export function ContextMenu({ x, y, label, entries: given, onClose }: ContextMen
       // scrolls inside the window rather than running off the bottom of it.
       style={(() => {
         const at = placed(x, y);
-        return { ...at, maxHeight: `calc(100vh - ${at.top + 8}px)`, overflowY: 'auto' as const };
+        return { ...at, ...(lift === null ? {} : { top: lift }), maxHeight: 'calc(100vh - 16px)', overflowY: 'auto' as const };
       })()}
       onPointerDown={(event) => event.stopPropagation()}
       onContextMenu={(event) => event.preventDefault()}

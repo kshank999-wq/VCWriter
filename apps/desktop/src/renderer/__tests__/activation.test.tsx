@@ -93,7 +93,29 @@ describe('the notice', () => {
 });
 
 describe('the activation dialog', () => {
-  it('asks a signed-out writer to sign in first', () => {
+  /**
+   * From Ken, 5 December: *it should activate it with my code, not an email*.
+   * Signed out, the serial is asked for first, and activates on its own;
+   * signing in by email is the other way.
+   */
+  it('activates a signed-out writer with the serial alone', async () => {
+    const api = host(false);
+    render(
+      <ActivationDialog
+        open
+        account={{ configured: true, signedIn: false, email: null }}
+        onSignedIn={() => undefined}
+        onClose={() => undefined}
+      />,
+    );
+    expect(screen.queryByLabelText('Email address')).toBeNull();
+    fireEvent.change(screen.getByLabelText('License serial'), { target: { value: 'VCW-AAAAA-BBBBB-CCCCC-DDDDD' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Activate' }));
+    expect(await screen.findByText('This computer is activated. You can write.')).toBeTruthy();
+    expect(api.activateLicense).toHaveBeenCalledWith('VCW-AAAAA-BBBBB-CCCCC-DDDDD');
+  });
+
+  it('offers signing in by email instead', () => {
     host(false);
     render(
       <ActivationDialog
@@ -103,6 +125,7 @@ describe('the activation dialog', () => {
         onClose={() => undefined}
       />,
     );
+    fireEvent.click(screen.getByRole('button', { name: /Sign in with your email instead/ }));
     expect(screen.getByLabelText('Email address')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Activate this computer' })).toBeNull();
   });

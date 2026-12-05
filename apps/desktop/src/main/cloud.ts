@@ -637,10 +637,12 @@ export const activateLicense = async (input: {
   platform: 'windows' | 'macos';
   appVersion: string;
 }): Promise<ActivationResult> => {
-  const token = await accessToken();
+  // Signed in or not: signed out, the serial is enough, and with no serial a
+  // computer that already holds a seat is recognised (from Ken, 5 December).
+  const token = await accessToken().catch(() => null);
   const response = await fetch(`${SITE_URL}/api/licenses/activate`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
     // An empty serial is left out, and the server tries the account's own
     // licences (addendum 41 §10).
     body: JSON.stringify(input.serial.trim() ? input : { ...input, serial: undefined }),
@@ -652,6 +654,9 @@ export const activateLicense = async (input: {
 
   if (response.status === 409) {
     return { activated: false, message: payload?.error ?? 'No seat is free on this license.' };
+  }
+  if (response.status === 404 || response.status === 401) {
+    return { activated: false, message: payload?.error ?? 'Enter your serial number to activate VC Writer.' };
   }
   if (!response.ok) {
     throw new CloudError(payload?.error ?? `Activation failed (${response.status})`);

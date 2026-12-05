@@ -77,7 +77,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn(status: AccountStatus): 
             inputMode="numeric"
             autoComplete="one-time-code"
             value={code}
-            placeholder="6-digit code"
+            placeholder="Code from the email"
             aria-label="Sign-in code"
             onChange={(event) => setCode(event.target.value)}
           />

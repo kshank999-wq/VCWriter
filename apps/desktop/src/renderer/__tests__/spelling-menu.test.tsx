@@ -58,6 +58,8 @@ describe('the right-click menu over any text field', () => {
     fireEvent.contextMenu(box, { clientX: 10, clientY: 10 });
     const menu = screen.getByRole('menu', { name: 'Editing' });
     expect(within(menu).getByRole('menuitem', { name: 'Add to Dictionary' })).toBeTruthy();
+    // From Ken, 5 December: the suggestions come first, ahead of Cut and Copy.
+    expect(within(menu).getAllByRole('menuitem')[0]?.textContent).toBe('hamburger');
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'hamburger' }));
     expect(box.value).toBe('She ate a hamburger today');
   });
@@ -86,5 +88,29 @@ describe('the right-click menu over any text field', () => {
     );
     fireEvent.contextMenu(screen.getByLabelText('Line'), { clientX: 5, clientY: 5 });
     expect(screen.queryByRole('menu', { name: 'Editing' })).toBeNull();
+  });
+});
+
+describe('the menu itself', () => {
+  it('stays open while it is scrolled, and closes on a scroll elsewhere', () => {
+    render(
+      <>
+        <TextMenu />
+        <textarea aria-label="Note" defaultValue="She ate a hambuger today" spellCheck />
+      </>,
+    );
+    const box = screen.getByLabelText('Note') as HTMLTextAreaElement;
+    box.setSelectionRange(12, 12);
+    fireEvent.contextMenu(box, { clientX: 10, clientY: 10 });
+    const menu = screen.getByRole('menu', { name: 'Editing' });
+    return new Promise<void>((resolve) =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          fireEvent.scroll(menu);
+          expect(screen.queryByRole('menu', { name: 'Editing' })).not.toBeNull();
+          resolve();
+        }),
+      ),
+    );
   });
 });

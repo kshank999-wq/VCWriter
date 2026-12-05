@@ -1114,7 +1114,25 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
   /** Whether this installation has been activated, or null where writing is not licensed (§10). */
   ipcMain.handle('license:activated', async (): Promise<DesktopApiResult<boolean | null>> => {
     try {
-      return ok(await thisComputerActivated());
+      const known = await thisComputerActivated();
+      if (known !== false) return ok(known);
+      // Not written down here, but perhaps activated before (a reinstall, an
+      // update from a copy that never kept the note): the server is asked,
+      // quietly, whether this computer already holds a seat. From Ken,
+      // 5 December: *I've already activated it … it needs to remember that*.
+      const platform = devicePlatform();
+      if (!platform) return ok(false);
+      const asked = await Promise.race([
+        activateLicense({ serial: '', deviceFingerprint: await deviceFingerprint(), deviceName: deviceName(), platform, appVersion: app.getVersion() }).catch(
+          () => null,
+        ),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 8000)),
+      ]);
+      if (asked?.activated) {
+        await noteActivated();
+        return ok(true);
+      }
+      return ok(false);
     } catch (cause) {
       return fail(cause);
     }

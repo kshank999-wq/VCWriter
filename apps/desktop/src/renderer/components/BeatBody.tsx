@@ -1,5 +1,5 @@
 import { offsetAtPoint, replaceRange, wordAt } from '../writing-edit';
-import { wordEntries } from './TextMenu';
+import { isMisspelled, wordEntries } from './TextMenu';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { readPreference } from '../use-split';
 import { createPortal } from 'react-dom';
@@ -1859,10 +1859,10 @@ export function BeatBody({
     const oneWord = !across && (to === from || !/\s/.test(picked.trim()));
     const word = !oneWord ? null : point === null || inside ? wordAt(value, from, to) : wordAt(value, point, point);
     if (word) {
-      entries.push(
-        'rule',
-        ...wordEntries(word.word, (text) => put(replaceRange(value, word.from, word.to, text), word.from + text.length)),
-      );
+      const forWord = wordEntries(word.word, (text) => put(replaceRange(value, word.from, word.to, text), word.from + text.length));
+      // A misspelling's suggestions come first, ahead of Cut and Copy.
+      if (isMisspelled(word.word)) entries.unshift(...forWord, 'rule');
+      else entries.push('rule', ...forWord);
     }
     entries.push('rule');
     return entries;

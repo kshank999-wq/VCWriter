@@ -28,6 +28,8 @@ export function ActivationDialog({ open, account, onSignedIn, onClose }: Activat
   const dialog = useModal(open);
   const [serial, setSerial] = useState('');
   const [withSerial, setWithSerial] = useState(false);
+  /** Signing in instead of typing the serial. */
+  const [byEmail, setByEmail] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -75,13 +77,48 @@ export function ActivationDialog({ open, account, onSignedIn, onClose }: Activat
                   Start writing
                 </button>
               </>
+            ) : !account.signedIn && !byEmail ? (
+              <>
+                {/* From Ken, 5 December: *it should activate it with my code,
+                    not an email*. The serial from the purchase email is enough
+                    on its own; signing in is the other way, for whoever has
+                    the account but not the serial to hand. */}
+                <p>
+                  Enter the serial number from your purchase email. Until this computer is activated, your work
+                  opens, prints and exports, but cannot be changed.
+                </p>
+                <form
+                  className="inline-form"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void activate();
+                  }}
+                >
+                  <input
+                    value={serial}
+                    onChange={(event) => setSerial(event.target.value)}
+                    placeholder="VCW-XXXXX-XXXXX-XXXXX-XXXXX"
+                    aria-label="License serial"
+                    autoFocus
+                  />
+                  <button type="submit" className="primary" disabled={busy || serial.trim().length < 6}>
+                    {busy ? 'Activating…' : 'Activate'}
+                  </button>
+                </form>
+                <button type="button" className="ghost" onClick={() => setByEmail(true)}>
+                  No serial to hand? Sign in with your email instead
+                </button>
+              </>
             ) : !account.signedIn ? (
               <>
                 <p>
-                  Sign in with the email address you bought VC Writer with. Until this computer is activated,
-                  your work opens, prints and exports, but cannot be changed.
+                  Sign in with the email address you bought VC Writer with. Use the code in the email; the link
+                  in it is for the website.
                 </p>
                 <SignInForm onSignedIn={onSignedIn} />
+                <button type="button" className="ghost" onClick={() => setByEmail(false)}>
+                  Use my serial number instead
+                </button>
               </>
             ) : (
               <>

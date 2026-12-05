@@ -36,15 +36,15 @@ export const GUIDES_START: Guide[] = [
         ],
       },
       {
-        heading: 'Sign in and activate this computer',
+        heading: 'Activate this computer',
         body: [
           'The first time VC Writer opens, it asks you to activate it. Until you do, your work opens, prints and exports, but it cannot be changed. Once a computer is activated, it keeps working offline.',
         ],
         steps: [
-          'In **Activate VC Writer**, type the email address you bought VC Writer with and press **Email me a code**.',
-          'Type the 6-digit code from the email and press **Sign in**.',
-          'Press **Activate this computer**.',
+          'In **Activate VC Writer**, type the serial number from your purchase email and press **Activate**.',
           'Press **Start writing**.',
+          'No serial to hand? Press **Sign in with your email instead**, type the code from the email (not the link), then press **Activate this computer**.',
+          'An update or a reinstall on a computer already activated does not ask again.',
         ],
         tip: 'If your account has more than one licence, choose **Use a serial number instead** and type the serial. You can free a computer you no longer use on your account page.',
       },

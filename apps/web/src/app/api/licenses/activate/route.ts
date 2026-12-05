@@ -36,8 +36,21 @@ export async function POST(request: Request): Promise<Response> {
     return NextResponse.json({ error: 'A device is required' }, { status: 400 });
   }
 
-  const userId = await resolveUserId(request);
-  if (!userId) return NextResponse.json({ error: 'Sign in to activate VC Writer' }, { status: 401 });
+  // Signed in, the account's own licences; signed out, the serial is enough
+  // (from Ken, 5 December: *it should activate it with my code, not an email*).
+  // A serial still only fills a seat on its own licence, and the seat limit
+  // is the same either way; and with neither, a computer that already holds a
+  // seat is recognised, so an update or a reinstall never asks again.
+  const userId = (await resolveUserId(request)) ?? (await serialOwner(parsed.data.serial));
+  if (!userId) {
+    if (!parsed.data.serial?.trim() && (await holdsSeat(parsed.data.deviceFingerprint))) {
+      return NextResponse.json({ activated: true, reason: 'already_activated', license: null });
+    }
+    return NextResponse.json(
+      { error: parsed.data.serial?.trim() ? 'That serial number was not found. Check it against the email it came in.' : 'Enter your serial number to activate VC Writer' },
+      { status: parsed.data.serial?.trim() ? 404 : 401 },
+    );
+  }
 
   const result = await activateDevice({ userId, ...parsed.data });
 
@@ -58,4 +71,26 @@ const resolveUserId = async (request: Request): Promise<string | null> => {
   }
   const user = await currentUser();
   return user?.id ?? null;
+};
+
+/** The account a serial belongs to, where the serial is a real, live licence. */
+const serialOwner = async (serial: string | undefined): Promise<string | null> => {
+  const wanted = serial?.trim().toUpperCase();
+  if (!wanted) return null;
+  const { data } = await adminClient().from('licenses').select('user_id').eq('serial', wanted).eq('status', 'active').maybeSingle();
+  return (data?.user_id as string | undefined) ?? null;
+};
+
+/** Whether this computer already holds a live seat on an active licence. */
+const holdsSeat = async (fingerprint: string): Promise<boolean> => {
+  const client = adminClient();
+  const { data: seats } = await client
+    .from('device_activations')
+    .select('license_id')
+    .eq('device_fingerprint', fingerprint)
+    .is('deactivated_at', null);
+  const ids = (seats ?? []).map((seat) => seat.license_id as string);
+  if (ids.length === 0) return false;
+  const { count } = await client.from('licenses').select('id', { count: 'exact', head: true }).in('id', ids).eq('status', 'active');
+  return (count ?? 0) > 0;
 };

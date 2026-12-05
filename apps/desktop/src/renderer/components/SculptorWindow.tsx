@@ -1,3 +1,4 @@
+import { N_, t, useLanguage } from '../i18n';
 import { inTextField } from './TextMenu';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { RoomSave } from './RoomSave';
@@ -197,6 +198,7 @@ export function SculptorWindow({
   onOpenResearch,
   focusNode = null,
 }: SculptorWindowProps) {
+  useLanguage();
   const boards = boardsOf(file);
   const [boardId, setBoardId] = useState<string | null>(null);
   const board: Board | null = useMemo(() => {
@@ -404,7 +406,7 @@ export function SculptorWindow({
           void phone.resolve(done.capture).then((why) => phone.setError(why));
           return done.file;
         } catch (cause) {
-          phone.setError(cause instanceof Error ? cause.message : 'That note could not be placed');
+          phone.setError(cause instanceof Error ? cause.message : t('That note could not be placed'));
           return current;
         }
       });
@@ -514,24 +516,24 @@ export function SculptorWindow({
       if (format === 'json') {
         const bytes = new TextEncoder().encode(sculptMapJsonText(file, board));
         const result = await api.saveFile({ name: suggestedMapFileName(file, 'json'), bytes, mediaType: 'application/json', kind: { name: 'JSON data', extension: 'json' } });
-        if (!result.ok) setStatus(result.error ?? 'The map could not be saved');
-        else if (result.data) setStatus(`Exported to ${result.data.path}`);
+        if (!result.ok) setStatus(result.error ?? t('The map could not be saved'));
+        else if (result.data) setStatus(t('Exported to {path}', { path: result.data.path }));
         return;
       }
       const map = sculptMapSvg(file, board, scope);
       if (format === 'pdf') {
         const { html, paper } = sculptMapHtml(file, map);
         const result = await api.exportPdf({ file, kind: 'map', html, paper });
-        if (!result.ok) setStatus(result.error ?? 'The map could not be exported');
+        if (!result.ok) setStatus(result.error ?? t('The map could not be exported'));
         else if (result.data) setStatus(sayExport(result.data));
         return;
       }
       const bytes = await svgToPng(map.svg, map.width, map.height);
       const result = await api.saveFile({ name: suggestedMapFileName(file, 'png'), bytes, mediaType: 'image/png', kind: { name: 'PNG image', extension: 'png' } });
-      if (!result.ok) setStatus(result.error ?? 'The image could not be saved');
-      else if (result.data) setStatus(`Exported to ${result.data.path}`);
+      if (!result.ok) setStatus(result.error ?? t('The image could not be saved'));
+      else if (result.data) setStatus(t('Exported to {path}', { path: result.data.path }));
     } catch (cause) {
-      setStatus(cause instanceof Error ? cause.message : 'The map could not be exported');
+      setStatus(cause instanceof Error ? cause.message : t('The map could not be exported'));
     } finally {
       setExporting(false);
     }
@@ -544,7 +546,7 @@ export function SculptorWindow({
       const map = parseMapJson(await chosen.text());
       setImporting({ map, into: false });
     } catch (cause) {
-      setStatus(cause instanceof Error ? cause.message : 'That file could not be read');
+      setStatus(cause instanceof Error ? cause.message : t('That file could not be read'));
     }
   };
 
@@ -682,13 +684,13 @@ export function SculptorWindow({
   const menuNode = board && menu ? findNode(board, menu.nodeId) : null;
 
   return (
-    <div className="sculptor sc2" role="dialog" aria-label="Story Sculptor">
+    <div className="sculptor sc2" role="dialog" aria-label={t('Story Sculptor')}>
       <header className="sculptor-bar sc-bar">
-        <h2>Story Sculptor</h2>
+        <h2>{t('Story Sculptor')}</h2>
         <RoomFormat format={file.project.format} />
-        <nav className="sc-crumbs" aria-label="Where you are in the story">
+        <nav className="sc-crumbs" aria-label={t('Where you are in the story')}>
           <button type="button" className={crumbs.length === 0 ? 'sc-crumb here' : 'sc-crumb'} onClick={() => goTo(null)}>
-            Whole story
+            {t('Whole story')}
           </button>
           {crumbs.map((node, index) => (
             <span key={node.id as string}>
@@ -700,7 +702,7 @@ export function SculptorWindow({
                 className={index === crumbs.length - 1 ? 'sc-crumb here' : 'sc-crumb'}
                 onClick={() => goTo(node.id)}
               >
-                {(board && titleOf(file, board, node)) || sculptTypeName(node.kind, node.subtype)}
+                {(board && titleOf(file, board, node)) || t(sculptTypeName(node.kind, node.subtype))}
               </button>
             </span>
           ))}
@@ -710,8 +712,8 @@ export function SculptorWindow({
           <input
             ref={searchBox}
             type="search"
-            placeholder="Search the map (Ctrl+F)"
-            aria-label="Search the map"
+            placeholder={t('Search the map (Ctrl+F)')}
+            aria-label={t('Search the map')}
             value={query}
             onFocus={() => setSearchOpen(true)}
             onChange={(event) => {
@@ -724,8 +726,8 @@ export function SculptorWindow({
             }}
           />
           {searchOpen && query.trim() ? (
-            <ul className="sc-hits" role="listbox" aria-label="Search results">
-              {hits.length === 0 ? <li className="muted small">Nothing matches.</li> : null}
+            <ul className="sc-hits" role="listbox" aria-label={t('Search results')}>
+              {hits.length === 0 ? <li className="muted small">{t('Nothing matches.')}</li> : null}
               {hits.map((hit) => (
                 <li key={hit.node.id as string}>
                   <button type="button" onClick={() => reveal(hit.node.id)}>
@@ -734,7 +736,7 @@ export function SculptorWindow({
                     </span>
                     <span>
                       <strong>{hit.title || 'Untitled'}</strong>
-                      <span className="muted small sc-hit-path">{hit.path.join(' › ') || 'Top of the story'}</span>
+                      <span className="muted small sc-hit-path">{hit.path.join(' › ') || t('Top of the story')}</span>
                     </span>
                   </button>
                 </li>
@@ -742,27 +744,27 @@ export function SculptorWindow({
             </ul>
           ) : null}
         </div>
-        <span className="sc-save muted small" title="Saved with the project">
-          ● Saved
+        <span className="sc-save muted small" title={t('Saved with the project')}>
+          ● {t('Saved')}
         </span>
         {onPopOut ? <PopOutButton what="the Story Sculptor" onPopOut={onPopOut} /> : null}
         {onSaveAs ? <RoomSave file={file} onSaveAs={onSaveAs} /> : null}
-        <button type="button" className="room-exit" onClick={onClose} aria-label="Close the Story Sculptor" title="Leave the Sculptor">
-          Exit
+        <button type="button" className="room-exit" onClick={onClose} aria-label={t('Close the Story Sculptor')} title={t('Leave the Sculptor')}>
+          {t('Exit')}
         </button>
       </header>
 
-      <div className="sc-toolbar" role="toolbar" aria-label="Map controls">
-        <button type="button" className="tool" title="Show every card at once" onClick={() => write((current, id) => explodeAll(current, id))}>
-          ✷ Explode all
+      <div className="sc-toolbar" role="toolbar" aria-label={t('Map controls')}>
+        <button type="button" className="tool" title={t('Show every card at once')} onClick={() => write((current, id) => explodeAll(current, id))}>
+          ✷ {t('Explode all')}
         </button>
-        <button type="button" className="tool" title="Fold back to the frames" onClick={() => write((current, id) => collapseAll(current, id))}>
-          ▣ Collapse all
+        <button type="button" className="tool" title={t('Fold back to the frames')} onClick={() => write((current, id) => collapseAll(current, id))}>
+          ▣ {t('Collapse all')}
         </button>
         <label className="sc-level">
-          <span className="muted small">Collapse to</span>
+          <span className="muted small">{t('Collapse to')}</span>
           <select
-            aria-label="Collapse to level"
+            aria-label={t('Collapse to level')}
             value={levelValue}
             onChange={(event) => {
               const value = event.target.value;
@@ -777,10 +779,10 @@ export function SculptorWindow({
           >
             {SCULPT_LEVEL_PRESETS.map((preset) => (
               <option key={preset.type} value={`type:${preset.type}`}>
-                {preset.name}
+                {t(preset.name)}
               </option>
             ))}
-            <option value="all">Full detail</option>
+            <option value="all">{t('Full detail')}</option>
             <optgroup label="By depth">
               {Array.from({ length: Math.max(maxDepth + 2, 4) }, (_, depth) => (
                 <option key={depth} value={`depth:${depth}`}>
@@ -795,43 +797,43 @@ export function SculptorWindow({
           type="button"
           className="tool"
           disabled={!chosen}
-          title="Open everything under the selected card"
+          title={t('Open everything under the selected card')}
           onClick={() => chosen && write((current, id) => explodeBranch(current, id, chosen.id))}
         >
-          Explode branch
+          {t('Explode branch')}
         </button>
         <button
           type="button"
           className="tool"
           disabled={!chosen}
-          title="Fold the selected card"
+          title={t('Fold the selected card')}
           onClick={() => chosen && write((current, id) => collapseBranch(current, id, chosen.id))}
         >
-          Collapse branch
+          {t('Collapse branch')}
         </button>
         <button
           type="button"
           className="tool"
           disabled={!chosen || crumbs.length > 0}
-          title="Open every card above the selected one"
+          title={t('Open every card above the selected one')}
           onClick={() => chosen && reveal(chosen.id)}
         >
-          Show ancestors
+          {t('Show ancestors')}
         </button>
         <span className="sc-sep" />
-        <button type="button" className="tool" title="Fit everything showing in the window" onClick={fitAll}>
-          Fit view
+        <button type="button" className="tool" title={t('Fit everything showing in the window')} onClick={fitAll}>
+          {t('Fit view')}
         </button>
-        <button type="button" className="tool" disabled={!chosen} title="Centre the selected card" onClick={() => chosen && centreOn(chosen.id as string)}>
-          Focus selection
+        <button type="button" className="tool" disabled={!chosen} title={t('Centre the selected card')} onClick={() => chosen && centreOn(chosen.id as string)}>
+          {t('Focus selection')}
         </button>
         <button
           type="button"
           className="tool"
-          title="Put every card back where the layout puts it. The story is not changed."
+          title={t('Put every card back where the layout puts it. The story is not changed.')}
           onClick={() => write((current, id) => autoLayout(current, id))}
         >
-          Auto layout
+          {t('Auto layout')}
         </button>
         <span className="sc-sep" />
         <button
@@ -839,33 +841,33 @@ export function SculptorWindow({
           className={connecting ? 'tool active' : 'tool'}
           disabled={!chosen && !connecting}
           aria-pressed={connecting !== null}
-          title={connecting ? 'Now click the card it connects to' : 'Connect the selected card to another (or drag from a card’s ● port)'}
+          title={connecting ? t('Now click the card it connects to') : t('Connect the selected card to another (or drag from a card’s ● port)')}
           onClick={() => setConnecting(connecting ? null : chosen?.id ?? null)}
         >
-          {connecting ? 'Connecting…' : '⇄ Connect'}
+          {connecting ? t('Connecting…') : `⇄ ${t('Connect')}`}
         </button>
-        <button type="button" className="tool" disabled={!onUndo || canUndo === false} onClick={onUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
+        <button type="button" className="tool" disabled={!onUndo || canUndo === false} onClick={onUndo} title={t('Undo (Ctrl+Z)')} aria-label={t('Undo')}>
           ↶
         </button>
-        <button type="button" className="tool" disabled={!onRedo || canRedo === false} onClick={onRedo} title="Redo (Shift+Ctrl+Z)" aria-label="Redo">
+        <button type="button" className="tool" disabled={!onRedo || canRedo === false} onClick={onRedo} title={t('Redo (Shift+Ctrl+Z)')} aria-label={t('Redo')}>
           ↷
         </button>
         <label className="zoom">
-          <span className="muted small">Zoom</span>
+          <span className="muted small">{t('Zoom')}</span>
           <input
             type="range"
             min={MIN_ZOOM * 100}
             max={MAX_ZOOM * 100}
             step={5}
             value={Math.round(zoom * 100)}
-            aria-label="Canvas zoom"
+            aria-label={t('Canvas zoom')}
             onChange={(event) => setZoom(Number(event.target.value) / 100)}
           />
         </label>
         <details className="sc-views">
-          <summary className="tool">Views</summary>
+          <summary className="tool">{t('Views')}</summary>
           <div className="sc-views-pop">
-            {(board?.views ?? []).length === 0 ? <p className="muted small">No saved views yet.</p> : null}
+            {(board?.views ?? []).length === 0 ? <p className="muted small">{t('No saved views yet.')}</p> : null}
             {(board?.views ?? []).map((view) => (
               <div key={view.id as string} className="sc-view-row">
                 <button type="button" className="ghost small" onClick={() => write((current, id) => applyView(current, id, view.id as SculptorViewId))}>
@@ -874,7 +876,7 @@ export function SculptorWindow({
                 <button
                   type="button"
                   className="ghost small"
-                  aria-label={`Remove the view ${view.name}`}
+                  aria-label={t('Remove the view {name}', { name: view.name })}
                   onClick={() => write((current, id) => removeView(current, id, view.id as SculptorViewId))}
                 >
                   ✕
@@ -882,7 +884,7 @@ export function SculptorWindow({
               </div>
             ))}
             <div className="sc-view-row">
-              <input aria-label="New view name" placeholder="Name this view" value={viewName} onChange={(event) => setViewName(event.target.value)} />
+              <input aria-label={t('New view name')} placeholder={t('Name this view')} value={viewName} onChange={(event) => setViewName(event.target.value)} />
               <button
                 type="button"
                 className="ghost small"
@@ -891,10 +893,10 @@ export function SculptorWindow({
                   setViewName('');
                 }}
               >
-                Keep this view
+                {t('Keep this view')}
               </button>
             </div>
-            <p className="muted small">Links shown</p>
+            <p className="muted small">{t('Links shown')}</p>
             {SCULPT_LINK_TYPES.map((type) => (
               <label key={type.type} className="sc-check">
                 <input
@@ -907,45 +909,45 @@ export function SculptorWindow({
                     write((current, id) => setHiddenLinkTypes(current, id, [...next]));
                   }}
                 />
-                {type.name}
+                {t(type.name)}
               </label>
             ))}
           </div>
         </details>
         <details className="sc-views sc-export">
-          <summary className="tool" aria-label="Export the map">
-            {exporting ? 'Exporting…' : 'Export'}
+          <summary className="tool" aria-label={t('Export the map')}>
+            {exporting ? t('Exporting…') : t('Export')}
           </summary>
-          <div className="sc-views-pop" role="group" aria-label="Export formats">
-            <p className="muted small">As shown on the canvas</p>
+          <div className="sc-views-pop" role="group" aria-label={t('Export formats')}>
+            <p className="muted small">{t('As shown on the canvas')}</p>
             <button type="button" className="ghost small" disabled={exporting} onClick={() => void exportMap('png', 'shown')}>
-              PNG image
+              {t('PNG image')}
             </button>
             <button type="button" className="ghost small" disabled={exporting} onClick={() => void exportMap('pdf', 'shown')}>
               PDF
             </button>
-            <p className="muted small">The whole story, every card open</p>
+            <p className="muted small">{t('The whole story, every card open')}</p>
             <button type="button" className="ghost small" disabled={exporting} onClick={() => void exportMap('png', 'everything')}>
-              PNG image, everything
+              {t('PNG image, everything')}
             </button>
             <button type="button" className="ghost small" disabled={exporting} onClick={() => void exportMap('pdf', 'everything')}>
-              PDF, everything
+              {t('PDF, everything')}
             </button>
-            <p className="muted small">The map as data, for other tools</p>
+            <p className="muted small">{t('The map as data, for other tools')}</p>
             <button type="button" className="ghost small" disabled={exporting} onClick={() => void exportMap('json', 'everything')}>
-              JSON data
+              {t('JSON data')}
             </button>
           </div>
         </details>
-        <button type="button" className="tool" title="Import a story map saved as JSON" onClick={() => importInput.current?.click()}>
-          Import…
+        <button type="button" className="tool" title={t('Import a story map saved as JSON')} onClick={() => importInput.current?.click()}>
+          {t('Import…')}
         </button>
         <input
           ref={importInput}
           type="file"
           accept=".json,application/json"
           hidden
-          aria-label="Story map JSON file"
+          aria-label={t('Story map JSON file')}
           onChange={(event) => {
             void readImport(event.target.files?.[0]);
             event.target.value = '';
@@ -955,45 +957,45 @@ export function SculptorWindow({
           type="button"
           className={shelfOpen ? 'tool on' : 'tool'}
           aria-pressed={shelfOpen}
-          title="Research and phone notes, to drag onto cards"
+          title={t('Research and phone notes, to drag onto cards')}
           onClick={() => {
             setShelfOpen(!shelfOpen);
             setOutlineOpen(false);
           }}
         >
-          {shelfOpen ? '◧ Notes' : '▤ Notes'}
+          {shelfOpen ? '◧' : '▤'} {t('Notes')}
         </button>
         <button
           type="button"
           className={outlineOpen ? 'tool on' : 'tool'}
           aria-pressed={outlineOpen}
-          title="The Outliner's chapters, sections and notes, to drag onto the map"
+          title={t('The Outliner\'s chapters, sections and notes, to drag onto the map')}
           onClick={() => {
             setOutlineOpen(!outlineOpen);
             setShelfOpen(false);
           }}
         >
-          {outlineOpen ? '◧ Outliner' : '☰ Outliner'}
+          {outlineOpen ? '◧' : '☰'} {t('Outliner')}
         </button>
         {boards.length > 1 && board ? (
           <>
-            <select aria-label="Which map" value={board.id as string} onChange={(event) => setBoardId(event.target.value)}>
+            <select aria-label={t('Which map')} value={board.id as string} onChange={(event) => setBoardId(event.target.value)}>
               {boards.map((one) => (
                 <option key={one.id as string} value={one.id as string}>
-                  {one.name || 'Untitled map'}
+                  {one.name || t('Untitled map')}
                 </option>
               ))}
             </select>
             <button
               type="button"
               className="tool"
-              title="Rename this map"
-              aria-label="Rename this map"
+              title={t('Rename this map')}
+              aria-label={t('Rename this map')}
               onClick={() => setRenamingMap(board.name)}
             >
               ✎
             </button>
-            <button type="button" className="tool" title="Remove this map" aria-label="Remove this map" onClick={() => setRemovingMap(true)}>
+            <button type="button" className="tool" title={t('Remove this map')} aria-label={t('Remove this map')} onClick={() => setRemovingMap(true)}>
               ✕
             </button>
           </>
@@ -1026,7 +1028,7 @@ export function SculptorWindow({
           ref={canvas}
           className={`sc-canvas${portDrag || connecting ? ' linking' : ''}${dropOn === 'canvas' ? ' over' : ''}`}
           tabIndex={0}
-          aria-label="Story map canvas"
+          aria-label={t('Story map canvas')}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -1048,12 +1050,12 @@ export function SculptorWindow({
           {board && picture && picture.cards.length === 0 ? (
             <div className="sc-empty">
               <p>
-                <strong>Start with a frame.</strong> A frame is a major movement or plot point of the story.
+                <strong>{t('Start with a frame.')}</strong> {t('A frame is a major movement or plot point of the story.')}
               </p>
               <button type="button" onClick={() => addUnder(canvasParent(), 'frame')}>
-                + Add a frame
+                {t('+ Add a frame')}
               </button>
-              <p className="muted small">Or drag any type from the palette on the left onto the canvas.</p>
+              <p className="muted small">{t('Or drag any type from the palette on the left onto the canvas.')}</p>
             </div>
           ) : null}
 
@@ -1207,7 +1209,7 @@ export function SculptorWindow({
             <div
               className="sc-minimap"
               style={{ width: map.width, height: map.height }}
-              aria-label="Minimap: press to move there"
+              aria-label={t('Minimap: press to move there')}
               onPointerDown={(event) => {
                 const box = event.currentTarget.getBoundingClientRect();
                 const moved = windowFromMap(map, boardWindow, { x: event.clientX - box.left, y: event.clientY - box.top });
@@ -1250,7 +1252,7 @@ export function SculptorWindow({
               />
             ) : (
               <p className="muted small sc-inspector-empty">
-                Select a card to see its details. Double-click a card, or press Enter, to open it as its own map.
+                {t('Select a card to see its details. Double-click a card, or press Enter, to open it as its own map.')}
               </p>
             )}
             <Library
@@ -1312,11 +1314,13 @@ export function SculptorWindow({
 
       {removingEntity && board ? (
         <RemoveDialog
-          question={`Delete “${(() => {
-            const entity = findEntity(board, removingEntity);
-            return entity ? entityTitle(file, entity) || 'this item' : 'this item';
-          })()}” from the map everywhere?`}
-          comfort={`Its ${placementsOfEntity(board, removingEntity).length} placement(s) and what is under them go. Anything it stands for in the project, such as a character in the cast, stays.`}
+          question={t('Delete “{name}” from the map everywhere?', {
+            name: (() => {
+              const entity = findEntity(board, removingEntity);
+              return entity ? entityTitle(file, entity) || t('this item') : t('this item');
+            })(),
+          })}
+          comfort={t('Its {count} placement(s) and what is under them go. Anything it stands for in the project, such as a character in the cast, stays.', { count: placementsOfEntity(board, removingEntity).length })}
           onCancel={() => setRemovingEntity(null)}
           onConfirm={() => {
             const id = removingEntity;
@@ -1327,12 +1331,12 @@ export function SculptorWindow({
       ) : null}
 
       {confirmMove ? (
-        <div className="sc-modal" role="dialog" aria-label="Move this card?">
+        <div className="sc-modal" role="dialog" aria-label={t('Move this card?')}>
           <div className="sc-modal-box">
             <p>{confirmMove.message}</p>
             <div className="sc-modal-actions">
               <button type="button" className="ghost" onClick={() => setConfirmMove(null)}>
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 type="button"
@@ -1342,7 +1346,7 @@ export function SculptorWindow({
                   setConfirmMove(null);
                 }}
               >
-                Move it
+                {t('Move it')}
               </button>
             </div>
           </div>
@@ -1370,7 +1374,7 @@ export function SculptorWindow({
         />
       ) : null}
       {importing ? (
-        <div className="sc-modal" role="dialog" aria-label="Import a story map">
+        <div className="sc-modal" role="dialog" aria-label={t('Import a story map')}>
           <div className="sc-modal-box">
             <h3>Import “{describeMapJson(importing.map).title}”</h3>
             <p className="muted small">
@@ -1379,23 +1383,25 @@ export function SculptorWindow({
             </p>
             <label className="sc-check">
               <input type="radio" name="sc-import-where" checked={!importing.into} onChange={() => setImporting({ ...importing, into: false })} />
-              As a new map in this project
+              {t('As a new map in this project')}
             </label>
             <label className="sc-check">
               <input type="radio" name="sc-import-where" checked={importing.into} onChange={() => setImporting({ ...importing, into: true })} />
-              Into this map,{' '}
-              {chosen && board ? `under “${titleOf(file, board, chosen) || 'the selected card'}”` : state?.rootId ? 'under the card shown' : 'at the top'}
+              {chosen && board
+                ? t('Into this map, under “{card}”', { card: titleOf(file, board, chosen) || t('the selected card') })
+                : state?.rootId
+                  ? t('Into this map, under the card shown')
+                  : t('Into this map, at the top')}
             </label>
             <p className="muted small">
-              Characters are matched to your cast by name, and anyone missing is added. Places and notes link if they are here. Scene links are
-              kept only where that scene is in this project and not already on a map.
+              {t('Characters are matched to your cast by name, and anyone missing is added. Places and notes link if they are here. Scene links are kept only where that scene is in this project and not already on a map.')}
             </p>
             <div className="sc-modal-actions">
               <button type="button" className="ghost" onClick={() => setImporting(null)}>
-                Cancel
+                {t('Cancel')}
               </button>
               <button type="button" onClick={runImport}>
-                Import
+                {t('Import')}
               </button>
             </div>
           </div>
@@ -1403,12 +1409,12 @@ export function SculptorWindow({
       ) : null}
 
       {renamingMap !== null && board ? (
-        <div className="sc-modal" role="dialog" aria-label="Rename this map">
+        <div className="sc-modal" role="dialog" aria-label={t('Rename this map')}>
           <div className="sc-modal-box">
-            <h3>Name this map</h3>
+            <h3>{t('Name this map')}</h3>
             <input
               autoFocus
-              aria-label="Map name"
+              aria-label={t('Map name')}
               value={renamingMap}
               onChange={(event) => setRenamingMap(event.target.value)}
               onKeyDown={(event) => {
@@ -1422,7 +1428,7 @@ export function SculptorWindow({
             />
             <div className="sc-modal-actions">
               <button type="button" className="ghost" onClick={() => setRenamingMap(null)}>
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 type="button"
@@ -1432,7 +1438,7 @@ export function SculptorWindow({
                   setRenamingMap(null);
                 }}
               >
-                Rename
+                {t('Rename')}
               </button>
             </div>
           </div>
@@ -1441,7 +1447,7 @@ export function SculptorWindow({
 
       {removingMap && board ? (
         <RemoveDialog
-          question={`Remove the map “${board.name || 'Untitled map'}”?`}
+          question={t('Remove the map “{name}”?', { name: board.name || t('Untitled map') })}
           comfort="Its cards and connections go. The script, the cast and the research are not touched. Undo brings it back."
           onCancel={() => setRemovingMap(false)}
           onConfirm={() => {
@@ -1469,17 +1475,17 @@ const svgToPng = async (svg: string, width: number, height: number): Promise<Uin
   try {
     await new Promise<void>((resolve, reject) => {
       image.onload = () => resolve();
-      image.onerror = () => reject(new Error('The map could not be drawn'));
+      image.onerror = () => reject(new Error(t('The map could not be drawn')));
       image.src = url;
     });
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('The map could not be drawn');
+    if (!context) throw new Error(t('The map could not be drawn'));
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) throw new Error('The image could not be made');
+    if (!blob) throw new Error(t('The image could not be made'));
     return new Uint8Array(await blob.arrayBuffer());
   } finally {
     URL.revokeObjectURL(url);
@@ -1544,10 +1550,11 @@ const dragPayload = (event: DragEvent, payload: Payload) => {
 // -------------------------------------------------------------- the palette
 
 function Palette({ onAdd, hasSelection }: { onAdd(type: string): void; hasSelection: boolean }) {
+  useLanguage();
   return (
-    <aside className="sc-palette" aria-label="New cards">
-      <h3>New</h3>
-      <p className="muted small">Drag onto a card to put it inside, or onto the canvas. Click to add {hasSelection ? 'under the selected card' : 'at the top'}.</p>
+    <aside className="sc-palette" aria-label={t('New cards')}>
+      <h3>{t('New')}</h3>
+      <p className="muted small">{hasSelection ? t('Drag onto a card to put it inside, or onto the canvas. Click to add under the selected card.') : t('Drag onto a card to put it inside, or onto the canvas. Click to add at the top.')}</p>
       <ul>
         {SCULPT_TYPES.map((type) => {
           const info = SCULPT_TYPE_INFO[type];
@@ -1559,12 +1566,12 @@ function Palette({ onAdd, hasSelection }: { onAdd(type: string): void; hasSelect
                 draggable
                 onDragStart={(event) => dragPayload(event, { kind: 'type', type })}
                 onClick={() => onAdd(type)}
-                aria-label={`Add a ${info.name.toLowerCase()}`}
+                aria-label={t('Add a {thing}', { thing: t(info.name).toLowerCase() })}
               >
                 <span className="sc-badge" style={{ background: info.colour }}>
                   {info.badge}
                 </span>
-                {info.name}
+                {t(info.name)}
               </button>
             </li>
           );
@@ -1594,6 +1601,7 @@ function OutlinePanel({
   hasSelection: boolean;
   onPlace(outlineId: string, rowId: string): void;
 }) {
+  useLanguage();
   const outlines = outlinesOf(file);
   const [outlineId, setOutlineId] = useState<string | null>(null);
   const outline = outlines.find((one) => (one.id as string) === outlineId) ?? outlines[0] ?? null;
@@ -1614,10 +1622,10 @@ function OutlinePanel({
       return next;
     });
   return (
-    <aside className="sc-palette sc-outline" aria-label="Outliner">
-      <h3>Outliner</h3>
+    <aside className="sc-palette sc-outline" aria-label={t('Outliner')}>
+      <h3>{t('Outliner')}</h3>
       {outlines.length > 1 && outline ? (
-        <select aria-label="Which outline" value={outline.id as string} onChange={(event) => setOutlineId(event.target.value)}>
+        <select aria-label={t('Which outline')} value={outline.id as string} onChange={(event) => setOutlineId(event.target.value)}>
           {outlines.map((one) => (
             <option key={one.id as string} value={one.id as string}>
               {one.name || 'Outline'}
@@ -1626,7 +1634,7 @@ function OutlinePanel({
         </select>
       ) : null}
       {rows.length === 0 ? (
-        <p className="muted small">The outline is empty. Add chapters and sections in the Outliner and they show here.</p>
+        <p className="muted small">{t('The outline is empty. Add chapters and sections in the Outliner and they show here.')}</p>
       ) : (
         <>
           <p className="muted small">
@@ -1634,17 +1642,17 @@ function OutlinePanel({
           </p>
           <div className="sc-outline-folding">
             <button type="button" className="ghost small" onClick={() => setClosed(new Set(rows.filter((row) => row.childCount > 0).map((row) => row.item.id as string)))}>
-              Collapse all
+              {t('Collapse all')}
             </button>
             <button type="button" className="ghost small" onClick={() => setClosed(new Set())}>
-              Expand all
+              {t('Expand all')}
             </button>
           </div>
           <ul className="sc-outline-list">
             {shown.map((row) => {
               const id = row.item.id as string;
               const open = !closed.has(id);
-              const title = row.item.title.trim() || `Untitled ${kindLabel(row.item.kind).toLowerCase()}`;
+              const title = row.item.title.trim() || t('Untitled ({thing})', { thing: t(kindLabel(row.item.kind)).toLowerCase() });
               return (
                 <li key={id} style={{ paddingLeft: row.depth * 12 }}>
                   {row.childCount > 0 ? (
@@ -1666,7 +1674,7 @@ function OutlinePanel({
                     draggable
                     onDragStart={(event) => dragPayload(event, { kind: 'row', outlineId: outline!.id as string, id })}
                     onClick={() => onPlace(outline!.id as string, id)}
-                    title={`Place “${title}”${row.childCount > 0 ? ' and everything under it' : ''} on the map`}
+                    title={row.childCount > 0 ? t('Place “{title}” and everything under it on the map', { title }) : t('Place “{title}” on the map', { title })}
                   >
                     <span className="sc-outline-kind">{kindLabel(row.item.kind)}</span>
                     <span className="sc-outline-title">{title}</span>
@@ -1728,6 +1736,7 @@ function Card({
   onDragOver(event: DragEvent): void;
   onDrop(event: DragEvent): void;
 }) {
+  useLanguage();
   const { node } = card;
   const info = sculptTypeInfo(node.kind);
   const title = titleOf(file, board, node);
@@ -1768,7 +1777,7 @@ function Card({
           className="sc-card-rename"
           autoFocus
           defaultValue={title}
-          aria-label="Card title"
+          aria-label={t('Card title')}
           onPointerDown={(event) => event.stopPropagation()}
           onBlur={(event) => onRename(event.target.value)}
           onKeyDown={(event) => {
@@ -1777,7 +1786,7 @@ function Card({
           }}
         />
       ) : (
-        <span className={title ? 'sc-card-title' : 'sc-card-title untitled'}>{title || `Untitled ${typeName.toLowerCase()}`}</span>
+        <span className={title ? 'sc-card-title' : 'sc-card-title untitled'}>{title || t('Untitled ({thing})', { thing: t(typeName).toLowerCase() })}</span>
       )}
       {!far ? (
         <span className="sc-card-sub muted">
@@ -1820,7 +1829,7 @@ function Card({
           ↗{linksOutside}
         </span>
       ) : null}
-      <span className="sc-port" title="Drag to another card to connect them" onPointerDown={onPort} />
+      <span className="sc-port" title={t('Drag to another card to connect them')} onPointerDown={onPort} />
     </div>
   );
 }
@@ -1874,6 +1883,7 @@ function CardMenu({
   onTrack(): void;
   onRemove(): void;
 }) {
+  useLanguage();
   const offer = trackOffer(file, board, node.id);
   const nouns = nounsFor(file.project.format);
   const act = (run: () => void) => () => {
@@ -1883,13 +1893,13 @@ function CardMenu({
   return (
     <div className="sc-menu" role="menu" style={{ left: x, top: y }} onPointerDown={(event) => event.stopPropagation()}>
       <button type="button" role="menuitem" onClick={act(onOpen)}>
-        Open as its own map
+        {t('Open as its own map')}
       </button>
       <div className="sc-menu-group">
-        <span className="muted small">Add inside</span>
+        <span className="muted small">{t('Add inside')}</span>
         <div className="sc-menu-types">
           {SCULPT_TYPES.map((type) => (
-            <button key={type} type="button" role="menuitem" title={SCULPT_TYPE_INFO[type].name} onClick={act(() => onAdd(type))}>
+            <button key={type} type="button" role="menuitem" title={t(SCULPT_TYPE_INFO[type].name)} onClick={act(() => onAdd(type))}>
               <span className="sc-badge" style={{ background: SCULPT_TYPE_INFO[type].colour }}>
                 {SCULPT_TYPE_INFO[type].badge}
               </span>
@@ -1898,47 +1908,47 @@ function CardMenu({
         </div>
       </div>
       <button type="button" role="menuitem" onClick={act(onRename)}>
-        Rename
+        {t('Rename')}
       </button>
       <button type="button" role="menuitem" onClick={act(onDuplicate)}>
-        Duplicate placement
+        {t('Duplicate placement')}
       </button>
       <button type="button" role="menuitem" onClick={act(onCopy)}>
-        Copy branch
+        {t('Copy branch')}
       </button>
       <button type="button" role="menuitem" disabled={!clip} onClick={act(() => onPaste(false))}>
-        Paste inside
+        {t('Paste inside')}
       </button>
       <button type="button" role="menuitem" disabled={!clip} onClick={act(() => onPaste(true))}>
-        Paste inside as new items
+        {t('Paste inside as new items')}
       </button>
       {!node.entityId ? (
         <button type="button" role="menuitem" onClick={act(onReusable)}>
-          Make reusable (add to the library)
+          {t('Make reusable (add to the library)')}
         </button>
       ) : null}
       <hr />
       <button type="button" role="menuitem" onClick={act(onExplode)}>
-        Explode branch
+        {t('Explode branch')}
       </button>
       <button type="button" role="menuitem" onClick={act(onCollapse)}>
-        Collapse branch
+        {t('Collapse branch')}
       </button>
       <button type="button" role="menuitem" onClick={act(onAncestors)}>
-        Show ancestors
+        {t('Show ancestors')}
       </button>
       <button type="button" role="menuitem" onClick={act(onConnect)}>
-        Connect to…
+        {t('Connect to…')}
       </button>
       <button type="button" role="menuitem" onClick={act(() => onNudge(-1))}>
-        Move up
+        {t('Move up')}
       </button>
       <button type="button" role="menuitem" onClick={act(() => onNudge(1))}>
-        Move down
+        {t('Move down')}
       </button>
       {node.parentId ? (
         <button type="button" role="menuitem" onClick={act(onMoveTop)}>
-          Move to the top level
+          {t('Move to the top level')}
         </button>
       ) : null}
       {offer.refusal === null ? (
@@ -1948,7 +1958,7 @@ function CardMenu({
       ) : null}
       <hr />
       <button type="button" role="menuitem" className="danger" onClick={act(onRemove)}>
-        Delete…
+        {t('Delete…')}
       </button>
     </div>
   );
@@ -1983,6 +1993,7 @@ function Inspector({
   onGoToBeat?(beatId: BeatId): void;
   onOpenResearch?(): void;
 }) {
+  useLanguage();
   const info = sculptTypeInfo(node.kind);
   const entity = findEntity(board, node.entityId);
   const title = titleOf(file, board, node);
@@ -1993,17 +2004,17 @@ function Inspector({
   const touching = linksTouching(board, node.id);
   const path = ancestorsOf(board, node.id);
   return (
-    <section className="sc-inspector" aria-label="Card details">
+    <section className="sc-inspector" aria-label={t('Card details')}>
       <header className="sc-inspector-head" style={{ ['--type' as string]: info.colour }}>
         <span className="sc-badge">{info.badge}</span>
-        <span className="muted small">{path.map((one) => titleOf(file, board, one) || sculptTypeName(one.kind, one.subtype)).join(' › ') || 'Top of the story'}</span>
+        <span className="muted small">{path.map((one) => titleOf(file, board, one) || t(sculptTypeName(one.kind, one.subtype))).join(' › ') || t('Top of the story')}</span>
       </header>
       <label className="field">
-        <span>Title</span>
+        <span>{t('Title')}</span>
         <input
           key={`${node.id as string}-title`}
           defaultValue={title}
-          aria-label="Title"
+          aria-label={t('Title')}
           onBlur={(event) => {
             if (event.target.value !== title) onWrite((current, id) => updateNode(current, id, node.id, { title: event.target.value }));
           }}
@@ -2015,18 +2026,18 @@ function Inspector({
       {entity ? (
         <p className="muted small">
           {entity.sourceKind === 'character'
-            ? 'A character in the cast. Renaming it here renames it everywhere.'
+            ? t('A character in the cast. Renaming it here renames it everywhere.')
             : entity.sourceKind
-              ? `Stands for a ${entity.sourceKind} in the project.`
-              : 'A reusable item.'}{' '}
-          {placements.length > 1 ? `Placed in ${placements.length} places.` : ''}
+              ? t('Stands for a {thing} in the project.', { thing: t(entity.sourceKind) })
+              : t('A reusable item.')}{' '}
+          {placements.length > 1 ? t('Placed in {count} places.', { count: placements.length }) : ''}
         </p>
       ) : null}
       <div className="sc-row">
         <label className="field">
-          <span>Type</span>
+          <span>{t('Type')}</span>
           <select
-            aria-label="Type"
+            aria-label={t('Type')}
             value={node.kind}
             onChange={(event) => {
               const kind = event.target.value;
@@ -2035,7 +2046,7 @@ function Inspector({
           >
             {SCULPT_TYPES.map((type) => (
               <option key={type} value={type} disabled={!canChangeType(board, node.id, type)}>
-                {SCULPT_TYPE_INFO[type].name}
+                {t(SCULPT_TYPE_INFO[type].name)}
               </option>
             ))}
           </select>
@@ -2100,8 +2111,8 @@ function Inspector({
         ) : null
       ) : null}
       <div className="sc-relations">
-        <h4>Connections</h4>
-        {touching.length === 0 ? <p className="muted small">None. Drag from the ● on the card, or press Connect.</p> : null}
+        <h4>{t('Connections')}</h4>
+        {touching.length === 0 ? <p className="muted small">{t('None. Drag from the ● on the card, or press Connect.')}</p> : null}
         <ul>
           {touching.map((link) => {
             const otherId = link.fromId === node.id ? link.toId : link.fromId;
@@ -2122,18 +2133,18 @@ function Inspector({
       </div>
       <div className="sc-inspector-actions">
         <button type="button" onClick={onOpen}>
-          Open as map
+          {t('Open as map')}
         </button>
         <button type="button" className="ghost" onClick={onConnect}>
-          Connect
+          {t('Connect')}
         </button>
         {!entity ? (
           <button type="button" className="ghost" onClick={() => onWrite((current, id) => makeReusable(current, id, node.id).file)}>
-            Make reusable
+            {t('Make reusable')}
           </button>
         ) : null}
         <button type="button" className="ghost danger" onClick={onAskRemove}>
-          Delete
+          {t('Delete')}
         </button>
       </div>
     </section>
@@ -2155,6 +2166,7 @@ function Binding({
   onTrack(nodeId: SculptorNodeId): void;
   onGoToBeat?(beatId: BeatId): void;
 }) {
+  useLanguage();
   const nouns = nounsFor(file.project.format);
   const kind = bindKindOf(node);
   const bound = boundOf(file, node);
@@ -2181,8 +2193,8 @@ function Binding({
         ) : null}
         <div className="sc-row">
           {onGoToBeat && firstBeat ? (
-            <button type="button" className="small outline-go" title={`Open the writing screen at this ${what}`} onClick={() => onGoToBeat(firstBeat)}>
-              Go ▸
+            <button type="button" className="small outline-go" title={t('Open the writing screen at this {thing}', { thing: what })} onClick={() => onGoToBeat(firstBeat)}>
+              {t('Go ▸')}
             </button>
           ) : null}
           {offer.refusal === null ? (
@@ -2191,7 +2203,7 @@ function Binding({
             </button>
           ) : null}
           <button type="button" className="ghost small" onClick={() => onWrite((current, id) => unbindNode(current, id, node.id))}>
-            Unbind
+            {t('Unbind')}
           </button>
         </div>
       </section>
@@ -2201,11 +2213,11 @@ function Binding({
   const candidates =
     kind === 'unit'
       ? bindableUnits(file, node.id).map((unit) => ({ id: unit.id as string, label: `${unit.sequenceLabel || unit.kind} ${unit.title || 'Untitled'}`.trim() }))
-      : bindableBeats(file, board, node.id).map((beat) => ({ id: beat.id as string, label: beat.title || `Untitled ${nouns.sub.toLowerCase()}` }));
+      : bindableBeats(file, board, node.id).map((beat) => ({ id: beat.id as string, label: beat.title || t('Untitled ({thing})', { thing: t(nouns.sub).toLowerCase() }) }));
 
   return (
     <section className="sc-binding">
-      <p className="muted small">Only on the map so far. Nothing in the script changes until you say so.</p>
+      <p className="muted small">{t('Only on the map so far. Nothing in the script changes until you say so.')}</p>
       {offer.refusal === null ? (
         <button type="button" className="ghost small" onClick={() => onTrack(node.id)}>
           {sayTrackOffer(offer, node, nouns)} (create in VC Writer)
@@ -2217,7 +2229,7 @@ function Binding({
         <label className="field">
           <span>or link an existing {what}</span>
           <select
-            aria-label={`Link this card to an existing ${what}`}
+            aria-label={t('Link this card to an existing {thing}', { thing: what })}
             value=""
             onChange={(event) => {
               const picked = event.target.value;
@@ -2227,7 +2239,7 @@ function Binding({
               );
             }}
           >
-            <option value="">Choose…</option>
+            <option value="">{t('Choose…')}</option>
             {candidates.map((candidate) => (
               <option key={candidate.id} value={candidate.id}>
                 {candidate.label}
@@ -2253,22 +2265,23 @@ function LinkInspector({
   onWrite(mutate: (current: ProjectFile, id: Board['id']) => ProjectFile): void;
   onClose(): void;
 }) {
+  useLanguage();
   const link = (board.links ?? []).find((one) => one.id === linkId);
   if (!link) return null;
   const from = findNode(board, link.fromId);
   const to = findNode(board, link.toId);
   return (
-    <section className="sc-inspector" aria-label="Connection details">
+    <section className="sc-inspector" aria-label={t('Connection details')}>
       <header className="sc-inspector-head">
-        <strong>Connection</strong>
+        <strong>{t('Connection')}</strong>
       </header>
       <p className="small">
         {from ? titleOf(file, board, from) || 'Untitled' : '?'} {link.directed ? '→' : '—'} {to ? titleOf(file, board, to) || 'Untitled' : '?'}
       </p>
       <label className="field">
-        <span>Kind</span>
+        <span>{t('Kind')}</span>
         <select
-          aria-label="Kind of connection"
+          aria-label={t('Kind of connection')}
           value={link.type}
           onChange={(event) => {
             const type = SCULPT_LINK_TYPES.find((one) => one.type === event.target.value);
@@ -2277,17 +2290,17 @@ function LinkInspector({
         >
           {SCULPT_LINK_TYPES.map((type) => (
             <option key={type.type} value={type.type}>
-              {type.name}
+              {t(type.name)}
             </option>
           ))}
         </select>
       </label>
       <label className="field">
-        <span>Label</span>
+        <span>{t('Label')}</span>
         <input
           key={`${link.id as string}-label`}
           defaultValue={link.label}
-          placeholder="Why they are connected"
+          placeholder={t('Why they are connected')}
           onBlur={(event) => onWrite((current, id) => relabelLink(current, id, link.id, event.target.value))}
         />
       </label>
@@ -2297,11 +2310,11 @@ function LinkInspector({
           checked={link.directed}
           onChange={(event) => onWrite((current, id) => setLinkType(current, id, link.id, { directed: event.target.checked }))}
         />
-        Has a direction
+        {t('Has a direction')}
       </label>
       <div className="sc-inspector-actions">
         <button type="button" className="ghost" onClick={() => onWrite((current, id) => flipLink(current, id, link.id))}>
-          Reverse
+          {t('Reverse')}
         </button>
         <button
           type="button"
@@ -2311,7 +2324,7 @@ function LinkInspector({
             onClose();
           }}
         >
-          Delete
+          {t('Delete')}
         </button>
       </div>
     </section>
@@ -2339,6 +2352,7 @@ function Library({
   onAskRemoveEntity(id: SculptorEntityId): void;
   hasSelection: boolean;
 }) {
+  useLanguage();
   const [filter, setFilter] = useState<LibraryFilter>('all');
   const [find, setFind] = useState('');
   const entities = entitiesOf(board);
@@ -2366,7 +2380,7 @@ function Library({
       .map((one) => ({
         key: `l:${one.id as string}`,
         group: 'locations' as const,
-        name: one.name || 'Unnamed place',
+        name: one.name || t('Unnamed place'),
         type: 'custom',
         payload: { kind: 'source', source: { kind: 'location', id: one.id as string } } as Payload,
         favourite: favouriteOf('location', one.id as string),
@@ -2378,7 +2392,7 @@ function Library({
       .map((one) => ({
         key: `e:${one.id as string}`,
         group: 'story' as const,
-        name: one.title || `Untitled ${sculptTypeName(one.type, one.subtype).toLowerCase()}`,
+        name: one.title || t('Untitled ({thing})', { thing: t(sculptTypeName(one.type, one.subtype)).toLowerCase() }),
         type: one.type,
         payload: { kind: 'entity', id: one.id as string } as Payload,
         favourite: one.favorite,
@@ -2404,7 +2418,7 @@ function Library({
       .map((item) => ({
         key: `r:${item.id as string}`,
         group: 'research' as const,
-        name: item.title || 'Untitled note',
+        name: item.title || t('Untitled note'),
         type: 'note',
         payload: { kind: 'source', source: { kind: 'research', id: item.id as string } } as Payload,
         favourite: favouriteOf('research', item.id as string),
@@ -2419,33 +2433,33 @@ function Library({
       (!wanted || row.name.toLowerCase().includes(wanted)),
   );
   const FILTERS: { key: LibraryFilter; name: string }[] = [
-    { key: 'all', name: 'All' },
+    { key: 'all', name: t('All') },
     { key: 'favorites', name: '★' },
-    { key: 'characters', name: 'Characters' },
-    { key: 'locations', name: 'Places' },
-    { key: 'story', name: 'Plot & scenes' },
-    { key: 'scenes', name: 'In the script' },
-    { key: 'research', name: 'Research' },
+    { key: 'characters', name: t('Characters') },
+    { key: 'locations', name: t('Places') },
+    { key: 'story', name: t('Plot & scenes') },
+    { key: 'scenes', name: t('In the script') },
+    { key: 'research', name: t('Research') },
   ];
   return (
-    <section className="sc-library" aria-label="Library">
+    <section className="sc-library" aria-label={t('Library')}>
       <header>
-        <h3>Library</h3>
+        <h3>{t('Library')}</h3>
         <button type="button" className="ghost small" onClick={onNewCharacter}>
-          + Character
+          {t('+ Character')}
         </button>
       </header>
-      <input type="search" placeholder="Find in the library" aria-label="Find in the library" value={find} onChange={(event) => setFind(event.target.value)} />
-      <div className="sc-filters" role="tablist" aria-label="Library filters">
+      <input type="search" placeholder={t('Find in the library')} aria-label={t('Find in the library')} value={find} onChange={(event) => setFind(event.target.value)} />
+      <div className="sc-filters" role="tablist" aria-label={t('Library filters')}>
         {FILTERS.map((one) => (
           <button key={one.key} type="button" role="tab" aria-selected={filter === one.key} className={filter === one.key ? 'on' : ''} onClick={() => setFilter(one.key)}>
             {one.name}
           </button>
         ))}
       </div>
-      <p className="muted small">Drag onto a card, or click to place {hasSelection ? 'under the selected card' : 'at the top'}. The same item placed twice stays one item.</p>
+      <p className="muted small">{hasSelection ? t('Drag onto a card, or click to place under the selected card. The same item placed twice stays one item.') : t('Drag onto a card, or click to place at the top. The same item placed twice stays one item.')}</p>
       <ul className="sc-library-list">
-        {shown.length === 0 ? <li className="muted small">Nothing here yet.</li> : null}
+        {shown.length === 0 ? <li className="muted small">{t('Nothing here yet.')}</li> : null}
         {shown.map((row) => (
           <li key={row.key}>
             <button
@@ -2454,7 +2468,7 @@ function Library({
               draggable
               onDragStart={(event) => dragPayload(event, row.payload)}
               onClick={() => onPlace(row.payload)}
-              title={`Place ${row.name}`}
+              title={t('Place {name}', { name: row.name })}
             >
               <span className="sc-badge" style={{ background: sculptTypeInfo(row.type).colour }}>
                 {sculptTypeInfo(row.type).badge}
@@ -2466,7 +2480,7 @@ function Library({
               <button
                 type="button"
                 className={row.favourite ? 'sc-star on' : 'sc-star'}
-                aria-label={row.favourite ? `Unstar ${row.name}` : `Star ${row.name}`}
+                aria-label={row.favourite ? t('Unstar {name}', { name: row.name }) : t('Star {name}', { name: row.name })}
                 aria-pressed={row.favourite}
                 onClick={() => row.star(!row.favourite)}
               >
@@ -2474,7 +2488,7 @@ function Library({
               </button>
             ) : null}
             {row.remove ? (
-              <button type="button" className="sc-star" aria-label={`Delete ${row.name} everywhere`} onClick={row.remove}>
+              <button type="button" className="sc-star" aria-label={t('Delete {name} everywhere', { name: row.name })} onClick={row.remove}>
                 ✕
               </button>
             ) : null}
@@ -2488,6 +2502,7 @@ function Library({
 // -------------------------------------------------------------- dialogs
 
 function RemoveDialog({ question, comfort, onCancel, onConfirm }: { question: string; comfort: string; onCancel(): void; onConfirm(): void }) {
+  useLanguage();
   return (
     <div className="sc-modal" role="alertdialog" aria-label={question}>
       <div className="sc-modal-box">
@@ -2497,10 +2512,10 @@ function RemoveDialog({ question, comfort, onCancel, onConfirm }: { question: st
         {comfort ? <p className="muted small">{comfort}</p> : null}
         <div className="sc-modal-actions">
           <button type="button" className="ghost" onClick={onCancel} autoFocus>
-            Cancel
+            {t('Cancel')}
           </button>
           <button type="button" className="danger" onClick={onConfirm}>
-            Delete
+            {t('Delete')}
           </button>
         </div>
       </div>
@@ -2509,19 +2524,20 @@ function RemoveDialog({ question, comfort, onCancel, onConfirm }: { question: st
 }
 
 function CastPrompt({ file, onCancel, onPick, onCreate }: { file: ProjectFile; onCancel(): void; onPick(id: string): void; onCreate(name: string): void }) {
+  useLanguage();
   const [name, setName] = useState('');
   const cast = castForLibrary(file);
   const wanted = name.trim().toLowerCase();
   const matches = cast.filter((one) => !wanted || one.name.toLowerCase().includes(wanted));
   const exact = cast.some((one) => one.name.trim().toLowerCase() === wanted);
   return (
-    <div className="sc-modal" role="dialog" aria-label="Which character?">
+    <div className="sc-modal" role="dialog" aria-label={t('Which character?')}>
       <div className="sc-modal-box">
-        <h3>Which character?</h3>
+        <h3>{t('Which character?')}</h3>
         <input
           autoFocus
-          placeholder="Type a name"
-          aria-label="Character name"
+          placeholder={t('Type a name')}
+          aria-label={t('Character name')}
           value={name}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
@@ -2544,7 +2560,7 @@ function CastPrompt({ file, onCancel, onPick, onCreate }: { file: ProjectFile; o
         </ul>
         <div className="sc-modal-actions">
           <button type="button" className="ghost" onClick={onCancel}>
-            Cancel
+            {t('Cancel')}
           </button>
           {wanted && !exact ? (
             <button type="button" onClick={() => onCreate(name.trim())}>

@@ -52,6 +52,13 @@ export const wordEntries = (word: string, replace: (text: string) => void, optio
   return entries;
 };
 
+/**
+ * Whether a word is misspelled, for the menus that put its suggestions first
+ * (from Ken, 5 December: *the suggested words should be on top for the
+ * misspelling*, ahead of Cut and Copy).
+ */
+export const isMisspelled = (word: string): boolean => word.trim().length > 0 && checkWord(word).misspelled;
+
 type Editable = HTMLTextAreaElement | HTMLInputElement | HTMLElement;
 
 interface Caught {
@@ -214,6 +221,7 @@ export function TextMenu({ words = [] }: { words?: readonly string[] }) {
   };
   // Cut, Copy and Paste first; synonyms and spelling for one word only (from Ken, 4 December).
   const oneWord = caught.word.trim().length > 0 && !/\s/.test(caught.word.trim());
+  const misspelledFirst = !caught.readOnly && oneWord && caught.spelling && isMisspelled(caught.word);
   const entries: MenuEntry[] = [
     ...(caught.readOnly ? [] : ([{ label: 'Cut', disabled: nothing, onPick: command('cut') }] as MenuEntry[])),
     { label: 'Copy', disabled: nothing, onPick: command('copy') },
@@ -250,7 +258,9 @@ export function TextMenu({ words = [] }: { words?: readonly string[] }) {
           { label: 'Undo', onPick: () => press(element, 'z') },
           { label: 'Redo', onPick: () => press(element, 'z', true) },
         ] as MenuEntry[])),
-    ...(caught.readOnly || !oneWord ? [] : (['rule', ...wordEntries(caught.word, caught.replace, { spelling: caught.spelling })] as MenuEntry[])),
+    ...(caught.readOnly || !oneWord || misspelledFirst ? [] : (['rule', ...wordEntries(caught.word, caught.replace, { spelling: caught.spelling })] as MenuEntry[])),
   ];
+  // A misspelling's suggestions come first, ahead of Cut and Copy.
+  if (misspelledFirst) entries.unshift(...wordEntries(caught.word, caught.replace), 'rule');
   return <ContextMenu x={caught.x} y={caught.y} label="Editing" entries={entries} onClose={() => setCaught(null)} />;
 }

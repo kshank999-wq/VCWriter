@@ -63,4 +63,17 @@ export const DOMAIN_TERMS: readonly string[] = [
   N_('As typed'),
   N_('Title Case'),
   N_('Sentence case'),
+  // The Story Sculptor's card types and link types (domain sculptor-types).
+  N_('Frame'),
+  N_('Plot point'),
+  N_('Scene'),
+  N_('Action'),
+  N_('Beat'),
+  N_('Custom'),
+  N_('Related to'),
+  N_('Causes'),
+  N_('Appears in'),
+  N_('Sets up / pays off'),
+  N_('Conflict'),
+  N_('Influences'),
 ];
