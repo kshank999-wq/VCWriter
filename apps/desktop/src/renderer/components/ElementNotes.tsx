@@ -1,7 +1,8 @@
 import { tr } from '../i18n/rich';
 import { t, useLanguage } from '../i18n';
 import { useState } from 'react';
-import { noteUsed, type OutlineItem, type ProjectFile, type ResearchItem } from '@vcwriter/domain';
+import { noteUsed, type NoteReach, type OutlineItem, type ProjectFile, type ResearchItem } from '@vcwriter/domain';
+import { NoteMark } from './NoteMark';
 
 /**
  * The notes for one part of the story, down the right of its screen (from
@@ -29,6 +30,8 @@ export function ElementNotes({
   open: shownFromOutside,
   onOpenChange,
   passages,
+  reachOf,
+  onMove,
 }: {
   file: ProjectFile;
   notes: ReadonlyArray<ResearchItem>;
@@ -46,6 +49,17 @@ export function ElementNotes({
    */
   open?: boolean;
   onOpenChange?(open: boolean): void;
+  /**
+   * Where each note was filed, for those that came down from the section or
+   * the chapter (from Ken, 6 December: a chapter's notes show under every
+   * subsection in it). Absent, every note is this part's own.
+   */
+  reachOf?(note: ResearchItem): NoteReach;
+  /**
+   * Move a note up or down the list (from Ken, 6 December: *you can sort
+   * them however you want*): just before or after the note beside it.
+   */
+  onMove?(note: ResearchItem, to: { beforeId: string } | { afterId: string }): void;
   /**
    * **Passages** (from Ken, 15 November): where the rows beneath are a book
    * subsection's passages — printed in the page under it, untitled — they are
@@ -111,7 +125,7 @@ export function ElementNotes({
     <aside className="element-notes" aria-label={t('Notes')}>
       <header className="element-notes-head">
         <h4>
-          Notes <span className="muted small">{tr('{waiting} not used', { waiting: waiting })}</span>
+          {t('Notes')} <span className="muted small">{tr('{waiting} not used', { waiting: waiting })}</span>
         </h4>
         <button
           type="button"
@@ -147,26 +161,58 @@ export function ElementNotes({
             {onPick ? `${t('Click a note to open it beside the page.')} ` : ''}{t('Double-click a note to rewrite it and {action}.', { action: placeWord })}
           </p>
           <ul className="element-notes-list">
-            {shown.map(({ note, used }) => (
-              <li key={note.id}>
-                <button
-                  type="button"
-                  className={`element-note${used ? ' used' : ' waiting'}`}
-                  title={used ? t('Used — click to open it beside the page, double-click to rewrite it again') : t('Not used yet — click to open it beside the page, double-click to rewrite and place it')}
-                  onClick={() => onPick?.(note)}
-                  onDoubleClick={() => onOpen(note)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') onOpen(note);
-                  }}
-                >
-                  <span className="element-note-dot" aria-label={used ? t('Used') : t('Not used yet')} />
-                  <span className="element-note-text">
-                    <strong>{note.title || t('Untitled note')}</strong>
-                    {note.body.trim() ? <span className="element-note-body">{note.body.trim()}</span> : null}
-                  </span>
-                </button>
-              </li>
-            ))}
+            {shown.map(({ note, used }, index) => {
+              const reach = reachOf?.(note) ?? 'here';
+              const above = shown[index - 1]?.note;
+              const below = shown[index + 1]?.note;
+              return (
+                <li key={note.id} className="element-note-row">
+                  <button
+                    type="button"
+                    className={`element-note${used ? ' used' : ' waiting'}`}
+                    title={used ? t('Used — click to open it beside the page, double-click to rewrite it again') : t('Not used yet — click to open it beside the page, double-click to rewrite and place it')}
+                    onClick={() => onPick?.(note)}
+                    onDoubleClick={() => onOpen(note)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') onOpen(note);
+                    }}
+                  >
+                    <NoteMark used={used} />
+                    <span className="element-note-text">
+                      <strong>{note.title || t('Untitled note')}</strong>
+                      {reach !== 'here' ? (
+                        <span className="element-note-from muted">{reach === 'chapter' ? t('From the chapter') : t('From the section')}</span>
+                      ) : null}
+                      {note.body.trim() ? <span className="element-note-body">{note.body.trim()}</span> : null}
+                    </span>
+                  </button>
+                  {onMove ? (
+                    <span className="element-note-move">
+                      <button
+                        type="button"
+                        className="ghost small"
+                        aria-label={t('Move {title} up', { title: note.title || t('Untitled note') })}
+                        title={t('Higher in the list')}
+                        disabled={!above}
+                        onClick={() => above && onMove(note, { beforeId: above.id as string })}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        className="ghost small"
+                        aria-label={t('Move {title} down', { title: note.title || t('Untitled note') })}
+                        title={t('Lower in the list')}
+                        disabled={!below}
+                        onClick={() => below && onMove(note, { afterId: below.id as string })}
+                      >
+                        ↓
+                      </button>
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
           {hideUsed && marked.length > shown.length ? (
             <p className="muted small">

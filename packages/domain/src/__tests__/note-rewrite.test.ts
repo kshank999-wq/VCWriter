@@ -15,6 +15,8 @@ import {
   noteOnTrack,
   outlineFolders,
   placeNoteOnTrack,
+  notesForPart,
+  moveNoteBeside,
   researchItemsIn,
   setNoteRewrite,
   textToPlace,
@@ -279,5 +281,60 @@ describe('folding the outline beside the notes like the Outliner', () => {
     // A part of the book with no outline row has nowhere to keep a fold.
     expect(folderFolded(folded, { place: { kind: 'section', unitId: 'u' as never } })).toBeNull();
     expect(foldFolders(folded, [{ place: { kind: 'section', unitId: 'u' as never } }], true)).toBe(folded);
+  });
+});
+
+describe('the notes beside a page (from Ken, 6 December)', () => {
+  const book = () => {
+    const made = planned();
+    let file = promoteAll(made.file, made.outlineId).file;
+    const rowOf = (key: string) => findOutline(file, made.outlineId)!.items.find((one) => one.id === made.rows[key])!;
+    const ids: Record<string, ResearchItemId> = {};
+    for (const [key, title] of [
+      ['one', 'On the chapter'],
+      ['division', 'On the section'],
+      ['long', 'On long division'],
+      ['short', 'On short division'],
+    ] as const) {
+      const n = note(file, title);
+      file = fileNoteUnder(n.file, n.id, { kind: 'plan', itemId: made.rows[key]! });
+      ids[key] = n.id;
+    }
+    return { file, ids, long: rowOf('long').boundBeatId!, short: rowOf('short').boundBeatId!, unit: rowOf('division').boundUnitId! };
+  };
+
+  it('shows a chapter’s and a section’s notes under every subsection in them, after the subsection’s own', () => {
+    const { file, long, short } = book();
+    const listed = (beatId: string) => notesForPart(file, { beatId }).map(({ note, from }) => [note.title, from]);
+    expect(listed(long)).toEqual([
+      ['On long division', 'here'],
+      ['On the section', 'section'],
+      ['On the chapter', 'chapter'],
+    ]);
+    expect(listed(short)).toEqual([
+      ['On short division', 'here'],
+      ['On the section', 'section'],
+      ['On the chapter', 'chapter'],
+    ]);
+  });
+
+  it('gives a section its own notes and its chapter’s', () => {
+    const { file, unit } = book();
+    expect(notesForPart(file, { unitId: unit }).map(({ note, from }) => [note.title, from])).toEqual([
+      ['On the section', 'section'],
+      ['On the chapter', 'chapter'],
+    ]);
+  });
+
+  it('keeps the order the writer sorts them into', () => {
+    let { file, ids, long } = book();
+    const extra = note(file, 'Second on the chapter');
+    file = fileNoteUnder(extra.file, extra.id, { kind: 'plan', itemId: file.researchItems.find((one) => one.id === ids['one'])!.place!.id as OutlineItemId });
+    const chapter = () => notesForPart(file, { beatId: long }).filter(({ from }) => from === 'chapter').map(({ note }) => note.title);
+    expect(chapter()).toEqual(['On the chapter', 'Second on the chapter']);
+    file = moveNoteBeside(file, extra.id, { beforeId: ids['one']! });
+    expect(chapter()).toEqual(['Second on the chapter', 'On the chapter']);
+    file = moveNoteBeside(file, extra.id, { afterId: ids['one']! });
+    expect(chapter()).toEqual(['On the chapter', 'Second on the chapter']);
   });
 });

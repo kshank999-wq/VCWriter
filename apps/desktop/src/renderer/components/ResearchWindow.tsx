@@ -1,4 +1,5 @@
 import { tr } from '../i18n/rich';
+import { ContextMenu } from './ContextMenu';
 import { N_, t, useLanguage } from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { RoomSave } from './RoomSave';
@@ -345,6 +346,17 @@ export function ResearchBody({
    * where you can rewrite it, and then you can add it as a beat*).
    */
   const [openFolderKey, setOpenFolderKey] = useState<string | null>(null);
+  /** A note asked to be shown in the outline beside (from Ken, 6 December). */
+  const [revealNote, setRevealNote] = useState<{ id: ResearchItemId; nonce: number } | null>(null);
+  const filedInOutline = useMemo(
+    () => new Set(outlineFolders(file).flatMap((folder) => folder.notes.map((note) => note.id as string))),
+    [file],
+  );
+  const findInOutline = (item: ResearchItem) => {
+    setSelectedItemId(item.id);
+    if (!outlineShown) showOutline(true);
+    setRevealNote({ id: item.id, nonce: Date.now() });
+  };
   /** Where a rewrite opened from that list goes, said on its button. */
   const [rewriteInto, setRewriteInto] = useState<string | null>(null);
   /**
@@ -1731,6 +1743,7 @@ export function ResearchBody({
                   onDragStart={() => setDragging({ kind: 'item', id: item.id })}
                   onDragEnd={() => setDragging(null)}
                   onUpdate={onUpdate}
+                  {...(sortingScreen && filedInOutline.has(item.id as string) ? { onFind: () => findInOutline(item) } : {})}
                 />
               ))}
             </ul>
@@ -1761,6 +1774,7 @@ export function ResearchBody({
             }}
             onFold={(folders, collapsed) => onUpdate((current) => foldFolders(current, folders, collapsed))}
             onBackToNotes={(item) => backToNotes(item.id)}
+            reveal={revealNote}
           />
         ) : null}
 
@@ -2595,6 +2609,7 @@ function NoteCard({
   onDragStart,
   onDragEnd,
   onUpdate,
+  onFind,
 }: {
   file: ProjectFile;
   item: ResearchItem & { usage?: string };
@@ -2606,8 +2621,11 @@ function NoteCard({
   onDragStart(): void;
   onDragEnd(): void;
   onUpdate(mutate: (current: ProjectFile) => ProjectFile): void;
+  /** **Find in the outline**, on a right-click, for a note sorted into it (from Ken, 6 December). */
+  onFind?(): void;
 }) {
   const [asking, setAsking] = useState(false);
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const phoneNote = item.origin === 'mobile_capture';
   return (
     <li>
@@ -2622,6 +2640,12 @@ function NoteCard({
           onDragEnd={onDragEnd}
           onClick={onChoose}
           onDoubleClick={onOpen}
+          onContextMenu={(event) => {
+            if (!onFind) return;
+            event.preventDefault();
+            onChoose();
+            setMenuAt({ x: event.clientX, y: event.clientY });
+          }}
         >
           {phoneNote ? (
             /* A note from VC Writer Notes looks as it did on the phone (from
@@ -2671,6 +2695,18 @@ function NoteCard({
         >
           ×
         </button>
+        {menuAt && onFind ? (
+          <ContextMenu
+            x={menuAt.x}
+            y={menuAt.y}
+            label={t('Note')}
+            entries={[
+              { label: t('Find in the outline'), note: t('Opens the outline beside and shows where this note is sorted.'), onPick: onFind },
+              { label: t('Open to write'), onPick: onOpen },
+            ]}
+            onClose={() => setMenuAt(null)}
+          />
+        ) : null}
         {asking ? (
           <div className="card-ask" role="alertdialog" aria-label={t('Move this note to the archive?')}>
             <p>

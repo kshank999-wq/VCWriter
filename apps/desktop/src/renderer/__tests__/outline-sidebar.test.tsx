@@ -11,7 +11,7 @@ import { ResearchWindow } from '../components/ResearchWindow';
  * From Ken: drag a note from the notes screen into a chapter, section,
  * subsection or idea down the right; double-click it there to rewrite it
  * beside the original, and place it on the track — after which it carries a
- * red ✕ and stands under *Used in the book*.
+ * green N and stands under *Used in the book*.
  */
 
 afterEach(cleanup);
@@ -81,7 +81,25 @@ describe('the outline beside the notes', () => {
     expect(filed.closest('.research-outline-folder')!.textContent).toContain('Long division');
   });
 
-  it('rewrites beside the original and places it on the track, with a red ✕ after', () => {
+  it('marks a sorted note with a yellow N, and a right-click finds it in the outline, opening its folder', () => {
+    render(<Harness initial={book()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show every note instead' }));
+    const outline = within(screen.getByLabelText('Outline folders'));
+    const card = () => within(screen.getByLabelText('Notes')).getByText('Bring down a digit').closest('button')!;
+    fireEvent.dragStart(card(), { dataTransfer: dataTransfer() });
+    fireEvent.drop(outline.getByRole('button', { name: /Fold.*Long division/ }).closest('.research-outline-row')!, { dataTransfer: dataTransfer() });
+    // From Ken, 6 December: a note in the outline is told apart from its rows by an N, yellow until used.
+    expect(outline.getByLabelText('Note, not used yet')).toBeTruthy();
+
+    // Folded away, then found again from the card.
+    fireEvent.click(outline.getByRole('button', { name: /^Fold .*Long division/ }));
+    expect(outline.queryByText('Bring down a digit')).toBeNull();
+    fireEvent.contextMenu(card());
+    fireEvent.click(screen.getByRole('menuitem', { name: /Find in the outline/ }));
+    expect(outline.getByText('Bring down a digit').closest('li')!.className).toContain('found');
+  });
+
+  it('rewrites beside the original and places it on the track, with a green N after', () => {
     render(<Harness initial={book()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Show every note instead' }));
     const outline = within(screen.getByLabelText('Outline folders'));
@@ -106,9 +124,9 @@ describe('the outline beside the notes', () => {
     const beat = latest!.beats.find((one) => one.id === note.usedInBeatIds[0])!;
     expect(beat.manuscript.elements.map((element) => element.text)).toEqual(['Bring down the next digit.']);
 
-    // A red ✕ on the card, and it is under *Used in the book*.
+    // A green N in the outline (from Ken, 6 December), and it is under *Used in the book*.
     fireEvent.click(screenOf.getByRole('button', { name: 'Close the rewrite' }));
-    expect(outline.getByLabelText('Used in the book')).toBeTruthy();
+    expect(outline.getByLabelText('Note, used')).toBeTruthy();
     const side = within(screen.getByLabelText('Research folders'));
     fireEvent.click(side.getByRole('button', { name: /Used in the book/ }));
     expect(within(screen.getByLabelText('Notes')).getByText('Bring down a digit')).toBeTruthy();

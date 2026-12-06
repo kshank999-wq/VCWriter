@@ -1,5 +1,6 @@
 import { N_, t, useLanguage } from '../i18n';
-import { useMemo, useState, type DragEvent } from 'react';
+import { useEffect, useMemo, useState, type DragEvent } from 'react';
+import { NoteMark } from './NoteMark';
 import { folderFolded, noteUsed, outlineFolders, type NotePlace, type OutlineFolder, type ProjectFile, type ResearchItem, type ResearchItemId } from '@vcwriter/domain';
 
 /**
@@ -45,6 +46,13 @@ export interface OutlineSidebarProps {
   onFold?(folders: OutlineFolder[], collapsed: boolean): void;
   /** Take a filed note back out of the outline, to the notes (from Ken, 11 November). */
   onBackToNotes?(note: ResearchItem): void;
+  /**
+   * **Find it in the outline** (from Ken, 6 December: *right-click on a sorted
+   * note and find it in the outline quickly*): the note to show, with a count
+   * that changes each time it is asked for, so asking twice shows it twice.
+   * Its folder and every folder above it open, and it is scrolled to and lit.
+   */
+  reveal?: { id: ResearchItemId; nonce: number } | null;
 }
 
 const KIND_LABEL: Record<OutlineFolder['kind'], string> = {
@@ -63,7 +71,7 @@ const KIND_MARK: Record<OutlineFolder['kind'], string> = {
   heading: '▤',
 };
 
-export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote, onSelect, onRewrite, onHide, openKey = null, onOpenFolder, onFold, onBackToNotes }: OutlineSidebarProps) {
+export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote, onSelect, onRewrite, onHide, openKey = null, onOpenFolder, onFold, onBackToNotes, reveal = null }: OutlineSidebarProps) {
   useLanguage();
   const folders = useMemo(() => outlineFolders(file), [file]);
   /** Folds of folders with no outline row to keep them on (or all, without `onFold`). */
@@ -95,6 +103,35 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
     for (let at = index + 1; at < folders.length && folders[at]!.depth > folders[index]!.depth; at += 1) count += 1;
     return count;
   };
+  const [found, setFound] = useState<string | null>(null);
+  useEffect(() => {
+    if (!reveal) return;
+    const index = folders.findIndex((folder) => folder.notes.some((note) => note.id === reveal.id));
+    if (index === -1) return;
+    // The folder, and each one above it: the nearest shallower folder, up to the top.
+    const opening: OutlineFolder[] = [folders[index]!];
+    let depth = folders[index]!.depth;
+    for (let at = index - 1; at >= 0 && depth > 0; at -= 1) {
+      if (folders[at]!.depth < depth) {
+        opening.push(folders[at]!);
+        depth = folders[at]!.depth;
+      }
+    }
+    const shut = opening.filter((folder) => closed.has(folder.key));
+    if (shut.length > 0) fold(shut, false);
+    setFound(reveal.id as string);
+    const timer = window.setTimeout(() => {
+      document
+        .querySelector(`.research-outline-notes li[data-note-id="${reveal.id as string}"]`)
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 60);
+    const clear = window.setTimeout(() => setFound(null), 1800);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(clear);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reveal?.nonce]);
   const [over, setOver] = useState<string | null>(null);
   const droppable = dragging !== null && dragging.kind !== 'folder';
   const fromBook = folders.some((folder) => !folder.fromOutline) && folders.some((folder) => folder.fromOutline);
@@ -213,7 +250,7 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
                       {folder.notes.map((note) => {
                         const used = noteUsed(file, note);
                         return (
-                          <li key={note.id}>
+                          <li key={note.id} data-note-id={note.id} className={found === note.id ? 'found' : undefined}>
                             <button
                               type="button"
                               className={`research-outline-note${used ? ' used' : ' waiting'}${selectedId === note.id ? ' selected' : ''}`}
@@ -226,14 +263,10 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
                               onDragEnd={() => onDragNote(null)}
                               onClick={() => onSelect(note)}
                               onDoubleClick={() => onRewrite(note)}
-                              title={used ? t('Used in the book. Double-click to rewrite.') : t('Yellow: sorted here, not in the manuscript yet. Double-click to rewrite and place it.')}
+                              title={used ? t('A note, used in the book (green N). Double-click to rewrite.') : t('A note (N), sorted here and not in the manuscript yet: yellow until it is used. Double-click to rewrite and place it.')}
                             >
+                              <NoteMark used={used} />
                               <span className="research-outline-note-title">{note.title}</span>
-                              {used ? (
-                                <span className="used-x" aria-label={t('Used in the book')}>
-                                  ✕
-                                </span>
-                              ) : null}
                             </button>
                             {onBackToNotes ? (
                               <button

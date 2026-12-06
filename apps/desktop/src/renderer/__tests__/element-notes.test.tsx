@@ -127,3 +127,31 @@ describe('a note beside the page (from Ken)', () => {
     expect(screen.queryByLabelText('Note')).toBeNull();
   });
 });
+
+describe('sorting the notes beside a page (from Ken, 6 December)', () => {
+  it('says which came down from the chapter, marks each with an N, and moves them up and down', async () => {
+    const { moveNoteBeside } = await import('@vcwriter/domain');
+    const s = scene();
+    function Harness() {
+      const [file, setFile] = useState(s.file);
+      const notes = notesForSection(file, s.unitId as string);
+      return (
+        <ElementNotes
+          file={file}
+          notes={notes}
+          placeWord="add it"
+          onOpen={() => undefined}
+          reachOf={(note) => (note.title === 'Radio on the mantel' ? 'chapter' : 'here')}
+          onMove={(note, to) => setFile((current) => moveNoteBeside(current, note.id, to))}
+        />
+      );
+    }
+    render(<Harness />);
+    expect(screen.getByText('From the chapter')).toBeTruthy();
+    expect(screen.getAllByLabelText('Note, not used yet')).toHaveLength(2);
+    const order = () => screen.getAllByRole('listitem').map((one) => (one.textContent ?? '').match(/table legs|Radio/)?.[0]).filter(Boolean);
+    expect(order()).toEqual(['table legs', 'Radio']);
+    fireEvent.click(screen.getByRole('button', { name: 'Move Radio on the mantel up' }));
+    expect(order()).toEqual(['Radio', 'table legs']);
+  });
+});

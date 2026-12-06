@@ -36,8 +36,8 @@ import {
   type ManuscriptElementId,
   type ProjectFile,
   type ManuscriptSegment,
-  notesForBeat,
-  notesForSection,
+  notesForPart,
+  moveNoteBeside,
   rowsBeneathBeat,
   placeNoteText,
   type ResearchItem,
@@ -130,12 +130,9 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
    * then those filed to its scene or section, each once; and the outline's
    * rows beneath it, which are written here rather than placed on the track.
    */
-  const beatNotes = (() => {
-    const mine = notesForBeat(file, beat.id as string);
-    const seen = new Set(mine.map((one) => one.id as string));
-    const scene = unit ? notesForSection(file, unit.id as string).filter((one) => !seen.has(one.id as string)) : [];
-    return [...mine, ...scene];
-  })();
+  const partNotes = notesForPart(file, { beatId: beat.id as string });
+  const beatNotes = partNotes.map(({ note }) => note);
+  const reachOf = (note: ResearchItem) => partNotes.find((one) => one.note.id === note.id)?.from ?? 'here';
   const beneath = rowsBeneathBeat(file, beat.id as string);
   /**
    * **Passages** (from Ken, 15 November): in a book, the rows beneath a
@@ -881,6 +878,8 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             rows={beneath}
             {...(passageList ? { passages: passageList } : {})}
             placeWord={t('place its text where your cursor is')}
+            reachOf={reachOf}
+            onMove={(note, to) => onUpdate((current) => moveNoteBeside(current, note.id, to))}
             onOpen={(note) => setRewritingNote(note.id)}
             onPick={(note) => setBesideNotes((open) => (open.includes(note.id) ? open : [...open, note.id]))}
             open={planOpen}

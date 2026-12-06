@@ -3,7 +3,7 @@ import { addBeat, markResearchUsed, setResearchArchived, updateBeat } from './mu
 import { beatsForUnit, noteOnTrack, shelvedItems } from './selectors.js';
 import { onlyLiving } from './graveyard.js';
 import { outlineNumbers } from './numbering.js';
-import { addItem, findOutline, findOutlineItem, outlineRows, outlineChildren, rowTitle, updateItem } from './outline.js';
+import { addItem, findOutline, findOutlineItem, outlineRows, outlineChildren, rowTitle, trackLevelOf, updateItem } from './outline.js';
 import { canPromote, divisionSpan, promoteRow } from './outline-binding.js';
 import { defaultElementType } from './editing.js';
 import { contentsShelf, placeKey, placeNow, placeOf, placeStillThere, type NotePlace } from './chapter-notes.js';
@@ -384,6 +384,107 @@ export const notesForBeat = (file: ProjectFile, beatId: string): ResearchItem[] 
     if (folder.place.kind === 'plan' && rows.has(folder.place.itemId as string)) out.push(...folder.notes);
   }
   return out;
+};
+
+/** Where a note beside a part's page was filed: on the part itself, or on the section or chapter it is in. */
+export type NoteReach = 'here' | 'section' | 'chapter';
+
+export interface PartNote {
+  note: ResearchItem;
+  from: NoteReach;
+}
+
+/**
+ * **Every note for one part, its section's and its chapter's too** (from Ken,
+ * 6 December: *the notes will be sorted into the chapters, but it needs to be
+ * under all subsections in a list in the right-hand menu so you can see those
+ * notes … you need to see it under every subsection or beat*).
+ *
+ * A note dropped on a chapter in the outline used to show nowhere a writer
+ * writes: only a section's box and a beat's own row were read. Now a beat's
+ * list holds the notes filed to it, then those filed to its section, then
+ * those filed to its chapter — each once, in the shelf's order within each, so
+ * moving a note up or down (`moveNoteBeside`) is the order it keeps. A section
+ * passes no beat and gets its own and its chapter's.
+ */
+export const notesForPart = (file: ProjectFile, part: { beatId?: string | null; unitId?: string | null }): PartNote[] => {
+  const reach = new Map<string, NoteReach>();
+  const claim = (key: string, from: NoteReach): void => {
+    const had = reach.get(key);
+    // The nearest wins: a key that is both the section and an ancestor row stays the section.
+    const rank: Record<NoteReach, number> = { here: 0, section: 1, chapter: 2 };
+    if (had === undefined || rank[from] < rank[had]) reach.set(key, from);
+  };
+  const keyOfRow = (itemId: OutlineItemId): string | null => {
+    const place = placeNow(file, { kind: 'plan', itemId });
+    return place ? placeKey(place) : null;
+  };
+  const beat = part.beatId ? file.beats.find((one) => (one.id as string) === part.beatId) : undefined;
+  const unitId = (beat?.unitId as string | undefined) ?? part.unitId ?? null;
+
+  for (const outline of file.outlines ?? []) {
+    const starts = outline.items.filter(
+      (item) =>
+        (beat && (item.boundBeatId as string | null) === (beat.id as string)) ||
+        (!beat && unitId !== null && (item.boundUnitId as string | null) === unitId),
+    );
+    for (const start of starts) {
+      for (
+        let at: OutlineItem | undefined = start, first = true;
+        at;
+        at = at.parentId ? outline.items.find((one) => one.id === at!.parentId) : undefined, first = false
+      ) {
+        const key = keyOfRow(at.id);
+        if (!key) continue;
+        if (at.kind === 'chapter') claim(key, 'chapter');
+        else if (first) claim(key, beat ? 'here' : 'section');
+        else {
+          const level = trackLevelOf(outline, at);
+          if (level === 'unit') claim(key, 'section');
+          else if (level === 'beat' || level === 'beneath') claim(key, 'here');
+        }
+      }
+    }
+  }
+  if (unitId !== null) {
+    claim(`s:${unitId}`, 'section');
+    for (const marker of file.markers) {
+      if (marker.kind !== 'chapter') continue;
+      if (divisionSpan(file, marker.id).some((unit) => (unit.id as string) === unitId)) claim(`c:${marker.id}`, 'chapter');
+    }
+  }
+
+  const out: PartNote[] = [];
+  for (const item of onlyLiving(file.researchItems)) {
+    if (item.archived) continue;
+    const place = placeNow(file, placeOf(item.place));
+    if (!place || !placeStillThere(file, place)) continue;
+    const from = reach.get(placeKey(place));
+    if (from) out.push({ note: item, from });
+  }
+  const order: Record<NoteReach, number> = { here: 0, section: 1, chapter: 2 };
+  return out.sort((a, b) => order[a.from] - order[b.from]);
+};
+
+/**
+ * Move a note up or down among the notes beside a page (from Ken, 6 December:
+ * *you can sort them however you want*): it goes just before `beforeId`, or
+ * just after `afterId`, on the shelf, which is the order every list of filed
+ * notes reads in.
+ */
+export const moveNoteBeside = (
+  file: ProjectFile,
+  itemId: ResearchItemId | string,
+  to: { beforeId: ResearchItemId | string } | { afterId: ResearchItemId | string },
+): ProjectFile => {
+  const moving = file.researchItems.find((one) => (one.id as string) === (itemId as string));
+  const anchorId = ('beforeId' in to ? to.beforeId : to.afterId) as string;
+  if (!moving || anchorId === (itemId as string)) return file;
+  const rest = file.researchItems.filter((one) => one !== moving);
+  const at = rest.findIndex((one) => (one.id as string) === anchorId);
+  if (at === -1) return file;
+  const index = 'beforeId' in to ? at : at + 1;
+  return { ...file, researchItems: [...rest.slice(0, index), moving, ...rest.slice(index)] };
 };
 
 /**

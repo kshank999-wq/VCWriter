@@ -1072,3 +1072,28 @@ the bottom of the list.*
 - Three shots (`scene-notes`, `writer-notes`, `writer-place-text`). The
   *Night of the Living Dead* demo has three notes filed to scene 4, one
   already used. The Research and Outliner guides cover all of this.
+
+## A chapter's notes under every subsection, the N, and Find in the outline (December 2026)
+
+From Ken, 6 December: *the notes will be sorted into the chapters, but it
+needs to be under all subsections in a list in the right-hand menu … you need
+to see it under every subsection or beat*; *there also needs to be a
+differentiation between the outline points and the notes … an N … if it
+hasn't been used, it's yellow. Once it's used, then it turns green*; and
+*right-click on a sorted note and find it in the outline quickly*.
+
+- **Down the right of a beat or subsection** (`notesForPart`): the notes
+  filed to it, then those filed to its section, then those filed to its
+  chapter, each once. Whatever the filing went through — the outline row
+  above, the section or chapter it became — counts. A section's box lists
+  its own and its chapter's. A note that came down from above says so
+  (*From the chapter*, *From the section*).
+- **Sorted however the writer wants**: ↑ and ↓ beside each note move it
+  before or after the one next to it on the shelf (`moveNoteBeside`), which
+  is the order every list of filed notes reads in.
+- **The N**: a note in Research's outline, and in the list beside a page,
+  carries an N — yellow until it is used, green after — so it is never read
+  as one of the outline's own rows. It replaces the red ✕ there.
+- **Find in the outline**: right-click a note card that is sorted into the
+  outline; the outline opens beside, every folder above the note unfolds, and
+  the note is scrolled to and lit.

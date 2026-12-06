@@ -41,7 +41,8 @@ import {
   type LocationDescriptionId,
   type LocationId,
   type PolarityValue,
-  notesForSection,
+  notesForPart,
+  moveNoteBeside,
   type ResearchItemId,
 } from '@vcwriter/domain';
 import { useModal } from '../use-modal';
@@ -140,7 +141,9 @@ function SceneDialogBody({
   const [linking, setLinking] = useState(false);
   /** The note open in the rewrite screen, from the notes down the right. */
   const [rewriting, setRewriting] = useState<ResearchItemId | null>(null);
-  const filedHere = notesForSection(file, unit.id as string);
+  // Its own notes, then its chapter's (from Ken, 6 December).
+  const partNotes = notesForPart(file, { unitId: unit.id as string });
+  const filedHere = partNotes.map(({ note }) => note);
   /** Where this scene's writing ends: a cue and a promise both anchor there. */
   const lastBeat = beats[beats.length - 1] ?? null;
 
@@ -367,6 +370,8 @@ function SceneDialogBody({
       <ElementNotes
         file={file}
         notes={filedHere}
+        reachOf={(note) => (partNotes.find((one) => one.note.id === note.id)?.from === 'chapter' ? 'chapter' : 'here')}
+        onMove={(note, to) => onUpdate((current) => moveNoteBeside(current, note.id, to))}
         placeWord={t('add it as a {thing} here', { thing: t(nouns.sub).toLowerCase() })}
         onOpen={(note) => setRewriting(note.id)}
       />
