@@ -1241,7 +1241,10 @@ button {
   font-size: 13px;
 }
 
-input[type='email'] {
+/* The password box is the email box's twin: unstyled, it was the browser's
+   small default beside it on the sign-in page. */
+input[type='email'],
+input[type='password'] {
   width: 100%;
   max-width: 340px;
   padding: 11px 14px;
