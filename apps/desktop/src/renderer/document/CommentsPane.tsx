@@ -74,7 +74,7 @@ function Card({
       }}
     >
       <header>
-        <strong>{comment.author || 'Someone'}</strong>
+        <strong>{comment.author || t('Someone')}</strong>
         <span className="muted small">{when(comment.createdAt)}</span>
       </header>
       {item.orphan ? (
@@ -138,7 +138,7 @@ function Card({
       {comment.replies.map((one) => (
         <div key={one.id} className="wp-comment-reply">
           <header>
-            <strong>{one.author || 'Someone'}</strong>
+            <strong>{one.author || t('Someone')}</strong>
             <span className="muted small">{when(one.createdAt)}</span>
           </header>
           <p>{one.text}</p>

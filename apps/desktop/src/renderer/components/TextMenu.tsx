@@ -215,7 +215,7 @@ export function TextMenu({ words = [] }: { words?: readonly string[] }) {
 
   if (!caught) return null;
   const { element } = caught;
-  const nothing = caught.hasSelection ? null : 'Select some words first';
+  const nothing = caught.hasSelection ? null : t('Select some words first');
   const command = (name: string) => () => {
     caught.restore();
     exec(name);

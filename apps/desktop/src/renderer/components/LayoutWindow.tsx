@@ -246,9 +246,9 @@ interface LayoutWindowProps {
 }
 
 const OPENING_WORDS: Record<(typeof OPENINGS)[number], string> = {
-  none: 'Nothing special',
-  small_caps: 'First words in small capitals',
-  drop_cap: 'A drop capital',
+  none: N_('Nothing special'),
+  small_caps: N_('First words in small capitals'),
+  drop_cap: N_('A drop capital'),
 };
 
 /** The spread a sheet is on: the first leaf stands alone, then pairs. */
@@ -353,14 +353,14 @@ const NO_PICTURE: PictureOffer = {
   ownPageOnly: false,
   newPageBefore: null,
   frees: null,
-  refusal: 'Choose a page first: the picture goes at the top of it.',
+  refusal: N_('Choose a page first: the picture goes at the top of it.'),
 };
 
 /**
  * Where a blank leaf may go, with no page in hand (§9y) — `NO_PICTURE`'s
  * shape, for the Add menu's own item.
  */
-const NOWHERE = 'Choose a page first: a blank page goes beside the one in hand.';
+const NOWHERE = N_('Choose a page first: a blank page goes beside the one in hand.');
 const NO_BLANK: BlankOffer = {
   before: { spot: null, act: null, note: null, refusal: NOWHERE },
   after: { spot: null, act: null, note: null, refusal: NOWHERE },
@@ -1302,7 +1302,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
       });
       setMessage(null);
     } catch {
-      setMessage('That file could not be read.');
+      setMessage(t('That file could not be read.'));
     }
   };
 
@@ -1351,7 +1351,7 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
             // Named for the one thing only it can do (§9at): hold the space
             // before there is a picture, which is why §9ak kept it.
             label: t('Hold space for a picture…'),
-            disabled: laying ? null : 'The book is still being set',
+            disabled: laying ? null : t('The book is still being set'),
             onPick: () => setDrawing(true),
           },
         ] as MenuEntry[])),
@@ -2518,13 +2518,13 @@ export function LayoutWindow({ file, open, openOnKind = null, onClose, onUpdate,
                  * page, which is a picture landing where nobody drew it.
                  */
                 if (pageRows.find((one) => one.sheet === sheet)?.blank) {
-                  setMessage('A blank leaf is a page rather than a page of text. Put a picture on it and the picture is the page.');
+                  setMessage(t('A blank leaf is a page rather than a page of text. Put a picture on it and the picture is the page.'));
                   return;
                 }
                 // A box drawn where the story is not cannot hold a figure:
                 // the parts carry their pictures themselves.
                 if (!at.elementId) {
-                  setMessage('Draw the box on a page of the story: the front and back pages carry their own pictures.');
+                  setMessage(t('Draw the box on a page of the story: the front and back pages carry their own pictures.'));
                   return;
                 }
                 /**
@@ -3633,7 +3633,7 @@ function BookSettingsDialog({
               <span>{t('Author')}</span>
               <input
                 aria-label={t('Author')}
-                placeholder={file.project.author || 'Nobody yet'}
+                placeholder={file.project.author || t('Nobody yet')}
                 value={file.settings.titlePage.author}
                 onChange={(event) => onUpdate((current) => setTitlePage(current, { author: event.target.value }))}
               />
@@ -3978,7 +3978,7 @@ function PartPictures({
       });
       onTouched('newest');
     } catch {
-      setError('That file could not be read.');
+      setError(t('That file could not be read.'));
     }
   };
   const nothingToCutInto = paragraphs.length === 0;
@@ -4015,7 +4015,7 @@ function PartPictures({
                       <option value="">{t('None')}</option>
                       {library.map((one) => (
                         <option key={one.id as string} value={one.id as string}>
-                          {one.name || one.caption || 'Untitled'}
+                          {one.name || one.caption || t('Untitled')}
                         </option>
                       ))}
                     </select>
@@ -4096,7 +4096,7 @@ function PartPictures({
               <option value="">{t('+ One already in the book…')}</option>
               {library.map((one) => (
                 <option key={one.id as string} value={one.id as string}>
-                  {one.name || one.caption || 'Untitled'}
+                  {one.name || one.caption || t('Untitled')}
                 </option>
               ))}
             </select>
@@ -4659,7 +4659,7 @@ function StoryPageSection({
               sentence, so the function he had just used read as gone. Nearly
               every blank page is designed now, so this is the narrow case the
               mechanism really cannot reach — and it says so. */}
-          {design.refusal && page.blank ? <p className="muted small">{design.refusal}</p> : null}
+          {design.refusal && page.blank ? <p className="muted small">{t(design.refusal)}</p> : null}
           {!offer.refusal ? (
             <>
               <button type="button" className="small" onClick={onPut}>
@@ -4737,7 +4737,7 @@ function StoryPageSection({
               do (§9y). Where designing is refused — the end of the book, which
               keeps its own backwards answer — this still stands, which is the
               only place the two can differ. */}
-          {offer.refusal && design.refusal !== null ? <p className="muted small">{offer.refusal}</p> : null}
+          {offer.refusal && design.refusal !== null ? <p className="muted small">{t(offer.refusal)}</p> : null}
           {/* **A blank page, and which side it goes on** (§9an, from Ken:
               *when I add a blank page, I need to be able to decide whether it
               goes after or before. So it'll have to ask you, enter a blank
@@ -4792,10 +4792,10 @@ function StoryPageSection({
               sentence that explains it, which is `pictureOffer`'s own finding
               (§9w). */}
           {!blank.before.act && blank.before.refusal && blank.before.refusal !== blank.refusal ? (
-            <p className="muted small">{blank.before.refusal}</p>
+            <p className="muted small">{t(blank.before.refusal)}</p>
           ) : null}
           {!blank.after.act && blank.after.refusal && blank.after.refusal !== blank.refusal ? (
-            <p className="muted small">{blank.after.refusal}</p>
+            <p className="muted small">{t(blank.after.refusal)}</p>
           ) : null}
           {/* **Not the fact said twice** (§9y). The refusal now carries a
               sentence where there is no leaf to be had, so the Add menu can
@@ -4817,7 +4817,7 @@ function StoryPageSection({
               said which page it means, this one is that fact a second time in
               weaker words, which is §9y's own objection one sentence along. */}
           {blank.refusal && !offer.refusal && !offer.note && !page.blank ? (
-            <p className="muted small">{blank.refusal}</p>
+            <p className="muted small">{t(blank.refusal)}</p>
           ) : null}
           {/* **A blank on the chapter page's back** (§9r, Ken's own words).
               Absent where the chapter opens with its own first paragraph:
@@ -4878,7 +4878,7 @@ function StoryPageSection({
               </button>
             )
           ) : (
-            <p className="muted small">{remove.refusal}</p>
+            <p className="muted small">{t(remove.refusal ?? "")}</p>
           )}
         </div>
       )}
@@ -5240,7 +5240,7 @@ function FontsSection({ file, onUpdate }: { file: ProjectFile; onUpdate: LayoutW
               made = added.font !== null;
               return added.file;
             });
-            if (!made) setTrouble('That file could not be read as a font.');
+            if (!made) setTrouble(t('That file could not be read as a font.'));
           }}
         />
       </label>
@@ -5384,7 +5384,7 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
         <select aria-label={t('{noun} opening paragraph', { noun })} value={settings.opening} onChange={(event) => write({ opening: event.target.value as BookSettings['opening'] })}>
           {OPENINGS.map((opening) => (
             <option key={opening} value={opening}>
-              {OPENING_WORDS[opening]}
+              {t(OPENING_WORDS[opening])}
             </option>
           ))}
         </select>
@@ -5478,7 +5478,7 @@ function DivisionTitleRow({
   const marker = placed.marker;
   /** Whether this is the division the page in hand is in, or the first by default. */
   const inHand = marker.id === divisionInHand;
-  const named = marker.title.trim() || placed.label || 'Untitled';
+  const named = marker.title.trim() || placed.label || t('Untitled');
   const word = noun.toLowerCase();
   return (
     <>
@@ -5672,9 +5672,9 @@ function SectionsSection({
               <div className="layout-section-body" aria-label={`Layout of ${name}`}>
                 {(
                   [
-                    ['verso', 'Top of left-hand pages', 'This division’s left-hand head'],
-                    ['recto', 'Top of right-hand pages', 'This division’s right-hand head'],
-                    ['foot', 'Running foot', 'This division’s running foot'],
+                    ['verso', t('Top of left-hand pages'), t('This division’s left-hand head')],
+                    ['recto', t('Top of right-hand pages'), t('This division’s right-hand head')],
+                    ['foot', t('Running foot'), t('This division’s running foot')],
                   ] as const
                 ).map(([line, words, label]) => {
                   const value = own?.[line] ?? null;
@@ -5888,7 +5888,7 @@ function FurnitureSection({
               checked={settings.sheetBetweenWorks}
               onChange={(event) => write({ sheetBetweenWorks: event.target.checked })}
             />{' '}
-            A blank sheet between {nounPlural.toLowerCase()}
+            {t('A blank sheet between {nounPlural}', { nounPlural: nounPlural.toLowerCase() })}
           </label>
           <p className="field-note">
             {tr('Both sides of one leaf, so the reader turns a page with nothing on it. The first {noun} gets none — the front matter already stands in front of it.', { noun: noun.toLowerCase() })}
@@ -5901,7 +5901,7 @@ function FurnitureSection({
           */}
           <label className="check">
             <input type="checkbox" checked={settings.sheetAfterWorks} onChange={(event) => write({ sheetAfterWorks: event.target.checked })} />{' '}
-            A blank sheet after the last {noun.toLowerCase()}
+            {t('A blank sheet after the last {noun}', { noun: noun.toLowerCase() })}
           </label>
           <p className="field-note">
             {tr('Between the {nounPlural} and the back matter, so the reader knows the last one has ended. There is none where the book has no back matter — a blank sheet at the very end separates nothing.', { nounPlural: nounPlural.toLowerCase() })}
@@ -6023,8 +6023,8 @@ function PartFields({
       {/* **A part has a front and no back** (§9an): *after this page* needs to
           know which page of the part a writer is looking at, which a part does
           not, so the refusal names the screen that does. */}
-      {!blank.before.act && blank.before.refusal ? <p className="muted small">{blank.before.refusal}</p> : null}
-      {blank.after.refusal ? <p className="muted small">{blank.after.refusal}</p> : null}
+      {!blank.before.act && blank.before.refusal ? <p className="muted small">{t(blank.before.refusal)}</p> : null}
+      {blank.after.refusal ? <p className="muted small">{t(blank.after.refusal)}</p> : null}
       {/* **The half title and the title page never arrive here either**
           (§9u). `partPlacement` calls both a block, so both have gone to the
           designed-page screen since §9n — and this panel went on holding a
@@ -6122,7 +6122,7 @@ function PartFields({
               <option value="">{library.length === 0 ? t('None yet — choose a picture above') : t('Choose one…')}</option>
               {library.map((asset) => (
                 <option key={asset.id as string} value={asset.id as string}>
-                  {asset.name || asset.caption || 'Untitled'}
+                  {asset.name || asset.caption || t('Untitled')}
                 </option>
               ))}
             </select>

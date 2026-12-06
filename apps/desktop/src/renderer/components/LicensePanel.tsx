@@ -30,20 +30,20 @@ export function LicensePanel() {
     setActivating(false);
 
     if (!result.ok || !result.data) {
-      setError(result.error ?? 'Activation failed');
+      setError(result.error ?? t('Activation failed'));
       return;
     }
     if (!result.data.activated) {
       // A refusal is an answer the writer can act on, not an error.
-      setError(result.data.message ?? 'No seat is free on this license.');
+      setError(result.data.message ?? t('No seat is free on this license.'));
       return;
     }
     setActivation(
       result.data.reason === 'already_active'
-        ? 'This computer was already activated.'
+        ? t('This computer was already activated.')
         : result.data.reason === 'reactivated'
-          ? 'This computer has taken its seat back.'
-          : 'This computer is now activated.',
+          ? t('This computer has taken its seat back.')
+          : t('This computer is now activated.'),
     );
     setSerial('');
     window.dispatchEvent(new Event(ACTIVATED_EVENT));

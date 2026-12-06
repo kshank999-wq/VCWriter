@@ -851,11 +851,11 @@ function Plate({
   };
 
   if (readOnly) {
-    if (!row.frame) return <div className="av-plate" aria-label={`Frame for row ${row.number}`} />;
+    if (!row.frame) return <div className="av-plate" aria-label={t('Frame for row {number}', { number: row.number })} />;
     return row.moving ? (
-      <video className="av-frame" src={row.frame.data} controls aria-label={`Clip for row ${row.number}`} />
+      <video className="av-frame" src={row.frame.data} controls aria-label={t('Clip for row {number}', { number: row.number })} />
     ) : (
-      <img className="av-frame" src={row.frame.data} alt={`Frame for row ${row.number}`} />
+      <img className="av-frame" src={row.frame.data} alt={t('Frame for row {number}', { number: row.number })} />
     );
   }
 

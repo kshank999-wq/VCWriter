@@ -465,7 +465,7 @@ export function NarrativeMapWindow({
                   onUpdate((current) => updateElement(current, selected.id, { conditions: next }))
                 }
               />
-              <RuleSentence file={file} group={selected.conditions} empty="Anybody who gets here may be here." />
+              <RuleSentence file={file} group={selected.conditions} empty={t('Anybody who gets here may be here.')} />
 
               <h3>{t('On arrival')}</h3>
               <EffectList
@@ -528,7 +528,7 @@ export function NarrativeMapWindow({
                           type="button"
                           className="ghost small"
                           aria-expanded={open}
-                          aria-label={`The rule for ${row.choice.name || 'this choice'}`}
+                          aria-label={t('The rule for {name}', { name: row.choice.name || t('this choice') })}
                           onClick={() => setOpenRule(open ? null : id)}
                         >
                           {open ? '▴' : '▾'}
@@ -581,7 +581,7 @@ export function NarrativeMapWindow({
                             <option value="">{t('stay here')}</option>
                             {map.nodes.map((node) => (
                               <option key={node.element.id as string} value={node.element.id as string}>
-                                {node.name || 'Untitled'}
+                                {node.name || t('Untitled')}
                               </option>
                             ))}
                           </select>
@@ -637,7 +637,7 @@ export function NarrativeMapWindow({
           ) : (
             <p className="muted small">
               {wouldBeEntry(file)
-                ? 'Nothing here yet. The first node you add is where the player starts.'
+                ? t('Nothing here yet. The first node you add is where the player starts.')
                 : t('Pick a node to see what is offered there.')}
             </p>
           )}
@@ -703,7 +703,7 @@ function NodeCard({
       <rect width={CARD_W} height={CARD_H} rx={3} className="narrmap-card-body" />
       {node.element.entry ? <rect width={4} height={CARD_H} className="narrmap-entry" /> : null}
       <text x={12} y={24} className="narrmap-card-name">
-        {clip(node.name || 'Untitled', 24)}
+        {clip(node.name || t('Untitled'), 24)}
       </text>
       <text x={12} y={42} className="narrmap-card-kind">
         {KIND_WORDS[node.kind]}
@@ -719,7 +719,7 @@ function NodeCard({
           </text>
         </>
       ) : null}
-      <title>{`${node.name || 'Untitled'} — ${describeNode(node)}`}</title>
+      <title>{`${node.name || t('Untitled')} — ${describeNode(node)}`}</title>
     </g>
   );
 }

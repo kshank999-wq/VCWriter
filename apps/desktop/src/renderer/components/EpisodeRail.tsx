@@ -122,7 +122,7 @@ function EpisodeRow({
   onRemove(): void;
 }) {
   const [asking, setAsking] = useState(false);
-  const name = episode.title || 'Untitled';
+  const name = episode.title || t('Untitled');
   return (
     <li className={asking ? 'episode-item asking' : 'episode-item'}>
       <button

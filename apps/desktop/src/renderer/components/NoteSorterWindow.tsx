@@ -213,8 +213,8 @@ const percent = (share: number): string => `${Math.round(share * 100)}%`;
 const sorted = (share: number): string => t('{percent} sorted', { percent: percent(share) });
 
 /** Said in full where there is room for it, and in a hover where there is not. */
-const COVERAGE_IS =
-  'How much of this has been through your hands: the share of it that has become cards. Nothing follows from the figure.';
+const COVERAGE_IS = N_(
+  'How much of this has been through your hands: the share of it that has become cards. Nothing follows from the figure.');
 
 /**
  * Where in the source a point in the drawn text is.
@@ -442,7 +442,7 @@ export function NoteSorterWindow({
               say(
                 leaving
                   ? t('A separate batch of notes. “{leaving}” is still here — pick it from the list at the top left.', { leaving })
-                  : 'A separate batch of notes.',
+                  : t('A separate batch of notes.'),
               );
             }
           }}
@@ -607,7 +607,7 @@ function GatherTab({
 
   const put = (text: string, kind: 'file' | 'paste' | 'typed' | 'notes' | 'dictation', named: string): void => {
     if (text.trim().length === 0) {
-      onSay('There is nothing in that.');
+      onSay(t('There is nothing in that.'));
       return;
     }
     const id = ensure();
@@ -690,7 +690,7 @@ function GatherTab({
                         <strong>{one.name}</strong>
                       </>
                     )}
-                    <span className="ns-src-pc mono" title={COVERAGE_IS}>
+                    <span className="ns-src-pc mono" title={t(COVERAGE_IS)}>
                       {sorted(done.share)}
                     </span>
                   </div>
@@ -1142,7 +1142,7 @@ function SortTab({
   const file_ = (into: ResearchCategoryId, asked: { from: number; to: number } | null): void => {
     const where = asked ?? range;
     if (!where) {
-      onSay('Highlight some words first.');
+      onSay(t('Highlight some words first.'));
       return;
     }
     const offer = extractOffer(file, { sourceId: source.id, ...where, categoryId: into });
@@ -1161,7 +1161,7 @@ function SortTab({
   const intoOutline = (row: ContentsRow, asked: { from: number; to: number } | null): void => {
     const where = asked ?? range;
     if (!where || !session || !source) {
-      onSay('Highlight some words first.');
+      onSay(t('Highlight some words first.'));
       return;
     }
     const offer = outlineDropOffer(file, {
@@ -1596,7 +1596,7 @@ function SortTab({
                       try {
                         file_(one.id, JSON.parse(raw) as { from: number; to: number });
                       } catch {
-                        onSay('That drop could not be read.');
+                        onSay(t('That drop could not be read.'));
                       }
                     }}
                   >
@@ -1648,7 +1648,7 @@ function SortTab({
                         <button
                           type="button"
                           className="ghost small"
-                          aria-label={`Delete ${one.name}`}
+                          aria-label={t('Delete {name}', { name: one.name })}
                           title={t('Delete — its notes go back to Unsorted')}
                           onClick={() => setDeletingCat(one.id as string)}
                         >
@@ -1780,7 +1780,7 @@ function SortTab({
                       try {
                         intoOutline(row, JSON.parse(raw) as { from: number; to: number });
                       } catch {
-                        onSay('That drop could not be read.');
+                        onSay(t('That drop could not be read.'));
                       }
                     }}
                   >
@@ -2064,7 +2064,7 @@ function Suggestions({
                     onClick={() => {
                       const read_ = whatToRead(file, session.id);
                       if (read_.passages.length === 0) {
-                        onSay('There is nothing unsorted left to read.');
+                        onSay(t('There is nothing unsorted left to read.'));
                         return;
                       }
                       const bridge = window.vcwriter;
@@ -2198,7 +2198,7 @@ function RefineTab({
                       <button
                         type="button"
                         className="ghost item-x"
-                        aria-label={`Delete ${one.name}`}
+                        aria-label={t('Delete {name}', { name: one.name })}
                         onClick={() => setAsking(one.id as string)}
                       >
                         ✕
@@ -2262,7 +2262,7 @@ function RefineTab({
         </ul>
 
         {here && (here.id as string) !== (pile?.id as string) ? (
-          <div className="ns-colours" role="group" aria-label={`A colour for ${here.name}`}>
+          <div className="ns-colours" role="group" aria-label={t('A colour for {name}', { name: here.name })}>
             <span className="muted small">{t('Colour')}</span>
             {COLOURS.map((colour) => (
               <button
@@ -2427,7 +2427,7 @@ function RefineTab({
                   const into = event.target.value as ResearchCategoryId;
                   if (!into) return;
                   onUpdate((current) => referenceCard(current, card.id, into));
-                  onSay('It is on both lists now, and there is still one card.');
+                  onSay(t('It is on both lists now, and there is still one card.'));
                 }}
               >
                 <option value="">{t('Also show in…')}</option>
@@ -2536,7 +2536,7 @@ function RefineTab({
               <div className="ns-field">
                 <span>{t('Source')}</span>
                 <div className="ns-quote">
-                  <blockquote>{passageOf(file, card) || 'The source has gone.'}</blockquote>
+                  <blockquote>{passageOf(file, card) || t('The source has gone.')}</blockquote>
                   <span className="muted small mono">{whereFrom(file, card)}</span>
                 </div>
               </div>
@@ -2973,7 +2973,7 @@ function SourcePicker({
         onClick={() => setOpen(!open)}
       >
         <span className="ns-src-name">{chosen.name}</span>
-        <span className="ns-src-share" title={COVERAGE_IS}>
+        <span className="ns-src-share" title={t(COVERAGE_IS)}>
           {sorted(shares.get(chosen.id as string) ?? 0)}
         </span>
         <span className="muted small">
@@ -3091,7 +3091,7 @@ function TemplatePanel({
             if (!name) return;
             const made = templateFromSession(file, sessionId, name);
             if (made.categories.length === 0) {
-              onSay('There are no categories to save yet.');
+              onSay(t('There are no categories to save yet.'));
             } else {
               setMine([...mine.filter((one) => one.name !== made.name), made]);
               onSay(t('Saved {made} as a template.', { made: made.name }));

@@ -1484,10 +1484,10 @@ export function ResearchBody({
               <div className="mobile-tabs" role="tablist" aria-label={t('Phone notes')}>
                 {(
                   [
-                    ['inbox', 'This project'],
-                    ['phone', 'On the phone'],
-                    ['archive', 'Archive'],
-                    ['deleted', 'Recently deleted'],
+                    ['inbox', t('This project')],
+                    ['phone', t('On the phone')],
+                    ['archive', t('Archive')],
+                    ['deleted', t('Recently deleted')],
                   ] as const
                 ).map(([key, label]) => (
                   <button
@@ -2105,8 +2105,8 @@ function CastMenuRow({
         <button
           type="button"
           className="ghost danger"
-          aria-label={`Delete ${person.name}`}
-          title={`Delete ${person.name}`}
+          aria-label={t('Delete {name}', { name: person.name })}
+          title={t('Delete {name}', { name: person.name })}
           onClick={() => setAsking(true)}
         >
           ×
@@ -2205,7 +2205,7 @@ function FolderNode({
             begin="doubleClick"
             ariaLabel="Folder name"
             className="folder-name"
-            onCommit={(name) => onUpdate((current) => updateResearchCategory(current, category.id, { name: name || 'Folder' }))}
+            onCommit={(name) => onUpdate((current) => updateResearchCategory(current, category.id, { name: name || t('Folder') }))}
           />
         </button>
         <span className="count muted">{total}</span>
@@ -2232,7 +2232,7 @@ function FolderNode({
           <button
             type="button"
             className="ghost danger"
-            title={`Delete ${category.name}`}
+            title={t('Delete {name}', { name: category.name })}
             aria-label={`Remove ${category.name}`}
             onClick={() => setAsking(true)}
           >
@@ -2491,7 +2491,7 @@ function PlotRow({
               value={track.name}
               ariaLabel="Plot name"
               className="research-plot-name"
-              onCommit={(name) => onUpdate((current) => updateTrack(current, track.id, { name: name || 'Track' }))}
+              onCommit={(name) => onUpdate((current) => updateTrack(current, track.id, { name: name || t('Track') }))}
             />
             <select
               aria-label={t('Kind of {track}', { track: track.name })}
@@ -2511,8 +2511,8 @@ function PlotRow({
               <button
                 type="button"
                 className="ghost small danger item-x"
-                aria-label={`Delete ${track.name}`}
-                title={`Delete ${track.name}`}
+                aria-label={t('Delete {name}', { name: track.name })}
+                title={t('Delete {name}', { name: track.name })}
                 onClick={() => setAsking(true)}
               >
                 ×
@@ -2741,7 +2741,7 @@ function FolderNotes({
   onBackToNotes(note: ResearchItem): void;
 }) {
   return (
-    <section className="folder-notes" aria-label={`Notes filed under ${folderLabel(folder)}`}>
+    <section className="folder-notes" aria-label={t('Notes filed under {folder}', { folder: folderLabel(folder) })}>
       <header className="folder-notes-head">
         <div>
           <p className="muted small">{t('Filed here')}</p>

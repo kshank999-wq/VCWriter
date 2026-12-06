@@ -37,13 +37,13 @@ export const AssignedMark = ({
   if (!assignment) return null;
 
   const late = isOverdue(assignment, today ?? new Date().toISOString().slice(0, 10));
-  const name = who?.name ?? 'somebody no longer in the room';
+  const name = who?.name ?? t('somebody no longer in the room');
   const said = [
     t('Asked of {value}', { value: name }),
     ASSIGNMENT_STATE_NAMES[assignment.state].toLowerCase(),
-    assignment.dueOn ? `wanted ${assignment.dueOn}` : null,
+    assignment.dueOn ? t('wanted {date}', { date: assignment.dueOn }) : null,
     describeAssignment(assignment),
-    'Not a lock — anyone can write it, and both passes survive.',
+    t('Not a lock — anyone can write it, and both passes survive.'),
   ]
     .filter(Boolean)
     .join(' · ');

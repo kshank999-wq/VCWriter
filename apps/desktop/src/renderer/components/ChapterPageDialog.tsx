@@ -1,5 +1,5 @@
 import { tr } from '../i18n/rich';
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   bookFontsOf,
@@ -135,19 +135,19 @@ export function ChapterPageDialog({ file, open, initialMarkerId = null, onClose,
  * name old-style had before the list widened, and it still parses.
  */
 const FACE_WORDS: Record<TypeFace, string> = {
-  book: 'The book’s face',
-  old_style: 'Old-style serif',
-  transitional: 'Transitional serif',
-  modern: 'Modern serif',
-  sans: 'Sans serif',
-  garamond: 'Garamond',
-  baskerville: 'Baskerville',
-  georgia: 'Georgia',
-  caslon: 'Caslon',
-  gill_sans: 'Gill Sans',
-  lato: 'Lato',
-  manuscript: 'The manuscript’s',
-  serif: 'Old-style serif',
+  book: N_('The book’s face'),
+  old_style: N_('Old-style serif'),
+  transitional: N_('Transitional serif'),
+  modern: N_('Modern serif'),
+  sans: N_('Sans serif'),
+  garamond: N_('Garamond'),
+  baskerville: N_('Baskerville'),
+  georgia: N_('Georgia'),
+  caslon: N_('Caslon'),
+  gill_sans: N_('Gill Sans'),
+  lato: N_('Lato'),
+  manuscript: N_('The manuscript’s'),
+  serif: N_('Old-style serif'),
 };
 
 function Body({
@@ -281,7 +281,7 @@ function Body({
     setImageError(null);
     if (!picked) return;
     if (picked.size > MAX_CHAPTER_IMAGE_BYTES) {
-      setImageError('That graphic is too large — the project is a text file that syncs. Try one under 5MB.');
+      setImageError(t('That graphic is too large — the project is a text file that syncs. Try one under 5MB.'));
       return;
     }
     const reader = new FileReader();
@@ -302,7 +302,7 @@ function Body({
     setImageError(null);
     if (!picked || !marker) return;
     if (picked.size > MAX_CHAPTER_IMAGE_BYTES) {
-      setImageError('That art is too large — the project is a text file that syncs. Try one under 5MB.');
+      setImageError(t('That art is too large — the project is a text file that syncs. Try one under 5MB.'));
       return;
     }
     const markerId = marker.id;
@@ -317,7 +317,7 @@ function Body({
         return setChapterPage(current, markerId, { image: { dataUrl, name: picked.name, width: 100 }, template: 'full_page' });
       });
     };
-    reader.onerror = () => setImageError('That file could not be read.');
+    reader.onerror = () => setImageError(t('That file could not be read.'));
     reader.readAsDataURL(picked);
   };
 
@@ -477,9 +477,9 @@ function Body({
                     onClick={() => void askForSummary(marker.id)}
                   >
                     {asking
-                      ? 'Reading the chapter…'
+                      ? t('Reading the chapter…')
                       : marker.page.summary.trim().length > 0
-                        ? 'Suggest another summary'
+                        ? t('Suggest another summary')
                         : t('Suggest a summary')}
                   </button>
                   {summaryRefusal(file, marker.id) ? (
@@ -653,7 +653,7 @@ function Body({
                       <option value="">{library.length === 0 ? t('The library is empty') : t('None')}</option>
                       {library.map((asset) => (
                         <option key={asset.id as string} value={asset.id as string}>
-                          {asset.name || 'Untitled picture'}
+                          {asset.name || t('Untitled picture')}
                         </option>
                       ))}
                     </select>
@@ -702,7 +702,7 @@ function Body({
                 {templateOf(file, marker) === 'full_page' ? (
                   <p className="muted small">
                     {chapterLeafContent(file, placed!).image
-                      ? 'This page is its art, edge to edge; the number and the name are whatever the art carries.'
+                      ? t('This page is its art, edge to edge; the number and the name are whatever the art carries.')
                       : t('Full-page art, with no picture yet: the page draws as the middle template until one is imported.')}
                   </p>
                 ) : null}
@@ -827,7 +827,7 @@ export function ChapterStyleFields({
         >
           {TYPE_FACES.map((face) => (
             <option key={face} value={face}>
-              {FACE_WORDS[face]}
+              {t(FACE_WORDS[face])}
             </option>
           ))}
         </select>

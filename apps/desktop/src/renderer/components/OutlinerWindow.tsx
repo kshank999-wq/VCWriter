@@ -2084,8 +2084,8 @@ function Row({
           className={`outline-real beneath${promoted ? ' in' : ' out'}`}
           title={
             promoted
-              ? 'A passage: in the page under its subsection, with no heading, and listed beside it when the subsection is open'
-              : 'A passage, not in the page yet — Add to track puts it under its subsection, with no heading'
+              ? t('A passage: in the page under its subsection, with no heading, and listed beside it when the subsection is open')
+              : t('A passage, not in the page yet — Add to track puts it under its subsection, with no heading')
           }
           aria-label={promoted ? t('A passage, in the page') : t('A passage, not in the page yet')}
         >

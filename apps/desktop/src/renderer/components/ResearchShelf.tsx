@@ -366,7 +366,7 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
               key={card.id}
               className="shelf-item shelf-card"
               style={{ paddingLeft: `${14 + card.depth * 10}px` }}
-              title={card.title || 'Untitled'}
+              title={card.title || t('Untitled')}
               draggable
               onDragStart={(event) => {
                 event.dataTransfer.setData('text/plain', card.title);
@@ -375,7 +375,7 @@ export function ResearchShelf({ file, from, reveal, notes = [], notesError = nul
               }}
               onDragEnd={() => onCarry(null)}
             >
-              {card.title || 'Untitled'}
+              {card.title || t('Untitled')}
             </div>
           ))}
           {other.cards.length === 0 ? <p className="muted small">{t('Nothing on it yet.')}</p> : null}
@@ -452,11 +452,11 @@ const boardAsCards = (board: Board): OtherPlan => {
     for (const child of childrenOf(board, node.id)) walk(child, depth + 1);
   };
   for (const block of blocksOf(board)) walk(block, 0);
-  return { name: board.name || 'Board', cards };
+  return { name: board.name || t('Board'), cards };
 };
 
 const outlineAsCards = (file: ProjectFile, outline: Outline): OtherPlan => ({
-  name: outline.name || 'Outline',
+  name: outline.name || t('Outline'),
   cards: outlineRows(outline).map((row) => ({
     id: row.item.id as string,
     title: rowTitle(file, row.item),

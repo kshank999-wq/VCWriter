@@ -212,7 +212,7 @@ function AidBlock({
           aria-label={t('{kind} — your words', { kind: aidTitle(kind) })}
           rows={kind === 'summary' ? 4 : 5}
           placeholder={
-            kind === 'summary' ? 'The summary a reader gets at the end of this section' : 'One thing learned per line'
+            kind === 'summary' ? t('The summary a reader gets at the end of this section') : t('One thing learned per line')
           }
           value={aid?.text ?? ''}
           onChange={(event) => open((current, id) => writeAid(current, id, { text: event.target.value }))}

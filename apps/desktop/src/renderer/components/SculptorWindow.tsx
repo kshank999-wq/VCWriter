@@ -386,7 +386,7 @@ export function SculptorWindow({
 
   const askMove = (nodeId: SculptorNodeId, parentId: SculptorNodeId | null) => {
     if (!board || !canReparent(board, nodeId, parentId)) {
-      setStatus('A card cannot go inside itself or anything under it.');
+      setStatus(t('A card cannot go inside itself or anything under it.'));
       return;
     }
     const message = moveChangesContext(board, nodeId, parentId);
@@ -482,7 +482,7 @@ export function SculptorWindow({
         addUnder(chosen.id, SCULPT_TYPE_INFO[chosenChildType(chosen)].type);
       } else if (mod && event.key.toLowerCase() === 'c') {
         setClip(copyBranch(board, chosen.id));
-        setStatus('Copied. Select a card and press Ctrl+V to paste under it.');
+        setStatus(t('Copied. Select a card and press Ctrl+V to paste under it.'));
       } else if (mod && event.key.toLowerCase() === 'v' && clip) {
         event.preventDefault();
         write((current, id) => pasteBranch(current, id, clip, chosen.id, { asNew: event.shiftKey }).file);
@@ -736,7 +736,7 @@ export function SculptorWindow({
                       {sculptTypeInfo(hit.node.kind).badge}
                     </span>
                     <span>
-                      <strong>{hit.title || 'Untitled'}</strong>
+                      <strong>{hit.title || t('Untitled')}</strong>
                       <span className="muted small sc-hit-path">{hit.path.join(' › ') || t('Top of the story')}</span>
                     </span>
                   </button>
@@ -1284,7 +1284,7 @@ export function SculptorWindow({
           onDuplicate={() => write((current, id) => duplicatePlacement(current, id, menuNode.id).file)}
           onCopy={() => {
             setClip(copyBranch(board, menuNode.id));
-            setStatus('Copied.');
+            setStatus(t('Copied.'));
           }}
           onPaste={(asNew) => clip && write((current, id) => pasteBranch(current, id, clip, menuNode.id, { asNew }).file)}
           onReusable={() => write((current, id) => makeReusable(current, id, menuNode.id).file)}
@@ -1452,7 +1452,7 @@ export function SculptorWindow({
       {removingMap && board ? (
         <RemoveDialog
           question={t('Remove the map “{name}”?', { name: board.name || t('Untitled map') })}
-          comfort="Its cards and connections go. The script, the cast and the research are not touched. Undo brings it back."
+          comfort={t('Its cards and connections go. The script, the cast and the research are not touched. Undo brings it back.')}
           onCancel={() => setRemovingMap(false)}
           onConfirm={() => {
             const id = board.id;
@@ -1632,7 +1632,7 @@ function OutlinePanel({
         <select aria-label={t('Which outline')} value={outline.id as string} onChange={(event) => setOutlineId(event.target.value)}>
           {outlines.map((one) => (
             <option key={one.id as string} value={one.id as string}>
-              {one.name || 'Outline'}
+              {one.name || t('Outline')}
             </option>
           ))}
         </select>
@@ -1759,7 +1759,7 @@ function Card({
       role="treeitem"
       aria-selected={selected}
       aria-expanded={summary.total > 0 ? !card.folded : undefined}
-      aria-label={`${typeName}: ${title || 'Untitled'}`}
+      aria-label={`${typeName}: ${title || t('Untitled')}`}
       onPointerDown={onPointerDown}
       onDoubleClick={(event) => {
         event.stopPropagation();
@@ -2228,7 +2228,7 @@ function Binding({
 
   const candidates =
     kind === 'unit'
-      ? bindableUnits(file, node.id).map((unit) => ({ id: unit.id as string, label: `${unit.sequenceLabel || unit.kind} ${unit.title || 'Untitled'}`.trim() }))
+      ? bindableUnits(file, node.id).map((unit) => ({ id: unit.id as string, label: `${unit.sequenceLabel || unit.kind} ${unit.title || t('Untitled')}`.trim() }))
       : bindableBeats(file, board, node.id).map((beat) => ({ id: beat.id as string, label: beat.title || t('Untitled ({thing})', { thing: t(nouns.sub).toLowerCase() }) }));
 
   return (
@@ -2384,7 +2384,7 @@ function Library({
     ...castForLibrary(file).map((one) => ({
       key: `c:${one.id as string}`,
       group: 'characters' as const,
-      name: one.name || 'Unnamed',
+      name: one.name || t('Unnamed'),
       type: 'character',
       payload: { kind: 'source', source: { kind: 'character', id: one.id as string } } as Payload,
       favourite: favouriteOf('character', one.id as string),
@@ -2569,7 +2569,7 @@ function CastPrompt({ file, onCancel, onPick, onCreate }: { file: ProjectFile; o
           {matches.slice(0, 40).map((one) => (
             <li key={one.id as string}>
               <button type="button" className="ghost" onClick={() => onPick(one.id as string)}>
-                {one.name || 'Unnamed'}
+                {one.name || t('Unnamed')}
               </button>
             </li>
           ))}

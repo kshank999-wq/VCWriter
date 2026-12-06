@@ -143,7 +143,7 @@ export function NarrativePlayPanel({
 
           {/* Where the player is standing. The node's own note is the prose a
               designer wrote for it, so it is what they read while testing. */}
-          <h4>{played.at?.name || 'Nowhere — the node it started at has gone'}</h4>
+          <h4>{played.at?.name || t('Nowhere — the node it started at has gone')}</h4>
           {played.at?.note ? <p className="small">{played.at.note}</p> : null}
           {played.at && onGoTo ? (
             <button type="button" className="ghost small" onClick={() => onGoTo(played.at!.id)}>
@@ -262,7 +262,7 @@ export function NarrativePlayPanel({
             {runs.map((one) => (
               <li key={one.id as string}>
                 <button type="button" className="link" onClick={() => openRun(one.id)}>
-                  {one.name || 'An unnamed path'}
+                  {one.name || t('An unnamed path')}
                 </button>
                 <span className="muted small">{describeRun(file, one)}</span>
                 <button
@@ -285,7 +285,7 @@ export function NarrativePlayPanel({
                   <option value="">{t('Pick a path…')}</option>
                   {runs.slice(1).map((one) => (
                     <option key={one.id as string} value={one.id as string}>
-                      {one.name || 'An unnamed path'}
+                      {one.name || t('An unnamed path')}
                     </option>
                   ))}
                 </select>

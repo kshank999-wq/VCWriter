@@ -145,8 +145,8 @@ export function RecoveryPanel({
                         <p className="muted">
                           {t(
                             conflict.kept === "local"
-                              ? "Kept the version from this computer ({kept}). The other was written {other}."
-                              : "Kept the version from elsewhere ({kept}). The other was written {other}.",
+                              ? N_("Kept the version from this computer ({kept}). The other was written {other}.")
+                              : N_("Kept the version from elsewhere ({kept}). The other was written {other}."),
                             {
                               kept: when(conflict.kept === "local" ? conflict.localUpdatedAt : conflict.remoteUpdatedAt),
                               other: when(conflict.kept === "local" ? conflict.remoteUpdatedAt : conflict.localUpdatedAt),

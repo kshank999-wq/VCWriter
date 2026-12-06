@@ -352,7 +352,7 @@ function TrackSection({ track, onUpdate }: { track: Track; onUpdate: InspectorPr
           {t('Name')}
           <input
             value={track.name}
-            onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { name: event.target.value || 'Track' }))}
+            onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { name: event.target.value || t('Track') }))}
           />
         </label>
         <label className="field swatch-field">

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { splitByline, type TitlePage } from '@vcwriter/domain';
 
 /**
@@ -28,7 +29,7 @@ export function TitleSheet({ page }: { page: TitlePage }) {
         {page.descriptor ? <p className="sheet-episode">{page.descriptor}</p> : null}
       </div>
       <div className="sheet-credit-block">
-        {page.author ? <Credit words={page.byline || 'Written by'} name={page.author} /> : null}
+        {page.author ? <Credit words={page.byline || t('Written by')} name={page.author} /> : null}
         {page.credits.map((one, at) => (
           <Credit key={`${at}-${one.role}`} words={one.role} name={one.name} />
         ))}

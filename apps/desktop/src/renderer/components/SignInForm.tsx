@@ -20,7 +20,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn(status: AccountStatus): 
     const result = await window.vcwriter.requestSignInCode(email.trim());
     setBusy(false);
     if (!result.ok) {
-      setError(result.error ?? "That code could not be sent");
+      setError(result.error ?? t("That code could not be sent"));
       return;
     }
     setStage("code");
@@ -35,7 +35,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn(status: AccountStatus): 
     });
     setBusy(false);
     if (!result.ok || !result.data) {
-      setError(result.error ?? "That code was not accepted");
+      setError(result.error ?? t("That code was not accepted"));
       return;
     }
     onSignedIn(result.data);
@@ -64,7 +64,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn(status: AccountStatus): 
             className="primary"
             disabled={busy || email.trim().length === 0}
           >
-            {busy ? "Sending…" : "Email me a code"}
+            {busy ? t("Sending…") : t("Email me a code")}
           </button>
         </form>
       ) : (
@@ -88,7 +88,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn(status: AccountStatus): 
             className="primary"
             disabled={busy || code.trim().length === 0}
           >
-            {busy ? "Checking…" : "Sign in"}
+            {busy ? t("Checking…") : t("Sign in")}
           </button>
           <button
             type="button"

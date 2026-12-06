@@ -24,6 +24,11 @@ import {
   type SceneVerdict,
   type DeepCheckAnswer,
   type EditCreditStanding,
+  languagePackIdSchema,
+  packCatalogSchema,
+  packInfo,
+  readLanguagePack,
+  type LanguagePack,
 } from '@vcwriter/domain';
 import type { DesktopApiResult, OpenResult, VcWriterApi } from '../preload/index';
 import {
@@ -34,6 +39,7 @@ import {
   saveToDisk,
   writeHandle,
   type DiskFileHandle,
+  type FileKind,
 } from './disk-files';
 
 /**
@@ -87,6 +93,31 @@ interface StoredSnapshot {
   sizeBytes: number;
   text: string;
 }
+
+
+/** Language packs kept in this browser (addendum 49 §13). */
+const PACKS_KEY = 'vcwriter.languagePacks';
+const PACK_KIND: FileKind = { name: 'Language pack', extension: 'json', mediaType: 'application/json' };
+const keptPacks = (): Record<string, LanguagePack> => {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(PACKS_KEY) ?? '{}') as Record<string, unknown>;
+    const out: Record<string, LanguagePack> = {};
+    for (const value of Object.values(raw)) {
+      const read = readLanguagePack(value);
+      if (read.ok) out[read.pack.id] = read.pack;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+};
+const keepPacks = (packs: Record<string, LanguagePack>): void => {
+  try {
+    window.localStorage.setItem(PACKS_KEY, JSON.stringify(packs));
+  } catch {
+    // Storage full or refused: the pack lasts this sitting only.
+  }
+};
 
 const ok = <T>(data: T): DesktopApiResult<T> => ({ ok: true, data });
 const fail = <T>(error: string): DesktopApiResult<T> => ({ ok: false, error });
@@ -1281,6 +1312,56 @@ export const createBrowserBridge = (): BrowserBridge => {
     checkForUpdate: async () => fail(NOT_HERE),
     downloadUpdate: async () => fail(NOT_HERE),
     installUpdate: async () => fail(NOT_HERE),
+    // Language packs (addendum 49 §13): fetched from the same site the preview
+    // is served from, and kept in this browser.
+    languagePacks: {
+      list: async () => ok(Object.values(keptPacks()).map((pack) => packInfo(pack))),
+      read: async (id) => ok(keptPacks()[id] ?? null),
+      catalog: async () => {
+        try {
+          const response = await fetch('/language-packs/index.json', { cache: 'no-store' });
+          if (!response.ok) return fail(`The list of languages could not be read (${response.status}).`);
+          return ok(packCatalogSchema.parse(await response.json()));
+        } catch {
+          return fail('vc-writer.com could not be reached. The languages already here still work.');
+        }
+      },
+      download: async (id) => {
+        try {
+          const response = await fetch(`/language-packs/${languagePackIdSchema.parse(id)}.json`, { cache: 'no-store' });
+          if (!response.ok) return fail(`That language could not be downloaded (${response.status}).`);
+          const read = readLanguagePack(await response.json());
+          if (!read.ok) return fail(`The downloaded pack could not be used: ${read.why}`);
+          keepPacks({ ...keptPacks(), [read.pack.id]: read.pack });
+          return ok(packInfo(read.pack));
+        } catch {
+          return fail('vc-writer.com could not be reached. Try again when the connection is back.');
+        }
+      },
+      remove: async (id) => {
+        const { [id]: _gone, ...rest } = keptPacks();
+        keepPacks(rest);
+        return ok(undefined);
+      },
+      importFile: async () => {
+        const picked = await openFromDisk(PACK_KIND);
+        if (!picked) return fail('Cancelled');
+        let raw: unknown;
+        try {
+          raw = JSON.parse(await picked.file.text());
+        } catch {
+          return fail('That file is not a language pack: it is not JSON.');
+        }
+        const read = readLanguagePack(raw);
+        if (!read.ok) return fail(read.why);
+        keepPacks({ ...keptPacks(), [read.pack.id]: read.pack });
+        return ok({ info: packInfo(read.pack), dropped: read.dropped.length });
+      },
+      exportTemplate: async ({ json, name }) => {
+        const saved = await saveToDisk(name.replace(/\.json$/i, ''), PACK_KIND, () => new Blob([json], { type: 'application/json' }));
+        return saved.kind === 'cancelled' ? fail('Cancelled') : ok({ path: saved.where });
+      },
+    },
     // The preview is served from vc-writer.com, so its comments go straight
     // there, signed in by the site's own cookie where there is one (addendum 50).
     sendFeedback: async (input) => {

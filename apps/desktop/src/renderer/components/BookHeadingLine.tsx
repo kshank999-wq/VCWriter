@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { BookHeading } from '@vcwriter/domain';
 
 /**
@@ -35,10 +36,10 @@ export function BookHeadingLine({
           type="button"
           className="ghost small book-heading-toggle"
           aria-pressed={on}
-          title={on ? 'In the book — click to leave this heading out, so it runs on from the one before' : 'Left out of the book — click to print it'}
+          title={on ? t('In the book — click to leave this heading out, so it runs on from the one before') : t('Left out of the book — click to print it')}
           onClick={() => onToggle(!on)}
         >
-          {on ? 'Heading on' : 'Heading off'}
+          {on ? t('Heading on') : t('Heading off')}
         </button>
       ) : null}
     </Tag>

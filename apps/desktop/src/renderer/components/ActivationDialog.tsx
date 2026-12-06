@@ -48,11 +48,11 @@ export function ActivationDialog({ open, account, onSignedIn, onClose }: Activat
     const result = await window.vcwriter.activateLicense(serial.trim());
     setBusy(false);
     if (!result.ok || !result.data) {
-      setError(result.error ?? 'Activation failed. Check your connection and try again.');
+      setError(result.error ?? t('Activation failed. Check your connection and try again.'));
       return;
     }
     if (!result.data.activated) {
-      setError(result.data.message ?? 'No seat is free on this licence.');
+      setError(result.data.message ?? t('No seat is free on this licence.'));
       return;
     }
     setDone(true);

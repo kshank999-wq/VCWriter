@@ -842,7 +842,7 @@ function HomeTab({ editor, onFind, painting, onPaint, fonts, onSay, view, onView
               {ICONS.indent}
             </Tool>
             <span className="wp-divider" />
-            <Tool label={t('Sort')} title={t('Sort the selected paragraphs A to Z')} onPress={() => sortParagraphs(editor) || onSay('Select two or more paragraphs to sort.')}>
+            <Tool label={t('Sort')} title={t('Sort the selected paragraphs A to Z')} onPress={() => sortParagraphs(editor) || onSay(t('Select two or more paragraphs to sort.'))}>
               {ICONS.sort}
             </Tool>
             <Tool label={t('Show formatting marks')} title={t('Show ¶ and other formatting marks (Ctrl+*)')} active={view.marks} onPress={() => onView({ marks: !view.marks })}>

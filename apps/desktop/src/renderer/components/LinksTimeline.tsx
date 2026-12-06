@@ -538,8 +538,8 @@ function ThreadRow({
         <button
           type="button"
           className="ghost small danger item-x"
-          aria-label={`Delete ${thread.name || 'Untitled link'}`}
-          title={`Delete ${thread.name || 'Untitled link'}`}
+          aria-label={t('Delete {name}', { name: thread.name || t('Untitled link') })}
+          title={t('Delete {name}', { name: thread.name || t('Untitled link') })}
           onClick={() => setAsking(true)}
         >
           ×

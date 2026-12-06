@@ -1,5 +1,5 @@
 import { tr } from '../i18n/rich';
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   RELATIONSHIP_KINDS,
@@ -480,11 +480,11 @@ function EdgeDetail({
           {tr(
             edge.together.scenes === 1
               ? edge.together.beats === 1
-                ? 'They speak in <0>1 scene</0> together, across 1 beat.'
-                : 'They speak in <0>1 scene</0> together, across {beats} beats.'
+                ? N_('They speak in <0>1 scene</0> together, across 1 beat.')
+                : N_('They speak in <0>1 scene</0> together, across {beats} beats.')
               : edge.together.beats === 1
-                ? 'They speak in <0>{scenes} scenes</0> together, across 1 beat.'
-                : 'They speak in <0>{scenes} scenes</0> together, across {beats} beats.',
+                ? N_('They speak in <0>{scenes} scenes</0> together, across 1 beat.')
+                : N_('They speak in <0>{scenes} scenes</0> together, across {beats} beats.'),
             { scenes: String(edge.together.scenes), beats: String(edge.together.beats), 0: (s) => <strong>{s}</strong> },
           )}
         </p>

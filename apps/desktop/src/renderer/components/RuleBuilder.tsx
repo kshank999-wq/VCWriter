@@ -109,7 +109,7 @@ export function ConditionGroupEditor({
       {here.conditions.length === 0 && here.groups.length === 0 ? (
         <p className="muted small">
           {canAdd
-            ? 'Nothing asked, so this is open to everybody.'
+            ? t('Nothing asked, so this is open to everybody.')
             : t('Nothing to ask about yet — define a state or a resource first.')}
         </p>
       ) : null}
@@ -371,7 +371,7 @@ export function ContributorList({
       {contributors.length === 0 ? (
         <p className="muted small">
           {canAdd
-            ? 'Nothing counts towards it, so reaching it is enough.'
+            ? t('Nothing counts towards it, so reaching it is enough.')
             : t('Nothing to weigh yet — define a state or a resource first.')}
         </p>
       ) : null}

@@ -25502,3 +25502,32 @@ dialog.writer-dialog {
   -webkit-app-region: drag;
   z-index: 1000;
 }
+
+/* Language packs in Preferences (addendum 49 §13). */
+dialog.preferences .language-packs h4 {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+dialog.preferences .pack-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+dialog.preferences .pack-list li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+dialog.preferences .pack-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}

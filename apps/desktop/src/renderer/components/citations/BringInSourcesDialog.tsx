@@ -200,7 +200,7 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
             <option value="">{projects === null ? t('Finding your projects…') : projects.length === 0 ? t('No other projects yet') : t('Choose a project…')}</option>
             {(projects ?? []).map((entry) => (
               <option key={entry.path} value={entry.path}>
-                {entry.title || 'Untitled'}
+                {entry.title || t('Untitled')}
               </option>
             ))}
           </select>

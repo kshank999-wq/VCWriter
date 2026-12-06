@@ -383,7 +383,7 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
     if (!editor || readOnly) return;
     const { from, to } = editor.state.selection;
     if (from === to) {
-      setMessage('Select the words the comment is about, then press New comment.');
+      setMessage(t('Select the words the comment is about, then press New comment.'));
       return;
     }
     const id = crypto.randomUUID();
@@ -636,22 +636,22 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
   const print = useCallback(async () => {
     const { html, paper } = await printable();
     const result = await window.vcwriter.print({ file, kind: 'document', html, paper });
-    if (!result.ok) setMessage(result.error ?? 'The document could not be printed');
+    if (!result.ok) setMessage(result.error ?? t('The document could not be printed'));
   }, [file, printable]);
 
   const exportPdf = useCallback(async () => {
     const { html, paper } = await printable();
     const result = await window.vcwriter.exportPdf({ file, kind: 'document', html, paper });
-    if (!result.ok) setMessage(result.error ?? 'The PDF could not be created');
+    if (!result.ok) setMessage(result.error ?? t('The PDF could not be created'));
     else if (result.data?.path) setMessage(`Saved ${result.data.path}`);
   }, [file, printable]);
 
-  const baseName = (document.title || file.project.title || 'Untitled').replace(/[^\w\-. ]+/g, '').trim() || 'Untitled';
+  const baseName = (document.title || file.project.title || t('Untitled')).replace(/[^\p{L}\p{N}\-. ]+/gu, '').trim() || t('Untitled');
 
   const exportDocx = useCallback(async () => {
     const bytes = await buildDocumentDocx(docOf(), { author: file.project.author ?? '', citations: citesNow() });
     const result = await download(`${baseName}.docx`, bytes, DOCX_MEDIA_TYPE, { name: 'Word document', extension: 'docx' });
-    if (!result.ok) setMessage(result.error ?? 'The Word file could not be saved');
+    if (!result.ok) setMessage(result.error ?? t('The Word file could not be saved'));
     else if (result.data?.path) setMessage(`Saved ${result.data.path}`);
   }, [docOf, file.project.author, baseName, citesNow]);
 
@@ -659,7 +659,7 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
     // With the heading numbers in front, as the page shows them (addendum 42 §14).
     const text = numberedPlainText(docOf());
     const result = await download(`${baseName}.txt`, new TextEncoder().encode(text), 'text/plain', { name: 'Text', extension: 'txt' });
-    if (!result.ok) setMessage(result.error ?? 'The text file could not be saved');
+    if (!result.ok) setMessage(result.error ?? t('The text file could not be saved'));
     else if (result.data?.path) setMessage(`Saved ${result.data.path}`);
   }, [docOf, baseName]);
 
@@ -855,12 +855,12 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
     if (!editor || readOnly) return;
     const { from, to, empty } = editor.state.selection;
     if (empty) {
-      setExtractNotice('Select text first.');
+      setExtractNotice(t('Select text first.'));
       return;
     }
     const textPlain = editor.state.doc.textBetween(from, to, '\n', '\uFFFC').trim();
     if (!textPlain) {
-      setExtractNotice('That selection has no words in it.');
+      setExtractNotice(t('That selection has no words in it.'));
       return;
     }
     if (isDuplicateExtract(file, { documentId, categoryId: category.id, textPlain })) {
@@ -1347,7 +1347,7 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
               {(['foot', 'end'] as const).map((kind) => (
                 <label key={kind}>
                   <input type="radio" name="wp-note-kind" checked={noting.kind === kind} onChange={() => setNoting({ ...noting, kind })} />{' '}
-                  {kind === 'foot' ? 'Footnote — at the foot of the page' : 'Endnote — at the end of the document'}
+                  {kind === 'foot' ? t('Footnote — at the foot of the page') : t('Endnote — at the end of the document')}
                 </label>
               ))}
             </div>

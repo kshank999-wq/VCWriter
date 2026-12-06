@@ -243,7 +243,7 @@ export const MarkingPage = ({
   const apply = (kind: MarkKind) => {
     const at = page.current ? selectionIn(page.current) : null;
     if (!at) {
-      setSaid('Select some words on one line first.');
+      setSaid(t('Select some words on one line first.'));
       return;
     }
     if (kind === 'note' || kind === 'suggest') {
@@ -254,7 +254,7 @@ export const MarkingPage = ({
     }
     const made = markFromSelection({ id: id(), ...at, kind, colour });
     if ('reason' in made) {
-      setSaid('Select some words first.');
+      setSaid(t('Select some words first.'));
       return;
     }
     setMarks((now) => [...now, made]);
@@ -273,7 +273,7 @@ export const MarkingPage = ({
       replacement: asking.kind === 'suggest' ? words : '',
     });
     if ('reason' in made) {
-      setSaid(asking.kind === 'note' ? 'Write the note first.' : 'Write the suggested wording first.');
+      setSaid(asking.kind === 'note' ? t('Write the note first.') : t('Write the suggested wording first.'));
       return;
     }
     setMarks((now) => [...now, made]);
@@ -376,7 +376,7 @@ export const MarkingPage = ({
                   <textarea
                     className="markup-note-say"
                     rows={2}
-                    placeholder={mark.kind === 'note' ? 'The note' : 'Say something about it (optional)'}
+                    placeholder={mark.kind === 'note' ? t('The note') : t('Say something about it (optional)')}
                     aria-label={t('Note for mark {index}', { index: index + 1 })}
                     value={mark.note}
                     onChange={(event) =>

@@ -135,7 +135,7 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
       setImageError(null);
       write({ titleImage: String(reader.result) });
     };
-    reader.onerror = () => setImageError('That file could not be read.');
+    reader.onerror = () => setImageError(t('That file could not be read.'));
     reader.readAsDataURL(picked);
   };
 
@@ -249,7 +249,7 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
               <Field
                 label={play ? t('Author') : t('Written by')}
                 value={stored.author}
-                placeholder={page.author || 'Your name'}
+                placeholder={page.author || t('Your name')}
                 onChange={(author) => write({ author })}
               />
               {play ? (
@@ -355,7 +355,7 @@ export function TitlePageDialog({ file, open, episode, onClose, onUpdate }: Titl
           <footer className="track-dialog-foot">
             <p className="muted small">
               {episode
-                ? 'Anything left empty is the series’ own. The writing screen never shows this; it prints with the episode.'
+                ? t('Anything left empty is the series’ own. The writing screen never shows this; it prints with the episode.')
                 : t('The writing screen never shows this. It prints when Print the title page is ticked in File → Page setup.')}
             </p>
             <div className="dialog-buttons">

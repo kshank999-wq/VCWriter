@@ -292,16 +292,15 @@ const MARK_KEYS: Record<string, InlineMark> = { b: 'bold', i: 'italic', u: 'unde
 const dictationHelp = (kind: ReturnType<typeof dictationKind>): string =>
   kind === 'offer'
     ? [
-        'Dictate into the line the cursor is in.',
+        t('Dictate into the line the cursor is in.'),
         '',
-        'Say “Scene heading”, “Action”, “Character”, “Dialogue” or “Parenthetical”',
-        'as a sentence of its own to start that kind of line.',
+        t('Say “Scene heading”, “Action”, “Character”, “Dialogue” or “Parenthetical” as a sentence of its own to start that kind of line.'),
       ].join('\n')
     : [
         t('This build has no speech service. Put the cursor in a line and {systemDictationKey}.', { systemDictationKey: systemDictationKey() }),
         '',
-        'Say “new line” to start the next element; Tab changes what kind it is.',
-        'Naming a style aloud cannot work on this path.',
+        t('Say “new line” to start the next element; Tab changes what kind it is.'),
+        t('Naming a style aloud cannot work on this path.'),
       ].join('\n');
 
 /** The microphone on the button. It fills while the recogniser is running. */
@@ -359,7 +358,7 @@ export function BeatBody({
   onActivate,
   breaks = null,
   detectShots = false,
-  emptyLabel = 'Start writing this beat',
+  emptyLabel = t('Start writing this beat'),
   only = null,
   readOnly = false,
   dictation = false,
@@ -873,7 +872,7 @@ export function BeatBody({
     // Somewhere for the words to go before any are heard.
     if (elements.length === 0) {
       insertAfter(-1, defaultElementType(format));
-      setVoiceNote('Start again once the first line is there.');
+      setVoiceNote(t('Start again once the first line is there.'));
       return;
     }
 

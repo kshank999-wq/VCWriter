@@ -1,4 +1,4 @@
-import { app, dialog, ipcMain, shell, type BrowserWindow } from 'electron';
+import { app, BrowserWindow as Windows, dialog, ipcMain, shell, type BrowserWindow } from 'electron';
 import { basename, dirname, extname, join } from 'node:path';
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import {
@@ -75,6 +75,7 @@ import {
   type UpdateStatus,
 } from './updater';
 import { feedbackContext, sendFeedback } from './feedback';
+import { downloadPack, installedPack, installedPacks, installPackFile, packCatalog, removePack } from './language-packs';
 import { reportError, reportingSettings, setReportingEnabled } from './reporting';
 import { kindlePreviewerStatus, openInKindlePreviewer } from './kindle-previewer';
 import {
@@ -1241,6 +1242,49 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
     try {
       await sendFeedback(input);
       return ok(true);
+    } catch (cause) {
+      return fail(cause);
+    }
+  });
+
+  // --- language packs (addendum 49 §13) -------------------------------------
+
+  const guarded =
+    <A extends unknown[], T>(work: (...args: A) => Promise<T>) =>
+    async (_event: unknown, ...args: A): Promise<DesktopApiResult<T>> => {
+      try {
+        return ok(await work(...args));
+      } catch (cause) {
+        return fail(cause);
+      }
+    };
+
+  ipcMain.handle('packs:list', guarded(installedPacks));
+  ipcMain.handle('packs:read', guarded((id: string) => installedPack(id)));
+  ipcMain.handle('packs:catalog', guarded(packCatalog));
+  ipcMain.handle('packs:download', guarded((id: string) => downloadPack(id)));
+  ipcMain.handle('packs:remove', guarded((id: string) => removePack(id)));
+
+  ipcMain.handle('packs:importFile', async (event) => {
+    try {
+      const window = Windows.fromWebContents(event.sender);
+      const options = { properties: ['openFile' as const], filters: [{ name: 'Language pack', extensions: ['json'] }] };
+      const choice = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options);
+      if (choice.canceled || !choice.filePaths[0]) return fail(new Error('Cancelled'));
+      return ok(await installPackFile(choice.filePaths[0]));
+    } catch (cause) {
+      return fail(cause);
+    }
+  });
+
+  ipcMain.handle('packs:exportTemplate', async (event, input: { json: string; name: string }) => {
+    try {
+      const window = Windows.fromWebContents(event.sender);
+      const options = { defaultPath: join(app.getPath('documents'), input.name), filters: [{ name: 'Language pack', extensions: ['json'] }] };
+      const choice = window ? await dialog.showSaveDialog(window, options) : await dialog.showSaveDialog(options);
+      if (choice.canceled || !choice.filePath) return fail(new Error('Cancelled'));
+      await writeFile(choice.filePath, input.json, 'utf8');
+      return ok({ path: choice.filePath });
     } catch (cause) {
       return fail(cause);
     }

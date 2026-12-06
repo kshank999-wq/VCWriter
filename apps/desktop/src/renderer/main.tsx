@@ -6,6 +6,7 @@ import { RoomProvider } from './room';
 import type { PaneKey } from './panes';
 import './styles.css';
 import './workspace.css';
+import { loadInstalledPacks } from './i18n';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Renderer root element is missing');
@@ -50,10 +51,17 @@ const pane = new URLSearchParams(window.location.search).get('pane');
 document.documentElement.dataset['platform'] = window.vcwriter?.menu?.native?.() ? 'mac' : 'other';
 document.documentElement.dataset['window'] = pane ? 'pane' : 'workspace';
 
-createRoot(container).render(
+/**
+ * The installed language packs are read before the first screen, so a writer
+ * who chose one opens in it rather than in English for a moment (addendum 49
+ * §13). Should reading them stall, the screen does not wait past a second.
+ */
+void Promise.race([loadInstalledPacks(), new Promise((done) => setTimeout(done, 1000))]).then(() =>
+  createRoot(container).render(
   // The room wraps both kinds of window: a section pushed onto a second
   // monitor draws the same colours as the workspace it came from.
   <React.StrictMode>
     <RoomProvider>{pane ? <Satellite pane={pane as PaneKey} /> : <App />}</RoomProvider>
   </React.StrictMode>,
+  ),
 );

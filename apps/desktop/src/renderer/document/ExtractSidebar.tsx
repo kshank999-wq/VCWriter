@@ -251,7 +251,7 @@ function Bins({ file, document, editor, onUpdate, paletteId, onRemove, onReveal,
    */
   const save = async (as: 'bundle' | 'csv') => {
     const ids = showing.map((extract) => extract.id as string);
-    const base = (document.title || file.project.title || 'Extracts').replace(/[^\w\-. ]+/g, '').trim() || 'Extracts';
+    const base = (document.title || file.project.title || t('Extracts')).replace(/[^\w\-. ]+/g, '').trim() || t('Extracts');
     const result =
       as === 'bundle'
         ? await window.vcwriter.saveFile({
@@ -482,7 +482,7 @@ function ExtractItem({
         </form>
       ) : (
         <button type="button" className="wp-bin-title" title={t('Show where this came from')} onClick={onReveal} disabled={!inPage}>
-          {extract.title || 'Untitled extract'}
+          {extract.title || t('Untitled extract')}
         </button>
       )}
       <p className="wp-bin-text">{extract.textPlain}</p>

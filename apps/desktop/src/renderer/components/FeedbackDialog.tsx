@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEEDBACK_KIND_NAMES, FEEDBACK_KINDS, FEEDBACK_MAX, type FeedbackKind } from '@vcwriter/domain';
-import { LANGUAGES, LOCALE_TAG, N_, currentLanguage, t, useLanguage } from '../i18n';
+import { N_, languageOf, localeTag, currentLanguage, t, useLanguage } from '../i18n';
 import { VIEWS } from './PageBar';
 
 /**
@@ -57,8 +57,8 @@ export function FeedbackDialog({
   const system = context
     ? `${context.platform === 'macos' ? 'Mac' : context.platform === 'windows' ? 'Windows' : context.platform}${context.osVersion ? ` ${context.osVersion}` : ''}`
     : null;
-  const language = LANGUAGES.find((one) => one.id === currentLanguage())?.name ?? currentLanguage();
-  const stamp = new Date().toLocaleString(LOCALE_TAG[currentLanguage()], { dateStyle: 'medium', timeStyle: 'short' });
+  const language = languageOf(currentLanguage())?.name ?? currentLanguage();
+  const stamp = new Date().toLocaleString(localeTag(currentLanguage()), { dateStyle: 'medium', timeStyle: 'short' });
 
   useEffect(() => {
     const node = dialog.current;

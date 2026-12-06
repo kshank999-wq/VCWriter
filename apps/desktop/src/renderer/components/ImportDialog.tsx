@@ -207,7 +207,7 @@ const countParts = (file: ProjectFile): number => partsOfProject(file).length;
 const landedNames = (file: ProjectFile, count: number, fallback: readonly string[]): string[] => {
   const parts = partsOfProject(file);
   if (parts.length < count) return [...fallback];
-  return parts.slice(parts.length - count).map((marker, at) => marker.title.trim() || fallback[at] || 'Untitled');
+  return parts.slice(parts.length - count).map((marker, at) => marker.title.trim() || fallback[at] || t('Untitled'));
 };
 
 /** What the kind is called at the top, and which files it will read. */
@@ -668,7 +668,7 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                     <p className="muted small">
                       {split === 'chapter'
                         ? t('The {unit} comes in whole. The {unit2} and {sub} tools on the manuscript bar divide it where you want.', { unit: nouns.unit.toLowerCase(), unit2: nouns.unit, sub: nouns.sub })
-                        : `Every paragraph is its own ${nouns.sub.toLowerCase()} on the timeline. Right for a short story; a long book arrives as hundreds of them.`}
+                        : t('Every paragraph is its own {sub} on the timeline. Right for a short story; a long book arrives as hundreds of them.', { sub: nouns.sub.toLowerCase() })}
                     </p>
                   </>
                 ) : null}
@@ -787,8 +787,8 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                       <p className="muted small" role="note">
                         {tr(
                           parts.length - 1 === 1
-                            ? 'One more file was chosen and will be left out: a {work} is one document. Choose <0>Series or episodic</0> or <1>Short stories and collections</1> to bring them in one after another.'
-                            : '{parts} more files were chosen and will be left out: a {work} is one document. Choose <0>Series or episodic</0> or <1>Short stories and collections</1> to bring them in one after another.',
+                            ? N_('One more file was chosen and will be left out: a {work} is one document. Choose <0>Series or episodic</0> or <1>Short stories and collections</1> to bring them in one after another.')
+                            : N_('{parts} more files were chosen and will be left out: a {work} is one document. Choose <0>Series or episodic</0> or <1>Short stories and collections</1> to bring them in one after another.'),
                           { parts: String(parts.length - 1), work: nouns.work.toLowerCase(), 0: (s) => <em>{s}</em>, 1: (s) => <em>{s}</em> },
                         )}
                       </p>

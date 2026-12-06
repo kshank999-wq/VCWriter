@@ -1,5 +1,5 @@
 import { tr } from '../i18n/rich';
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import { useMemo, useState, type DragEvent } from 'react';
 import {
   contentsNumber,
@@ -78,9 +78,9 @@ interface ContentsPanelProps {
 }
 
 const LIGHTS = {
-  written: 'In the book',
-  planned: 'Placed',
-  unfiled: 'Not placed',
+  written: N_('In the book'),
+  planned: N_('Placed'),
+  unfiled: N_('Not placed'),
 } as const;
 
 export function ContentsPanel({
@@ -346,7 +346,7 @@ export function ContentsPanel({
                       {item.title}
                     </button>
                     <span className="toc-note-state muted small" title={describeProgress(progress)}>
-                      {LIGHTS[progress]}
+                      {t(LIGHTS[progress])}
                     </span>
                     <button
                       type="button"

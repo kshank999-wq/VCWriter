@@ -82,7 +82,7 @@ export function FindPanel({ file, open, replacing, onClose, onUpdate, onGoTo, st
   const replaceOne = () => {
     if (!current) return;
     onUpdate((project) => replaceMatches(project, [current as Match], replacement));
-    setSaid('Replaced one.');
+    setSaid(t('Replaced one.'));
   };
 
   const replaceEvery = () => {

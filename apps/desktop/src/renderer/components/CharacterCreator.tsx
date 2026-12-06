@@ -784,9 +784,9 @@ function Overview({
           <div className="creator-fold-body">
             {(
               [
-                ['age', 'Age', '64'],
-                ['look', 'Character description', 'Frayed black coat, ink-stained cuffs'],
-                ['history', 'Backstory', 'What happened before the story starts.'],
+                ['age', t('Age'), '64'],
+                ['look', t('Character description'), t('Frayed black coat, ink-stained cuffs')],
+                ['history', t('Backstory'), t('What happened before the story starts.')],
               ] as ReadonlyArray<['age' | 'look' | 'history', string, string]>
             ).map(([key, label, hint]) => (
               <label key={key} className="field">
@@ -857,7 +857,7 @@ function Overview({
                 }
               />
               <input
-                aria-label={one.name.trim() || 'Field value'}
+                aria-label={one.name.trim() || t('Field value')}
                 placeholder={t('Clipped. Answers questions with prices.')}
                 value={one.value}
                 onChange={(event) =>
@@ -1898,11 +1898,11 @@ function Where({
           {places.map((place) => (
             <optgroup
               key={place.unit.id}
-              label={`${place.unit.sequenceLabel} ${place.unit.title || 'Untitled scene'}`.trim()}
+              label={`${place.unit.sequenceLabel} ${place.unit.title || t('Untitled scene')}`.trim()}
             >
               {place.beats.map((beat) => (
                 <option key={beat.id} value={beat.id}>
-                  {beat.title || 'Untitled beat'}
+                  {beat.title || t('Untitled beat')}
                 </option>
               ))}
             </optgroup>
@@ -2355,7 +2355,7 @@ function ArcStopPanel({
       ? file.beats
           .slice()
           .sort((a, b) => (a.orderKey < b.orderKey ? -1 : 1))
-          .map((beat) => ({ id: beat.id as string, label: beat.title || 'Untitled' }))
+          .map((beat) => ({ id: beat.id as string, label: beat.title || t('Untitled') }))
       : kind === 'theme'
         ? themesInOrder(file).map((one) => ({ id: one.id as string, label: one.name }))
         : motifsInOrder(file).map((one) => ({ id: one.id as string, label: one.name }));
@@ -2952,7 +2952,7 @@ function HowItChanges({
               {row.division ? <span className="rel-step-div">{row.division}</span> : null}
               <InlineText
                 value={row.stage.state}
-                ariaLabel="What it becomes"
+                ariaLabel={t('What it becomes')}
                 placeholder={t('What it becomes')}
                 className="rel-step-state"
                 onCommit={(state) =>

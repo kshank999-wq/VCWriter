@@ -71,7 +71,7 @@ export function RelatedPanel({ file, target, onUpdate }: RelatedPanelProps) {
       label: t('Scenes & chapters'),
       entries: file.units.map((unit) => ({
         value: `unit:${unit.id}`,
-        label: `${unit.sequenceLabel || unit.kind} ${unit.title || 'Untitled'}`.trim(),
+        label: `${unit.sequenceLabel || unit.kind} ${unit.title || t('Untitled')}`.trim(),
       })),
     },
   ].filter((group) => group.entries.length > 0);

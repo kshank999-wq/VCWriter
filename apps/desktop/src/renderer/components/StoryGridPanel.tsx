@@ -200,7 +200,7 @@ function PromiseList({ title, kind, entries, kept, scenes, onUpdate, onGoToUnit 
 
               <input
                 className="grid-text"
-                aria-label={`What is owed: ${entry.promise.text || 'unnamed'}`}
+                aria-label={t('What is owed: {what}', { what: entry.promise.text || t('unnamed') })}
                 value={entry.promise.text}
                 placeholder={t('What the story owes here')}
                 onChange={(event) =>
@@ -210,7 +210,7 @@ function PromiseList({ title, kind, entries, kept, scenes, onUpdate, onGoToUnit 
 
               <select
                 className="grid-scene"
-                aria-label={`Which scene keeps: ${entry.promise.text || 'unnamed'}`}
+                aria-label={t('Which scene keeps: {what}', { what: entry.promise.text || t('unnamed') })}
                 value={entry.promise.unitId ?? ''}
                 onChange={(event) =>
                   onUpdate((current) =>
@@ -221,7 +221,7 @@ function PromiseList({ title, kind, entries, kept, scenes, onUpdate, onGoToUnit 
                 <option value="">{t('Not yet')}</option>
                 {scenes.map((unit, index) => (
                   <option key={unit.id} value={unit.id as string}>
-                    {index + 1}. {unit.title || 'Untitled scene'}
+                    {index + 1}. {unit.title || t('Untitled scene')}
                   </option>
                 ))}
               </select>

@@ -1,5 +1,5 @@
 import { tr } from '../i18n/rich';
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import { useMemo, useState } from 'react';
 import {
   MOTIF_TYPES,
@@ -60,9 +60,9 @@ interface ThemesPanelProps {
 }
 
 const STATE_WORDS: Record<ThematicState, string> = {
-  active: 'Working on it',
-  resolved: 'Landed',
-  set_aside: 'Set aside',
+  active: N_('Working on it'),
+  resolved: N_('Landed'),
+  set_aside: N_('Set aside'),
 };
 
 export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
@@ -155,12 +155,12 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
         >
           <input
             aria-label={kind === 'theme' ? 'New theme' : 'New motif'}
-            placeholder={kind === 'theme' ? 'What a town owes its dead' : 'the bell'}
+            placeholder={kind === 'theme' ? t('What a town owes its dead') : t('the bell')}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
           <button type="submit">
-            {alreadyBuried ? 'Put it back' : kind === 'theme' ? 'Add theme' : 'Add motif'}
+            {alreadyBuried ? t('Put it back') : kind === 'theme' ? t('Add theme') : t('Add motif')}
           </button>
         </form>
         {alreadyBuried ? (
@@ -240,7 +240,7 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
               <option value="">{t('Link a motif…')}</option>
               {motifs.map((one) => (
                 <option key={one.id} value={one.id as string}>
-                  {one.name || 'Untitled motif'}
+                  {one.name || t('Untitled motif')}
                 </option>
               ))}
             </select>
@@ -355,7 +355,7 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
           </>
         ) : (
           <p className="muted empty">
-            {kind === 'theme' ? 'Name a theme to work on it.' : 'Name a motif to work on it.'}
+            {kind === 'theme' ? t('Name a theme to work on it.') : t('Name a motif to work on it.')}
           </p>
         )}
       </section>
@@ -378,7 +378,7 @@ function StateRow({
         <select aria-label={t('State')} value={state} onChange={(event) => onChange(event.target.value as ThematicState)}>
           {THEMATIC_STATES.map((one) => (
             <option key={one} value={one}>
-              {STATE_WORDS[one]}
+              {t(STATE_WORDS[one])}
             </option>
           ))}
         </select>
@@ -432,8 +432,8 @@ function ThematicRow({
         <button
           type="button"
           className="ghost small danger item-x"
-          aria-label={`Delete ${name || 'Untitled'}`}
-          title={`Delete ${name || 'Untitled'}`}
+          aria-label={t('Delete {name}', { name: name || t('Untitled') })}
+          title={t('Delete {name}', { name: name || t('Untitled') })}
           onClick={() => setAsking(true)}
         >
           ×

@@ -138,7 +138,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
   const summaryOf = (id: string): string => {
     const element = copyrightElement(id);
     if (!element) return '';
-    if (element.kind === 'barcode') return barcode ? barcode.name : 'No picture yet — nothing prints';
+    if (element.kind === 'barcode') return barcode ? barcode.name : t('No picture yet — nothing prints');
     if (element.kind === 'numbers') {
       const set = page.numbers.filter((one) => one.number.trim().length > 0).length;
       return set === 0 ? t('None yet') : (set === 1 ? t('1 number') : t('{count} numbers', { count: set }));
@@ -601,7 +601,7 @@ function ElementFields({
           <input
             type="text"
             value={page.holder}
-            placeholder={file.project.author || 'The author'}
+            placeholder={file.project.author || t('The author')}
             onChange={(event) => onPatch({ holder: event.target.value })}
           />
         </label>

@@ -737,7 +737,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
           ) : null}
           {ownerSubsection ? (
             <p className="passage-of muted small">
-              A passage of <strong>{ownerSubsection.title || 'its subsection'}</strong> — printed under it with no heading.
+              {tr('A passage of <0>{title}</0> — printed under it with no heading.', { title: ownerSubsection.title || t('its subsection'), 0: (s) => <strong>{s}</strong> })}
               {onOpenBeat ? (
                 <button type="button" className="ghost small" onClick={() => onOpenBeat(ownerSubsection.id)}>
                   {t('‹ Back to the subsection')}
@@ -772,7 +772,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
           {marking ? null : <BeatBody
             file={file}
             beat={beat}
-            emptyLabel={`Start writing this ${sectionText ? nouns.unit.toLowerCase() : nouns.sub.toLowerCase()}`}
+            emptyLabel={t('Start writing this {what}', { what: sectionText ? nouns.unit.toLowerCase() : nouns.sub.toLowerCase() })}
             breaks={breaks}
             onUpdate={onUpdate}
             onActivate={() => onSelect?.(beat.id)}

@@ -12,7 +12,7 @@ import {
   type SavedTo,
   keepLinked,
 } from '@vcwriter/domain';
-import { currentLanguage } from './i18n';
+import { writingDefault } from './i18n';
 
 /**
  * Open project state plus autosave.
@@ -271,7 +271,7 @@ export const useProject = (writable = true): UseProjectResult => {
     async (input: { title: string; format: ProjectFormat; author?: string }) => {
       // Written in the language VC Writer is in (addendum 49 §9); the Edit
       // Check's Rules say otherwise for a book in another.
-      const made = setWritingLanguage(createProjectFile(input), currentLanguage());
+      const made = setWritingLanguage(createProjectFile(input), writingDefault());
       await runOpen(window.vcwriter.createProject({ ...input, file: made }));
     },
     [runOpen],

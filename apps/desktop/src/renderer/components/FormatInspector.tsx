@@ -240,7 +240,7 @@ export function FormatInspector({ file, open, onClose, onUpdate }: FormatInspect
                 <input
                   aria-label={t('Template name')}
                   value={naming}
-                  placeholder={overrides.templateName || 'Lyric Theatre submissions'}
+                  placeholder={overrides.templateName || t('Lyric Theatre submissions')}
                   onChange={(event) => setNaming(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') save();

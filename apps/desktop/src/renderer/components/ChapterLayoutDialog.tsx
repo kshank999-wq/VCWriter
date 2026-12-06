@@ -181,7 +181,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
         <div className="chl-head-words">
           <h2>{tr('{unit} opening layout', { unit: unit })}</h2>
           <p className="muted small">
-            {placed ? `${placed.label || unit} · ${marker?.title.trim() || 'Untitled'}` : t('This project has no {unit} yet.', { unit: unit.toLowerCase() })}
+            {placed ? `${placed.label || unit} · ${marker?.title.trim() || t('Untitled')}` : t('This project has no {unit} yet.', { unit: unit.toLowerCase() })}
           </p>
         </div>
         {chapters.length > 1 ? (
@@ -194,7 +194,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
             >
               {chapters.map((one) => (
                 <option key={one.marker.id as string} value={one.marker.id as string}>
-                  {one.label || unit} — {one.marker.title.trim() || 'Untitled'}
+                  {one.label || unit} — {one.marker.title.trim() || t('Untitled')}
                 </option>
               ))}
             </select>
@@ -338,7 +338,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
               <div className="chl-graphic">
                 <span className="muted small">
                   {marker?.page.assetId || marker?.page.image
-                    ? marker.page.image?.name || 'A picture from the library'
+                    ? marker.page.image?.name || t('A picture from the library')
                     : t('No picture yet — the page holds its space.')}
                 </span>
                 {layout.ignoresGraphicSize ? (

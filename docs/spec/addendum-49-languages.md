@@ -138,6 +138,49 @@ inbox and transfer, the Graveyard, and the long tail. About 1,160 phrases.
   and preference keys, SVG paths, select values, selectors. A selector that
   finds a field by its label builds the label with the same `t()` call.
 
+## §13 Language packs (6 December 2026)
+
+From Ken: *for like Pakistani and Chinese and all that, can we have packs
+for those things?* Yes: a language other than English and Spanish is a
+**pack**, a file of data and nothing else, added without a new release.
+
+- **The format** (`packages/domain/src/language-pack.ts`): `{format: 1, id,
+  name, englishName, locale, direction: ltr|rtl, version, translators,
+  phrases}`. The English phrase is the key, as everywhere in the renderer.
+  Ids are language tags: `fr`, `pt-BR`, `zh-Hans`, `ur`. English is never a
+  pack.
+- **Read before use, whoever made it.** A phrase whose blanks (`{count}`) or
+  marked runs (`<0>…</0>`) differ from its English is dropped and the English
+  shows; a blank value is "not translated yet", not a fault. A pack carries
+  no code, so loading one cannot run anything or break a screen.
+- **Where packs live.** The desktop keeps them in
+  `userData/language-packs/<id>.json` (`main/language-packs.ts`); the browser
+  preview keeps them in its own storage. The installed packs are read before
+  the first screen is drawn, so a writer who chose one opens in it.
+- **Spanish stays built in.** A Spanish pack from vc-writer.com replaces it
+  only when its version is newer, so corrections reach writers without an
+  installer, and a stale download never hides a later program's Spanish.
+  Removing it brings the built-in Spanish back.
+- **vc-writer.com publishes** `/language-packs/index.json` (the catalog) and
+  one file per pack. Today that is Spanish, written from `es.ts` by
+  `WRITE_PACKS=1 npx vitest run language-packs`, and the same test fails
+  when the published Spanish and the program's drift apart.
+- **Preferences ▸ Language** lists the installed packs (with Remove), the
+  site's (Download, Update, or Up to date, with how much of the program each
+  covers), **Load a pack from a file…**, and **Export phrases for
+  translation…**: every phrase, with the chosen language's filled in, in the
+  pack's own shape, so a translator fills it in and loads it back.
+- **The writing language is separate.** A pack translates the program; it
+  brings no spelling dictionary or Edit Check rules, so a new project made
+  while the program is in French is written in English (§9) until said
+  otherwise.
+- **Right to left.** A pack says its direction and the page's `dir` follows
+  it. The layout has not been gone over for right-to-left: Urdu and Arabic
+  need that pass, and Nastaliq or Naskh fonts, before a pack is offered.
+  Chinese and Japanese need CJK fonts and their own word counts (characters,
+  not spaces). Every pack needs a native speaker's review before it is
+  published.
+
 ## Still English
 
 - Every screen of the renderer is now in `es.ts`, and the test holds it

@@ -1372,7 +1372,7 @@ function TrackRow({
               value={track.name}
               ariaLabel="Track name"
               className="track-name"
-              onCommit={(name) => onUpdate((current) => updateTrack(current, track.id, { name: name || 'Track' }))}
+              onCommit={(name) => onUpdate((current) => updateTrack(current, track.id, { name: name || t('Track') }))}
             />
           </>
         )}
@@ -1686,7 +1686,7 @@ function TrackRow({
                          would be a second tooltip over the same row, so the
                          keys moved into the card and this carries nothing. */
                       data-beat={beat.id}
-                      data-keys={`Double-click to open · Alt+↑/↓ to reorder · Alt+Shift+↑/↓ to move between ${noun}s`}
+                      data-keys={t('Double-click to open · Alt+↑/↓ to reorder · Alt+Shift+↑/↓ to move between {nouns}', { nouns: noun + 's' })}
                       onClick={(event) => {
                         // Shift takes the run from the one already chosen to
                         // this one; an ordinary click is one beat and clears
@@ -1840,7 +1840,7 @@ function SegmentDialogue({
             key={row.beatId}
             className={`segment-line${row.beatId === selectedBeatId ? ' selected' : ''}`}
             style={{ flexGrow: Math.max(1, row.seconds) }}
-            title={said || 'Nothing said yet'}
+            title={said || t('Nothing said yet')}
             aria-label={`${formatRt(row.seconds)} — ${said || 'nothing said yet'}`}
             onClick={() => onSelectBeat(row.beatId)}
             onDoubleClick={() => onOpenBeat?.(row.beatId)}

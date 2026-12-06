@@ -154,7 +154,7 @@ function StoryRow({
   onRemove(): void;
 }) {
   const [asking, setAsking] = useState(false);
-  const name = story.placed.marker.title.trim() || 'Untitled';
+  const name = story.placed.marker.title.trim() || t('Untitled');
   return (
     <li className={asking ? 'episode-item asking' : 'episode-item'}>
       <button

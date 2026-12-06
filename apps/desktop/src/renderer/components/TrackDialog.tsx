@@ -53,7 +53,7 @@ export function TrackDialog({ file, trackId, onClose, onUpdate }: TrackDialogPro
                 className="bar-title"
                 aria-label={t('Plot name')}
                 value={track.name}
-                onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { name: event.target.value || 'Track' }))}
+                onChange={(event) => onUpdate((current) => updateTrack(current, track.id, { name: event.target.value || t('Track') }))}
               />
               <select
                 aria-label={t('Plot kind')}

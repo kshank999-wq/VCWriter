@@ -1110,7 +1110,7 @@ function Import({
     try {
       setRead(readBackMatterText(part.kind, await picked.text()));
     } catch {
-      setFailed('That file could not be read.');
+      setFailed(t('That file could not be read.'));
     } finally {
       setBusy(null);
     }
@@ -1123,7 +1123,7 @@ function Import({
     try {
       setPages(await readPdfPages(picked, (done, of) => setBusy(t('Drawing page {done} of {of}…', { done, of }))));
     } catch {
-      setFailed('That PDF could not be read.');
+      setFailed(t('That PDF could not be read.'));
     } finally {
       setBusy(null);
     }

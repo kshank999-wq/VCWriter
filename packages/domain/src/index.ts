@@ -192,6 +192,7 @@ export * from './capture-shelf.js';
 export * from './spoken-script.js';
 export * from './release.js';
 export * from './feedback.js';
+export * from './language-pack.js';
 export * from './room.js';
 export * from './branch.js';
 export * from './desk.js';

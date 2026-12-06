@@ -1,4 +1,4 @@
-import { t } from '../../i18n';
+import { N_, t } from '../../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import {
   REFERENCE_FIELDS,
@@ -27,8 +27,8 @@ import { InlineText } from './InlineText';
 const PEOPLE: ReferenceField[] = ['authors', 'editors'];
 
 const PLACEHOLDERS: Partial<Record<ReferenceField, string>> = {
-  authors: 'One a line: Smith, Jane',
-  editors: 'One a line: Lee, Ann',
+  authors: N_('One a line: Smith, Jane'),
+  editors: N_('One a line: Lee, Ann'),
   date: '2024, 2024-03 or 2024-03-15',
   accessed: '2024-03-15',
   doi: '10.1000/xyz123',
@@ -59,7 +59,7 @@ export function ReferenceForm({ reference, readOnly = false, onChange }: Referen
             id={id}
             multiline
             value={value}
-            placeholder={PLACEHOLDERS[name]}
+            placeholder={PLACEHOLDERS[name] ? t(PLACEHOLDERS[name]!) : undefined}
             readOnly={readOnly}
             split={(text) => text.split('\n')}
             onCommit={(items) => onChange({ [name]: items })}
@@ -68,7 +68,7 @@ export function ReferenceForm({ reference, readOnly = false, onChange }: Referen
           <input
             id={id}
             value={value}
-            placeholder={PLACEHOLDERS[name]}
+            placeholder={PLACEHOLDERS[name] ? t(PLACEHOLDERS[name]!) : undefined}
             readOnly={readOnly}
             aria-invalid={problem ? true : undefined}
             onChange={(event) => onChange({ [name]: event.target.value })}
@@ -97,7 +97,7 @@ export function ReferenceForm({ reference, readOnly = false, onChange }: Referen
           </span>
           <span className="muted small">
             {reference.title.trim()
-              ? 'The style now sets it from the fields below. Check them against this.'
+              ? t('The style now sets it from the fields below. Check them against this.')
               : t('It prints like this until it has a title. Fill in the fields below and the style takes over.')}
           </span>
           {reference.title.trim() && !readOnly ? (

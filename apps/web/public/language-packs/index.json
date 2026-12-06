@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "packs": [
+    {
+      "id": "es",
+      "name": "Español",
+      "englishName": "Spanish",
+      "locale": "es-ES",
+      "direction": "ltr",
+      "version": "2026.12.06",
+      "phrases": 4885,
+      "coverage": 1
+    }
+  ]
+}

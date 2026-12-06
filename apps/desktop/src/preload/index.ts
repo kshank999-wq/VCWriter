@@ -23,6 +23,9 @@ import type {
   Seat,
   Standing,
   UpdateDecision,
+  LanguagePack,
+  LanguagePackInfo,
+  PackCatalog,
 } from '@vcwriter/domain';
 
 /**
@@ -491,6 +494,16 @@ export interface VcWriterApi {
     screen: string;
     format: string;
   }): Promise<DesktopApiResult<true>>;
+  /** Language packs kept on this computer, and what vc-writer.com offers (addendum 49 §13). */
+  languagePacks?: {
+    list(): Promise<DesktopApiResult<LanguagePackInfo[]>>;
+    read(id: string): Promise<DesktopApiResult<LanguagePack | null>>;
+    catalog(): Promise<DesktopApiResult<PackCatalog>>;
+    download(id: string): Promise<DesktopApiResult<LanguagePackInfo>>;
+    remove(id: string): Promise<DesktopApiResult<void>>;
+    importFile(): Promise<DesktopApiResult<{ info: LanguagePackInfo; dropped: number }>>;
+    exportTemplate(input: { json: string; name: string }): Promise<DesktopApiResult<{ path: string }>>;
+  };
   /** Installs the downloaded update and quits for the installer; the error says why not. */
   installUpdate(): Promise<DesktopApiResult<true>>;
   /** The update setting, a download waiting, and how the last install went (read once). */
@@ -684,6 +697,15 @@ const api: VcWriterApi = {
   installUpdate: () => ipcRenderer.invoke('update:install'),
   sendFeedback: (input) => ipcRenderer.invoke('feedback:send', input),
   feedbackContext: () => ipcRenderer.invoke('feedback:context'),
+  languagePacks: {
+    list: () => ipcRenderer.invoke('packs:list'),
+    read: (id) => ipcRenderer.invoke('packs:read', id),
+    catalog: () => ipcRenderer.invoke('packs:catalog'),
+    download: (id) => ipcRenderer.invoke('packs:download', id),
+    remove: (id) => ipcRenderer.invoke('packs:remove', id),
+    importFile: () => ipcRenderer.invoke('packs:importFile'),
+    exportTemplate: (input) => ipcRenderer.invoke('packs:exportTemplate', input),
+  },
   updateState: () => ipcRenderer.invoke('update:state'),
   setAutomaticUpdates: (on) => ipcRenderer.invoke('update:setAutomatic', on),
   openUpdateInstaller: () => ipcRenderer.invoke('update:openInstaller'),

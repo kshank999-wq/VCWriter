@@ -471,7 +471,7 @@ function Body({
           ) : (
             <input
               aria-label={t('Publisher or imprint name')}
-              placeholder={bookSettingsOf(file).imprint || 'Imprint name'}
+              placeholder={bookSettingsOf(file).imprint || t('Imprint name')}
               value={typedHouse.name}
               onChange={(event) => writeHouse({ publisher: event.target.value })}
             />

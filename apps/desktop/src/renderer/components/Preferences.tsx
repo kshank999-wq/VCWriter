@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { isProseFormat, nounsFor, type ProjectFormat } from '@vcwriter/domain';
 import { SCHEMES, type SchemeId } from '../themes';
 import { usePreference } from '../use-split';
-import { LANGUAGES, languageChoice, setLanguageChoice, t, useLanguage, type LanguageChoice } from '../i18n';
+import { LanguagePacks } from './LanguagePacks';
+import { languageChoice, languages, setLanguageChoice, t, useLanguage, type LanguageChoice } from '../i18n';
 
 interface PreferencesProps {
   open: boolean;
@@ -102,7 +103,7 @@ export function Preferences({
           }}
         >
           <option value="system">{t('Same as this computer')}</option>
-          {LANGUAGES.map((one) => (
+          {languages().map((one) => (
             <option key={one.id} value={one.id}>
               {one.name}
             </option>
@@ -111,6 +112,7 @@ export function Preferences({
         <p className="muted small">
           {t('The menus, buttons and messages. Your writing stays in whatever language you write it in.')}
         </p>
+        <LanguagePacks open={open} />
       </section>
 
       {folder !== null ? (

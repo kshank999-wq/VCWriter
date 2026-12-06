@@ -217,7 +217,7 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
       return;
     }
     if (library.projectId ? read.data.file.project.id !== library.projectId : read.data.file.project.title !== library.title) {
-      setMessage(`That is not ${library.title || 'the library these sources are linked to'}: ${read.data.file.project.title || 'it'} is another project.`);
+      setMessage(t('That is not {library}: {other} is another project.', { library: library.title || t('the library these sources are linked to'), other: read.data.file.project.title || t('that file') }));
       return;
     }
     const to = chosen.data.path;
@@ -410,7 +410,7 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
                           setMessage(t('Merged into “{title}”.', { title: one.title || t('Untitled source') }));
                         }}
                       >
-                        Keep “{one.title || 'Untitled'}”{one.date ? ` (${one.date.slice(0, 4)})` : ''}
+                        {t('Keep “{title}”', { title: one.title || t('Untitled') })}{one.date ? ` (${one.date.slice(0, 4)})` : ''}
                       </button>
                     ))}
                   </div>
@@ -594,7 +594,7 @@ function Preview({
         <h4>{bibliographyHeadingOf(settings)}</h4>
         <p className="muted small refs-in-book">
           {documentId !== null ? (
-            'In the document: put a Bibliography where it goes from References on the ribbon, and it lists these.'
+            t('In the document: put a Bibliography where it goes from References on the ribbon, and it lists these.')
           ) : page === null ? (
             <>
               {t('Not in the book yet.')}{' '}
@@ -603,9 +603,9 @@ function Preview({
               </button>
             </>
           ) : bibliographyOf(page).fromLibrary ? (
-            'In the book: the bibliography page in the back matter prints this list, and Layout sets the notes at the foot of each page.'
+            t('In the book: the bibliography page in the back matter prints this list, and Layout sets the notes at the foot of each page.')
           ) : (
-            'The bibliography page in the back matter is set to print its own typed sources instead. Turn on From the References library there to print this list.'
+            t('The bibliography page in the back matter is set to print its own typed sources instead. Turn on From the References library there to print this list.')
           )}
         </p>
         {entries.length === 0 ? <p className="muted small">The bibliography lists sources once they are cited{settings.bibliographyScope === 'all' ? ', and every source in the library' : ''}.</p> : null}

@@ -86,7 +86,7 @@ export function TimelineZoom({ zoom, spans, across, perSecond = false, onZoom, l
         max={SLIDER_STEPS}
         step={1}
         value={sliderAt(clampZoom(zoom), ZOOM_SLIDER_FLOOR, centre, ZOOM_CEILING)}
-        aria-label={perSecond ? 'Timeline zoom, pixels per second' : 'Timeline zoom, pixels per page'}
+        aria-label={perSecond ? t('Timeline zoom, pixels per second') : t('Timeline zoom, pixels per page')}
         aria-valuetext={`${clampZoom(zoom)} ${perSecond ? 'pixels a second' : 'pixels a page'}`}
         title={t('Drag to stretch or compress the board; the middle is the usual view. Double-click to go back to it.')}
         onDoubleClick={() => onZoom(centre)}

@@ -105,7 +105,7 @@ function Body({
       if (as === 'full_page') patchPage({ image: { dataUrl: String(reader.result), name: picked.name, width: 100 }, template: 'full_page' });
       else patchPage({ image: { dataUrl: String(reader.result), name: picked.name, width: 40 } });
     };
-    reader.onerror = () => setImageError('That file could not be read.');
+    reader.onerror = () => setImageError(t('That file could not be read.'));
     reader.readAsDataURL(picked);
   };
 

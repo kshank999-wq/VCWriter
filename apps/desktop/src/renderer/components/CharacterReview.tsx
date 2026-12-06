@@ -219,7 +219,7 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
           <option value="">{t('Any scene')}</option>
           {unitsInStoryOrder(file).map((unit) => (
             <option key={unit.id} value={unit.id}>
-              {`${unit.sequenceLabel} ${unit.title || 'Untitled'}`.trim()}
+              {`${unit.sequenceLabel} ${unit.title || t('Untitled')}`.trim()}
             </option>
           ))}
         </select>
@@ -254,10 +254,10 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
       <nav className="review-modes" aria-label={t('Review')}>
         {(
           [
-            ['script', 'In the script'],
-            ['story', 'In story order'],
-            ['deck', 'Still on deck'],
-            ['continuity', 'Arc continuity'],
+            ['script', t('In the script')],
+            ['story', t('In story order')],
+            ['deck', t('Still on deck')],
+            ['continuity', t('Arc continuity')],
           ] as ReadonlyArray<[Mode, string]>
         ).map(([key, label]) => (
           <button

@@ -267,7 +267,7 @@ export function SendExtractsDialog({ file, projectPath, subject, onClose, onSent
         <label className="wp-send-field">
           <span>{t('To')}</span>
           <select aria-label={t('Destination project')} value={choice} onChange={(event) => void choose(event.target.value)}>
-            <option value={HERE}>This project ({file.project.title || 'Untitled'})</option>
+            <option value={HERE}>{t('This project ({title})', { title: file.project.title || t('Untitled') })}</option>
             {projects === null ? <option disabled>{t('Finding your projects…')}</option> : null}
             {projects?.map((entry) => (
               <option key={entry.path} value={entry.path}>
@@ -428,14 +428,14 @@ function Into({
           <optgroup label={t('Add to')}>
             {items.map((item) => (
               <option key={`a${item.id}`} value={`append:${item.id}`}>
-                Add to “{item.title || 'Untitled'}”
+                {t('Add to “{title}”', { title: item.title || t('Untitled') })}
               </option>
             ))}
           </optgroup>
           <optgroup label={t('Replace')}>
             {items.map((item) => (
               <option key={`r${item.id}`} value={`replace:${item.id}`}>
-                Replace “{item.title || 'Untitled'}”
+                {t('Replace “{title}”', { title: item.title || t('Untitled') })}
               </option>
             ))}
           </optgroup>
