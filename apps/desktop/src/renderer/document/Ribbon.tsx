@@ -1083,7 +1083,7 @@ function InsertTab({ editor, headerFooter }: TabProps) {
             <>
               <MenuItem label={t('None')} active={headerFooter.pageNumbers === 'none'} onPick={() => (close(), headerFooter.onPageNumbers('none'))} />
               {PAGE_NUMBER_PRESETS.map((preset) => (
-                <MenuItem key={preset.id} label={preset.name} active={headerFooter.pageNumbers === preset.id} onPick={() => (close(), headerFooter.onPageNumbers(preset.id))} />
+                <MenuItem key={preset.id} label={t(preset.name)} active={headerFooter.pageNumbers === preset.id} onPick={() => (close(), headerFooter.onPageNumbers(preset.id))} />
               ))}
               {headerFooter.pageNumbers === 'custom' ? <div className="wp-menu-head">{t('Your own, in Header & Footer')}</div> : null}
             </>

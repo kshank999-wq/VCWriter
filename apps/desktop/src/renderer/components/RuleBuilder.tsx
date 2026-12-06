@@ -82,7 +82,7 @@ export function ConditionGroupEditor({
         >
           {JOINS.map((one) => (
             <option key={one} value={one}>
-              {JOIN_NAMES[one]}
+              {t(JOIN_NAMES[one])}
             </option>
           ))}
         </select>
@@ -196,7 +196,7 @@ function ConditionRow({
       >
         {OPS.map((one) => (
           <option key={one} value={one}>
-            {OP_NAMES[one]}
+            {t(OP_NAMES[one])}
           </option>
         ))}
       </select>
@@ -266,7 +266,7 @@ export function EffectList({
         <option value="">{t('+ Effect…')}</option>
         {EFFECT_KINDS.map((one) => (
           <option key={one} value={one} disabled={newEffect(file, one) === null}>
-            {EFFECT_NAMES[one]}
+            {t(EFFECT_NAMES[one])}
           </option>
         ))}
       </select>
@@ -306,7 +306,7 @@ function EffectRow({
       >
         {EFFECT_KINDS.map((one) => (
           <option key={one} value={one}>
-            {EFFECT_NAMES[one]}
+            {t(EFFECT_NAMES[one])}
           </option>
         ))}
       </select>

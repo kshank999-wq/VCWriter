@@ -2239,7 +2239,7 @@ function Binding({
           {tr('{sayTrackOffer} (create in VC Writer)', { sayTrackOffer: sayTrackOffer(offer, node, nouns) })}
         </button>
       ) : (
-        <p className="muted small">{offer.refusal}.</p>
+        <p className="muted small">{t(offer.refusal)}.</p>
       )}
       {candidates.length > 0 ? (
         <label className="field">

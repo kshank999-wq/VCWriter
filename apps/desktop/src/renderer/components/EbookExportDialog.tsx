@@ -261,10 +261,10 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                     {tr('<0>Google Play Books</0> (Android): upload it at play.google.com/books, under Upload files.', { 0: (s) => <strong>{s}</strong> })}
                   </li>
                 </ul>
-                <h4>{tr('At {name}', { name: rules.name })}</h4>
+                <h4>{tr('At {name}', { name: t(rules.name) })}</h4>
                 <ul className="ebook-checklist">
                   {rules.checklist.map((step) => (
-                    <li key={step}>{step}</li>
+                    <li key={step}>{t(step)}</li>
                   ))}
                 </ul>
                 {rules.id === 'kindle' || previewer?.installed ? (
@@ -291,12 +291,12 @@ export function EbookExportDialog({ open, file, laid = null, onClose, onUpdate }
                   <select aria-label={t('Store')} value={target} onChange={(event) => write({ target: event.target.value })}>
                     {EBOOK_TARGETS.map((one) => (
                       <option key={one} value={one}>
-                        {EBOOK_RULES[one].name}
+                        {t(EBOOK_RULES[one].name)}
                       </option>
                     ))}
                   </select>
                 </label>
-                <p className="muted small">{tr('{about} One EPUB 3.3 is made whichever store is chosen; the store decides what is checked.', { about: rules.about })}</p>
+                <p className="muted small">{tr('{about} One EPUB 3.3 is made whichever store is chosen; the store decides what is checked.', { about: t(rules.about) })}</p>
 
                 <fieldset className="ebook-layout">
                   <legend>{t('Layout')}</legend>

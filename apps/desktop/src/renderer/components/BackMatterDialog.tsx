@@ -387,7 +387,7 @@ function Body({
                 <select aria-label={t('Typeface')} value={style.face} onChange={(event) => write({ face: event.target.value as PartStyle['face'] })}>
                   {PART_FACES.map((one) => (
                     <option key={one} value={one}>
-                      {one === 'book' ? t('The book’s own face') : `${FACE_NAMES[one]} — ${FACE_NOTES[one]}`}
+                      {one === 'book' ? t('The book’s own face') : `${t(FACE_NAMES[one])} — ${t(FACE_NOTES[one])}`}
                     </option>
                   ))}
                 </select>
@@ -607,15 +607,15 @@ function Card({
               className="dp-switch dp-link-switch"
               role="switch"
               aria-checked={one.shows}
-              aria-label={t('Show the {kind}', { kind: AUTHOR_LINK_WORDS[one.kind].toLowerCase() })}
+              aria-label={t('Show the {kind}', { kind: t(AUTHOR_LINK_WORDS[one.kind]).toLowerCase() })}
               onClick={() => writeLink(one.kind, { shows: !one.shows })}
             >
               <span className={one.shows ? 'dp-switch-track on' : 'dp-switch-track'} aria-hidden="true">
                 <span />
               </span>
-              {AUTHOR_LINK_WORDS[one.kind]}
+              {t(AUTHOR_LINK_WORDS[one.kind])}
             </button>
-            <input aria-label={AUTHOR_LINK_WORDS[one.kind]} value={one.text} onChange={(event) => writeLink(one.kind, { text: event.target.value })} />
+            <input aria-label={t(AUTHOR_LINK_WORDS[one.kind])} value={one.text} onChange={(event) => writeLink(one.kind, { text: event.target.value })} />
           </div>
         ))}
       </section>
@@ -719,7 +719,7 @@ function Card({
         ) : null}
         <Seg
           label={t('Term style')}
-          options={TERM_STYLES.map((one) => ({ id: one, label: TERM_STYLE_WORDS[one] }))}
+          options={TERM_STYLES.map((one) => ({ id: one, label: t(TERM_STYLE_WORDS[one]) }))}
           value={own.termStyle}
           onPick={(termStyle) => write({ termStyle })}
         />
@@ -755,8 +755,8 @@ function Card({
               {own.fromLibrary
                 ? `${
                     library.length === 1
-                      ? t('The page prints the library’s one source in {style}, kept current as you cite. Style, order and heading are set in Research → References.', { style: REFERENCE_STYLE_NAMES[citationSettingsOf(file).style] })
-                      : t('The page prints the library’s {count} sources in {style}, kept current as you cite. Style, order and heading are set in Research → References.', { count: library.length, style: REFERENCE_STYLE_NAMES[citationSettingsOf(file).style] })
+                      ? t('The page prints the library’s one source in {style}, kept current as you cite. Style, order and heading are set in Research → References.', { style: t(REFERENCE_STYLE_NAMES[citationSettingsOf(file).style]) })
+                      : t('The page prints the library’s {count} sources in {style}, kept current as you cite. Style, order and heading are set in Research → References.', { count: library.length, style: t(REFERENCE_STYLE_NAMES[citationSettingsOf(file).style]) })
                   }${own.sources.length > 0 ? ` ${t('The sources typed below wait unprinted.')}` : ''}`
                 : t('Off: the page prints the sources typed below, and the library is left out.')}
             </p>
@@ -890,8 +890,8 @@ function Card({
               aria-pressed={own.kind === one}
               onClick={() => write({ kind: one })}
             >
-              <strong>{EXTRA_WORDS[one].label}</strong>
-              <span className="muted small">{EXTRA_WORDS[one].note}</span>
+              <strong>{t(EXTRA_WORDS[one].label)}</strong>
+              <span className="muted small">{t(EXTRA_WORDS[one].note)}</span>
             </button>
           ))}
         </div>

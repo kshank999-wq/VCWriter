@@ -82,7 +82,7 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
           <div className="polarity-axis" aria-hidden="true">
             {graph.rows.map((row) => (
               <div key={row} className="polarity-row-label" style={{ height: ROW_HEIGHT }}>
-                {POLARITY_NAMES[row]}
+                {t(POLARITY_NAMES[row])}
               </div>
             ))}
           </div>
@@ -150,8 +150,8 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
                 const names = {
                   number: point.number,
                   title: point.title ?? '',
-                  start: POLARITY_NAMES[point.turn.start as keyof typeof POLARITY_NAMES],
-                  end: POLARITY_NAMES[point.turn.end as keyof typeof POLARITY_NAMES],
+                  start: t(POLARITY_NAMES[point.turn.start as keyof typeof POLARITY_NAMES]),
+                  end: t(POLARITY_NAMES[point.turn.end as keyof typeof POLARITY_NAMES]),
                 };
                 return (
                   <g
@@ -211,7 +211,7 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
           {open.turn.said ? (
             <p className={open.turn.flat ? 'polarity-flat-note' : 'muted small'}>
               {open.turn.flat
-                ? FLAT_SCENE_PROMPT
+                ? t(FLAT_SCENE_PROMPT)
                 : open.turn.distance === 1
                   ? t('Changes by 1 step.')
                   : t('Changes by {count} steps.', { count: String(open.turn.distance) })}
@@ -225,13 +225,13 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
             {SCENE_PURPOSES.map((purpose) => {
               const on = open.purposes.includes(purpose);
               return (
-                <label key={purpose} className="check" title={PURPOSE_MEANINGS[purpose]}>
+                <label key={purpose} className="check" title={t(PURPOSE_MEANINGS[purpose])}>
                   <input
                     type="checkbox"
                     checked={on}
                     onChange={() => onUpdate((current) => togglePurpose(current, open.unitId, purpose))}
                   />
-                  <span>{PURPOSE_NAMES[purpose]}</span>
+                  <span>{t(PURPOSE_NAMES[purpose])}</span>
                 </label>
               );
             })}
@@ -273,7 +273,7 @@ export function PolarityGraph({ file, onUpdate, onGoToUnit }: PolarityGraphProps
                   <span className="muted small">
                     {POLARITY_NAMES[one.turn.start as keyof typeof POLARITY_NAMES]} throughout
                     {one.purposes.length > 0
-                      ? ` · ${one.purposes.map((purpose) => PURPOSE_NAMES[purpose]).join(', ')}`
+                      ? ` · ${one.purposes.map((purpose) => t(PURPOSE_NAMES[purpose])).join(', ')}`
                       : ' · purpose not defined'}
                   </span>
                 </li>
@@ -313,7 +313,7 @@ export function PolarityPair({
           <option value="">{t('Not said')}</option>
           {[...POLARITIES].reverse().map((one) => (
             <option key={one} value={one}>
-              {POLARITY_NAMES[one]}
+              {t(POLARITY_NAMES[one])}
             </option>
           ))}
         </select>
@@ -331,7 +331,7 @@ export function PolarityPair({
           <option value="">{t('Not said')}</option>
           {[...POLARITIES].reverse().map((one) => (
             <option key={one} value={one}>
-              {POLARITY_NAMES[one]}
+              {t(POLARITY_NAMES[one])}
             </option>
           ))}
         </select>

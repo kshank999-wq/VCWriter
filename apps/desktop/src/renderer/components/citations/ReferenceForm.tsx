@@ -117,7 +117,7 @@ export function ReferenceForm({ reference, readOnly = false, onChange }: Referen
         >
           {referenceTypeSchema.options.map((type) => (
             <option key={type} value={type}>
-              {REFERENCE_TYPE_NAMES[type]}
+              {t(REFERENCE_TYPE_NAMES[type])}
             </option>
           ))}
         </select>

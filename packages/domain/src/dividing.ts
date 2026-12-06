@@ -286,16 +286,21 @@ const beatRun = (file: ProjectFile, beatIds: readonly BeatId[]): { unitId: Struc
 };
 
 /** What a join does, said: the noun is the caller's, already in the writer's language. */
-const joinSays = (count: number, noun: string, named: string): string =>
+/**
+ * `nouns` is the plural as the caller says it: a language does not make its
+ * plurals by adding an *s* ("sección" is "secciones").
+ */
+const joinSays = (count: number, nouns: string, named: string): string =>
   named
-    ? tx('{count} {nouns} become one, called {name}. Not a word is cut.', { count, nouns: `${noun}s`, name: named })
-    : tx('{count} {nouns} become one. Not a word is cut.', { count, nouns: `${noun}s` });
+    ? tx('{count} {nouns} become one, called {name}. Not a word is cut.', { count, nouns, name: named })
+    : tx('{count} {nouns} become one. Not a word is cut.', { count, nouns });
 
 /** Why these beats cannot be joined, or **what joining them would do**. */
 export const beatsJoin = (
   file: ProjectFile,
   beatIds: readonly BeatId[],
   noun = 'beat',
+  nouns = `${noun}s`,
 ): { may: false; why: string } | { may: true; says: string } => {
   const run = beatRun(file, beatIds);
   if (typeof run === 'string') return { may: false, why: run };
@@ -303,7 +308,7 @@ export const beatsJoin = (
   const named = kept.title.trim();
   return {
     may: true,
-    says: joinSays(run.beats.length, noun, named),
+    says: joinSays(run.beats.length, nouns, named),
   };
 };
 
@@ -337,6 +342,7 @@ export const unitsJoin = (
   file: ProjectFile,
   unitIds: readonly StructuralUnitId[],
   noun = 'scene',
+  nouns = `${noun}s`,
 ): { may: false; why: string } | { may: true; says: string } => {
   const run = unitRun(file, unitIds);
   if (typeof run === 'string') return { may: false, why: run };
@@ -347,7 +353,7 @@ export const unitsJoin = (
   return {
     may: true,
     says:
-      joinSays(run.length, noun, named) +
+      joinSays(run.length, nouns, named) +
       (breaks > 0 ? ` ${breaks === 1 ? tx('One break goes with them.') : tx('{count} breaks go with them.', { count: breaks })}` : ''),
   };
 };

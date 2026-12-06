@@ -85,7 +85,7 @@ export function MarkupNotes({
                 className={`marked-kind marked-kind-${note.mark.kind}`}
                 style={note.mark.kind === 'highlight' ? { background: note.mark.colour } : undefined}
               >
-                {MARK_KIND_NAMES[note.mark.kind]}
+                {t(MARK_KIND_NAMES[note.mark.kind])}
               </span>{' '}
               {note.quote.trim() ? <q>{note.quote.trim().slice(0, 90)}</q> : null}
               {note.mark.kind === 'suggest' ? <span> → “{note.mark.replacement}”</span> : null}

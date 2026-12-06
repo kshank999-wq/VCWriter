@@ -51,7 +51,7 @@ export const MarkedDraft = ({
         {revision.marks.map((mark) => (
           <li key={mark.id}>
             <span className={`marked-kind marked-kind-${mark.kind}`} style={mark.kind === 'highlight' ? { background: mark.colour } : undefined}>
-              {MARK_KIND_NAMES[mark.kind]}
+              {t(MARK_KIND_NAMES[mark.kind])}
             </span>{' '}
             {describeMark(mark)}
           </li>
@@ -292,7 +292,7 @@ export const MarkingPage = ({
             // Keep the selection: pressing the button must not clear it.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => apply(kind)}
-            title={t('{kind} the selected words', { kind: MARK_KIND_NAMES[kind] })}
+            title={t('{kind} the selected words', { kind: t(MARK_KIND_NAMES[kind]) })}
             aria-label={TOOL_WORDS[kind]}
             style={kind === 'highlight' ? ({ '--marker': colour } as React.CSSProperties) : undefined}
           >
@@ -369,7 +369,7 @@ export const MarkingPage = ({
                     className={`marked-kind marked-kind-${mark.kind}`}
                     style={mark.kind === 'highlight' ? { background: mark.colour } : undefined}
                   >
-                    {MARK_KIND_NAMES[mark.kind]}
+                    {t(MARK_KIND_NAMES[mark.kind])}
                   </span>{' '}
                   {plainInline(mark.quote).trim() ? <q>{plainInline(mark.quote).trim().slice(0, 80)}</q> : null}
                   {mark.kind === 'suggest' ? <span> → “{mark.replacement}”</span> : null}

@@ -1229,7 +1229,7 @@ function TrackRow({
   ];
   const beatMenu = (unitId: StructuralUnitId, beat: Beat, index: number): MenuEntry[] => {
     const run = marked(beat, unitId);
-    const offer = beatsJoin(file, run, subWord);
+    const offer = beatsJoin(file, run, subWord, t(nouns.subPlural).toLowerCase());
     return [
       ...(onOpenBeat ? [{ label: t('Open the {thing}', { thing: subWord }), onPick: () => onOpenBeat(beat.id) }] : []),
       ...goEntries(beat.id),
@@ -1269,7 +1269,7 @@ function TrackRow({
     const pair = run.length > 1 ? run : before ? [before.id, unitId] : [];
     const offer =
       pair.length > 1
-        ? unitsJoin(file, pair, unitWord)
+        ? unitsJoin(file, pair, unitWord, t(nouns.unitPlural).toLowerCase())
         : { may: false as const, why: t('It is the first {unitWord} on the track.', { unitWord }) };
     return [
       ...(onOpenUnit ? [{ label: t('Open the {thing}', { thing: unitWord }), onPick: () => onOpenUnit(unitId) }] : []),

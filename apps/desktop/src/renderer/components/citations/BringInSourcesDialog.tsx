@@ -172,7 +172,7 @@ export function BringInSourcesDialog({ file, projectPath = null, onUpdate, onClo
         />
         <span className="cite-who">{referenceCreator(reference) || '—'}</span>
         <span className="cite-title">{reference.title || (reference.asWritten ? <InlineText text={reference.asWritten} /> : t('Untitled source'))}</span>
-        <span className="muted small">{have ? 'already in this library' : [REFERENCE_TYPE_NAMES[reference.type], reference.date.slice(0, 4)].filter(Boolean).join(' · ')}</span>
+        <span className="muted small">{have ? 'already in this library' : [t(REFERENCE_TYPE_NAMES[reference.type]), reference.date.slice(0, 4)].filter(Boolean).join(' · ')}</span>
       </label>
     </li>
   );

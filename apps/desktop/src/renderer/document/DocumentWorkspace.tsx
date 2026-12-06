@@ -1040,7 +1040,7 @@ export function DocumentWorkspace({ file, document, onUpdate, saveState, onSave,
           onShow: () => setCommentsShown((now) => !now),
         }}
         references={{
-          style: REFERENCE_STYLE_NAMES[citationSettingsOf(file).style],
+          style: t(REFERENCE_STYLE_NAMES[citationSettingsOf(file).style]),
           cited: cites.occurrences.length,
           library: file.references.filter((one) => one.archivedAt === null).length,
           onCite: () => !readOnly && setCiting({ key: null }),

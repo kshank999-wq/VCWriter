@@ -975,7 +975,7 @@ export function PagePlacementFields({
             role="radio"
             aria-checked={template === one}
             className={template === one ? 'chapter-template-tile on' : 'chapter-template-tile'}
-            title={CHAPTER_TEMPLATE_WORDS[one].says}
+            title={t(CHAPTER_TEMPLATE_WORDS[one].says)}
             onClick={() => patch({ template: one })}
           >
             <span className={`chapter-template-sketch ${one}`} aria-hidden="true">
@@ -983,7 +983,7 @@ export function PagePlacementFields({
               <i className="sketch-head" />
               <i className="sketch-words" />
             </span>
-            <span className="chapter-template-name">{CHAPTER_TEMPLATE_WORDS[one].name}</span>
+            <span className="chapter-template-name">{t(CHAPTER_TEMPLATE_WORDS[one].name)}</span>
           </button>
         ))}
       </div>
@@ -1094,7 +1094,7 @@ export function PagePlacementFields({
         </p>
       ) : (
         <p className="muted small">
-          {tr('This page follows the book — {name}, {dropInches}″ down. Changing anything here sets this page alone.', { name: CHAPTER_TEMPLATE_WORDS[book.template].name.toLowerCase(), dropInches: book.dropInches.toFixed(1) })}
+          {tr('This page follows the book — {name}, {dropInches}″ down. Changing anything here sets this page alone.', { name: t(CHAPTER_TEMPLATE_WORDS[book.template].name).toLowerCase(), dropInches: book.dropInches.toFixed(1) })}
         </p>
       )}
     </section>

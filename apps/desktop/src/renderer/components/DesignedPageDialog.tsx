@@ -786,10 +786,10 @@ function Body({
                 <span className="muted small dp-says">
                   {isTitle
                     ? arrangement
-                      ? TITLE_TEMPLATE_WORDS[arrangement].name
+                      ? t(TITLE_TEMPLATE_WORDS[arrangement].name)
                       : 'Custom · placed by hand'
                     : template
-                      ? PART_TEMPLATE_WORDS[template].name
+                      ? t(PART_TEMPLATE_WORDS[template].name)
                       : t('Custom · placed by hand')}
                 </span>
               </h3>
@@ -805,7 +805,7 @@ function Body({
                       type="button"
                       className={arrangement === one ? 'dp-template on' : 'dp-template'}
                       aria-pressed={arrangement === one}
-                      title={TITLE_TEMPLATE_WORDS[one].says}
+                      title={t(TITLE_TEMPLATE_WORDS[one].says)}
                       onClick={() => write(titleTemplatePatch(one))}
                     >
                       <span className="dp-sheet" aria-hidden="true">
@@ -815,7 +815,7 @@ function Body({
                           style={{ top: `${TITLE_TEMPLATE_WORDS[one].authorDrop ?? TITLE_TEMPLATE_WORDS[one].drop + 12}%` }}
                         />
                       </span>
-                      {TITLE_TEMPLATE_WORDS[one].name}
+                      {t(TITLE_TEMPLATE_WORDS[one].name)}
                     </button>
                   ))}
                 </div>
@@ -827,13 +827,13 @@ function Body({
                     type="button"
                     className={template === one ? 'dp-template on' : 'dp-template'}
                     aria-pressed={template === one}
-                    title={PART_TEMPLATE_WORDS[one].says}
+                    title={t(PART_TEMPLATE_WORDS[one].says)}
                     onClick={() => write(partTemplatePatch(one))}
                   >
                     <span className="dp-sheet" aria-hidden="true">
                       <span style={{ top: `${PART_TEMPLATE_WORDS[one].drop}%` }} />
                     </span>
-                    {PART_TEMPLATE_WORDS[one].name}
+                    {t(PART_TEMPLATE_WORDS[one].name)}
                   </button>
                 ))}
               </div>
@@ -938,7 +938,7 @@ function Body({
                   <select aria-label={t('Typeface')} value={style.face} onChange={(event) => write({ face: event.target.value as PartStyle['face'] })}>
                     {PART_FACES.map((one) => (
                       <option key={one} value={one}>
-                        {one === 'book' ? t('The book’s own face') : `${FACE_NAMES[one]} — ${FACE_NOTES[one]}`}
+                        {one === 'book' ? t('The book’s own face') : `${t(FACE_NAMES[one])} — ${t(FACE_NOTES[one])}`}
                       </option>
                     ))}
                   </select>

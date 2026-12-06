@@ -124,7 +124,7 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
 
   const row = (entry: ReviewRow) => (
     <li key={`${entry.work.kind}:${entry.work.id}`} className="review-row">
-      <i className={`creator-dot ${DOT_CLASS[entry.colour]}`} title={WORK_STANDING_WORDS[entry.standing]} />
+      <i className={`creator-dot ${DOT_CLASS[entry.colour]}`} title={t(WORK_STANDING_WORDS[entry.standing])} />
       <button
         type="button"
         className="review-who"
@@ -191,7 +191,7 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
           <option value="">{t('Anywhere')}</option>
           {STANDINGS.map((one) => (
             <option key={one} value={one}>
-              {WORK_STANDING_WORDS[one]}
+              {t(WORK_STANDING_WORDS[one])}
             </option>
           ))}
         </select>
@@ -205,7 +205,7 @@ export function CharacterReview({ file, onOpenCreator, openOn = null }: Characte
             <option value="">{t('Any arc stage')}</option>
             {kinds.map((one) => (
               <option key={one} value={one}>
-                {ARC_POINT_NAMES[one]}
+                {t(ARC_POINT_NAMES[one])}
               </option>
             ))}
           </select>

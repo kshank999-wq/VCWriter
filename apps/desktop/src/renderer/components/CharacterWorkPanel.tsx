@@ -118,7 +118,7 @@ export function CharacterWorkPanel({ file, beatId, onUpdate }: CharacterWorkPane
                 <li key={one.linkId}>
                   <span className="work-who">{one.fromName}</span>
                   <span className="work-what">{one.from.text}</span>
-                  <span className="arc-effect-verb muted">{ARC_LINK_VERB_NAMES[one.verb]}</span>
+                  <span className="arc-effect-verb muted">{t(ARC_LINK_VERB_NAMES[one.verb])}</span>
                   <span className="work-who">{one.toName}</span>
                   <span className="work-what">{one.to.text}</span>
                 </li>

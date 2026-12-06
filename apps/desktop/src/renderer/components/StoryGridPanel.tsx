@@ -70,7 +70,7 @@ export function StoryGridPanel({ file, onUpdate, onGoToUnit }: StoryGridPanelPro
               <option value="">{t('Not said yet')}</option>
               {GLOBAL_GENRES.map((genre) => (
                 <option key={genre} value={genre}>
-                  {GENRE_NAMES[genre]}
+                  {t(GENRE_NAMES[genre])}
                 </option>
               ))}
             </select>

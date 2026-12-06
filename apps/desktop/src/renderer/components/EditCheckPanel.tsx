@@ -399,7 +399,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
                 <summary className="muted small">{t('{count} switched off', { count: (file.settings.editorIgnoredRules ?? []).length })}</summary>
                 {(file.settings.editorIgnoredRules ?? []).map((kind) => (
                   <button key={kind} type="button" className="ghost small" onClick={() => onUpdate((current) => setEditorRule(current, kind, true))}>
-                    ↩ {(FINDING_LABELS as Record<string, string>)[kind] ?? kind.replace(/^harper-/, '').replace(/-/g, ' ')}
+                    ↩ {kind in FINDING_LABELS ? t((FINDING_LABELS as Record<string, string>)[kind]!) : kind.replace(/^harper-/, '').replace(/-/g, ' ')}
                   </button>
                 ))}
                 <p className="muted small">{t('Switched back on, a rule is checked from the next run.')}</p>

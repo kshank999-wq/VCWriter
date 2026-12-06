@@ -164,7 +164,7 @@ export function CitationDialog({ file, onUpdate, citation = null, missingKey = n
                     <span className="cite-who">{referenceCreator(reference) || '—'}</span>
                     <span className="cite-title">{reference.title || t('Untitled source')}</span>
                     <span className="cite-meta muted small">
-                      {[REFERENCE_TYPE_NAMES[reference.type], reference.date.slice(0, 4), reference.shortCode].filter(Boolean).join(' · ')}
+                      {[t(REFERENCE_TYPE_NAMES[reference.type]), reference.date.slice(0, 4), reference.shortCode].filter(Boolean).join(' · ')}
                     </span>
                   </button>
                 </li>

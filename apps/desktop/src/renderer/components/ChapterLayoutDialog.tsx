@@ -210,7 +210,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
           <section className="chl-section">
             <div className="chl-section-head">
               <h3>{t('Layout')}</h3>
-              <span className="muted small">{layout.name}</span>
+              <span className="muted small">{t(layout.name)}</span>
             </div>
             <div className="chl-thumbs">
               {CHAPTER_LAYOUTS.map((one) => (
@@ -219,15 +219,15 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
                   type="button"
                   className={one.id === layoutId ? 'chl-thumb on' : 'chl-thumb'}
                   aria-pressed={one.id === layoutId}
-                  title={one.says}
+                  title={t(one.says)}
                   onClick={() => pickLayout(one.id)}
                 >
                   <LayoutThumb id={one.id} />
-                  <span>{one.name}</span>
+                  <span>{t(one.name)}</span>
                 </button>
               ))}
             </div>
-            <p className="muted small">{layout.says}.</p>
+            <p className="muted small">{t(layout.says)}.</p>
           </section>
 
           <div className="chl-two">
@@ -262,7 +262,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
                     type="button"
                     className={one.value === numbering ? 'chl-pill on' : 'chl-pill'}
                     aria-pressed={one.value === numbering}
-                    title={one.label}
+                    title={t(one.label)}
                     onClick={() =>
                       onUpdate((current) => ({
                         ...current,
@@ -291,7 +291,7 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
                         aria-pressed={one.id === sink}
                         onClick={() => pickSink(one.id)}
                       >
-                        {one.label}
+                        {t(one.label)}
                       </button>
                     ))}
                   </div>
@@ -315,10 +315,10 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
                     type="button"
                     className={one.id === first ? 'chl-pill on' : 'chl-pill'}
                     aria-pressed={one.id === first}
-                    title={one.says}
+                    title={t(one.says)}
                     onClick={() => onUpdate((current) => setFirstLine(current, one.id as FirstLine))}
                   >
-                    {one.label}
+                    {t(one.label)}
                   </button>
                 ))}
               </div>
@@ -351,11 +351,11 @@ export function ChapterLayoutDialog({ file, open, initialMarkerId = null, onClos
                         type="button"
                         className={one.id === size ? 'chl-pill on' : 'chl-pill'}
                         aria-pressed={one.id === size}
-                        aria-label={one.says}
+                        aria-label={t(one.says)}
                         disabled={!marker}
                         onClick={() => pickSize(one.id)}
                       >
-                        {one.label}
+                        {t(one.label)}
                       </button>
                     ))}
                   </div>

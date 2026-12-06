@@ -40,7 +40,7 @@ export const AssignedMark = ({
   const name = who?.name ?? t('somebody no longer in the room');
   const said = [
     t('Asked of {value}', { value: name }),
-    ASSIGNMENT_STATE_NAMES[assignment.state].toLowerCase(),
+    t(ASSIGNMENT_STATE_NAMES[assignment.state]).toLowerCase(),
     assignment.dueOn ? t('wanted {date}', { date: assignment.dueOn }) : null,
     describeAssignment(assignment),
     t('Not a lock — anyone can write it, and both passes survive.'),

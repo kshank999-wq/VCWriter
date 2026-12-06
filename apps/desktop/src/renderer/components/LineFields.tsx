@@ -172,7 +172,7 @@ export function LineFields({
               <option value="">{SAME_AS_PAGE}</option>
               {BOOK_FACES.filter((one) => one !== 'imported').map((one) => (
                 <option key={one} value={one}>
-                  {FACE_NAMES[one]}
+                  {t(FACE_NAMES[one])}
                 </option>
               ))}
               {(fonts ?? []).map((font) => (

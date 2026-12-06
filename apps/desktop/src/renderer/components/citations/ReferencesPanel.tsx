@@ -340,7 +340,7 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
                 <option value="all">{t('Every kind')}</option>
                 {referenceTypeSchema.options.map((one) => (
                   <option key={one} value={one}>
-                    {REFERENCE_TYPE_NAMES[one]}
+                    {t(REFERENCE_TYPE_NAMES[one])}
                   </option>
                 ))}
               </select>
@@ -379,7 +379,7 @@ export function ReferencesPanel({ file, onUpdate, readOnly = false, documentId =
                     <span className="refs-title">{reference.title || (reference.asWritten ? <InlineText text={reference.asWritten} /> : t('Untitled source'))}</span>
                     <span className="muted small">
                       {[
-                        REFERENCE_TYPE_NAMES[reference.type],
+                        t(REFERENCE_TYPE_NAMES[reference.type]),
                         reference.date.slice(0, 4),
                         reference.shortCode,
                         counts.get(reference.id) ? `cited ${counts.get(reference.id)}×` : 'not cited',

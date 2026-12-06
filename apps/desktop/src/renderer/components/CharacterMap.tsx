@@ -174,7 +174,7 @@ export function CharacterMap({ file, onUpdate, onOpenCreator, initialFocus }: Ch
             <option value="">{t('Every kind')}</option>
             {RELATIONSHIP_KINDS.map((one) => (
               <option key={one} value={one}>
-                {RELATIONSHIP_KIND_NAMES[one]}
+                {t(RELATIONSHIP_KIND_NAMES[one])}
               </option>
             ))}
           </select>
@@ -523,7 +523,7 @@ function NameIt({
       >
         {RELATIONSHIP_KINDS.map((one) => (
           <option key={one} value={one}>
-            {RELATIONSHIP_KIND_NAMES[one]}
+            {t(RELATIONSHIP_KIND_NAMES[one])}
           </option>
         ))}
       </select>

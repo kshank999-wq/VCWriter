@@ -204,7 +204,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                   }}
                 >
                   <PresetThumb preset={one} />
-                  <span>{one.name}</span>
+                  <span>{t(one.name)}</span>
                   {/* A writer's own can be forgotten; the four cannot, being
                       the standards rather than somebody's choice. */}
                   {one.id.startsWith('own:') ? (
@@ -212,7 +212,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                       className="cr-preset-x"
                       role="button"
                       tabIndex={0}
-                      aria-label={`Forget ${one.name}`}
+                      aria-label={`Forget ${t(one.name)}`}
                       onClick={(event) => {
                         event.stopPropagation();
                         onUpdate((current) => setBookSettings(current, {
@@ -281,7 +281,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
               <select aria-label={t('Typeface')} value={style.face} onChange={(event) => writeStyle({ face: event.target.value as typeof style.face })}>
                 {PART_FACES.map((one) => (
                   <option key={one} value={one}>
-                    {one === 'book' ? t('The book’s own face') : `${FACE_NAMES[one]} — ${FACE_NOTES[one]}`}
+                    {one === 'book' ? t('The book’s own face') : `${t(FACE_NAMES[one])} — ${t(FACE_NOTES[one])}`}
                   </option>
                 ))}
               </select>
@@ -360,7 +360,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
         <div className="cr-list-side">
           <div className="chl-section-head">
             <h3>{t('Elements')}</h3>
-            <span className="muted small">{preset ? `${preset.name} order` : t('Custom order')}</span>
+            <span className="muted small">{preset ? `${t(preset.name)} order` : t('Custom order')}</span>
           </div>
           <ul className="cr-list">
             {order.map((id, at) => {
@@ -404,7 +404,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                       aria-expanded={isOpen}
                       onClick={() => setOpen(isOpen ? null : id)}
                     >
-                      <span className={on ? 'cr-title' : 'cr-title off'}>{element.name}</span>
+                      <span className={on ? 'cr-title' : 'cr-title off'}>{t(element.name)}</span>
                       <span className="muted small cr-summary">{summaryOf(id)}</span>
                     </button>
                     {element.required ? (
@@ -415,7 +415,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                         className={on ? 'cr-switch on' : 'cr-switch'}
                         role="switch"
                         aria-checked={on}
-                        aria-label={`Show ${element.name}`}
+                        aria-label={`Show ${t(element.name)}`}
                         onClick={() => write(showCopyrightElement(page, id, !on))}
                       >
                         <span />
@@ -424,7 +424,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                     <button
                       type="button"
                       className="ghost cr-move"
-                      aria-label={t('Move {element} up', { element: element.name })}
+                      aria-label={t('Move {element} up', { element: t(element.name) })}
                       disabled={at === 0}
                       onClick={() => move(id, -1)}
                     >
@@ -433,7 +433,7 @@ export function CopyrightPageDialog({ file, part, onUpdate, onClose, onPickBarco
                     <button
                       type="button"
                       className="ghost cr-move"
-                      aria-label={t('Move {element} down', { element: element.name })}
+                      aria-label={t('Move {element} down', { element: t(element.name) })}
                       disabled={at === order.length - 1}
                       onClick={() => move(id, 1)}
                     >
@@ -797,9 +797,9 @@ function ElementFields({
   return (
     <>
       <label className="field">
-        <span className="visually-hidden">{element?.name}</span>
+        <span className="visually-hidden">{element ? t(element.name) : undefined}</span>
         <textarea
-          aria-label={element?.name}
+          aria-label={element ? t(element.name) : undefined}
           rows={id === 'disclaimer' || id === 'rights' ? 4 : 2}
           value={value}
           onChange={(event) => onPatch({ [field]: event.target.value } as Partial<CopyrightPage>)}

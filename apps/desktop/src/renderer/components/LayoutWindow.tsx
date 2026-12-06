@@ -4676,7 +4676,7 @@ function StoryPageSection({
                   page*), absence on a blank page having read as nothing
                   applying at all. */}
               {offer.ownPageOnly ? (
-                <p className="muted small">{OWN_PAGE_ONLY_NOTE}</p>
+                <p className="muted small">{t(OWN_PAGE_ONLY_NOTE)}</p>
               ) : (
                 <>
                   {/* **The picture is chosen first, and then it is sized**
@@ -5102,7 +5102,7 @@ function FigureSection({
               of its borders aligned with the margin… and can only be as wide
               as half of the text area*). `INSET_RULE` is the one copy, so the
               sentence and the band cannot part company. */}
-          <p className="field-note">{INSET_RULE}</p>
+          <p className="field-note">{t(INSET_RULE)}</p>
           {/* **And whether there is anything to run round it** (§9ak, measured
               on an imported collection). §8's rule is that an inset with no
               paragraph after it stands across the measure, which is right and
@@ -5318,7 +5318,7 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
         >
           {BOOK_PRESET_NAMES.map((name) => (
             <option key={name} value={name}>
-              {PRESET_INFO[name].name} — {PRESET_INFO[name].about}
+              {t(PRESET_INFO[name].name)} — {t(PRESET_INFO[name].about)}
             </option>
           ))}
           {preset === null ? <option value="custom">{t('Custom — set by hand below')}</option> : null}
@@ -5329,7 +5329,7 @@ function TypeSection({ settings, write, noun }: { settings: BookSettings; write(
         <select aria-label={t('Body face')} value={settings.face} onChange={(event) => write({ face: event.target.value })}>
           {BOOK_FACES.map((face) => (
             <option key={face} value={face}>
-              {FACE_NAMES[face]} — {FACE_NOTES[face]}
+              {t(FACE_NAMES[face])} — {t(FACE_NOTES[face])}
             </option>
           ))}
           {/* The writer's own, under the names we ship (§6b). */}
@@ -5852,7 +5852,7 @@ function FurnitureSection({
         >
           {PART_FACES.map((face) => (
             <option key={face} value={face}>
-              {face === 'book' ? t('The book’s face') : FACE_NAMES[face]}
+              {face === 'book' ? t('The book’s face') : t(FACE_NAMES[face])}
             </option>
           ))}
         </select>
@@ -6287,13 +6287,13 @@ export function PageStyle({ part, file, onUpdate }: { part: BookPart; file: Proj
         >
           {PART_TEMPLATES.map((one) => (
             <option key={one} value={one}>
-              {PART_TEMPLATE_WORDS[one].name}
+              {t(PART_TEMPLATE_WORDS[one].name)}
             </option>
           ))}
           {template === null ? <option value="custom">{t('Custom — placed by hand')}</option> : null}
         </select>
       </label>
-      <p className="muted small">{template ? PART_TEMPLATE_WORDS[template].says : t('Where the block sits was set by hand below; choose a template to place it again.')}</p>
+      <p className="muted small">{template ? t(PART_TEMPLATE_WORDS[template].says) : t('Where the block sits was set by hand below; choose a template to place it again.')}</p>
       <label className="field">
         <span>{tr('Down the page · {drop}%', { drop: style.drop })}</span>
         <input type="range" min={0} max={80} step={2} aria-label={t('How far down the page')} value={style.drop} onChange={(event) => write({ drop: Number(event.target.value) })} />
@@ -6313,7 +6313,7 @@ export function PageStyle({ part, file, onUpdate }: { part: BookPart; file: Proj
         <select aria-label={t('Page face')} value={style.face} onChange={(event) => write({ face: event.target.value as PartStyle['face'] })}>
           {PART_FACES.map((one) => (
             <option key={one} value={one}>
-              {one === 'book' ? t('The book’s own face') : `${FACE_NAMES[one]} — ${FACE_NOTES[one]}`}
+              {one === 'book' ? t('The book’s own face') : `${t(FACE_NAMES[one])} — ${t(FACE_NOTES[one])}`}
             </option>
           ))}
         </select>

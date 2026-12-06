@@ -1457,7 +1457,7 @@ export function ResearchBody({
                       <span className="muted small">
                         {who?.name ?? t('Somebody')}
                         {row.unitTitle ? ` · ${row.unitTitle}` : ''} ·{' '}
-                        {WORK_STANDING_WORDS[row.standing]}
+                        {t(WORK_STANDING_WORDS[row.standing])}
                       </span>
                     </li>
                   );

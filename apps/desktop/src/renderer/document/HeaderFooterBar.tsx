@@ -79,7 +79,7 @@ export function HeaderFooterBar({ value, readOnly, onChange, onClose }: HeaderFo
               insertField(field.token);
             }}
           >
-            {field.name}
+            {t(field.name)}
           </button>
         ))}
         <label className="wp-hf-first">

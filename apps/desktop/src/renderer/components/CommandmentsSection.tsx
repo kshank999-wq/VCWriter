@@ -70,11 +70,11 @@ export function CommandmentsSection({ file, onUpdate }: CommandmentsSectionProps
         <div className="commandment-form">
           {COMMANDMENTS.map((which) => (
             <label key={which} className="field-row">
-              <span>{COMMANDMENT_NAMES[which]}</span>
+              <span>{t(COMMANDMENT_NAMES[which])}</span>
               <div className="field-input">
                 <input
-                  aria-label={t('{which}, for the story', { which: COMMANDMENT_NAMES[which] })}
-                  placeholder={COMMANDMENT_ASKS[which]}
+                  aria-label={t('{which}, for the story', { which: t(COMMANDMENT_NAMES[which]) })}
+                  placeholder={t(COMMANDMENT_ASKS[which])}
                   value={story[which]}
                   onChange={(event) =>
                     onUpdate((current) => setStoryCommandments(current, { [which]: event.target.value }))
@@ -162,8 +162,8 @@ function CommandmentTable({ heading, rows }: { heading: string; rows: Commandmen
           <tr>
             <th scope="col">{heading}</th>
             {COMMANDMENTS.map((which) => (
-              <th key={which} scope="col" title={COMMANDMENT_ASKS[which]}>
-                {COMMANDMENT_NAMES[which]}
+              <th key={which} scope="col" title={t(COMMANDMENT_ASKS[which])}>
+                {t(COMMANDMENT_NAMES[which])}
               </th>
             ))}
           </tr>
@@ -184,7 +184,7 @@ function CommandmentTable({ heading, rows }: { heading: string; rows: Commandmen
               {COMMANDMENTS.map((which) => (
                 <td key={which}>
                   <input
-                    aria-label={`${COMMANDMENT_NAMES[which]}, ${row.label}`}
+                    aria-label={`${t(COMMANDMENT_NAMES[which])}, ${row.label}`}
                     value={row.commandments[which]}
                     onChange={(event) => row.set(which, event.target.value)}
                   />

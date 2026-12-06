@@ -423,7 +423,7 @@ export function CharacterCreator({
                   {key === 'all' ? null : (
                     <i className={`creator-dot ${DOT_CLASS[key === 'used' ? 'green' : key === 'on_deck' ? 'red' : 'grey']}`} />
                   )}
-                  {MOMENT_FILTER_WORDS[key]}
+                  {t(MOMENT_FILTER_WORDS[key])}
                   {key === 'all' ? null : (
                     <span className="muted">
                       {key === 'used' ? board.counts.shown : key === 'on_deck' ? board.counts.onDeck : board.counts.setAside}
@@ -1449,14 +1449,14 @@ function TraitCard({
             about a character, so a chip reading *Not saying* would be the
             opinion arriving as furniture. */}
         {trait.tone !== 'unsaid' ? (
-          <span className="creator-tone-chip">{TRAIT_TONE_WORDS[trait.tone]}</span>
+          <span className="creator-tone-chip">{t(TRAIT_TONE_WORDS[trait.tone])}</span>
         ) : null}
         {/* How much of them, drawn. The number is set behind the ⋯; this is the
             reading of it, which is why it is `aria-hidden` and carries the
             word in a title rather than inventing a second control. */}
         <span
           className="creator-prominence"
-          title={`${PROMINENCE_WORDS[trait.prominence] ?? ''} — how much of them this is`}
+          title={`${t(PROMINENCE_WORDS[trait.prominence] ?? '')} — how much of them this is`}
         >
           {[1, 2, 3, 4, 5].map((level) => (
             <i key={level} className={level <= trait.prominence ? 'on' : ''} aria-hidden="true" />
@@ -1523,7 +1523,7 @@ function TraitCard({
             >
               {[1, 2, 3, 4, 5].map((level) => (
                 <option key={level} value={level}>
-                  {PROMINENCE_WORDS[level]}
+                  {t(PROMINENCE_WORDS[level] ?? '')}
                 </option>
               ))}
             </select>
@@ -1541,7 +1541,7 @@ function TraitCard({
             >
               {TRAIT_TONES.map((tone) => (
                 <option key={tone} value={tone}>
-                  {TRAIT_TONE_WORDS[tone]}
+                  {t(TRAIT_TONE_WORDS[tone])}
                 </option>
               ))}
             </select>
@@ -1691,7 +1691,7 @@ function MomentRow({
       }}
     >
       <div className="creator-item-row">
-        <i className={`creator-dot ${DOT_CLASS[row.colour]}`} title={USAGE_WORDS[row.colour]} />
+        <i className={`creator-dot ${DOT_CLASS[row.colour]}`} title={t(USAGE_WORDS[row.colour])} />
         {/* The badge rides **inside the words' cell** rather than
             taking a column of its own: the row is a grid, and an item
             some rows have and others do not would put every following
@@ -1723,7 +1723,7 @@ function MomentRow({
           title={t('Where it turns up in the script')}
           onClick={() => onWhere(where === row.item.id ? null : row.item.id)}
         >
-          {USAGE_WORDS[row.colour]}
+          {t(USAGE_WORDS[row.colour])}
         </button>
         <select
           aria-label={t('File {text}', { text: row.item.text })}
@@ -1859,7 +1859,7 @@ function Where({
                 {one.unitTitle}
                 {one.beatTitle ? ` · ${one.beatTitle}` : ''}
               </span>
-              <span className="muted small">{USAGE_STANDING_WORDS[one.standing]}</span>
+              <span className="muted small">{t(USAGE_STANDING_WORDS[one.standing])}</span>
               {one.quote ? <span className="creator-where-quote muted">“{one.quote}”</span> : null}
               <button
                 type="button"
@@ -2119,7 +2119,7 @@ function ArcGraph({
                 y={9}
               />
             </svg>
-            {row.words}
+            {t(row.words)}
           </li>
         ))}
       </ul>
@@ -2435,7 +2435,7 @@ function ArcStopPanel({
             >
               {ARC_LINK_KINDS.map((one) => (
                 <option key={one} value={one}>
-                  {ARC_LINK_KIND_WORDS[one]}
+                  {t(ARC_LINK_KIND_WORDS[one])}
                 </option>
               ))}
             </select>
@@ -2613,7 +2613,7 @@ function Arc({
   const pointRow = (row: (typeof board.placed)[number], movable: boolean) => (
     <li key={row.point.id} className={`arc-point ${DOT_CLASS[row.colour]}${isDecisive(row.point.kind) ? ' decisive' : ''}`}>
       <div className="arc-point-row">
-        <i className={`creator-dot ${DOT_CLASS[row.colour]}`} title={USAGE_WORDS[row.colour]} />
+        <i className={`creator-dot ${DOT_CLASS[row.colour]}`} title={t(USAGE_WORDS[row.colour])} />
         <select
           aria-label={t('What kind of moment')}
           className="arc-kind"
@@ -2626,7 +2626,7 @@ function Arc({
         >
           {ARC_POINT_KINDS.map((kind) => (
             <option key={kind} value={kind}>
-              {ARC_POINT_NAMES[kind]}
+              {t(ARC_POINT_NAMES[kind])}
             </option>
           ))}
         </select>
@@ -2644,7 +2644,7 @@ function Arc({
           title={t('Where it turns up in the script')}
           onClick={() => setOpen(open === row.point.id ? null : row.point.id)}
         >
-          {USAGE_WORDS[row.colour]}
+          {t(USAGE_WORDS[row.colour])}
         </button>
         {/* §13: what this moment does to somebody else's journey. */}
         <button
@@ -2740,12 +2740,12 @@ function Arc({
                 )
               }
             >
-              {ARC_INTENT_WORDS[intent]}
+              {t(ARC_INTENT_WORDS[intent])}
             </button>
           ))}
         </div>
         <span className="arc-shape" title={t('Read from the points, every time')}>
-          {ARC_SHAPE_WORDS[board.shape]}
+          {t(ARC_SHAPE_WORDS[board.shape])}
         </span>
         {/* §9: whether they were ever really given the chance is the question
             that separates a tragedy from somebody who was simply never asked.
@@ -2843,7 +2843,7 @@ function Arc({
           >
             {ARC_POINT_KINDS.map((kind) => (
               <option key={kind} value={kind}>
-                {ARC_POINT_NAMES[kind]}
+                {t(ARC_POINT_NAMES[kind])}
               </option>
             ))}
           </select>
@@ -3052,14 +3052,14 @@ function Relationships({
           >
             {RELATIONSHIP_KINDS.map((one) => (
               <option key={one} value={one}>
-                {RELATIONSHIP_KIND_NAMES[one]}
+                {t(RELATIONSHIP_KIND_NAMES[one])}
               </option>
             ))}
           </select>
           <input
             className="rel-label"
             aria-label={t('What you call it')}
-            placeholder={RELATIONSHIP_KIND_NAMES[rel.kind]}
+            placeholder={t(RELATIONSHIP_KIND_NAMES[rel.kind])}
             value={rel.label}
             onChange={(event) =>
               onUpdate((current) => updateRelationship(current, rel.id, { label: event.target.value }))
@@ -3171,7 +3171,7 @@ function Relationships({
           >
             {RELATIONSHIP_KINDS.map((one) => (
               <option key={one} value={one}>
-                {RELATIONSHIP_KIND_NAMES[one]}
+                {t(RELATIONSHIP_KIND_NAMES[one])}
               </option>
             ))}
           </select>
@@ -3266,7 +3266,7 @@ function Affects({
             <li key={effect.linkId}>
               <span className="arc-effect-verb muted">
                 {effect.outward ? '' : '← '}
-                {ARC_LINK_VERB_NAMES[effect.verb]}
+                {t(ARC_LINK_VERB_NAMES[effect.verb])}
               </span>
               <span className="work-who">{effect.otherCharacterName}</span>
               <span className="arc-effect-what">{effect.otherPoint.text}</span>
@@ -3296,7 +3296,7 @@ function Affects({
           >
             {ARC_LINK_VERBS.map((one) => (
               <option key={one} value={one}>
-                {ARC_LINK_VERB_NAMES[one]}
+                {t(ARC_LINK_VERB_NAMES[one])}
               </option>
             ))}
           </select>
@@ -3309,7 +3309,7 @@ function Affects({
               <optgroup key={group.characterId} label={group.characterName}>
                 {group.points.map((one) => (
                   <option key={one.id} value={one.id as string}>
-                    {ARC_POINT_NAMES[one.kind]}: {one.text}
+                    {t(ARC_POINT_NAMES[one.kind])}: {one.text}
                   </option>
                 ))}
               </optgroup>

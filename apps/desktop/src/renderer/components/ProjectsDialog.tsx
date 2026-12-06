@@ -120,7 +120,7 @@ export function ProjectsDialog({
           {entries === null ? (
             <p className="muted small">{t('Reading the list…')}</p>
           ) : entries.length === 0 ? (
-            <p className="muted small">{NO_PROJECTS}</p>
+            <p className="muted small">{t(NO_PROJECTS)}</p>
           ) : (
             <ul className="projects-list">
               {entries.map((entry) => {
