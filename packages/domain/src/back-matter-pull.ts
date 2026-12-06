@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import type { BookPart } from './entities/book.js';
 import type { ProjectFile } from './project-file.js';
 import { newId } from './ids.js';
@@ -98,11 +99,10 @@ export const sourcesNoted = (file: ProjectFile): string[] => {
   return found;
 };
 
-/** *1 term* rather than *1 terms*, which is a figure nobody reads twice. */
-const count = (many: number, one: string): string => `${many} ${one}${many === 1 ? '' : 's'}`;
-
 const list = (found: string[]): string =>
-  found.length <= 3 ? found.join(', ') : `${found.slice(0, 3).join(', ')} and ${found.length - 3} more`;
+  found.length <= 3
+    ? found.join(', ')
+    : tx('{list} and {count} more', { list: found.slice(0, 3).join(', '), count: found.length - 3 });
 
 /**
  * What this page could take from the book. **Absent rather than greyed**
@@ -117,15 +117,27 @@ export const pullOffer = (file: ProjectFile, part: BookPart): PullOffer => {
       const missing = found.filter((one) => !have.some((two) => same(two.term, one)));
       const already = found.length - missing.length;
       if (found.length === 0) {
-        return nothing('Nothing in the book is marked as a term yet. Mark one for the index, or set it bold where it is first used.');
+        return nothing(tx('Nothing in the book is marked as a term yet. Mark one for the index, or set it bold where it is first used.'));
       }
       if (missing.length === 0) {
-        return { can: false, refusal: `Every term the book marks is already here — ${count(found.length, 'term')}.`, says: '', found: [], already };
+        return {
+          can: false,
+          refusal:
+            found.length === 1
+              ? tx('Every term the book marks is already here — {count} term.', { count: found.length })
+              : tx('Every term the book marks is already here — {count} terms.', { count: found.length }),
+          says: '',
+          found: [],
+          already,
+        };
       }
       return {
         can: true,
         refusal: null,
-        says: `Add ${count(missing.length, 'term')} the book marks — ${list(missing)}. The definitions stay yours to write.`,
+        says:
+          missing.length === 1
+            ? tx('Add {count} term the book marks — {list}. The definitions stay yours to write.', { count: missing.length, list: list(missing) })
+            : tx('Add {count} terms the book marks — {list}. The definitions stay yours to write.', { count: missing.length, list: list(missing) }),
         found: missing,
         already,
       };
@@ -136,15 +148,27 @@ export const pullOffer = (file: ProjectFile, part: BookPart): PullOffer => {
       const missing = found.filter((one) => !have.some((two) => same(two.raw, one)));
       const already = found.length - missing.length;
       if (found.length === 0) {
-        return nothing('No research note carries a source yet. A note’s source is what this page is made of.');
+        return nothing(tx('No research note carries a source yet. A note’s source is what this page is made of.'));
       }
       if (missing.length === 0) {
-        return { can: false, refusal: `Every source your notes carry is already here — ${count(found.length, 'source')}.`, says: '', found: [], already };
+        return {
+          can: false,
+          refusal:
+            found.length === 1
+              ? tx('Every source your notes carry is already here — {count} source.', { count: found.length })
+              : tx('Every source your notes carry is already here — {count} sources.', { count: found.length }),
+          says: '',
+          found: [],
+          already,
+        };
       }
       return {
         can: true,
         refusal: null,
-        says: `Add ${count(missing.length, 'source')} from your research notes — ${list(missing)}. Each arrives as written.`,
+        says:
+          missing.length === 1
+            ? tx('Add {count} source from your research notes — {list}. Each arrives as written.', { count: missing.length, list: list(missing) })
+            : tx('Add {count} sources from your research notes — {list}. Each arrives as written.', { count: missing.length, list: list(missing) }),
         found: missing,
         already,
       };
@@ -153,15 +177,17 @@ export const pullOffer = (file: ProjectFile, part: BookPart): PullOffer => {
       // It already does, continuously, and has since addendum 10: the marks
       // are in the manuscript and the page numbers are read off the
       // pagination every time. A button here would be a second, worse copy.
-      return nothing('This page is already read from the text. Its terms are the ones marked in the manuscript and its page numbers follow the layout.');
+      return nothing(
+        tx('This page is already read from the text. Its terms are the ones marked in the manuscript and its page numbers follow the layout.'),
+      );
     case 'acknowledgements':
-      return nothing('Nobody but you knows who to thank.');
+      return nothing(tx('Nobody but you knows who to thank.'));
     case 'about_the_author':
-      return nothing('Your name comes from the book. The rest is yours to write.');
+      return nothing(tx('Your name comes from the book. The rest is yours to write.'));
     case 'appendix':
-      return nothing('An appendix is written rather than gathered. Import a file, or write it here.');
+      return nothing(tx('An appendix is written rather than gathered. Import a file, or write it here.'));
     default:
-      return nothing('There is nothing in the book this page could be made from.');
+      return nothing(tx('There is nothing in the book this page could be made from.'));
   }
 };
 

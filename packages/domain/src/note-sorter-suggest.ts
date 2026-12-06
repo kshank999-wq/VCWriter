@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { extractToCategory, piecesOf, sortCategories, sourcesOf, titleFrom, cardsIn } from './note-sorter.js';
 import type { NoteSessionId, NoteSourceId, ResearchCategoryId } from './ids.js';
 import type { ProjectFile } from './project-file.js';
+import { tx } from './say.js';
 
 /**
  * Auto-sort suggestions (addendum 26 §14), from spec §15's *Optional AI
@@ -269,9 +270,10 @@ export const placementKey = (one: Placement): string =>
  */
 export const sayWhy = (score: Score): string => {
   const words = score.words.map((one) => `“${one}”`).join(', ');
-  if (score.cards === 0) return `${score.name} is named for ${words}.`;
-  const many = score.cards === 1 ? '1 card uses' : `${score.cards} cards use`;
-  return `${many} ${words} in ${score.name}.`;
+  if (score.cards === 0) return tx('{category} is named for {words}.', { category: score.name, words });
+  return score.cards === 1
+    ? tx('1 card uses {words} in {category}.', { words, category: score.name })
+    : tx('{count} cards use {words} in {category}.', { count: score.cards, words, category: score.name });
 };
 
 /**
@@ -455,7 +457,7 @@ export const suggestCategories = (
       // renames it the moment it is made if they want it otherwise.
       name: term.charAt(0).toUpperCase() + term.slice(1),
       passages: count,
-      because: `${count} unsorted paragraphs mention it, and no category does.`,
+      because: tx('{count} unsorted paragraphs mention it, and no category does.', { count }),
       found: 'read' as const,
     }));
 };
@@ -535,19 +537,20 @@ export const describeSuggestions = (
 ): string => {
   if (placements.length > 0) {
     return placements.length === 1
-      ? '1 passage looks like it belongs somewhere. Nothing moves until you approve it.'
-      : `${placements.length} passages look like they belong somewhere. Nothing moves until you approve them.`;
+      ? tx('1 passage looks like it belongs somewhere. Nothing moves until you approve it.')
+      : tx('{count} passages look like they belong somewhere. Nothing moves until you approve them.', { count: placements.length });
   }
   if (putAside > 0) {
-    const many = putAside === 1 ? '1 suggestion is' : `${putAside} suggestions are`;
-    return `${many} put aside for now. New ones appear as you file things.`;
+    return putAside === 1
+      ? tx('1 suggestion is put aside for now. New ones appear as you file things.')
+      : tx('{count} suggestions are put aside for now. New ones appear as you file things.', { count: putAside });
   }
   if (sortCategories(file, sessionId).length === 0) {
-    return 'Make a category or two first — these are read from what you have already filed.';
+    return tx('Make a category or two first — these are read from what you have already filed.');
   }
   const left = sourcesOf(file, sessionId).some((source) =>
     piecesOf(file, source).some((piece) => !piece.sorted && piece.text.trim().length > 24),
   );
-  if (!left) return 'Everything is sorted. Nothing left to suggest.';
-  return 'Nothing here looks enough like any of your categories to be worth guessing at.';
+  if (!left) return tx('Everything is sorted. Nothing left to suggest.');
+  return tx('Nothing here looks enough like any of your categories to be worth guessing at.');
 };

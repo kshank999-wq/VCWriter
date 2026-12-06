@@ -15,6 +15,8 @@
  * app and arrive as findings of the same shape.
  */
 
+import { tx, N_ } from './say.js';
+
 export type EditCategory =
   | 'spelling'
   | 'grammar'
@@ -29,17 +31,17 @@ export type EditCategory =
   | 'format';
 
 export const EDIT_CATEGORY_NAMES: Record<EditCategory, string> = {
-  spelling: 'Spelling',
-  grammar: 'Grammar',
-  punctuation: 'Punctuation',
-  structure: 'Sentence structure',
-  pov: 'Point of view & tense',
-  clarity: 'Clarity & concision',
-  verbs: 'Verbs & diction',
-  style: 'Style & rhythm',
-  pacing: 'Pacing & flow',
-  story: 'Story & continuity',
-  format: 'Format',
+  spelling: N_('Spelling'),
+  grammar: N_('Grammar'),
+  punctuation: N_('Punctuation'),
+  structure: N_('Sentence structure'),
+  pov: N_('Point of view & tense'),
+  clarity: N_('Clarity & concision'),
+  verbs: N_('Verbs & diction'),
+  style: N_('Style & rhythm'),
+  pacing: N_('Pacing & flow'),
+  story: N_('Story & continuity'),
+  format: N_('Format'),
 };
 
 /** A mechanical error, a possible concern, or something worth knowing (§5). */
@@ -84,14 +86,14 @@ export type PointOfView =
   | 'unspecified';
 
 export const POV_NAMES: Record<PointOfView, string> = {
-  first_singular: 'First person singular',
-  first_plural: 'First person plural',
-  second: 'Second person',
-  third_limited: 'Third person limited — fixed',
-  third_rotating: 'Third person limited — rotating',
-  third_omniscient: 'Third person omniscient',
-  third_objective: 'Third person objective',
-  unspecified: 'Mixed / unspecified',
+  first_singular: N_('First person singular'),
+  first_plural: N_('First person plural'),
+  second: N_('Second person'),
+  third_limited: N_('Third person limited — fixed'),
+  third_rotating: N_('Third person limited — rotating'),
+  third_omniscient: N_('Third person omniscient'),
+  third_objective: N_('Third person objective'),
+  unspecified: N_('Mixed / unspecified'),
 };
 
 export type NarrativeTense = 'past' | 'present' | 'unspecified';
@@ -169,19 +171,19 @@ const punctuation = (text: string, ctx: LineContext): RuleHit[] => {
   const out: RuleHit[] = [];
   for (const m of text.matchAll(/(\S)( {2,})(?=\S)/g)) {
     const start = (m.index ?? 0) + 1;
-    out.push(hit({ ruleId: 'double-space', category: 'punctuation', severity: 'error', confidence: 'high', start, end: start + m[2]!.length, message: 'More than one space between words.', rule: 'One space separates words and sentences.', fix: ' ' }));
+    out.push(hit({ ruleId: 'double-space', category: 'punctuation', severity: 'error', confidence: 'high', start, end: start + m[2]!.length, message: tx('More than one space between words.'), rule: tx('One space separates words and sentences.'), fix: ' ' }));
   }
   for (const m of text.matchAll(/(\w)( +)([,.;:!?])(?![.\d])/g)) {
     const start = (m.index ?? 0) + 1;
-    out.push(hit({ ruleId: 'space-before-punctuation', category: 'punctuation', severity: 'error', confidence: 'high', start, end: start + m[2]!.length, message: 'A space before the punctuation mark.', rule: 'Commas, full stops and other marks follow the word directly.', fix: '' }));
+    out.push(hit({ ruleId: 'space-before-punctuation', category: 'punctuation', severity: 'error', confidence: 'high', start, end: start + m[2]!.length, message: tx('A space before the punctuation mark.'), rule: tx('Commas, full stops and other marks follow the word directly.'), fix: '' }));
   }
   for (const m of text.matchAll(/([a-z]),([A-Za-z])/g)) {
     const start = (m.index ?? 0) + 1;
-    out.push(hit({ ruleId: 'space-after-comma', category: 'punctuation', severity: 'error', confidence: 'high', start, end: start + 1, message: 'No space after the comma.', rule: 'A comma is followed by a space.', fix: ', ' }));
+    out.push(hit({ ruleId: 'space-after-comma', category: 'punctuation', severity: 'error', confidence: 'high', start, end: start + 1, message: tx('No space after the comma.'), rule: tx('A comma is followed by a space.'), fix: ', ' }));
   }
   for (const m of text.matchAll(/(?<![.]),,|(?<![.])\.\.(?!\.)/g)) {
     const start = m.index ?? 0;
-    out.push(hit({ ruleId: 'doubled-mark', category: 'punctuation', severity: 'error', confidence: 'high', start, end: start + 2, message: 'The same mark twice.', rule: 'One comma or full stop is enough; three full stops make an ellipsis.', fix: m[0][0]! }));
+    out.push(hit({ ruleId: 'doubled-mark', category: 'punctuation', severity: 'error', confidence: 'high', start, end: start + 2, message: tx('The same mark twice.'), rule: tx('One comma or full stop is enough; three full stops make an ellipsis.'), fix: m[0][0]! }));
   }
   if (ctx.mode === 'prose' && ctx.type === 'paragraph') {
     // "I don't know." she said → a comma: the tag continues the sentence.
@@ -189,18 +191,18 @@ const punctuation = (text: string, ctx: LineContext): RuleHit[] => {
     for (const m of text.matchAll(re)) {
       const tagIsName = /^[A-Z]/.test(m[3]!) && !['I'].includes(m[3]!);
       // A capitalised name after a full stop may begin a new sentence; less sure.
-      out.push(hit({ ruleId: 'dialogue-tag-comma', category: 'punctuation', severity: 'error', confidence: tagIsName ? 'medium' : 'high', start: m.index ?? 0, end: (m.index ?? 0) + 1, message: 'A full stop before the closing quote, then a speech tag.', rule: 'When a speech tag follows the words spoken, the quoted sentence ends with a comma inside the quotation marks: “I don’t know,” she said.', fix: ',' }));
+      out.push(hit({ ruleId: 'dialogue-tag-comma', category: 'punctuation', severity: 'error', confidence: tagIsName ? 'medium' : 'high', start: m.index ?? 0, end: (m.index ?? 0) + 1, message: tx('A full stop before the closing quote, then a speech tag.'), rule: tx('When a speech tag follows the words spoken, the quoted sentence ends with a comma inside the quotation marks: “I don’t know,” she said.'), fix: ',' }));
     }
     const opens = (text.match(/“/g) ?? []).length;
     const closes = (text.match(/”/g) ?? []).length;
     const straight = (text.match(/"/g) ?? []).length;
     if (opens !== closes || straight % 2 === 1) {
       const at = Math.max(text.lastIndexOf('“'), text.lastIndexOf('"'));
-      out.push(hit({ ruleId: 'unbalanced-quotes', category: 'punctuation', severity: 'concern', confidence: 'medium', start: Math.max(0, at), end: Math.max(0, at) + 1, message: 'The quotation marks in this paragraph do not pair up.', rule: 'Every opening quotation mark has a closing one — unless the speech carries on into the next paragraph, which opens with a quotation mark again.' }));
+      out.push(hit({ ruleId: 'unbalanced-quotes', category: 'punctuation', severity: 'concern', confidence: 'medium', start: Math.max(0, at), end: Math.max(0, at) + 1, message: tx('The quotation marks in this paragraph do not pair up.'), rule: tx('Every opening quotation mark has a closing one — unless the speech carries on into the next paragraph, which opens with a quotation mark again.') }));
     }
     const trimmed = text.trimEnd();
     if (trimmed.length > 0 && /[A-Za-z0-9]$/.test(trimmed) && trimmed.split(/\s+/).length > 3) {
-      out.push(hit({ ruleId: 'no-closing-punctuation', category: 'punctuation', severity: 'concern', confidence: 'medium', start: trimmed.length - 1, end: trimmed.length, message: 'The paragraph ends without punctuation.', rule: 'A paragraph usually ends with a full stop, question mark, exclamation mark, dash or ellipsis.' }));
+      out.push(hit({ ruleId: 'no-closing-punctuation', category: 'punctuation', severity: 'concern', confidence: 'medium', start: trimmed.length - 1, end: trimmed.length, message: tx('The paragraph ends without punctuation.'), rule: tx('A paragraph usually ends with a full stop, question mark, exclamation mark, dash or ellipsis.') }));
     }
   }
   return out;
@@ -210,20 +212,20 @@ const punctuation = (text: string, ctx: LineContext): RuleHit[] => {
 
 const QUALIFIERS = ['very', 'really', 'quite', 'rather', 'somewhat', 'just', 'actually', 'basically', 'totally', 'completely', 'extremely', 'incredibly', 'literally'];
 const WORDY: ReadonlyArray<readonly [string, string]> = [
-  ['in order to', 'Usually says no more than “to”.'],
-  ['due to the fact that', 'Usually says no more than “because”.'],
-  ['at this point in time', 'Usually says no more than “now”.'],
-  ['in spite of the fact that', 'Usually says no more than “although”.'],
-  ['for the purpose of', 'Usually says no more than “to” or “for”.'],
-  ['the fact that', 'Often leaves the sentence clearer when it goes.'],
-  ['each and every', 'Says the same thing twice.'],
-  ['first and foremost', 'Says the same thing twice.'],
-  ['began to', 'The action often reads stronger simply happening.'],
-  ['started to', 'The action often reads stronger simply happening.'],
-  ['in the event that', 'Usually says no more than “if”.'],
-  ['a number of', 'Often vaguer than the number itself, or “some”.'],
-  ['there is no doubt that', 'Usually adds length rather than certainty.'],
-  ['it is important to note that', 'Usually adds length; the point stands without it.'],
+  ['in order to', N_('Usually says no more than “to”.')],
+  ['due to the fact that', N_('Usually says no more than “because”.')],
+  ['at this point in time', N_('Usually says no more than “now”.')],
+  ['in spite of the fact that', N_('Usually says no more than “although”.')],
+  ['for the purpose of', N_('Usually says no more than “to” or “for”.')],
+  ['the fact that', N_('Often leaves the sentence clearer when it goes.')],
+  ['each and every', N_('Says the same thing twice.')],
+  ['first and foremost', N_('Says the same thing twice.')],
+  ['began to', N_('The action often reads stronger simply happening.')],
+  ['started to', N_('The action often reads stronger simply happening.')],
+  ['in the event that', N_('Usually says no more than “if”.')],
+  ['a number of', N_('Often vaguer than the number itself, or “some”.')],
+  ['there is no doubt that', N_('Usually adds length rather than certainty.')],
+  ['it is important to note that', N_('Usually adds length; the point stands without it.')],
 ];
 const CLICHES = [
   'at the end of the day', 'avoid like the plague', 'better late than never', 'calm before the storm', 'dead as a doornail',
@@ -263,7 +265,7 @@ const style = (text: string, spans: Array<[number, number]>): RuleHit[] => {
       const w = words[k]!;
       const word = w.word.toLowerCase();
       if (QUALIFIERS.includes(word)) {
-        out.push({ ruleId: 'weak-qualifier', category: 'clarity', severity: 'info', confidence: 'medium', start: w.start, end: w.end, message: `“${w.word}” may be softening the sentence.`, rule: 'Qualifiers such as very, really and just often weaken the word they lean on; a more exact word usually needs none.' });
+        out.push({ ruleId: 'weak-qualifier', category: 'clarity', severity: 'info', confidence: 'medium', start: w.start, end: w.end, message: tx('“{word}” may be softening the sentence.', { word: w.word }), rule: tx('Qualifiers such as very, really and just often weaken the word they lean on; a more exact word usually needs none.') });
       }
       // Passive: a form of *be*, perhaps an adverb, then a past participle.
       if (/^(am|is|are|was|were|be|been|being)$/.test(word)) {
@@ -272,44 +274,44 @@ const style = (text: string, spans: Array<[number, number]>): RuleHit[] => {
         const next = words[n];
         if (next && (IRREGULAR_PARTICIPLES.has(next.word.toLowerCase()) || /[a-z]{2,}ed$/.test(next.word.toLowerCase()))) {
           const by = /\bby\b/.test(part.slice(next.end - from, next.end - from + 40));
-          out.push({ ruleId: 'passive-voice', category: 'style', severity: 'info', confidence: by ? 'high' : 'low', start: w.start, end: next.end, message: 'Possibly passive voice.', rule: 'Passive voice puts the one acted on first and can hide who acts. It is often the right choice — this is a note, not an error.' });
+          out.push({ ruleId: 'passive-voice', category: 'style', severity: 'info', confidence: by ? 'high' : 'low', start: w.start, end: next.end, message: tx('Possibly passive voice.'), rule: tx('Passive voice puts the one acted on first and can hide who acts. It is often the right choice — this is a note, not an error.') });
         }
       }
       // A general verb leaning on an adverb: *walked slowly*.
       const following = words[k + 1];
       if (GENERAL_VERBS.test(w.word) && following && ADVERB.test(following.word) && !NOT_ADVERBS.has(following.word.toLowerCase())) {
-        out.push({ ruleId: 'verb-adverb', category: 'verbs', severity: 'concern', confidence: 'medium', start: w.start, end: following.end, message: `“${w.word} ${following.word}” — a general verb carried by an adverb.`, rule: 'One specific verb often does the work of a general verb and an adverb. Right-click the verb for stronger verbs.' });
+        out.push({ ruleId: 'verb-adverb', category: 'verbs', severity: 'concern', confidence: 'medium', start: w.start, end: following.end, message: tx('“{verb} {adverb}” — a general verb carried by an adverb.', { verb: w.word, adverb: following.word }), rule: tx('One specific verb often does the work of a general verb and an adverb. Right-click the verb for stronger verbs.') });
       }
     }
     for (const [phrase, why] of WORDY) {
       for (let at = part.indexOf(phrase); at !== -1; at = part.indexOf(phrase, at + phrase.length)) {
         if (/\w/.test(part[at - 1] ?? ' ') || /\w/.test(part[at + phrase.length] ?? ' ')) continue;
-        out.push({ ruleId: 'wordy-phrase', category: 'clarity', severity: 'info', confidence: 'medium', start: from + at, end: from + at + phrase.length, message: `“${text.slice(from + at, from + at + phrase.length)}” — possibly wordy.`, rule: why });
+        out.push({ ruleId: 'wordy-phrase', category: 'clarity', severity: 'info', confidence: 'medium', start: from + at, end: from + at + phrase.length, message: tx('“{phrase}” — possibly wordy.', { phrase: text.slice(from + at, from + at + phrase.length) }), rule: tx(why) });
       }
     }
     for (const phrase of CLICHES) {
       const at = part.indexOf(phrase);
       if (at === -1) continue;
-      out.push({ ruleId: 'cliche', category: 'style', severity: 'concern', confidence: 'high', start: from + at, end: from + at + phrase.length, message: 'A familiar phrase — possibly a cliché.', rule: 'A phrase readers have met many times slides past them; something seen fresh lands harder. Keep it if the voice wants it.' });
+      out.push({ ruleId: 'cliche', category: 'style', severity: 'concern', confidence: 'high', start: from + at, end: from + at + phrase.length, message: tx('A familiar phrase — possibly a cliché.'), rule: tx('A phrase readers have met many times slides past them; something seen fresh lands harder. Keep it if the voice wants it.') });
     }
   }
   // Sentences: very long ones, and runs that open the same way or are the same length.
   const sentences = spans.flatMap(([from, to]) => sentencesOf(text.slice(from, to), from)).filter((s) => /[A-Za-z]/.test(s.text));
   const lengths = sentences.map((s) => s.text.split(/\s+/).length);
   sentences.forEach((s, k) => {
-    if (lengths[k]! > 45) out.push({ ruleId: 'long-sentence', category: 'structure', severity: 'concern', confidence: 'medium', start: s.start, end: s.end, message: `A long sentence (${lengths[k]} words).`, rule: 'A very long sentence can lose the reader. It may be exactly what the moment wants; worth reading aloud.' });
+    if (lengths[k]! > 45) out.push({ ruleId: 'long-sentence', category: 'structure', severity: 'concern', confidence: 'medium', start: s.start, end: s.end, message: tx('A long sentence ({count} words).', { count: lengths[k]! }), rule: tx('A very long sentence can lose the reader. It may be exactly what the moment wants; worth reading aloud.') });
   });
   for (let k = 2; k < sentences.length; k += 1) {
     const first = (s: { text: string }) => (s.text.match(/[A-Za-z'’]+/)?.[0] ?? '').toLowerCase();
     const a = first(sentences[k - 2]!);
     if (a && a === first(sentences[k - 1]!) && a === first(sentences[k]!) && !(k >= 3 && first(sentences[k - 3]!) === a)) {
-      out.push({ ruleId: 'repeated-openings', category: 'style', severity: 'concern', confidence: 'medium', start: sentences[k - 2]!.start, end: sentences[k]!.end, message: `Three sentences in a row open with “${a}”.`, rule: 'Openings that repeat can make prose sound like a list, unless the repetition is deliberate.' });
+      out.push({ ruleId: 'repeated-openings', category: 'style', severity: 'concern', confidence: 'medium', start: sentences[k - 2]!.start, end: sentences[k]!.end, message: tx('Three sentences in a row open with “{word}”.', { word: a }), rule: tx('Openings that repeat can make prose sound like a list, unless the repetition is deliberate.') });
     }
   }
   for (let k = 3; k < sentences.length; k += 1) {
     const run = lengths.slice(k - 3, k + 1);
     if (run.every((n) => n >= 6 && Math.abs(n - run[0]!) <= 2) && !(k >= 4 && Math.abs(lengths[k - 4]! - run[0]!) <= 2 && lengths[k - 4]! >= 6)) {
-      out.push({ ruleId: 'even-rhythm', category: 'style', severity: 'info', confidence: 'low', start: sentences[k - 3]!.start, end: sentences[k]!.end, message: 'Four sentences of nearly the same length.', rule: 'Sentences of much the same length can make the rhythm flat; varying them changes the pace.' });
+      out.push({ ruleId: 'even-rhythm', category: 'style', severity: 'info', confidence: 'low', start: sentences[k - 3]!.start, end: sentences[k]!.end, message: tx('Four sentences of nearly the same length.'), rule: tx('Sentences of much the same length can make the rhythm flat; varying them changes the pace.') });
     }
   }
   // A notable word used twice close together.
@@ -321,7 +323,7 @@ const style = (text: string, spans: Array<[number, number]>): RuleHit[] => {
     if (word.length < 6 || COMMON.has(word) || /^[A-Z]/.test(w.word)) return;
     const before = seen.get(word);
     if (before !== undefined && k - before <= 15) {
-      out.push({ ruleId: 'repeated-word', category: 'style', severity: 'info', confidence: 'medium', start: w.start, end: w.end, message: `“${w.word}” again, ${k - before} words after the last.`, rule: 'A distinctive word repeated close by is often noticed by readers. Sometimes the echo is the point.' });
+      out.push({ ruleId: 'repeated-word', category: 'style', severity: 'info', confidence: 'medium', start: w.start, end: w.end, message: tx('“{word}” again, {count} words after the last.', { word: w.word, count: k - before }), rule: tx('A distinctive word repeated close by is often noticed by readers. Sometimes the echo is the point.') });
     }
     seen.set(word, k);
   });
@@ -340,20 +342,20 @@ const pointOfView = (text: string, spans: Array<[number, number]>, ctx: LineCont
     if (ctx.pov === 'first_singular' || ctx.pov === 'first_plural') {
       for (const m of part.text.matchAll(interior)) {
         const start = part.from + (m.index ?? 0);
-        out.push({ ruleId: 'pov-other-mind', category: 'pov', severity: 'concern', confidence: 'medium', start, end: start + m[0].length, message: `The narration reports what “${m[1]}” ${m[2]} — inside another mind.`, rule: 'A first-person narrator knows only their own thoughts; another character’s feelings are seen or guessed, not known. Mark it intentional if the narrator is guessing.' });
+        out.push({ ruleId: 'pov-other-mind', category: 'pov', severity: 'concern', confidence: 'medium', start, end: start + m[0].length, message: tx('The narration reports what “{who}” {verb} — inside another mind.', { who: m[1]!, verb: m[2]! }), rule: tx('A first-person narrator knows only their own thoughts; another character’s feelings are seen or guessed, not known. Mark it intentional if the narrator is guessing.') });
       }
       const self = ctx.pov === 'first_singular' ? /\b(I|me|my|mine|myself)\b/ : /\b(we|us|our|ours|ourselves)\b/i;
       const other = ctx.pov === 'first_singular' ? /\b(we|us|our)\b/i : /\bI\b/;
       if (!self.test(part.text) && other.test(part.text) && part.text.split(/\s+/).length > 12) {
         const m = part.text.match(other)!;
         const start = part.from + (m.index ?? 0);
-        out.push({ ruleId: 'pov-narrator-shift', category: 'pov', severity: 'concern', confidence: 'low', start, end: start + m[0].length, message: ctx.pov === 'first_singular' ? 'The narrator says “we” here rather than “I”.' : 'The narrator says “I” here rather than “we”.', rule: 'A narrator who changes person mid-story can unsettle the reader. Often it is deliberate.' });
+        out.push({ ruleId: 'pov-narrator-shift', category: 'pov', severity: 'concern', confidence: 'low', start, end: start + m[0].length, message: ctx.pov === 'first_singular' ? tx('The narrator says “we” here rather than “I”.') : tx('The narrator says “I” here rather than “we”.'), rule: tx('A narrator who changes person mid-story can unsettle the reader. Often it is deliberate.') });
       }
     }
     if (ctx.pov === 'second' && /\bI\b/.test(part.text)) {
       const m = part.text.match(/\bI\b/)!;
       const start = part.from + (m.index ?? 0);
-      out.push({ ruleId: 'pov-second-first', category: 'pov', severity: 'concern', confidence: 'low', start, end: start + 1, message: '“I” in second-person narration.', rule: 'Second-person narration speaks to “you”; a narrating “I” outside dialogue may be a slip.' });
+      out.push({ ruleId: 'pov-second-first', category: 'pov', severity: 'concern', confidence: 'low', start, end: start + 1, message: tx('“I” in second-person narration.'), rule: tx('Second-person narration speaks to “you”; a narrating “I” outside dialogue may be a slip.') });
     }
     if (ctx.pov === 'third_limited' && ctx.viewpoint.length > 0) {
       const others = ctx.characters.filter((name) => !ctx.viewpoint.some((v) => v.toLowerCase() === name.toLowerCase()));
@@ -361,14 +363,14 @@ const pointOfView = (text: string, spans: Array<[number, number]>, ctx: LineCont
         const re = new RegExp(`\\b(${others.map(escape).join('|')})\\s+(${INTERIOR})\\b`, 'g');
         for (const m of part.text.matchAll(re)) {
           const start = part.from + (m.index ?? 0);
-          out.push({ ruleId: 'pov-head-hop', category: 'pov', severity: 'concern', confidence: 'medium', start, end: start + m[0].length, message: `${m[1]} is not the viewpoint character, but the narration knows what ${m[1]} ${m[2]}.`, rule: `In third person limited the narration knows only what ${ctx.viewpoint.join(' or ')} can know. Another character’s inner life is shown through what they do and say — unless this is a planned change of viewpoint.` });
+          out.push({ ruleId: 'pov-head-hop', category: 'pov', severity: 'concern', confidence: 'medium', start, end: start + m[0].length, message: tx('{name} is not the viewpoint character, but the narration knows what {name} {verb}.', { name: m[1]!, verb: m[2]! }), rule: tx('In third person limited the narration knows only what {who} can know. Another character’s inner life is shown through what they do and say — unless this is a planned change of viewpoint.', { who: ctx.viewpoint.reduce((list, last) => tx('{list} or {last}', { list, last })) }) });
         }
       }
     }
     if (ctx.pov === 'third_objective') {
       for (const m of part.text.matchAll(interior)) {
         const start = part.from + (m.index ?? 0);
-        out.push({ ruleId: 'pov-objective-interior', category: 'pov', severity: 'concern', confidence: 'medium', start, end: start + m[0].length, message: 'An objective narrator reporting an inner state.', rule: 'Objective narration reports only what could be seen and heard; thoughts and feelings come through action and speech.' });
+        out.push({ ruleId: 'pov-objective-interior', category: 'pov', severity: 'concern', confidence: 'medium', start, end: start + m[0].length, message: tx('An objective narrator reporting an inner state.'), rule: tx('Objective narration reports only what could be seen and heard; thoughts and feelings come through action and speech.') });
       }
     }
     // Tense: present verbs in past narration, past in present.
@@ -376,14 +378,14 @@ const pointOfView = (text: string, spans: Array<[number, number]>, ctx: LineCont
       const re = /\b(he|she|it|I|we|they)\s+(is|are|am|has|does|says|walks|looks|goes|runs|knows|thinks|wants)\b/g;
       for (const m of part.text.matchAll(re)) {
         const start = part.from + (m.index ?? 0);
-        out.push({ ruleId: 'tense-present-in-past', category: 'pov', severity: 'concern', confidence: 'low', start, end: start + m[0].length, message: 'Present tense in past-tense narration.', rule: 'A story told in the past tense keeps to it in narration; present tense for a lasting truth (“the river runs east”) is usually fine.' });
+        out.push({ ruleId: 'tense-present-in-past', category: 'pov', severity: 'concern', confidence: 'low', start, end: start + m[0].length, message: tx('Present tense in past-tense narration.'), rule: tx('A story told in the past tense keeps to it in narration; present tense for a lasting truth (“the river runs east”) is usually fine.') });
       }
     }
     if (ctx.tense === 'present') {
       const re = /\b(he|she|it|I|we|they)\s+(was|were|had|did|said|walked|looked|went|ran|knew|thought|wanted)\b/g;
       for (const m of part.text.matchAll(re)) {
         const start = part.from + (m.index ?? 0);
-        out.push({ ruleId: 'tense-past-in-present', category: 'pov', severity: 'concern', confidence: 'low', start, end: start + m[0].length, message: 'Past tense in present-tense narration.', rule: 'A story told in the present keeps to it in narration; the past tense is right for what happened before the scene.' });
+        out.push({ ruleId: 'tense-past-in-present', category: 'pov', severity: 'concern', confidence: 'low', start, end: start + m[0].length, message: tx('Past tense in present-tense narration.'), rule: tx('A story told in the present keeps to it in narration; the past tense is right for what happened before the scene.') });
       }
     }
   }
@@ -400,24 +402,24 @@ const screenplay = (text: string, ctx: LineContext): RuleHit[] => {
   if (!trimmed) return out;
   if (ctx.type === 'scene_heading') {
     if (!/^(INT\.?\/EXT\.?|EXT\.?\/INT\.?|I\/E\.?|INT\.?|EXT\.?|EST\.?)\s/i.test(trimmed)) {
-      out.push({ ruleId: 'scene-heading-start', category: 'format', severity: 'concern', confidence: 'high', start: 0, end: Math.min(text.length, 12), message: 'The scene heading does not open with INT. or EXT.', rule: 'A scene heading says where the scene is: INT. or EXT., the place, then the time — INT. FARMHOUSE - NIGHT.' });
+      out.push({ ruleId: 'scene-heading-start', category: 'format', severity: 'concern', confidence: 'high', start: 0, end: Math.min(text.length, 12), message: tx('The scene heading does not open with INT. or EXT.'), rule: tx('A scene heading says where the scene is: INT. or EXT., the place, then the time — INT. FARMHOUSE - NIGHT.') });
     }
     if (trimmed !== trimmed.toUpperCase()) {
-      out.push(hit({ ruleId: 'scene-heading-caps', category: 'format', severity: 'error', confidence: 'high', start: 0, end: text.length, message: 'The scene heading is not in capitals.', rule: 'Scene headings are set in capitals.', ...(text.split(/\s+/).length <= MAX_FIX_WORDS ? { fix: text.toUpperCase() } : {}) }));
+      out.push(hit({ ruleId: 'scene-heading-caps', category: 'format', severity: 'error', confidence: 'high', start: 0, end: text.length, message: tx('The scene heading is not in capitals.'), rule: tx('Scene headings are set in capitals.'), ...(text.split(/\s+/).length <= MAX_FIX_WORDS ? { fix: text.toUpperCase() } : {}) }));
     }
   }
   if (ctx.type === 'character' && trimmed !== trimmed.toUpperCase()) {
-    out.push(hit({ ruleId: 'cue-caps', category: 'format', severity: 'error', confidence: 'high', start: 0, end: text.length, message: 'The character cue is not in capitals.', rule: 'A character’s name above their dialogue is set in capitals.', fix: text.toUpperCase() }));
+    out.push(hit({ ruleId: 'cue-caps', category: 'format', severity: 'error', confidence: 'high', start: 0, end: text.length, message: tx('The character cue is not in capitals.'), rule: tx('A character’s name above their dialogue is set in capitals.'), fix: text.toUpperCase() }));
   }
   if (ctx.type === 'transition' && trimmed !== trimmed.toUpperCase()) {
-    out.push(hit({ ruleId: 'transition-caps', category: 'format', severity: 'error', confidence: 'high', start: 0, end: text.length, message: 'The transition is not in capitals.', rule: 'Transitions such as CUT TO: are set in capitals.', fix: text.toUpperCase() }));
+    out.push(hit({ ruleId: 'transition-caps', category: 'format', severity: 'error', confidence: 'high', start: 0, end: text.length, message: tx('The transition is not in capitals.'), rule: tx('Transitions such as CUT TO: are set in capitals.'), fix: text.toUpperCase() }));
   }
   if (ctx.type === 'parenthetical' && !/^\(.*\)$/.test(trimmed)) {
-    out.push({ ruleId: 'parenthetical-brackets', category: 'format', severity: 'concern', confidence: 'medium', start: 0, end: text.length, message: 'The parenthetical is not in brackets.', rule: 'A parenthetical sits in round brackets under the character’s name: (quietly).' });
+    out.push({ ruleId: 'parenthetical-brackets', category: 'format', severity: 'concern', confidence: 'medium', start: 0, end: text.length, message: tx('The parenthetical is not in brackets.'), rule: tx('A parenthetical sits in round brackets under the character’s name: (quietly).') });
   }
   if (ctx.type === 'action') {
     const words = trimmed.split(/\s+/).length;
-    if (words > 70) out.push({ ruleId: 'long-action', category: 'format', severity: 'concern', confidence: 'medium', start: 0, end: text.length, message: `A long action paragraph (${words} words).`, rule: 'Action reads fastest in short paragraphs — often three or four lines — each a new beat or image.' });
+    if (words > 70) out.push({ ruleId: 'long-action', category: 'format', severity: 'concern', confidence: 'medium', start: 0, end: text.length, message: tx('A long action paragraph ({count} words).', { count: words }), rule: tx('Action reads fastest in short paragraphs — often three or four lines — each a new beat or image.') });
   }
   return out;
 };

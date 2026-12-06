@@ -13,6 +13,8 @@
  * purpose: the button that deletes is never the one under the pointer.
  */
 
+import { tx, N_ } from './say.js';
+
 export interface ProjectEntry {
   /** Where it is: a file path on the desktop, a key in the browser. */
   path: string;
@@ -59,10 +61,10 @@ export const deleteRefusal = (input: { entry: ProjectEntry; openPath: string | n
   input.openPath !== null && input.openPath === input.entry.path ? { reason: 'open' } : null;
 
 export const deleteRefusalText = (_refusal: DeleteRefusal): string =>
-  'This is the project you have open. Close it first.';
+  tx('This is the project you have open. Close it first.');
 
 /** The question, which names the project rather than asking about nothing. */
-export const deletionQuestion = (entry: ProjectEntry): string => `Delete “${projectName(entry)}”?`;
+export const deletionQuestion = (entry: ProjectEntry): string => tx('Delete “{name}”?', { name: projectName(entry) });
 
 /**
  * What is true about deleting this one, in the words of the machine it is on.
@@ -73,20 +75,20 @@ export const deletionQuestion = (entry: ProjectEntry): string => `Delete “${pr
  * says so instead of reassuring anybody.
  */
 export const deletionNote = (input: { entry: ProjectEntry; recoverable: boolean; binName: string }): string => {
-  if (input.entry.missing) return 'The file is already gone. This only takes it off the list.';
+  if (input.entry.missing) return tx('The file is already gone. This only takes it off the list.');
   return input.recoverable
-    ? `It goes to the ${input.binName}, so it can be put back.`
-    : 'It cannot be recovered from here afterwards.';
+    ? tx('It goes to the {bin}, so it can be put back.', { bin: input.binName })
+    : tx('It cannot be recovered from here afterwards.');
 };
 
 /** How big a project is, for the row. Rounded, because nobody counts bytes. */
 export const projectSize = (entry: ProjectEntry): string => {
-  if (entry.missing) return 'missing';
+  if (entry.missing) return tx('missing|project file');
   if (entry.sizeBytes === null) return '';
-  if (entry.sizeBytes < 1024) return `${entry.sizeBytes} bytes`;
+  if (entry.sizeBytes < 1024) return tx('{count} bytes', { count: entry.sizeBytes });
   const kb = entry.sizeBytes / 1024;
-  return kb < 1024 ? `${Math.round(kb)} KB` : `${(kb / 1024).toFixed(1)} MB`;
+  return kb < 1024 ? tx('{size} KB', { size: Math.round(kb) }) : tx('{size} MB', { size: (kb / 1024).toFixed(1) });
 };
 
 /** What the list says when there is nothing in it. */
-export const NO_PROJECTS = 'No projects on this machine yet. The ones you make and open appear here.';
+export const NO_PROJECTS = N_('No projects on this machine yet. The ones you make and open appear here.');

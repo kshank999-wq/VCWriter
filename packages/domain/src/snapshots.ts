@@ -29,6 +29,8 @@
  * project has stepped around and the third the compiler caught rather than a
  * reader.
  */
+import { tx } from './say.js';
+
 export type RecoveryReason = 'autosave' | 'manual' | 'pre_migration' | 'pre_sync' | 'pre_transfer';
 
 export const RECOVERY_REASONS: readonly RecoveryReason[] = [
@@ -130,5 +132,5 @@ export const inBrowserStorage = (path: string): boolean => path.startsWith('brow
  */
 export const describeRecoveryPoints = (path: string): string =>
   inBrowserStorage(path)
-    ? 'Copies taken as you write, and before a format upgrade. They are kept in this browser, so clearing its data for this site takes them too — a copy saved to your own disk is the one that outlives it. Restoring keeps what you have now first, so it is never a one-way door.'
-    : 'Recovery points taken as you write, before a format upgrade, and before a sync that had conflicts. Restoring takes a snapshot of what you have now first, so it is never a one-way door.';
+    ? tx('Copies taken as you write, and before a format upgrade. They are kept in this browser, so clearing its data for this site takes them too — a copy saved to your own disk is the one that outlives it. Restoring keeps what you have now first, so it is never a one-way door.')
+    : tx('Recovery points taken as you write, before a format upgrade, and before a sync that had conflicts. Restoring takes a snapshot of what you have now first, so it is never a one-way door.');

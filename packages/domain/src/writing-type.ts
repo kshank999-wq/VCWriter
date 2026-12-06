@@ -1,3 +1,4 @@
+import { N_ } from './say.js';
 import type { ManuscriptElement } from './entities/manuscript.js';
 import type { ProjectFormat } from './entities/project.js';
 import { isProseFormat } from './formats.js';
@@ -235,5 +236,6 @@ export const maySetType = (format: ProjectFormat): boolean => isProseFormat(form
  * selects three words and presses **Centred** otherwise finds the whole
  * paragraph moves and has no way to know why.
  */
-export const TYPE_REACH_NOTE =
-  'Bold, italic and underline go round the words you have picked. The rest is the whole paragraph the cursor is in.';
+export const TYPE_REACH_NOTE = N_(
+  'Bold, italic and underline go round the words you have picked. The rest is the whole paragraph the cursor is in.',
+);

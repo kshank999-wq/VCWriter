@@ -1,5 +1,6 @@
 import { isCollection, isProseFormat, nounsFor } from './formats.js';
 import type { ProjectFormat } from './entities/project.js';
+import { tx } from './say.js';
 
 /**
  * What there is to import, and how a book is divided on the way in
@@ -81,26 +82,26 @@ export const importChoices = (format: ProjectFormat | null): ImportChoice[] => {
   const choices: ImportChoice[] = [
     {
       kind: 'script',
-      label: 'A script',
-      note: 'A screenplay, a series, a stage play or short form. Final Draft, Word or PDF.',
+      label: tx('A script'),
+      note: tx('A screenplay, a series, a stage play or short form. Final Draft, Word or PDF.'),
       landing: 'project',
     },
     {
       kind: 'novel',
-      label: 'A novel',
-      note: 'One manuscript. You say where the chapters are before anything is made.',
+      label: tx('A novel'),
+      note: tx('One manuscript. You say where the chapters are before anything is made.'),
       landing: 'project',
     },
     {
       kind: 'instructional',
-      label: 'An instructional book',
-      note: 'Sections and subsections, with the figures and formatting kept.',
+      label: tx('An instructional book'),
+      note: tx('Sections and subsections, with the figures and formatting kept.'),
       landing: 'project',
     },
     {
       kind: 'collection',
-      label: 'A collection of short stories',
-      note: 'One document per story, added one after another. Each keeps its own chapters.',
+      label: tx('A collection of short stories'),
+      note: tx('One document per story, added one after another. Each keeps its own chapters.'),
       landing: 'project',
     },
   ];
@@ -115,24 +116,24 @@ export const importChoices = (format: ProjectFormat | null): ImportChoice[] => {
   if (format !== null && isCollection(format)) {
     choices.push({
       kind: 'stories',
-      label: 'More stories',
-      note: 'Each document becomes a story after the last one in this collection.',
+      label: tx('More stories'),
+      note: tx('Each document becomes a story after the last one in this collection.'),
       landing: 'here',
     });
   }
   if (format === 'series') {
     choices.push({
       kind: 'episodes',
-      label: 'More episodes',
-      note: 'Each document becomes the next episode of this series, on a title page of its own.',
+      label: tx('More episodes'),
+      note: tx('Each document becomes the next episode of this series, on a title page of its own.'),
       landing: 'here',
     });
   }
   if (format !== null) {
     choices.push({
       kind: 'notes',
-      label: 'Notes',
-      note: 'Documents and pictures onto the Research shelf, to sort through. Nothing reaches the manuscript.',
+      label: tx('Notes'),
+      note: tx('Documents and pictures onto the Research shelf, to sort through. Nothing reaches the manuscript.'),
       landing: 'here',
     });
   }
@@ -144,8 +145,8 @@ export const importChoices = (format: ProjectFormat | null): ImportChoice[] => {
   if (format !== null && isProseFormat(format)) {
     choices.push({
       kind: 'graphics',
-      label: 'Graphics',
-      note: 'Pictures into Research ▸ Graphics, ready to place in the book.',
+      label: tx('Graphics'),
+      note: tx('Pictures into Research ▸ Graphics, ready to place in the book.'),
       landing: 'here',
     });
   }
@@ -191,23 +192,39 @@ export const formatForKind = (kind: ImportKind): ProjectFormat | null => {
 export const CHAPTER_MARKS = [
   {
     id: 'heading',
-    label: 'A heading',
-    note: 'A line the document itself styles as a top-level heading.',
+    get label() {
+      return tx('A heading');
+    },
+    get note() {
+      return tx('A line the document itself styles as a top-level heading.');
+    },
   },
   {
     id: 'chapterLine',
-    label: 'The word Chapter',
-    note: 'A short line reading Chapter One, Chapter 7, or Chapter 7: The Road.',
+    get label() {
+      return tx('The word Chapter');
+    },
+    get note() {
+      return tx('A short line reading Chapter One, Chapter 7, or Chapter 7: The Road.');
+    },
   },
   {
     id: 'numeral',
-    label: 'A numeral on its own',
-    note: 'I, 1 or One alone on its line — how a short story usually divides.',
+    get label() {
+      return tx('A numeral on its own');
+    },
+    get note() {
+      return tx('I, 1 or One alone on its line — how a short story usually divides.');
+    },
   },
   {
     id: 'pageBreak',
-    label: 'A new page',
-    note: 'A page break whose first line is short, and centred or in capitals.',
+    get label() {
+      return tx('A new page');
+    },
+    get note() {
+      return tx('A page break whose first line is short, and centred or in capitals.');
+    },
   },
 ] as const;
 
@@ -253,17 +270,24 @@ export const describeMarks = (
 ): string => {
   const nouns = nounsFor(format);
   const on = CHAPTER_MARKS.filter((mark) => marks[mark.id]);
-  const found = chapters === 1 ? `one ${nouns.unit.toLowerCase()}` : `${chapters} ${nouns.unitPlural.toLowerCase()}`;
+  const found =
+    chapters === 1
+      ? tx('one {unit}', { unit: tx(nouns.unit).toLowerCase() })
+      : tx('{count} {units}', { count: chapters, units: tx(nouns.unitPlural).toLowerCase() });
   if (on.length === 0) {
-    return `Nothing divides it, so the whole manuscript comes in as ${found}. The ${nouns.unit} tool on the manuscript bar divides it afterwards.`;
+    return tx('Nothing divides it, so the whole manuscript comes in as {found}. The {unit} tool on the manuscript bar divides it afterwards.', {
+      found,
+      unit: tx(nouns.unit),
+    });
   }
   // **Only the first letter comes down.** A plain `toLowerCase` reads *the
   // word chapter*, and the capital is the whole of what that mark is about —
   // addendum 19 §10's rule (a capital after a word's first letter is not
   // shouting) pointed at a label rather than at a writer's own words.
   const names = on.map((mark) => mark.label.charAt(0).toLowerCase() + mark.label.slice(1));
-  const list = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]!}`;
-  return `Divided at ${list} — ${found} here.`;
+  const list =
+    names.length === 1 ? names[0]! : tx('{list} or {last}', { list: names.slice(0, -1).join(', '), last: names[names.length - 1]! });
+  return tx('Divided at {list} — {found} here.', { list, found });
 };
 
 // --------------------------------------------------- how much is in a beat

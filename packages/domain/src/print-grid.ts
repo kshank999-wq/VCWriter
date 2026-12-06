@@ -15,6 +15,7 @@ import {
 import { renderTitleSheet, TITLE_PAGE_STYLES, type PrintOptions } from './print-html.js';
 import { titlePageOf } from './entities/title-page.js';
 import type { ProjectFile } from './project-file.js';
+import { tx } from './say.js';
 
 /**
  * The Story Grid, printed (addendum 04 §8, stage 6).
@@ -56,7 +57,7 @@ const promiseRows = (entries: GridPromiseStatus[]): string =>
         '<tr>' +
         `<td class="grid-kept">${entry.scene ? '&#9679;' : '&#9675;'}</td>` +
         `<td>${said(entry.promise.text)}</td>` +
-        `<td>${entry.scene ? escapeHtml(entry.scene.label) : '<span class="grid-empty">not yet</span>'}</td>` +
+        `<td>${entry.scene ? escapeHtml(entry.scene.label) : `<span class="grid-empty">${tx('not yet')}</span>`}</td>` +
         `<td>${said(entry.promise.note)}</td>` +
         '</tr>',
     )
@@ -81,22 +82,22 @@ const renderGlobal = (file: ProjectFile): string => {
   const list = (title: string, kept: number, of: number, entries: GridPromiseStatus[]): string =>
     entries.length === 0
       ? ''
-      : `<section class="grid-promises"><h3>${title} <span class="grid-of">${kept} of ${of}</span></h3>` +
+      : `<section class="grid-promises"><h3>${title} <span class="grid-of">${tx('{kept} of {count}', { kept, count: of })}</span></h3>` +
         '<table class="grid-promise-table"><thead><tr>' +
-        '<th class="grid-kept"></th><th>What is owed</th><th>The scene</th><th>Note</th>' +
+        `<th class="grid-kept"></th><th>${tx('What is owed')}</th><th>${tx('The scene')}</th><th>${tx('Note')}</th>` +
         `</tr></thead><tbody>${promiseRows(entries)}</tbody></table></section>`;
 
   return (
     '<section class="grid-global">' +
-    '<h2>What the story is</h2>' +
+    `<h2>${tx('What the story is')}</h2>` +
     '<dl class="grid-facts">' +
-    said_('Genre', grid.genre === '' ? '' : GENRE_NAMES[grid.genre]) +
-    said_('Sub-genre', grid.subGenre) +
-    said_('Value', grid.value) +
-    said_('Controlling idea', grid.controllingIdea) +
+    said_(tx('Genre'), grid.genre === '' ? '' : tx(GENRE_NAMES[grid.genre])) +
+    said_(tx('Sub-genre'), grid.subGenre) +
+    said_(tx('Value'), grid.value) +
+    said_(tx('Controlling idea'), grid.controllingIdea) +
     '</dl>' +
-    list('What it owes', status.keptObligatory, status.obligatory, obligatory) +
-    list('What it carries', status.keptConventions, status.conventions, conventions) +
+    list(tx('What it owes'), status.keptObligatory, status.obligatory, obligatory) +
+    list(tx('What it carries'), status.keptConventions, status.conventions, conventions) +
     '</section>'
   );
 };
@@ -105,7 +106,7 @@ const renderGlobal = (file: ProjectFile): string => {
 const renderCommandments = (file: ProjectFile): string => {
   const status = storyGridStatus(file);
   const acts = actCommandments(file);
-  const heads = COMMANDMENTS.map((which) => `<th>${COMMANDMENT_NAMES[which]}</th>`).join('');
+  const heads = COMMANDMENTS.map((which) => `<th>${tx(COMMANDMENT_NAMES[which])}</th>`).join('');
 
   const actRows = acts
     .map(
@@ -116,15 +117,15 @@ const renderCommandments = (file: ProjectFile): string => {
 
   return (
     '<section class="grid-commandments">' +
-    '<h2>The five commandments</h2>' +
+    `<h2>${tx('The five commandments')}</h2>` +
     '<table class="grid-five"><thead><tr>' +
-    `<th class="grid-scale">Scale</th>${heads}` +
+    `<th class="grid-scale">${tx('Scale')}</th>${heads}` +
     '</tr></thead><tbody>' +
-    `<tr><th scope="row">The story</th>${commandmentCells(status.grid.story)}</tr>` +
+    `<tr><th scope="row">${tx('The story')}</th>${commandmentCells(status.grid.story)}</tr>` +
     actRows +
     '</tbody></table>' +
     (acts.length === 0
-      ? '<p class="grid-empty small">No act breaks are marked, so there is nothing between the story and its scenes.</p>'
+      ? `<p class="grid-empty small">${tx('No act breaks are marked, so there is nothing between the story and its scenes.')}</p>`
       : '') +
     '</section>'
   );
@@ -159,7 +160,7 @@ const renderGraph = (rows: GridRow[]): string => {
 
   return (
     '<section class="grid-graph">' +
-    '<h2>The value</h2>' +
+    `<h2>${tx('The value')}</h2>` +
     `<svg viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}" height="${layout.height}">` +
     `<line class="value-base" x1="0" y1="${layout.base}" x2="${layout.width}" y2="${layout.base}" />` +
     acts +
@@ -182,9 +183,9 @@ const SHIFT: Record<GridRow['polarity'], string> = {
 
 /** The grid itself (§5): one row per scene, in reading order. */
 const renderRows = (rows: GridRow[]): string => {
-  if (rows.length === 0) return '<p class="grid-empty">No scenes yet.</p>';
+  if (rows.length === 0) return `<p class="grid-empty">${tx('No scenes yet.')}</p>`;
 
-  const heads = COMMANDMENTS.map((which) => `<th>${COMMANDMENT_NAMES[which]}</th>`).join('');
+  const heads = COMMANDMENTS.map((which) => `<th>${tx(COMMANDMENT_NAMES[which])}</th>`).join('');
   const body = rows
     .map((row) => {
       const where = [row.characters.join(', '), row.setting, row.time].filter((part) => part.length > 0).join(' &#183; ');
@@ -192,7 +193,7 @@ const renderRows = (rows: GridRow[]): string => {
         '<tr>' +
         `<td class="grid-n">${row.position}</td>` +
         `<th scope="row">${escapeHtml(row.label)}${row.act ? `<span class="grid-act">${escapeHtml(row.act)}</span>` : ''}</th>` +
-        `<td class="grid-n">${row.pages} ${row.pages === 1 ? 'p' : 'pp'}<span class="grid-act">${row.words} w</span></td>` +
+        `<td class="grid-n">${row.pages === 1 ? tx('{count} p', { count: row.pages }) : tx('{count} pp', { count: row.pages })}<span class="grid-act">${tx('{count} w', { count: row.words })}</span></td>` +
         `<td>${said(row.event)}</td>` +
         `<td>${said(row.value)}</td>` +
         `<td class="grid-n">${SHIFT[row.polarity]}</td>` +
@@ -206,11 +207,11 @@ const renderRows = (rows: GridRow[]): string => {
 
   return (
     '<section class="grid-scenes">' +
-    '<h2>The grid</h2>' +
+    `<h2>${tx('The grid')}</h2>` +
     '<table class="grid-rows"><thead><tr>' +
-    '<th class="grid-n">#</th><th>Scene</th><th class="grid-n">Length</th>' +
-    `<th>Story event</th><th>At stake</th><th class="grid-n">Shift</th>${heads}` +
-    '<th>POV</th><th>Who, where, when</th>' +
+    `<th class="grid-n">#</th><th>${tx('Scene')}</th><th class="grid-n">${tx('Length')}</th>` +
+    `<th>${tx('Story event')}</th><th>${tx('At stake')}</th><th class="grid-n">${tx('Shift|grid column')}</th>${heads}` +
+    `<th>${tx('POV')}</th><th>${tx('Who, where, when')}</th>` +
     '</tr></thead>' +
     `<tbody>${body}</tbody></table></section>`
   );
@@ -361,14 +362,14 @@ const STYLES = `
 export const renderGridDocumentHtml = (file: ProjectFile, options: PrintOptions = {}): string => {
   const rows = storyGridRows(file);
   const page = titlePageOf(file.project, file.settings);
-  const title = page.title || file.project.title || 'Untitled';
+  const title = page.title || file.project.title || tx('Untitled');
 
   const body =
     (options.includeTitlePage === false ? '' : renderTitleSheet(page)) +
     '<article class="grid-doc">' +
     '<header class="grid-masthead">' +
     `<h1>${escapeHtml(title)}</h1>` +
-    `<p>Story Grid &#183; ${rows.length} ${rows.length === 1 ? 'scene' : 'scenes'}</p>` +
+    `<p>${tx('Story Grid')} &#183; ${rows.length === 1 ? tx('{count} scene', { count: rows.length }) : tx('{count} scenes', { count: rows.length })}</p>` +
     '</header>' +
     renderGlobal(file) +
     renderCommandments(file) +
@@ -381,7 +382,7 @@ export const renderGridDocumentHtml = (file: ProjectFile, options: PrintOptions 
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>${escapeHtml(title)} — Story Grid</title>
+<title>${escapeHtml(tx('{title} — Story Grid', { title }))}</title>
 <style>${STYLES}</style>
 </head>
 <body>

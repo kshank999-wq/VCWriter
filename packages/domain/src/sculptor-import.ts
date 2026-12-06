@@ -10,6 +10,7 @@ import { boardsOf, childrenOf, findBoard, findNode } from './sculptor.js';
 import { isSculptType } from './sculptor-types.js';
 import type { ProjectFile } from './project-file.js';
 import type { BoardId, SculptorEntityId, SculptorLinkId, SculptorNodeId, SculptorViewId } from './ids.js';
+import { tx } from './say.js';
 
 /**
  * Reading a story map back in (addendum 03 v2 §8b): the JSON that
@@ -94,26 +95,30 @@ export const parseMapJson = (text: string): ImportedMap => {
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new MapImportError('That file is not JSON.');
+    throw new MapImportError(tx('That file is not JSON.'));
   }
   if (!raw || typeof raw !== 'object' || (raw as { format?: unknown }).format !== 'vc-writer-story-map') {
-    throw new MapImportError('That file is not a VC Writer story map. Export one from the Sculptor with Export › JSON data.');
+    throw new MapImportError(tx('That file is not a VC Writer story map. Export one from the Sculptor with Export › JSON data.'));
   }
   const version = (raw as { version?: unknown }).version;
   if (typeof version === 'number' && version > MAP_JSON_VERSION) {
-    throw new MapImportError('That map was saved by a newer VC Writer. Update VC Writer to import it.');
+    throw new MapImportError(tx('That map was saved by a newer VC Writer. Update VC Writer to import it.'));
   }
   const parsed = mapJsonSchema.safeParse(raw);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    throw new MapImportError(`That story map is damaged${issue ? ` (${issue.path.join('.') || 'top'}: ${issue.message})` : ''}.`);
+    throw new MapImportError(
+      issue
+        ? tx('That story map is damaged ({where}: {problem}).', { where: issue.path.join('.') || 'top', problem: issue.message })
+        : tx('That story map is damaged.'),
+    );
   }
   return parsed.data;
 };
 
 /** What a file holds, for the dialog before anything is changed. */
 export const describeMapJson = (map: ImportedMap): { title: string; cards: number; definitions: number; connections: number } => ({
-  title: map.board?.name?.trim() || map.project?.title?.trim() || 'Story map',
+  title: map.board?.name?.trim() || map.project?.title?.trim() || tx('Story map'),
   cards: map.cards.length,
   definitions: map.definitions.length,
   connections: map.connections.length,
@@ -408,14 +413,38 @@ export const importMapJson = (file: ProjectFile, map: ImportedMap, target: MapIm
 
 /** The report as one sentence for the room's status line. */
 export const sayMapImport = (report: MapImportReport): string => {
-  const parts = [`Imported ${report.cards} ${report.cards === 1 ? 'card' : 'cards'}`];
-  if (report.connections) parts.push(`${report.connections} ${report.connections === 1 ? 'connection' : 'connections'}`);
-  let text = parts.join(' and ') + '.';
-  if (report.linked) text += ` ${report.linked} linked to what this project already has.`;
-  if (report.castAdded.length) text += ` Added to the cast: ${report.castAdded.join(', ')}.`;
-  if (report.unlinked) text += ` ${report.unlinked} ${report.unlinked === 1 ? 'item was' : 'items were'} not found here and stay on the map only.`;
-  if (report.bindingsDropped) text += ` ${report.bindingsDropped} script ${report.bindingsDropped === 1 ? 'link was' : 'links were'} left off (not in this project, or already on a map).`;
-  return text;
+  const cards = report.cards;
+  const connections = report.connections;
+  const said: string[] = [
+    !connections
+      ? cards === 1
+        ? tx('Imported {cards} card.', { cards })
+        : tx('Imported {cards} cards.', { cards })
+      : connections === 1
+        ? cards === 1
+          ? tx('Imported {cards} card and {connections} connection.', { cards, connections })
+          : tx('Imported {cards} cards and {connections} connection.', { cards, connections })
+        : cards === 1
+          ? tx('Imported {cards} card and {connections} connections.', { cards, connections })
+          : tx('Imported {cards} cards and {connections} connections.', { cards, connections }),
+  ];
+  if (report.linked) said.push(tx('{count} linked to what this project already has.', { count: report.linked }));
+  if (report.castAdded.length) said.push(tx('Added to the cast: {names}.', { names: report.castAdded.join(', ') }));
+  if (report.unlinked) {
+    said.push(
+      report.unlinked === 1
+        ? tx('{count} item was not found here and stay on the map only.', { count: report.unlinked })
+        : tx('{count} items were not found here and stay on the map only.', { count: report.unlinked }),
+    );
+  }
+  if (report.bindingsDropped) {
+    said.push(
+      report.bindingsDropped === 1
+        ? tx('{count} script link was left off (not in this project, or already on a map).', { count: report.bindingsDropped })
+        : tx('{count} script links were left off (not in this project, or already on a map).', { count: report.bindingsDropped }),
+    );
+  }
+  return said.join(' ');
 };
 
 /** A map removed from the project, its cards with it. The script, the cast and the research are not touched. */

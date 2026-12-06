@@ -5,6 +5,7 @@ import {
   isUsed,
   usageColour,
   wasOffered,
+  type ArcLinkVerb,
   type ArcPoint,
   type ArcPointKind,
   type CharacterWork,
@@ -18,6 +19,7 @@ import type {
   StructuralUnitId,
 } from './ids.js';
 import type { ProjectFile } from './project-file.js';
+import { tx, N_ } from './say.js';
 
 /**
  * Search, filters and the review modes (addendum 08 §18, stage 10).
@@ -75,9 +77,9 @@ const standingOf = (input: { retired: boolean; used: boolean }): WorkStanding =>
  * wrong one.
  */
 export const WORK_STANDING_WORDS: Record<WorkStanding, string> = {
-  in_the_writing: 'In the writing',
-  on_deck: 'On deck',
-  set_aside: 'Set aside',
+  in_the_writing: N_('In the writing'),
+  on_deck: N_('On deck'),
+  set_aside: N_('Set aside'),
 };
 
 /**
@@ -130,7 +132,7 @@ export const reviewRows = (file: ProjectFile, filter: WorkFilter = {}): ReviewRo
       work,
       standing: standingOf({ retired, used }),
       colour: usageColour({ retired, used }),
-      unitTitle: unit ? `${unit.sequenceLabel} ${unit.title}`.trim() || 'Untitled scene' : null,
+      unitTitle: unit ? `${unit.sequenceLabel} ${unit.title}`.trim() || tx('Untitled scene') : null,
       beatTitle: beat ? beat.title : null,
       where: unit ? (order.get(unit.id as string) ?? null) : null,
     });
@@ -264,6 +266,18 @@ export interface ArcContinuity {
   notes: ContinuityNote[];
 }
 
+/** An arc link's verb, as the continuity note says it between two quoted points. */
+const LINK_VERB_SAID: Record<ArcLinkVerb, string> = {
+  causes: N_('causes'),
+  influences: N_('influences'),
+  challenges: N_('challenges'),
+  enables: N_('enables'),
+  prevents: N_('prevents'),
+  reveals: N_('reveals'),
+  betrays: N_('betrays'),
+  inspires: N_('inspires'),
+};
+
 /**
  * §18's **Arc Continuity review**: the arc points in manuscript order, and the
  * two gaps that can be checked rather than guessed at.
@@ -305,7 +319,11 @@ export const arcContinuity = (
     notes.push({
       kind: 'cause_after_effect',
       characterId: from.characterId,
-      text: `“${from.text}” ${link.type} “${to.text}”, but it is written later in the story.`,
+      text: tx('“{from}” {verb} “{to}”, but it is written later in the story.', {
+        from: from.text,
+        verb: tx(LINK_VERB_SAID[link.type]),
+        to: to.text,
+      }),
     });
   }
 
@@ -322,7 +340,7 @@ export const arcContinuity = (
       notes.push({
         kind: 'refusal_never_offered',
         characterId: arc.characterId,
-        text: `${nameOf(arc.characterId)} refuses a change their arc never offers.`,
+        text: tx('{name} refuses a change their arc never offers.', { name: nameOf(arc.characterId) }),
       });
     }
   }
@@ -383,7 +401,7 @@ export const scriptPresence = (file: ProjectFile, filter: WorkFilter = {}): Pres
   const place = new Map(units.map((unit, index) => [unit.id as string, index] as const));
   const titleOf = (unitId: string) => {
     const unit = units.find((one) => (one.id as string) === unitId);
-    return unit ? `${unit.sequenceLabel} ${unit.title}`.trim() || 'Untitled scene' : 'Untitled scene';
+    return unit ? `${unit.sequenceLabel} ${unit.title}`.trim() || tx('Untitled scene') : tx('Untitled scene');
   };
 
   const wanted = (unitId: string): boolean => {
@@ -485,7 +503,7 @@ export const cuesWithoutCharacter = (file: ProjectFile): UnknownCue[] => {
         found.set(cue.toUpperCase(), {
           cue,
           speeches: 1,
-          firstUnitTitle: `${unit.sequenceLabel} ${unit.title}`.trim() || 'Untitled scene',
+          firstUnitTitle: `${unit.sequenceLabel} ${unit.title}`.trim() || tx('Untitled scene'),
           firstWhere: where,
         });
     }
@@ -514,7 +532,7 @@ export const castNeverSpoken = (file: ProjectFile): CharacterId[] => {
 /** How a review row reads on one line, wherever it is listed. */
 export const describeRow = (row: ReviewRow): string =>
   row.work.kind === 'arc_point'
-    ? `${ARC_POINT_NAMES[row.work.pointKind ?? 'movement']}: ${row.work.text}`
+    ? tx('{kind}: {text}', { kind: tx(ARC_POINT_NAMES[row.work.pointKind ?? 'movement']), text: row.work.text })
     : describeWork(row.work);
 
 /** A count of the arc points of each kind, for the filter to say what exists. */

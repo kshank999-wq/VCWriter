@@ -11,6 +11,7 @@ import type { Outline, OutlineItem } from './entities/outline.js';
 import type { ExtractReceipt } from './entities/receipt.js';
 import type { ProjectFile } from './project-file.js';
 import type { OutlineId, StructuralUnitId, WpDocumentId } from './ids.js';
+import { tx, N_ } from './say.js';
 
 /**
  * **Sending outline rows** (addendum 42 §13, WP spec §6: *send outline nodes
@@ -36,7 +37,7 @@ import type { OutlineId, StructuralUnitId, WpDocumentId } from './ids.js';
 
 const { liveShelf, takesScenes, lastUnit, researchTo, sceneTo, beatTo, segmentOf, writeResearch } = transferInternals;
 
-const KIND_NAMES: Record<string, string> = { heading: 'Heading', note: 'Note', idea: 'Idea' };
+const KIND_NAMES: Record<string, string> = { heading: N_('Heading'), note: N_('Note'), idea: N_('Idea') };
 
 /** The target's own document, where it is a Document project: the end of it is a place to send a section. */
 const targetDocument = (target: ProjectFile): WpDocument | null =>
@@ -46,7 +47,9 @@ const targetDocument = (target: ProjectFile): WpDocument | null =>
 export const rowDestinationOptions = (target: ProjectFile): DestinationOption[] => {
   const document = targetDocument(target);
   return [
-    ...(document ? [{ key: 'document', label: `The end of “${document.title || target.project.title || 'the document'}”` }] : []),
+    ...(document
+      ? [{ key: 'document', label: tx('The end of “{title}”', { title: document.title || target.project.title || tx('the document') }) }]
+      : []),
     ...destinationOptions(target),
   ];
 };
@@ -286,7 +289,9 @@ export const planRowTransfer = (
             {
               extractId: item.id,
               title: item.title,
-              categoryName: `${KIND_NAMES[item.kind] ?? 'Row'}${under ? ` (+${under} under it)` : ''}`,
+              categoryName: under
+                ? tx('{kind} (+{count} under it)', { kind: tx(KIND_NAMES[item.kind] ?? N_('Row')), count: under })
+                : tx(KIND_NAMES[item.kind] ?? N_('Row')),
               area: receipt.area,
               areaName: receipt.areaName,
               fallback: false,

@@ -13,6 +13,7 @@ import {
   type SculptorSourceKind,
   type SculptorViewState,
 } from './entities/sculptor.js';
+import { tx } from './say.js';
 import { retitleScript } from './planning.js';
 import { sculptTypeInfo, SCULPT_TYPE_INFO, sculptTypeName, isSculptType, type SculptType } from './sculptor-types.js';
 import type { ProjectFile } from './project-file.js';
@@ -415,9 +416,12 @@ export const moveChangesContext = (board: Board, nodeId: SculptorNodeId, parentI
     .map((id) => findNode(board, id))
     .filter((one) => one && one.boundBeatId !== null).length;
   if (bound === 0 && node.kind !== 'character' && node.kind !== 'action' && node.kind !== 'beat') return null;
-  const from = was ? `“${was.title.trim() || 'its scene'}”` : 'no scene';
-  const to = will ? `“${will.title.trim() || 'another scene'}”` : 'no scene';
-  return `This moves it from ${from} to ${to}.${bound > 0 ? ` ${bound} of the cards are beats in the script; the script is not changed.` : ''}`;
+  const from = was ? `“${was.title.trim() || tx('its scene')}”` : tx('no scene');
+  const to = will ? `“${will.title.trim() || tx('another scene')}”` : tx('no scene');
+  const moves = tx('This moves it from {from} to {to}.', { from, to });
+  return bound > 0
+    ? `${moves} ${tx('{count} of the cards are beats in the script; the script is not changed.', { count: bound })}`
+    : moves;
 };
 
 /** A card and its branch moved under another card, or to the top, at a place among the siblings. */
@@ -727,9 +731,11 @@ export const whatGoesWith = (file: ProjectFile, boardId: BoardId, nodeId: Sculpt
 };
 
 export const removalQuestion = (going: WhatGoes, title: string): string => {
-  const what = title.trim().length > 0 ? `“${title.trim()}”` : 'this card';
-  if (going.cards <= 1) return `Delete ${what}?`;
-  return `Delete ${what} and the ${going.cards - 1} ${going.cards === 2 ? 'card' : 'cards'} under it?`;
+  const what = title.trim().length > 0 ? `“${title.trim()}”` : tx('this card');
+  if (going.cards <= 1) return tx('Delete {what}?', { what });
+  return going.cards === 2
+    ? tx('Delete {what} and the {count} card under it?', { what, count: going.cards - 1 })
+    : tx('Delete {what} and the {count} cards under it?', { what, count: going.cards - 1 });
 };
 
 export const removalComfort = (going: WhatGoes): string => {
@@ -737,14 +743,23 @@ export const removalComfort = (going: WhatGoes): string => {
   if (going.bound > 0) {
     parts.push(
       going.bound === 1
-        ? 'One of them is in the script. The script stays; only the card goes.'
-        : `${going.bound} of them are in the script. The script stays; only the cards go.`,
+        ? tx('One of them is in the script. The script stays; only the card goes.')
+        : tx('{count} of them are in the script. The script stays; only the cards go.', { count: going.bound }),
     );
   }
   if (going.links > 0) {
-    parts.push(`${going.links} ${going.links === 1 ? 'connection' : 'connections'} you drew ${going.links === 1 ? 'goes' : 'go'} with ${going.cards === 1 ? 'it' : 'them'}.`);
+    const count = going.links;
+    parts.push(
+      count === 1
+        ? going.cards === 1
+          ? tx('{count} connection you drew goes with it.', { count })
+          : tx('{count} connection you drew goes with them.', { count })
+        : going.cards === 1
+          ? tx('{count} connections you drew go with it.', { count })
+          : tx('{count} connections you drew go with them.', { count }),
+    );
   }
-  parts.push('Characters and other reusable items stay in the library.');
+  parts.push(tx('Characters and other reusable items stay in the library.'));
   return parts.join(' ');
 };
 
@@ -1036,7 +1051,14 @@ export const cornerDots = (summary: NestedSummary, cap = 4): { types: string[]; 
 });
 
 export const sayNested = (summary: NestedSummary): string =>
-  summary.byType.map((entry) => `${entry.count} ${(entry.count === 1 ? sculptTypeInfo(entry.type).name : sculptTypeInfo(entry.type).plural).toLowerCase()}`).join(', ');
+  summary.byType
+    .map((entry) =>
+      tx('{count} {cards}', {
+        count: entry.count,
+        cards: tx(entry.count === 1 ? sculptTypeInfo(entry.type).name : sculptTypeInfo(entry.type).plural).toLowerCase(),
+      }),
+    )
+    .join(', ');
 
 // ----------------------------------------------------------- the canvas
 

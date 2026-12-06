@@ -16,6 +16,7 @@ import type { Choice, Condition, ConditionGroup, Effect, NarrativeElement } from
 import type { ChoiceId, NarrativeElementId, ResourceDefinitionId, StateDefinitionId } from './ids.js';
 import type { PlayState } from './narrative-eval.js';
 import type { ProjectFile } from './project-file.js';
+import { tx, N_ } from './say.js';
 
 /**
  * Interactive Narrative: validation (addendum 18, stage 3 — §8, and §12 of the
@@ -91,19 +92,19 @@ export interface Finding {
 
 /** For the list's grouping, and for §15.2's badge on a node. */
 export const CHECK_WORDS: Record<CheckKind, string> = {
-  no_entry_point: 'No way in',
-  unreachable: 'Unreachable',
-  impossible_ending: 'An ending that cannot happen',
-  dead_end: 'Dead end',
-  spine_bypassed: 'The spine can be missed',
-  missing_prerequisite: 'A prerequisite nothing provides',
-  circular_prerequisite: 'A prerequisite behind its own door',
-  contradiction: 'Conditions that disagree',
-  empty_choice: 'A choice that does nothing',
-  exhaustible_resource: 'A resource that can run out',
-  weapon_without_ammunition: 'A weapon with nothing to fire',
-  state_never_read: 'Nothing reads it',
-  state_never_set: 'Nothing sets it',
+  no_entry_point: N_('No way in'),
+  unreachable: N_('Unreachable'),
+  impossible_ending: N_('An ending that cannot happen'),
+  dead_end: N_('Dead end'),
+  spine_bypassed: N_('The spine can be missed'),
+  missing_prerequisite: N_('A prerequisite nothing provides'),
+  circular_prerequisite: N_('A prerequisite behind its own door'),
+  contradiction: N_('Conditions that disagree'),
+  empty_choice: N_('A choice that does nothing'),
+  exhaustible_resource: N_('A resource that can run out'),
+  weapon_without_ammunition: N_('A weapon with nothing to fire'),
+  state_never_read: N_('Nothing reads it'),
+  state_never_set: N_('Nothing sets it'),
 };
 
 /**
@@ -128,8 +129,8 @@ const ORDER: CheckKind[] = [
 
 // ------------------------------------------------------------ small readings
 
-const nameOf = (element: NarrativeElement | null): string => element?.name || 'an unnamed node';
-const nameOfChoice = (choice: Choice): string => choice.name || choice.text || 'an unnamed choice';
+const nameOf = (element: NarrativeElement | null): string => element?.name || tx('an unnamed node');
+const nameOfChoice = (choice: Choice): string => choice.name || choice.text || tx('an unnamed choice');
 
 /** A choice carries the node it is offered at; an element does not. */
 const isChoice = (one: NarrativeElement | Choice): one is Choice => 'elementId' in one;
@@ -197,7 +198,7 @@ export const unreachableNodes = (file: ProjectFile): Finding[] => {
       {
         check: 'no_entry_point',
         at: null,
-        says: 'No node is marked as a place the player can start, so nothing in the graph can be reached.',
+        says: tx('No node is marked as a place the player can start, so nothing in the graph can be reached.'),
       },
     ];
   }
@@ -211,13 +212,15 @@ export const unreachableNodes = (file: ProjectFile): Finding[] => {
       return {
         check: 'unreachable' as const,
         at: { kind: 'element' as const, id: one.id },
-        says: `Nothing leads to ${nameOf(one)}${
+        says:
           stranded === 0
-            ? ''
-            : `, so the ${stranded === 1 ? 'choice' : `${stranded} choices`} written there ${
-                stranded === 1 ? 'is' : 'are'
-              } never offered`
-        }.`,
+            ? tx('Nothing leads to {name}.', { name: nameOf(one) })
+            : stranded === 1
+              ? tx('Nothing leads to {name}, so the choice written there is never offered.', { name: nameOf(one) })
+              : tx('Nothing leads to {name}, so the {count} choices written there are never offered.', {
+                  name: nameOf(one),
+                  count: stranded,
+                }),
       };
     });
 };
@@ -234,7 +237,9 @@ export const deadEnds = (file: ProjectFile): Finding[] => {
     .map((one) => ({
       check: 'dead_end' as const,
       at: { kind: 'element' as const, id: one.id },
-      says: `${nameOf(one)} has nowhere to go and is not marked as an ending. Mark it as one, or give it a choice that leads somewhere.`,
+      says: tx('{name} has nowhere to go and is not marked as an ending. Mark it as one, or give it a choice that leads somewhere.', {
+        name: nameOf(one),
+      }),
     }));
 };
 
@@ -250,7 +255,10 @@ export const emptyChoices = (file: ProjectFile): Finding[] =>
     .map((one) => ({
       check: 'empty_choice' as const,
       at: { kind: 'choice' as const, id: one.id },
-      says: `${nameOfChoice(one)} at ${nameOf(findElement(file, one.elementId))} changes nothing and leads nowhere.`,
+      says: tx('{choice} at {node} changes nothing and leads nowhere.', {
+        choice: nameOfChoice(one),
+        node: nameOf(findElement(file, one.elementId)),
+      }),
     }));
 
 /**
@@ -285,14 +293,17 @@ export const prerequisites = (file: ProjectFile): Finding[] => {
 
     const able = targeted.filter((one) => couldSatisfy(file, condition, one.effect));
     const where = isChoice(on)
-      ? `${nameOfChoice(on)} at ${nameOf(findElement(file, on.elementId))}`
+      ? tx('{choice} at {node}', { choice: nameOfChoice(on), node: nameOf(findElement(file, on.elementId)) })
       : nameOf(on);
 
     if (able.length === 0) {
       findings.push({
         check: 'missing_prerequisite',
         at: isChoice(on) ? { kind: 'choice', id: on.id } : { kind: 'element', id: on.id },
-        says: `${where} needs ${sayCondition(file, condition)}, and nothing anywhere in the game makes that true.`,
+        says: tx('{where} needs {condition}, and nothing anywhere in the game makes that true.', {
+          where,
+          condition: sayCondition(file, condition),
+        }),
       });
       continue;
     }
@@ -310,9 +321,16 @@ export const prerequisites = (file: ProjectFile): Finding[] => {
       findings.push({
         check: 'circular_prerequisite',
         at: isChoice(on) ? { kind: 'choice', id: on.id } : { kind: 'element', id: on.id },
-        says: `${where} needs ${sayCondition(file, condition)}, and the only thing that makes it true is behind ${
-          isChoice(on) ? 'that same choice' : nameOf(on)
-        }.`,
+        says: isChoice(on)
+          ? tx('{where} needs {condition}, and the only thing that makes it true is behind that same choice.', {
+              where,
+              condition: sayCondition(file, condition),
+            })
+          : tx('{where} needs {condition}, and the only thing that makes it true is behind {node}.', {
+              where,
+              condition: sayCondition(file, condition),
+              node: nameOf(on),
+            }),
       });
     }
   }
@@ -340,9 +358,13 @@ export const contradictions = (file: ProjectFile): Finding[] => {
         findings.push({
           check: 'contradiction',
           at: isChoice(on) ? { kind: 'choice', id: on.id } : { kind: 'element', id: on.id },
-          says: `${
-            isChoice(on) ? `${nameOfChoice(on)} at ${nameOf(findElement(file, on.elementId))}` : nameOf(on)
-          } asks for ${sayCondition(file, first)} and ${sayCondition(file, second)}, which cannot both be true.`,
+          says: tx('{where} asks for {first} and {second}, which cannot both be true.', {
+            where: isChoice(on)
+              ? tx('{choice} at {node}', { choice: nameOfChoice(on), node: nameOf(findElement(file, on.elementId)) })
+              : nameOf(on),
+            first: sayCondition(file, first),
+            second: sayCondition(file, second),
+          }),
         });
       }
     }
@@ -390,16 +412,16 @@ export const orphanState = (file: ProjectFile): Finding[] => {
   return statesOf(file).flatMap((state): Finding[] => {
     const id = state.id as string;
     const at = { kind: 'state' as const, id: state.id };
-    const key = state.key || 'an unnamed state';
+    const key = state.key || tx('an unnamed state');
     if (!read.has(id) && !written.has(id)) {
-      return [{ check: 'state_never_read' as const, at, says: `Nothing reads ${key} and nothing sets it.` }];
+      return [{ check: 'state_never_read' as const, at, says: tx('Nothing reads {key} and nothing sets it.', { key }) }];
     }
     if (!read.has(id)) {
       return [
         {
           check: 'state_never_read' as const,
           at,
-          says: `${key} is set but nothing ever reads it, so changing it changes nothing.`,
+          says: tx('{key} is set but nothing ever reads it, so changing it changes nothing.', { key }),
         },
       ];
     }
@@ -408,9 +430,10 @@ export const orphanState = (file: ProjectFile): Finding[] => {
         {
           check: 'state_never_set' as const,
           at,
-          says: `${key} is read but nothing ever sets it, so it will always be ${
-            state.initial === '' ? 'its empty starting value' : `“${state.initial}”`
-          }.`,
+          says:
+            state.initial === ''
+              ? tx('{key} is read but nothing ever sets it, so it will always be its empty starting value.', { key })
+              : tx('{key} is read but nothing ever sets it, so it will always be “{value}”.', { key, value: state.initial }),
         },
       ];
     }
@@ -439,13 +462,13 @@ export const weaponsWithoutAmmunition = (file: ProjectFile): Finding[] => {
         (one) => one.kind === 'ammunition' && one.feeds.includes(weapon.id),
       );
       const at = { kind: 'resource' as const, id: weapon.id };
-      const name = weapon.name || 'an unnamed weapon';
+      const name = weapon.name || tx('an unnamed weapon');
       if (feeds.length === 0) {
         return [
           {
             check: 'weapon_without_ammunition' as const,
             at,
-            says: `${name} has no ammunition: no resource says it feeds it.`,
+            says: tx('{name} has no ammunition: no resource says it feeds it.', { name }),
           },
         ];
       }
@@ -454,9 +477,10 @@ export const weaponsWithoutAmmunition = (file: ProjectFile): Finding[] => {
           {
             check: 'weapon_without_ammunition' as const,
             at,
-            says: `${name} has ammunition the player never gets: ${feeds
-              .map((one) => one.name || 'an unnamed resource')
-              .join(', ')} starts at none and is never granted.`,
+            says: tx('{name} has ammunition the player never gets: {list} starts at none and is never granted.', {
+              name,
+              list: feeds.map((one) => one.name || tx('an unnamed resource')).join(', '),
+            }),
           },
         ];
       }
@@ -513,9 +537,10 @@ export const exhaustibleResources = (file: ProjectFile): Finding[] => {
       {
         check: 'exhaustible_resource' as const,
         at: { kind: 'resource' as const, id: resource.id },
-        says: `${resource.name || 'an unnamed resource'} is never granted anywhere and can be spent before ${nameOf(
-          need,
-        )}, which is mandatory, needs it.`,
+        says: tx('{name} is never granted anywhere and can be spent before {node}, which is mandatory, needs it.', {
+          name: resource.name || tx('an unnamed resource'),
+          node: nameOf(need),
+        }),
       },
     ];
   });
@@ -537,7 +562,7 @@ export const impossibleEndings = (file: ProjectFile): Finding[] => {
     .map((one) => ({
       check: 'impossible_ending' as const,
       at: { kind: 'element' as const, id: one.id },
-      says: `${nameOf(one)} is an ending nothing leads to, so it can never happen.`,
+      says: tx('{name} is an ending nothing leads to, so it can never happen.', { name: nameOf(one) }),
     }));
 };
 
@@ -564,7 +589,10 @@ export const spineBypassed = (file: ProjectFile): Finding[] => {
         {
           check: 'spine_bypassed' as const,
           at: { kind: 'element' as const, id: one.id },
-          says: `${nameOf(one)} is marked mandatory, and a path can reach ${nameOf(stop)} without passing it.`,
+          says: tx('{name} is marked mandatory, and a path can reach {node} without passing it.', {
+            name: nameOf(one),
+            node: nameOf(stop),
+          }),
         },
       ];
     });
@@ -634,11 +662,12 @@ export const hasFindings = (file: ProjectFile, elementId: NarrativeElementId): b
  * box when it is happy looks broken.
  */
 export const describeFindings = (findings: readonly Finding[]): string => {
-  if (findings.length === 0) return 'Nothing to report. Every node can be reached and every rule can be satisfied.';
+  if (findings.length === 0) return tx('Nothing to report. Every node can be reached and every rule can be satisfied.');
   const kinds = new Set(findings.map((one) => one.check));
-  return `${findings.length} finding${findings.length === 1 ? '' : 's'} across ${kinds.size} check${
-    kinds.size === 1 ? '' : 's'
-  }.`;
+  const count = findings.length;
+  const checks = kinds.size;
+  if (count === 1) return checks === 1 ? tx('{count} finding across {checks} check.', { count, checks }) : tx('{count} finding across {checks} checks.', { count, checks });
+  return checks === 1 ? tx('{count} findings across {checks} check.', { count, checks }) : tx('{count} findings across {checks} checks.', { count, checks });
 };
 
 /** Where a state or a resource is named, for the finding a designer clicks. */
@@ -647,10 +676,10 @@ export const subjectName = (file: ProjectFile, subject: FindingSubject): string 
     case 'element':
       return nameOf(findElement(file, subject.id));
     case 'choice':
-      return choicesOf(file).find((one) => one.id === subject.id)?.name || 'an unnamed choice';
+      return choicesOf(file).find((one) => one.id === subject.id)?.name || tx('an unnamed choice');
     case 'state':
-      return findState(file, subject.id)?.key || 'an unnamed state';
+      return findState(file, subject.id)?.key || tx('an unnamed state');
     case 'resource':
-      return findResource(file, subject.id)?.name || 'an unnamed resource';
+      return findResource(file, subject.id)?.name || tx('an unnamed resource');
   }
 };

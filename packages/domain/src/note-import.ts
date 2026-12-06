@@ -6,6 +6,7 @@ import { addGraphic } from './instructional.js';
 import { addResearchItem } from './mutations.js';
 import type { ProjectFile } from './project-file.js';
 import type { ImportBatchId, ResearchCategoryId } from './ids.js';
+import { tx } from './say.js';
 
 /**
  * The research importer (addendum 16 §4).
@@ -298,12 +299,19 @@ export const describeBatch = (batch: ImportBatch): string => {
   const missed = warningsIn(batch).length;
 
   const made: string[] = [];
-  if (items > 0) made.push(`${items} ${items === 1 ? 'note' : 'notes'}`);
-  if (graphics > 0) made.push(`${graphics} ${graphics === 1 ? 'graphic' : 'graphics'}`);
+  if (items > 0) made.push(items === 1 ? tx('{count} note', { count: items }) : tx('{count} notes', { count: items }));
+  if (graphics > 0) {
+    made.push(graphics === 1 ? tx('{count} graphic', { count: graphics }) : tx('{count} graphics', { count: graphics }));
+  }
 
-  const head = made.length === 0 ? 'Nothing was brought in' : `Brought in ${made.join(' and ')}`;
+  const head =
+    made.length === 0
+      ? tx('Nothing was brought in')
+      : tx('Brought in {what}', { what: made.length === 1 ? made[0]! : tx('{list} and {last}', { list: made[0]!, last: made[1]! }) });
   if (missed === 0) return `${head}.`;
-  return `${head} · ${missed} ${missed === 1 ? 'file needs' : 'files need'} a look`;
+  return missed === 1
+    ? tx('{head} · {count} file needs a look', { head, count: missed })
+    : tx('{head} · {count} files need a look', { head, count: missed });
 };
 
 /** The imports this project has had, newest first. */

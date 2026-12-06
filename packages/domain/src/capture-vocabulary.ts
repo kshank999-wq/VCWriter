@@ -1,5 +1,6 @@
 import { isInstructional, nounsFor, startsHere } from './formats.js';
 import type { ProjectFormat } from './entities/project.js';
+import { tx, N_ } from './say.js';
 
 /**
  * What a writer may **say** into the phone, and what each word means
@@ -69,9 +70,9 @@ export interface SpokenCategory {
 
 /** Said of every format, whatever is being written. */
 const ANYWHERE: ReadonlyArray<Omit<SpokenCategory, 'name'> & { name: string }> = [
-  { key: 'idea', name: 'Idea', spoken: ['idea'], takesName: false },
-  { key: 'theme', name: 'Theme', spoken: ['theme'], takesName: false },
-  { key: 'research', name: 'Research', spoken: ['research', 'note to look up'], takesName: false },
+  { key: 'idea', name: N_('Idea'), spoken: ['idea'], takesName: false },
+  { key: 'theme', name: N_('Theme'), spoken: ['theme'], takesName: false },
+  { key: 'research', name: N_('Research'), spoken: ['research', 'note to look up'], takesName: false },
 ];
 
 /**
@@ -88,11 +89,11 @@ const ANYWHERE: ReadonlyArray<Omit<SpokenCategory, 'name'> & { name: string }> =
  * to start an ordinary sentence is a word this table must not take.
  */
 const STORY: ReadonlyArray<SpokenCategory> = [
-  { key: 'character', name: 'Character', spoken: ['character'], takesName: true },
-  { key: 'setting', name: 'Setting', spoken: ['setting', 'location', 'place'], takesName: true },
-  { key: 'dialogue', name: 'Dialogue', spoken: ['dialogue', 'dialog', 'line of dialogue'], takesName: true },
-  { key: 'plot_point', name: 'Plot Point', spoken: ['plot point', 'plotpoint', 'plot'], takesName: false },
-  { key: 'arc', name: 'Arc', spoken: ['arc'], takesName: true },
+  { key: 'character', name: N_('Character'), spoken: ['character'], takesName: true },
+  { key: 'setting', name: N_('Setting'), spoken: ['setting', 'location', 'place'], takesName: true },
+  { key: 'dialogue', name: N_('Dialogue'), spoken: ['dialogue', 'dialog', 'line of dialogue'], takesName: true },
+  { key: 'plot_point', name: N_('Plot Point'), spoken: ['plot point', 'plotpoint', 'plot'], takesName: false },
+  { key: 'arc', name: N_('Arc'), spoken: ['arc'], takesName: true },
 ];
 
 /**
@@ -102,6 +103,9 @@ const STORY: ReadonlyArray<SpokenCategory> = [
  * as a screenplay and re-read as a novel offers the novel's words with nothing
  * run — which is the same rule the rest of the program applies to a noun.
  */
+/** A table's category, its name said in the writer's language. */
+const said = (one: SpokenCategory): SpokenCategory => ({ ...one, name: tx(one.name) });
+
 export const captureVocabulary = (format: ProjectFormat): SpokenCategory[] => {
   const nouns = nounsFor(format);
   const unit = nouns.unit.toLowerCase();
@@ -119,8 +123,8 @@ export const captureVocabulary = (format: ProjectFormat): SpokenCategory[] => {
    * word that fits neither is kept as writing.
    */
   const structural: SpokenCategory[] = [
-    { key: 'unit', name: nouns.unit, spoken: [unit], takesName: false },
-    { key: 'sub', name: nouns.sub, spoken: [sub], takesName: false },
+    { key: 'unit', name: tx(nouns.unit), spoken: [unit], takesName: false },
+    { key: 'sub', name: tx(nouns.sub), spoken: [sub], takesName: false },
   ];
 
   /**
@@ -142,7 +146,7 @@ export const captureVocabulary = (format: ProjectFormat): SpokenCategory[] => {
   const scene: SpokenCategory[] =
     unit === 'scene' || sub === 'scene'
       ? []
-      : [{ key: 'scene', name: 'Scene', spoken: ['scene'], takesName: false }];
+      : [{ key: 'scene', name: tx('Scene'), spoken: ['scene'], takesName: false }];
 
   /**
    * **Short form is segments and ideas** (addendum 27 §20, from Ken: *under
@@ -155,14 +159,14 @@ export const captureVocabulary = (format: ProjectFormat): SpokenCategory[] => {
    */
   if (format === 'short_form') {
     return [
-      { key: 'unit', name: 'Segment', spoken: ['segment', 'scene'], takesName: false },
-      ANYWHERE[0] as SpokenCategory,
+      { key: 'unit', name: tx('Segment'), spoken: ['segment', 'scene'], takesName: false },
+      said(ANYWHERE[0] as SpokenCategory),
     ];
   }
 
   return isInstructional(format)
-    ? [...structural, ...ANYWHERE]
-    : [...STORY, ...scene, ...structural, ...ANYWHERE];
+    ? [...structural, ...ANYWHERE.map(said)]
+    : [...STORY.map(said), ...scene, ...structural, ...ANYWHERE.map(said)];
 };
 
 // ------------------------------------------------- the writer's own categories
@@ -311,19 +315,19 @@ export const captureKeyName = (key: string, format: ProjectFormat | null): strin
     if (found) return found.name;
   }
   const loose: Record<string, string> = {
-    character: 'Character',
-    plot_point: 'Plot Point',
-    idea: 'Idea',
-    theme: 'Theme',
-    arc: 'Arc',
-    setting: 'Setting',
-    research: 'Research',
-    dialogue: 'Dialogue',
+    character: tx('Character'),
+    plot_point: tx('Plot Point'),
+    idea: tx('Idea'),
+    theme: tx('Theme'),
+    arc: tx('Arc'),
+    setting: tx('Setting'),
+    research: tx('Research'),
+    dialogue: tx('Dialogue'),
     // A note said at a novel, read at a screenplay, where the word is the
     // unit's: still a note, still headed by what the writer said.
-    scene: 'Scene',
-    unit: 'Scene or chapter',
-    sub: 'Beat or passage',
+    scene: tx('Scene'),
+    unit: tx('Scene or chapter'),
+    sub: tx('Beat or passage'),
   };
   return loose[key] ?? key;
 };
