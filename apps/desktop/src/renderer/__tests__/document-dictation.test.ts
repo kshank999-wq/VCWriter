@@ -22,6 +22,9 @@ vi.mock('../dictation', () => ({
 }));
 vi.mock('../natural-voices', () => ({
   NaturalPlayer: class {},
+  sharedPlayer: () => ({ stop: () => undefined, play: async () => undefined, prepare: async () => undefined }),
+  claimVoice: () => () => undefined,
+  warmVoices: () => undefined,
   useNaturalVoices: () => ({ installed: false, available: false, progress: null, install: async () => undefined }),
 }));
 

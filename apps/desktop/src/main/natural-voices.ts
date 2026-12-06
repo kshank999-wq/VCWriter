@@ -160,10 +160,14 @@ const ensureWorker = (): UtilityProcess => {
   const child = utilityProcess.fork(join(__dirname, 'natural-voices-worker.js'), [inUse()], {
     serviceName: 'VC Writer natural voices',
   });
-  child.on('message', (message: { id: number; samples?: Float32Array; error?: string }) => {
+  child.on('message', (message: { id: number; samples?: Float32Array; error?: string; cancelled?: boolean }) => {
     const pending = waiting.get(message.id);
     if (!pending) return;
     waiting.delete(message.id);
+    if (message.cancelled) {
+      pending.reject(new Error(CANCELLED));
+      return;
+    }
     if (message.samples) {
       pending.resolve(message.samples);
       return;
@@ -197,6 +201,19 @@ const ensureWorker = (): UtilityProcess => {
   });
   worker = child;
   return child;
+};
+
+/** Said for a line dropped because its reading was stopped; never shown. */
+export const CANCELLED = 'cancelled';
+
+/** Drop every line not yet started: the reading that asked for them has stopped. */
+export const cancelNatural = (): void => {
+  worker?.postMessage({ cancel: true });
+};
+
+/** Load the model now, so the first line read is not spent loading it. */
+export const warmNatural = (): void => {
+  if (naturalVoicesStatus().installed) ensureWorker().postMessage({ warm: true });
 };
 
 export const speakNatural = (text: string, voice: string, speed: number): Promise<Float32Array> => {
@@ -309,6 +326,21 @@ export const registerNaturalVoiceHandlers = (): void => {
     result(async () => {
       const samples = await speakNatural(String(input.text), String(input.voice), Number(input.speed) || 1);
       return { samples, sampleRate: NATURAL_MODEL.sampleRate };
+    }),
+  );
+
+  ipcMain.handle('naturalVoices:cancel', () => result(() => cancelNatural()));
+  ipcMain.handle('naturalVoices:warm', () => result(() => warmNatural()));
+  /**
+   * **One voice at a time, in every window** (from Ken, 6 December: *it
+   * starts reading both paragraphs over each other*). A window that starts
+   * reading tells the others, and whatever they were reading stops.
+   */
+  ipcMain.handle('naturalVoices:claim', (event) =>
+    result(() => {
+      for (const window of BrowserWindow.getAllWindows()) {
+        if (!window.isDestroyed() && window.webContents.id !== event.sender.id) window.webContents.send('naturalVoices:claimed');
+      }
     }),
   );
 

@@ -17,7 +17,7 @@ import {
   withNaturalVoicesOnly,
   wordAtFraction,
 } from '@vcwriter/domain';
-import { NaturalPlayer, useNaturalVoices } from '../natural-voices';
+import { claimVoice, sharedPlayer, useNaturalVoices } from '../natural-voices';
 import { NaturalVoicesBox } from './NaturalVoicesBox';
 
 interface ReadBackPanelProps {
@@ -40,7 +40,6 @@ interface ReadBackPanelProps {
 export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBackPanelProps) {
   /** Natural voices (addendum 45), once the writer has downloaded them. */
   const natural = useNaturalVoices();
-  const player = useRef<NaturalPlayer | null>(null);
   const file = useMemo(() => withNaturalVoicesOnly(stored), [stored]);
   /**
    * Every natural voice, offered for the cast **before they are downloaded**
@@ -55,7 +54,9 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
   const [nowPlaying, setNowPlaying] = useState<number | null>(null);
   /** The word being spoken in the line being read, as character offsets. */
   const [spoken, setSpoken] = useState<{ index: number; from: number; to: number } | null>(null);
-  const cancelled = useRef(false);
+  /** Which reading is live: every start and stop moves it on (see document/speech.ts). */
+  const generation = useRef(0);
+  const release = useRef<(() => void) | null>(null);
   const current = useRef<HTMLParagraphElement | null>(null);
   /** The voice used where nothing is chosen: George, the natural British male. */
   const fallback = useMemo(() => preferredDefaultVoice(naturalVoiceDescriptors()), []);
@@ -67,8 +68,10 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
   );
 
   const stop = useCallback(() => {
-    cancelled.current = true;
-    player.current?.stop();
+    generation.current += 1;
+    release.current?.();
+    release.current = null;
+    sharedPlayer().stop();
     setPlaying(false);
     setNowPlaying(null);
     setSpoken(null);
@@ -86,31 +89,31 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
   const play = useCallback(async (from = 0) => {
     if (plan.steps.length === 0 || !natural.installed) return;
 
-    player.current?.stop();
-    cancelled.current = false;
+    const token = ++generation.current;
+    release.current = claimVoice(stop);
+    const player = sharedPlayer();
     setFailed(false);
     setPlaying(true);
 
     const voiceFor = (step: (typeof plan.steps)[number]) => naturalVoiceFor(step.voice, fallback?.id);
     const speedFor = (step: (typeof plan.steps)[number]) => rate * (step.voice?.rate ?? 1);
-    player.current ??= new NaturalPlayer();
     const steps = plan.steps.slice(from);
 
     for (const [position, step] of steps.entries()) {
-      if (cancelled.current) break;
+      if (generation.current !== token) return;
       setNowPlaying(step.index);
       setSpoken(null);
 
       // **The word being read is lit** (from Ken: *it needs to highlight as
       // it's reading so you can follow along and find your errors*).
-      const now = player.current.play(step.text, voiceFor(step), speedFor(step), (fraction) => {
+      const now = player.play(step.text, voiceFor(step), speedFor(step), (fraction) => {
         const word = wordAtFraction(step.text, fraction);
         if (word) setSpoken({ index: step.index, ...word });
       });
       // The next line is generated while this one is heard — asked for after
       // this one, so it never holds this one up.
       const next = steps[position + 1];
-      if (next) void player.current.prepare(next.text, voiceFor(next), speedFor(next)).catch(() => undefined);
+      if (next) void player.prepare(next.text, voiceFor(next), speedFor(next)).catch(() => undefined);
 
       try {
         await now;
@@ -121,12 +124,14 @@ export function ReadBackPanel({ file: stored, currentUnitId, onUpdate }: ReadBac
       }
     }
 
-    if (!cancelled.current) {
+    if (generation.current === token) {
+      release.current?.();
+      release.current = null;
       setPlaying(false);
       setNowPlaying(null);
       setSpoken(null);
     }
-  }, [plan, rate, fallback, natural.installed]);
+  }, [plan, rate, fallback, natural.installed, stop]);
 
   const seconds = estimatedSpokenSeconds(plan);
   const unit = currentUnitId ? findUnit(file, currentUnitId) : null;

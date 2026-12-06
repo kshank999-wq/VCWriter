@@ -205,6 +205,7 @@ export const ES: Readonly<Record<string, string>> = {
   'Read aloud from the start, or from where you put the cursor': 'Leer en voz alta desde el principio, o desde donde hayas puesto el cursor',
   '■ Stop': '■ Detener',
   '▶ Read aloud': '▶ Leer en voz alta',
+  'Starting the voice…': 'Preparando la voz…',
   'Reading voice': 'Voz de lectura',
   'Reading speed': 'Velocidad de lectura',
   'Normal speed': 'Velocidad normal',

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_NATURAL_VOICE, naturalVoiceDescriptors, plainInline } from '@vcwriter/domain';
-import { NaturalPlayer, useNaturalVoices } from './natural-voices';
+import { claimVoice, sharedPlayer, useNaturalVoices, warmVoices } from './natural-voices';
 import { usePreference } from './use-split';
 import { t, useLanguage } from './i18n';
 
@@ -86,27 +86,40 @@ export function ReadAloud({ lines, scope, autoStart = 0 }: { lines: () => ReadLi
   const [rate, setRate] = usePreference('readAloudRate', 1);
   const [reading, setReading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const player = useRef<NaturalPlayer | null>(null);
+  /** Pressed, and the first sentence not heard yet: the voice is being made. */
+  const [starting, setStarting] = useState(false);
   const generation = useRef(0);
+  const release = useRef<(() => void) | null>(null);
   /** Where the writer last put the cursor on this page: where Play starts. */
   const placed = useRef<{ id: string; caret: number } | null>(null);
   const voices = useMemo(() => naturalVoiceDescriptors(), []);
 
   const stop = useCallback(() => {
     generation.current += 1;
-    player.current?.stop();
+    release.current?.();
+    release.current = null;
+    sharedPlayer().stop();
     setReading(false);
+    setStarting(false);
     light(scope(), null);
   }, [scope]);
+
+  // The model is loaded while the writer is still deciding to press Play.
+  useEffect(() => {
+    if (natural.installed) warmVoices();
+  }, [natural.installed]);
 
   const run = useCallback(
     async (from: { id: string; caret: number } | null) => {
       const token = ++generation.current;
-      player.current?.stop();
-      player.current ??= new NaturalPlayer();
+      // Whoever else was reading, in this window or another, stops; and
+      // anything this page asked for before is dropped (claim stops the player).
+      release.current = claimVoice(stop);
+      const player = sharedPlayer();
       const all = lines();
       let index = from ? Math.max(0, all.findIndex((line) => line.id === from.id)) : 0;
       setReading(true);
+      setStarting(true);
       setProblem(null);
       const pieces = (line: ReadLine, caret: number) =>
         SILENT.has(line.type) ? [] : readingPieces(line.text, caret).map((one) => plainInline(one).trim()).filter(Boolean);
@@ -128,20 +141,28 @@ export function ReadAloud({ lines, scope, autoStart = 0 }: { lines: () => ReadLi
           // One piece made ahead while this one is heard: no gap between
           // them, and little to wait behind when the reading is moved.
           const ahead = said[at + 1] ?? firstPieceAfter(index);
-          if (ahead) void player.current.prepare(ahead, voice, rate).catch(() => undefined);
+          if (ahead) void player.prepare(ahead, voice, rate).catch(() => undefined);
           try {
-            await player.current.play(said[at]!, voice, rate);
+            await player.play(said[at]!, voice, rate, () => {
+              if (generation.current === token) setStarting(false);
+            });
           } catch (cause) {
-            if (generation.current === token) setProblem(cause instanceof Error ? cause.message : t('That line could not be read.'));
+            if (generation.current === token) {
+              setStarting(false);
+              setProblem(cause instanceof Error ? cause.message : t('That line could not be read.'));
+            }
           }
         }
       }
       if (generation.current === token) {
+        release.current?.();
+        release.current = null;
         setReading(false);
+        setStarting(false);
         light(scope(), null);
       }
     },
-    [lines, scope, voice, rate],
+    [lines, scope, voice, rate, stop],
   );
 
   // Where the cursor is put, and a click elsewhere while reading moves the reading there.
@@ -222,6 +243,11 @@ export function ReadAloud({ lines, scope, autoStart = 0 }: { lines: () => ReadLi
       >
         {reading ? t('■ Stop') : t('▶ Read aloud')}
       </button>
+      {reading && starting ? (
+        <span className="read-aloud-starting muted small" role="status">
+          {t('Starting the voice…')}
+        </span>
+      ) : null}
       <select aria-label={t('Reading voice')} value={voice} onChange={(event) => setVoice(event.target.value)}>
         {voices.map((one) => (
           <option key={one.id} value={one.id}>

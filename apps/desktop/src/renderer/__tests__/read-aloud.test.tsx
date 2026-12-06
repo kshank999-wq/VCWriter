@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { forgetSharedPlayer } from '../natural-voices';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { ReadAloud } from '../read-aloud';
 
@@ -10,6 +11,7 @@ import { ReadAloud } from '../read-aloud';
  * voices when they are not there rather than do nothing.
  */
 afterEach(() => {
+  forgetSharedPlayer();
   cleanup();
   delete (window as unknown as { vcwriter?: unknown }).vcwriter;
   vi.unstubAllGlobals();

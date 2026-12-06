@@ -256,3 +256,30 @@ away — so the voices now ship inside the app:
   there.
 - Checked here: the packed model loads and speaks a line in onnxruntime-node
   (`natural-voices-engine.test.ts` with `VCW_NATURAL_MODEL`).
+
+## 13. One voice at a time, and Stop stops (6 December 2026)
+
+From Ken: *it hangs and is buffering … when I switch to the next paragraph,
+it starts reading both paragraphs over each other and doesn't stop until
+it's done with each paragraph. There's no way to stop it.*
+
+- **Why two at once.** The manuscript page, the beat window, Read back, the
+  Document and the storyboard each had a player of its own, with its own
+  sound output. Nothing stopped one when another started, so two readings
+  ran together, and each Stop reached only its own. Read back and the
+  Document also kept a *cancelled* flag that the next press set back to
+  false while the old loop was still waiting, so the old loop carried on.
+- **Now:** one player per window (`sharedPlayer()`), held by one reader at a
+  time (`claimVoice()`). A reader that starts stops whoever held it — its
+  loop ends and its button returns to Play — and tells every other window,
+  which stops too. Every reader tracks its reading with a number that each
+  start and stop moves on, never a flag.
+- **Why it hung.** The voice worker made every line it was asked for, in
+  order, and could drop none: lines made ahead, and lines of a reading
+  already moved away from, all came before the new one. Stop (and every new
+  start) now tells the worker to drop what it has not begun; the sentence
+  being made is let finish. The model is loaded when Read aloud is shown,
+  not at the first press, and *Starting the voice…* shows until the first
+  sentence is heard.
+- The Document now reads a sentence at a time, as the manuscript has since
+  5 December, instead of making a whole paragraph before a word is heard.

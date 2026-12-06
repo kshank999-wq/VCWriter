@@ -25,6 +25,10 @@ interface NaturalBridge {
   speak(input: { text: string; voice: string; speed: number }): Promise<{ ok: boolean; data?: Clip; error?: string }>;
   onProgress?(listener: (progress: { fraction: number; file: string }) => void): () => void;
   onChanged?(listener: () => void): () => void;
+  cancel?(): Promise<unknown>;
+  warm?(): Promise<unknown>;
+  claim?(): Promise<unknown>;
+  onClaimed?(listener: () => void): () => void;
 }
 
 export const naturalBridge = (): NaturalBridge | undefined =>
@@ -176,9 +180,14 @@ export class NaturalPlayer {
     if (this.source === source) this.source = null;
   }
 
+  /**
+   * Stop speaking, and drop the lines asked for ahead: a reading that has
+   * stopped must not leave the next one waiting behind its queue.
+   */
   stop(): void {
     this.ticket += 1;
     this.silence();
+    void naturalBridge()?.cancel?.().catch(() => undefined);
   }
 
   /** Whatever is sounding, ended now. */
@@ -193,3 +202,64 @@ export class NaturalPlayer {
     }
   }
 }
+
+/**
+ * **One voice at a time** (from Ken, 6 December: *when I switch to the next
+ * paragraph, it starts reading both paragraphs over each other … there's no
+ * way to stop it*). The page, the beat window, Read back and the Document
+ * each had a player of their own, and nothing stopped one when another
+ * started, so two readings ran at once and each Stop reached only its own.
+ *
+ * Now there is one player per window, and one reader holds it. A reader that
+ * starts `claims` the voice: whoever held it is stopped (its loop ends and
+ * its button goes back to Play), and every other window is told to stop too.
+ */
+let shared: NaturalPlayer | null = null;
+let holder: (() => void) | null = null;
+let listening = false;
+
+export const sharedPlayer = (): NaturalPlayer => {
+  shared ??= new NaturalPlayer();
+  if (!listening) {
+    listening = true;
+    naturalBridge()?.onClaimed?.(() => {
+      const stopped = holder;
+      holder = null;
+      stopped?.();
+      shared?.stop();
+    });
+  }
+  return shared;
+};
+
+/**
+ * Take the voice for a reading. `onLost` is how the reader is stopped when
+ * someone else takes it. Returns the release, for when the reading ends.
+ */
+export const claimVoice = (onLost: () => void): (() => void) => {
+  const player = sharedPlayer();
+  if (holder && holder !== onLost) {
+    const stopped = holder;
+    holder = null;
+    stopped();
+  }
+  player.stop();
+  holder = onLost;
+  void naturalBridge()?.claim?.().catch(() => undefined);
+  return () => {
+    if (holder === onLost) holder = null;
+  };
+};
+
+/** Load the voice model ahead of the first line read. */
+export const warmVoices = (): void => {
+  void naturalBridge()?.warm?.().catch(() => undefined);
+};
+
+/** For the tests: a fresh player and nobody holding the voice. */
+export const forgetSharedPlayer = (): void => {
+  shared?.stop();
+  shared = null;
+  holder = null;
+  listening = false;
+};

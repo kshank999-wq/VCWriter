@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/core';
 import { DEFAULT_NATURAL_VOICE, naturalVoiceDescriptors } from '@vcwriter/domain';
 import { startDictation, systemDictationKey, type DictationSession } from '../dictation';
-import { NaturalPlayer, useNaturalVoices } from '../natural-voices';
+import { claimVoice, sharedPlayer, useNaturalVoices, warmVoices } from '../natural-voices';
+import { readingPieces } from '../read-aloud';
 
 /**
  * **Dictate and read aloud** in a document (addendum 42 §15).
@@ -102,7 +103,6 @@ export function useDocumentSpeech(editor: Editor | null, onSay: (message: string
 
   // ------------------------------------------------------------ reading aloud
   const natural = useNaturalVoices();
-  const player = useRef<NaturalPlayer | null>(null);
   const [reading, setReading] = useState(false);
   const [rate, setRate] = useState(1);
   const voices: Voice[] = useMemo(
@@ -110,13 +110,26 @@ export function useDocumentSpeech(editor: Editor | null, onSay: (message: string
     [natural.installed],
   );
   const [voiceId, setVoiceId] = useState<string>(DEFAULT_NATURAL_VOICE);
-  const cancelled = useRef(false);
+  /**
+   * Which reading is the live one. A flag set back to *not cancelled* by the
+   * next press let the old loop carry on beside the new one (from Ken, 6
+   * December: *it starts reading both paragraphs over each other*); a number
+   * that every start and stop moves on cannot.
+   */
+  const generation = useRef(0);
+  const release = useRef<(() => void) | null>(null);
 
   const stopReading = useCallback(() => {
-    cancelled.current = true;
-    player.current?.stop();
+    generation.current += 1;
+    release.current?.();
+    release.current = null;
+    sharedPlayer().stop();
     setReading(false);
   }, []);
+
+  useEffect(() => {
+    if (natural.installed) warmVoices();
+  }, [natural.installed]);
 
   const read = useCallback(async () => {
     if (!editor) return;
@@ -133,30 +146,45 @@ export function useDocumentSpeech(editor: Editor | null, onSay: (message: string
       onSay('Nothing to read from here. Put the cursor where reading should start.');
       return;
     }
-    cancelled.current = false;
+    const token = ++generation.current;
+    release.current = claimVoice(stopReading);
+    const player = sharedPlayer();
     setReading(true);
-    player.current ??= new NaturalPlayer();
+    // A sentence at a time, as the manuscript reads (read-aloud.tsx): the
+    // first is heard as soon as it is made, not after the whole paragraph.
+    const pieces = paragraphs.map((paragraph) => readingPieces(paragraph.text));
     for (const [position, paragraph] of paragraphs.entries()) {
-      if (cancelled.current) break;
+      if (generation.current !== token) return;
       editor.chain().setTextSelection({ from: paragraph.from, to: paragraph.to }).scrollIntoView().run();
-      // The next paragraph is generated while this one is heard.
-      const now = player.current.play(paragraph.text, voiceId, rate);
-      const next = paragraphs[position + 1];
-      if (next) void player.current.prepare(next.text, voiceId, rate).catch(() => undefined);
-      try {
-        await now;
-      } catch {
-        // A paragraph the voice could not make must not stall the reading.
+      const said = pieces[position]!;
+      for (let at = 0; at < said.length; at += 1) {
+        if (generation.current !== token) return;
+        // The next piece is made while this one is heard.
+        const ahead = said[at + 1] ?? pieces.slice(position + 1).find((one) => one.length > 0)?.[0];
+        const now = player.play(said[at]!, voiceId, rate);
+        if (ahead) void player.prepare(ahead, voiceId, rate).catch(() => undefined);
+        try {
+          await now;
+        } catch {
+          // A piece the voice could not make must not stall the reading.
+        }
       }
     }
+    if (generation.current !== token) return;
+    release.current?.();
+    release.current = null;
     setReading(false);
   }, [editor, reading, natural.installed, natural.available, voiceId, rate, onSay, stopReading]);
 
   // Never leave a voice talking, or a microphone open, after the document closes.
   useEffect(
     () => () => {
-      cancelled.current = true;
-      player.current?.stop();
+      if (release.current) {
+        generation.current += 1;
+        release.current();
+        release.current = null;
+        sharedPlayer().stop();
+      }
       session.current?.stop();
     },
     [],

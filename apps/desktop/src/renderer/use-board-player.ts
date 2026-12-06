@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { naturalVoiceFor, shotAt, type BoardPlayback, type BoardShot } from '@vcwriter/domain';
-import { NaturalPlayer, useNaturalVoices, type NaturalVoicesState } from './natural-voices';
+import { claimVoice, sharedPlayer, useNaturalVoices, type NaturalVoicesState } from './natural-voices';
 
 /**
  * Playing the board (addendum 05 §5).
@@ -45,19 +45,22 @@ export const useBoardPlayer = (playback: BoardPlayback): BoardPlayer => {
 
   const natural = useNaturalVoices();
   const supported = natural.installed;
-  const voice = useRef<NaturalPlayer | null>(null);
+  /** Holding the one voice (natural-voices.ts): let go when the board stops. */
+  const release = useRef<(() => void) | null>(null);
   /** Bumped at every cut, so a shot's remaining lines stop when the next shot speaks. */
   const turn = useRef(0);
 
   const hush = useCallback(() => {
     turn.current += 1;
-    voice.current?.stop();
+    sharedPlayer().stop();
   }, []);
 
   const stop = useCallback(() => {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     frame.current = null;
     hush();
+    release.current?.();
+    release.current = null;
     setPlaying(false);
     setElapsed(0);
   }, [hush]);
@@ -68,8 +71,7 @@ export const useBoardPlayer = (playback: BoardPlayback): BoardPlayer => {
   const speak = useCallback(
     (shot: BoardShot) => {
       if (!supported) return;
-      voice.current ??= new NaturalPlayer();
-      const player = voice.current;
+      const player = sharedPlayer();
       const mine = turn.current;
       // The shot's lines in order; the next is generated while one is heard.
       void (async () => {
@@ -99,6 +101,8 @@ export const useBoardPlayer = (playback: BoardPlayback): BoardPlayer => {
       setPlaying(true);
       setElapsed(at);
 
+      // Any other reading stops: one voice at a time.
+      release.current = claimVoice(stop);
       hush();
 
       const tick = () => {

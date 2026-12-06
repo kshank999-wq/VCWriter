@@ -548,6 +548,14 @@ export interface VcWriterApi {
     onProgress?(listener: (progress: { fraction: number; file: string }) => void): () => void;
     /** The voices have arrived (or gone). */
     onChanged?(listener: () => void): () => void;
+    /** Drop lines asked for and not yet made: the reading stopped. */
+    cancel?(): Promise<DesktopApiResult<void>>;
+    /** Load the model ahead of the first line. */
+    warm?(): Promise<DesktopApiResult<void>>;
+    /** This window starts reading: any other window's reading stops. */
+    claim?(): Promise<DesktopApiResult<void>>;
+    /** Another window started reading. */
+    onClaimed?(listener: () => void): () => void;
   };
 
   /**
@@ -786,6 +794,14 @@ const api: VcWriterApi = {
       const handler = () => listener();
       ipcRenderer.on('naturalVoices:changed', handler);
       return () => ipcRenderer.off('naturalVoices:changed', handler);
+    },
+    cancel: () => ipcRenderer.invoke('naturalVoices:cancel'),
+    warm: () => ipcRenderer.invoke('naturalVoices:warm'),
+    claim: () => ipcRenderer.invoke('naturalVoices:claim'),
+    onClaimed(listener) {
+      const handler = () => listener();
+      ipcRenderer.on('naturalVoices:claimed', handler);
+      return () => ipcRenderer.off('naturalVoices:claimed', handler);
     },
   },
 

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { forgetSharedPlayer } from '../natural-voices';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createProjectFile, updateBeat, type ProjectFile } from '@vcwriter/domain';
 import { ReadBackPanel } from '../components/ReadBackPanel';
@@ -10,6 +11,7 @@ import { ReadBackPanel } from '../components/ReadBackPanel';
  * George narrating by default. The computer's own voices are not used (§8).
  */
 afterEach(() => {
+  forgetSharedPlayer();
   cleanup();
   delete (window as unknown as { vcwriter?: unknown }).vcwriter;
   vi.unstubAllGlobals();
