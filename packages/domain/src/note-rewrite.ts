@@ -387,11 +387,13 @@ export const notesForBeat = (file: ProjectFile, beatId: string): ResearchItem[] 
 };
 
 /** Where a note beside a part's page was filed: on the part itself, or on the section or chapter it is in. */
-export type NoteReach = 'here' | 'section' | 'chapter';
+export type NoteReach = 'here' | 'passage' | 'section' | 'chapter';
 
 export interface PartNote {
   note: ResearchItem;
   from: NoteReach;
+  /** The passage it was dropped on, for one that came up from a passage. */
+  passage?: string;
 }
 
 /**
@@ -409,10 +411,11 @@ export interface PartNote {
  */
 export const notesForPart = (file: ProjectFile, part: { beatId?: string | null; unitId?: string | null }): PartNote[] => {
   const reach = new Map<string, NoteReach>();
+  const passageTitle = new Map<string, string>();
+  const rank: Record<NoteReach, number> = { here: 0, passage: 1, section: 2, chapter: 3 };
   const claim = (key: string, from: NoteReach): void => {
     const had = reach.get(key);
     // The nearest wins: a key that is both the section and an ancestor row stays the section.
-    const rank: Record<NoteReach, number> = { here: 0, section: 1, chapter: 2 };
     if (had === undefined || rank[from] < rank[had]) reach.set(key, from);
   };
   const keyOfRow = (itemId: OutlineItemId): string | null => {
@@ -444,6 +447,23 @@ export const notesForPart = (file: ProjectFile, part: { beatId?: string | null; 
           else if (level === 'beat' || level === 'beneath') claim(key, 'here');
         }
       }
+      // **And the passages under it** (from Ken, 6 December: *it shows
+      // passages, but it doesn't show any of the notes that are dropped into
+      // those subsections*): a note dropped on a passage in the outline is
+      // there to be used anywhere in its subsection.
+      if (beat) {
+        const walk = (parentId: OutlineItemId): void => {
+          for (const child of outlineChildren(outline, parentId)) {
+            const key = keyOfRow(child.id);
+            if (key) {
+              claim(key, 'passage');
+              if (reach.get(key) === 'passage') passageTitle.set(key, rowTitle(file, child));
+            }
+            walk(child.id);
+          }
+        };
+        walk(start.id);
+      }
     }
   }
   if (unitId !== null) {
@@ -459,11 +479,13 @@ export const notesForPart = (file: ProjectFile, part: { beatId?: string | null; 
     if (item.archived) continue;
     const place = placeNow(file, placeOf(item.place));
     if (!place || !placeStillThere(file, place)) continue;
-    const from = reach.get(placeKey(place));
-    if (from) out.push({ note: item, from });
+    const key = placeKey(place);
+    const from = reach.get(key);
+    if (!from) continue;
+    const title = from === 'passage' ? passageTitle.get(key) : undefined;
+    out.push({ note: item, from, ...(title !== undefined ? { passage: title } : {}) });
   }
-  const order: Record<NoteReach, number> = { here: 0, section: 1, chapter: 2 };
-  return out.sort((a, b) => order[a.from] - order[b.from]);
+  return out.sort((a, b) => rank[a.from] - rank[b.from]);
 };
 
 /**

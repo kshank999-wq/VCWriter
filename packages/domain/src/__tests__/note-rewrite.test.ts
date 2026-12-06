@@ -318,6 +318,17 @@ describe('the notes beside a page (from Ken, 6 December)', () => {
     ]);
   });
 
+  it('shows a note dropped on a passage under its subsection too, saying which passage', () => {
+    const made = planned();
+    let file = promoteAll(made.file, made.outlineId).file;
+    const n = note(file, 'Show the remainder as a fraction');
+    file = fileNoteUnder(n.file, n.id, { kind: 'plan', itemId: made.rows['remainders']! });
+    const long = findOutline(file, made.outlineId)!.items.find((one) => one.id === made.rows['long'])!.boundBeatId!;
+    expect(notesForPart(file, { beatId: long }).map(({ note: one, from, passage }) => [one.title, from, passage])).toEqual([
+      ['Show the remainder as a fraction', 'passage', 'Remainders as fractions'],
+    ]);
+  });
+
   it('gives a section its own notes and its chapter’s', () => {
     const { file, unit } = book();
     expect(notesForPart(file, { unitId: unit }).map(({ note, from }) => [note.title, from])).toEqual([

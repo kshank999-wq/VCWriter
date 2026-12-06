@@ -9,6 +9,9 @@ import {
   keepLinked,
   passagesOf,
   promoteAll,
+  addResearchItem,
+  fileNoteUnder,
+  findOutline,
   type BeatId,
   type OutlineItemId,
   type ProjectFile,
@@ -142,5 +145,32 @@ describe('the track folds a subsection out to its passages (from Ken, 6 December
     expect(screen.getByText('Brain surgeon')).toBeTruthy();
     fireEvent.doubleClick(screen.getByText('Brain surgeon'));
     expect(opened).toEqual([beatTitled(file, 'Brain surgeon').id]);
+  });
+});
+
+describe('notes dropped on a passage (from Ken, 6 December)', () => {
+  it('show beside its subsection, saying which passage, and drag onto the page', () => {
+    let file = book();
+    file = addResearchItem(file, { categoryId: file.researchCategories[0]!.id, title: 'Advance money', body: 'They pay you up front.' });
+    const noteId = file.researchItems.at(-1)!.id;
+    const outline = file.outlines![0]!;
+    const houses = findOutline(file, outline.id)!.items.find((one) => one.title === 'Major houses')!;
+    file = fileNoteUnder(file, noteId, { kind: 'plan', itemId: houses.id });
+    render(<Writer initial={file} title="Big boys" />);
+    fireEvent.click(screen.getByRole('button', { name: /^Notes/ }));
+    expect(screen.getByText('From the passage Major houses')).toBeTruthy();
+    const store = new Map<string, string>();
+    const dataTransfer = {
+      setData: (type: string, value: string) => store.set(type, value),
+      getData: (type: string) => store.get(type) ?? '',
+      get types() {
+        return [...store.keys()];
+      },
+      effectAllowed: 'copy',
+      dropEffect: 'copy',
+    };
+    fireEvent.dragStart(screen.getByText('Advance money').closest('button')!, { dataTransfer });
+    fireEvent.drop(document.querySelector('.writer-sheet')!, { dataTransfer });
+    expect(screen.getAllByDisplayValue('They pay you up front.').length).toBeGreaterThan(0);
   });
 });

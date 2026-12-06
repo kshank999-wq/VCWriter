@@ -25597,3 +25597,44 @@ dialog.preferences .pack-actions {
 .writer-passage-open { position: absolute; right: 0; top: -18px; font-size: 11px; }
 .book-heading.passage { font-weight: 700; }
 .book-heading.passage .book-heading-title { font-weight: 700; }
+
+/* **Notes, easy to open** (from Ken, 6 December). The button in the top bar is
+   a button, with the N and the count; the folded tab down the right is wide,
+   coloured and says what it is. */
+.writer-notes-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #c99a12;
+  border-radius: 5px;
+  background: color-mix(in srgb, #f2c94c 18%, var(--panel, #fff));
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.writer-notes-button:hover { background: color-mix(in srgb, #f2c94c 32%, var(--panel, #fff)); }
+.writer-notes-button.active { background: #f2c94c; color: #3a2c00; }
+.writer-notes-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #3a2c00;
+  color: #fff;
+  font-size: 11px;
+  text-align: center;
+}
+.element-notes.folded { width: 40px; }
+.element-notes-unfold {
+  width: 40px;
+  cursor: pointer;
+  background: color-mix(in srgb, #f2c94c 22%, var(--panel-2, #f4f4f4));
+  border-left: 3px solid #f2c94c;
+  border-radius: 6px 0 0 6px;
+}
+.element-notes-unfold:hover { background: color-mix(in srgb, #f2c94c 40%, var(--panel-2, #f4f4f4)); }
+.element-notes-tab-arrow { font-size: 16px; color: var(--gold-deep, #8a6d00); }
+.element-notes-unfold .element-notes-strip { font-size: 12.5px; font-weight: 700; color: var(--gold-deep, #8a6d00); }
+.element-notes-badge.none-waiting { background: #3fae6a; }
+.element-notes-badge { background: #f2c94c; color: #3a2c00; font-weight: 700; }
+.element-note[draggable='true'] { cursor: grab; }

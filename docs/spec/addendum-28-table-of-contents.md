@@ -1097,3 +1097,19 @@ hasn't been used, it's yellow. Once it's used, then it turns green*; and
 - **Find in the outline**: right-click a note card that is sorted into the
   outline; the outline opens beside, every folder above the note unfolds, and
   the note is scrolled to and lit.
+
+### The workflow, end to end (6 December)
+
+Ken's order of work: build the chapters, sections and subsections in the
+outline; drop notes onto them in Research; then write, with the notes down the
+right. So:
+
+- A subsection's list also holds the notes dropped on **its passages** (rows
+  under it), each saying *From the passage …*; order is here, passage,
+  section, chapter.
+- A note in the list **drags onto the page**: its words go in after the line
+  it lands on (into the passage, where it lands on one of the passages shown
+  under the subsection), and it turns green, as Place text does.
+- **Notes is easy to open**: the top-bar button is a real button with the N
+  and the count, and the folded tab down the right is wide, coloured and
+  arrowed.

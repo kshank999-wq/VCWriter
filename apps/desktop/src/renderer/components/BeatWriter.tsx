@@ -57,7 +57,7 @@ import {
   updateItem,
   type OutlineItem,
 } from '@vcwriter/domain';
-import { ElementNotes } from './ElementNotes';
+import { ElementNotes, NOTE_DRAG } from './ElementNotes';
 import { NoteBeside } from './NoteBeside';
 import { MarkupNotes } from './MarkupNotes';
 import type { MarkupPlace } from './BeatBody';
@@ -432,14 +432,19 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
           {/* **The beat's plan beside it** (from Ken): the notes, characters
               and ideas the Outliner holds under this beat, in a side panel
               that collapses. */}
+          {/* A real button, with the count on it (from Ken, 6 December: *the
+              Notes pop-out screen, it's kind of difficult to make it pop out*). */}
           <button
             type="button"
-            className={planOpen ? 'ghost small active' : 'ghost small'}
+            className={`writer-notes-button${planOpen ? ' active' : ''}`}
             aria-pressed={planOpen}
-            title={planOpen ? t('Fold the notes list away') : t('Show the notes filed to this part, down the right')}
+            title={planOpen ? t('Fold the notes list away') : t('Show the notes for this part, its section and its chapter, down the right')}
             onClick={() => setPlanOpen(!planOpen)}
           >
-            Notes{planCount > 0 ? ` (${planCount})` : ''}
+            <span className="note-mark waiting" aria-hidden="true">N</span>
+            {t('Notes')}
+            {beatNotes.length > 0 ? <span className="writer-notes-count">{planCount > 0 ? planCount : beatNotes.length}</span> : null}
+            <span aria-hidden="true">{planOpen ? '›' : '‹'}</span>
           </button>
           {/* Read aloud from this page (from Ken, 22 November). */}
           {isProseFormat(file.project.format) ? <ReadAloud lines={beatLines} scope={sheetScope} /> : null}
@@ -719,6 +724,29 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
         <div
           className="writer-sheet"
           style={{ '--page-zoom': zoom } as React.CSSProperties}
+          // A note dragged from the list down the right lands after the line it
+          // is dropped on, as Place text puts it after the cursor's line.
+          onDragOverCapture={(event) => {
+            if (!event.dataTransfer.types.includes(NOTE_DRAG)) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'copy';
+          }}
+          onDropCapture={(event) => {
+            const id = event.dataTransfer.getData(NOTE_DRAG);
+            if (!id) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const note = file.researchItems.find((one) => (one.id as string) === id);
+            if (!note) return;
+            const target = event.target as HTMLElement;
+            const line = target.closest('[data-element-id]')?.getAttribute('data-element-id') as ManuscriptElementId | undefined;
+            // Dropped on one of the passages shown under the subsection, it goes into that passage.
+            const into = (target.closest('[data-passage-beat]')?.getAttribute('data-passage-beat') ?? beat.id) as BeatId;
+            const result = placeNoteText(file, note.id, into, line ?? null);
+            if (!result.ok) return;
+            onUpdate(() => result.file);
+            setPlaced(result.elementIds as string[]);
+          }}
           // Where the cursor is, so a note's text can be placed there.
           onFocusCapture={(event) => {
             const line = (event.target as HTMLElement).closest('[data-element-id]');
@@ -809,7 +837,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               is written in right here; its name above it opens it alone. */}
           {!marking && beside === 0
             ? passagesOf(file, beat.id, passageIds).map((passage) => (
-                <section key={passage.id} className="writer-passage" aria-label={t('Passage: {title}', { title: passage.title || t('Untitled passage') })}>
+                <section key={passage.id} className="writer-passage" data-passage-beat={passage.id} aria-label={t('Passage: {title}', { title: passage.title || t('Untitled passage') })}>
                   <div className="writer-passage-head">
                     {headed ? (
                       <BookHeadingLine
@@ -919,6 +947,8 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             {...(passageList ? { passages: passageList } : {})}
             placeWord={t('place its text where your cursor is')}
             reachOf={reachOf}
+            passageOf={(note) => partNotes.find((one) => one.note.id === note.id)?.passage}
+            onDropOnPage
             onMove={(note, to) => onUpdate((current) => moveNoteBeside(current, note.id, to))}
             onOpen={(note) => setRewritingNote(note.id)}
             onPick={(note) => setBesideNotes((open) => (open.includes(note.id) ? open : [...open, note.id]))}

@@ -20,6 +20,9 @@ import { NoteMark } from './NoteMark';
  * than standing on the track (from Ken: *anything beneath that will be in a
  * right hand menu with the beat or subsection writing screen*).
  */
+/** What a note dragged from the list carries: its id, and nothing a text box would paste. */
+export const NOTE_DRAG = 'application/x-vcwriter-note';
+
 export function ElementNotes({
   file,
   notes,
@@ -31,7 +34,9 @@ export function ElementNotes({
   onOpenChange,
   passages,
   reachOf,
+  passageOf,
   onMove,
+  onDropOnPage = false,
 }: {
   file: ProjectFile;
   notes: ReadonlyArray<ResearchItem>;
@@ -55,6 +60,10 @@ export function ElementNotes({
    * subsection in it). Absent, every note is this part's own.
    */
   reachOf?(note: ResearchItem): NoteReach;
+  /** The passage a note came up from, to say so. */
+  passageOf?(note: ResearchItem): string | undefined;
+  /** Notes can be dragged onto the page, where the host takes them. */
+  onDropOnPage?: boolean;
   /**
    * Move a note up or down the list (from Ken, 6 December: *you can sort
    * them however you want*): just before or after the note beside it.
@@ -114,8 +123,9 @@ export function ElementNotes({
             keep('vcw-element-notes-open', true);
           }}
         >
+          <span className="element-notes-tab-arrow" aria-hidden="true">‹</span>
           <span className="element-notes-strip">{t('Notes')}</span>
-          {waiting > 0 ? <span className="element-notes-badge">{waiting}</span> : null}
+          {notes.length > 0 ? <span className={`element-notes-badge${waiting > 0 ? '' : ' none-waiting'}`}>{waiting > 0 ? waiting : notes.length}</span> : null}
         </button>
       </aside>
     );
@@ -158,7 +168,7 @@ export function ElementNotes({
       ) : (
         <>
           <p className="muted small">
-            {onPick ? `${t('Click a note to open it beside the page.')} ` : ''}{t('Double-click a note to rewrite it and {action}.', { action: placeWord })}
+            {onPick ? `${t('Click a note to open it beside the page.')} ` : ''}{t('Double-click a note to rewrite it and {action}.', { action: placeWord })}{onDropOnPage ? ` ${t('Or drag it onto the page, where its words should go.')}` : ''}
           </p>
           <ul className="element-notes-list">
             {shown.map(({ note, used }, index) => {
@@ -170,6 +180,12 @@ export function ElementNotes({
                   <button
                     type="button"
                     className={`element-note${used ? ' used' : ' waiting'}`}
+                    // Dragged onto the page, its words go in where it lands (from Ken, 6 December: *use those in the subsections and drop them in*).
+                    draggable={Boolean(onDropOnPage)}
+                    onDragStart={(event) => {
+                      event.dataTransfer.effectAllowed = 'copy';
+                      event.dataTransfer.setData(NOTE_DRAG, note.id as string);
+                    }}
                     title={used ? t('Used — click to open it beside the page, double-click to rewrite it again') : t('Not used yet — click to open it beside the page, double-click to rewrite and place it')}
                     onClick={() => onPick?.(note)}
                     onDoubleClick={() => onOpen(note)}
@@ -181,7 +197,13 @@ export function ElementNotes({
                     <span className="element-note-text">
                       <strong>{note.title || t('Untitled note')}</strong>
                       {reach !== 'here' ? (
-                        <span className="element-note-from muted">{reach === 'chapter' ? t('From the chapter') : t('From the section')}</span>
+                        <span className="element-note-from muted">
+                          {reach === 'chapter'
+                            ? t('From the chapter')
+                            : reach === 'section'
+                              ? t('From the section')
+                              : t('From the passage {title}', { title: passageOf?.(note) || t('Untitled passage') })}
+                        </span>
                       ) : null}
                       {note.body.trim() ? <span className="element-note-body">{note.body.trim()}</span> : null}
                     </span>
