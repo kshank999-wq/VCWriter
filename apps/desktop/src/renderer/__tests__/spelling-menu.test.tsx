@@ -113,4 +113,35 @@ describe('the menu itself', () => {
       ),
     );
   });
+
+  it('stays open when its scroll bar is pressed, or it is scrolled with the wheel or middle button', () => {
+    // From Ken, 6 December: *if you try to select the scroll bar … it just closes the window*.
+    render(
+      <>
+        <TextMenu />
+        <textarea aria-label="Note" defaultValue="She ate a hambuger today" spellCheck />
+      </>,
+    );
+    const box = screen.getByLabelText('Note') as HTMLTextAreaElement;
+    box.setSelectionRange(12, 12);
+    fireEvent.contextMenu(box, { clientX: 10, clientY: 10 });
+    const menu = screen.getByRole('menu', { name: 'Editing' });
+    return new Promise<void>((resolve) =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          // The scroll bar, or the middle button, pressed on the menu; the page then scrolls under it.
+          fireEvent.pointerDown(menu, { button: 1 });
+          fireEvent.scroll(window);
+          expect(screen.queryByRole('menu', { name: 'Editing' })).not.toBeNull();
+          fireEvent.wheel(menu);
+          fireEvent.scroll(document);
+          expect(screen.queryByRole('menu', { name: 'Editing' })).not.toBeNull();
+          // A press anywhere else still closes it.
+          fireEvent.pointerDown(document.body);
+          expect(screen.queryByRole('menu', { name: 'Editing' })).toBeNull();
+          resolve();
+        }),
+      ),
+    );
+  });
 });

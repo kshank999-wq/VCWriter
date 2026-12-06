@@ -19,8 +19,6 @@ export function BookHeadingLine({
   untitled: string;
   onToggle?(shown: boolean): void;
 }) {
-  // A passage runs on from its subsection: no heading, not even a hidden one.
-  if (heading.passage) return null;
   // **Off is gone, not crossed out** (from Ken, 21 November: *this needs to
   // not be crossed out but instead turned off*). It is switched back on with
   // the Heading tick in the writing window's top bar, or the Inspector's.
@@ -28,7 +26,8 @@ export function BookHeadingLine({
   const on = heading.shown;
   const Tag = heading.level === 'section' ? 'h2' : 'h3';
   return (
-    <Tag className={`book-heading ${heading.level}${on ? '' : ' off'}`}>
+    // A passage's heading is its name in bold, with no number (from Ken, 6 December).
+    <Tag className={`book-heading ${heading.level}${heading.passage ? ' passage' : ''}${on ? '' : ' off'}`}>
       {heading.number ? <span className="book-heading-number">{heading.number}</span> : null}
       <span className="book-heading-title">{heading.title || <em className="muted">{untitled}</em>}</span>
       {onToggle ? (

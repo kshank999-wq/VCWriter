@@ -15,6 +15,7 @@ import {
 } from '@vcwriter/domain';
 import { BeatWriter } from '../components/BeatWriter';
 import { MasterPanel } from '../components/MasterPanel';
+import { MasterTimeline } from '../components/MasterTimeline';
 
 /**
  * A book's passages (from Ken, 15 November): rows below a subsection print
@@ -24,7 +25,7 @@ import { MasterPanel } from '../components/MasterPanel';
 
 afterEach(cleanup);
 
-const book = (): ProjectFile => {
+const book = (deeper = false): ProjectFile => {
   let file: ProjectFile = createProjectFile({ title: 'Villains', format: 'instructional' });
   const starters = new Set(file.units.map((one) => one.id as string));
   file = { ...file, units: [], beats: file.beats.filter((one) => !starters.has(one.unitId as string)) };
@@ -41,6 +42,7 @@ const book = (): ProjectFile => {
   add('b1', 'beat', 'Big boys', 's1');
   add('bb1', 'beat', 'Major houses', 'b1');
   add('bb2', 'beat', 'Major studios', 'b1');
+  if (deeper) add('bbb', 'beat', 'Brain surgeon', 'bb2');
   add('b2', 'beat', 'Independents', 's1');
   return promoteAll(file, id).file;
 };
@@ -61,7 +63,7 @@ function Writer({ initial, title }: { initial: ProjectFile; title: string }) {
 }
 
 describe('passages of a subsection', () => {
-  it('print in the manuscript with no heading of their own', () => {
+  it('print in the manuscript under a bold heading of their own, with no number', () => {
     const file = book();
     render(
       <MasterPanel
@@ -78,8 +80,10 @@ describe('passages of a subsection', () => {
     const headings = [...document.querySelectorAll('.book-heading.subsection')].map((node) => node.textContent ?? '');
     expect(headings.some((text) => text.includes('Big Boys'))).toBe(true);
     expect(headings.some((text) => text.includes('Independents'))).toBe(true);
-    expect(headings.some((text) => text.includes('Major Houses'))).toBe(false);
-    expect(headings.some((text) => text.includes('Major Studios'))).toBe(false);
+    // From Ken, 6 December: a passage's name prints as a bold heading, never numbered.
+    const passageHeads = [...document.querySelectorAll('.book-heading.passage')].map((node) => node.textContent ?? '');
+    expect(passageHeads.some((text) => text.includes('Major Houses'))).toBe(true);
+    expect(passageHeads.some((text) => /\d/.test(text.replace(/Heading (on|off)/, '')))).toBe(false);
     expect(screen.queryByDisplayValue('Major houses')).toBeNull();
   });
 
@@ -103,5 +107,40 @@ describe('passages of a subsection', () => {
     expect(screen.getByText(/A passage of/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Back to the subsection/ }));
     expect(screen.getByTestId('open').textContent).toBe('Big boys');
+  });
+});
+
+describe('the track folds a subsection out to its passages (from Ken, 6 December)', () => {
+  it('opens level by level, like the outline', () => {
+    window.localStorage.clear();
+    const file = book(true);
+    const opened: string[] = [];
+    render(
+      <MasterTimeline
+        file={file}
+        selectedBeatId={null}
+        onSelectBeat={() => undefined}
+        onOpenBeat={(id) => opened.push(id as string)}
+        onUpdate={() => undefined}
+        pixelsPerPage={120}
+        onZoom={() => undefined}
+        inspectorOpen
+        onToggleInspector={() => undefined}
+        onAddScene={() => undefined}
+        onAddBeat={() => undefined}
+        onAddTrack={() => undefined}
+        onAddAct={() => undefined}
+        onOpenTrack={() => undefined}
+      />,
+    );
+    expect(screen.queryByText('Major houses')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Show the 3 passages of Big boys/ }));
+    expect(screen.getByText('Major houses')).toBeTruthy();
+    expect(screen.getByText('Major studios')).toBeTruthy();
+    expect(screen.queryByText('Brain surgeon')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Show what is under Major studios/ }));
+    expect(screen.getByText('Brain surgeon')).toBeTruthy();
+    fireEvent.doubleClick(screen.getByText('Brain surgeon'));
+    expect(opened).toEqual([beatTitled(file, 'Brain surgeon').id]);
   });
 });

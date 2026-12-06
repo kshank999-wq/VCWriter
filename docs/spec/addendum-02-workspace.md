@@ -3343,3 +3343,13 @@ block quote; action, cue, dialogue). Cut, Delete and Backspace take the span
 out and join what was either side; typing replaces it. A press elsewhere lets
 it go. In Mark up and in a markup draft, a citation shows as its marker (¹,
 *Flesch 1946*), its code kept in the line unseen so marks keep their places.
+
+## The right-click menu is scrolled, not shut (December 2026)
+
+From Ken, 6 December: the spelling menu shut when scrolled with the wheel or
+the middle button, or when its scroll bar was pressed. `ContextMenu` now asks
+at the window whether a press began on the menu, and while a press or a wheel
+that began there is under way no scroll anywhere closes it; the menu also
+keeps its scroll to itself (`overscroll-behavior: contain`), so running the
+wheel past its end no longer scrolls the page under it. Its listeners are set
+once, whatever the opener passes, so a re-render mid-drag cannot reset them.

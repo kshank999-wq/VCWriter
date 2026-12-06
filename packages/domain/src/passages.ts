@@ -106,3 +106,47 @@ export const moveTrackBeat = (
   }
   return current;
 };
+
+/**
+ * How far under its subsection a passage sits: 0 straight under it, 1 under
+ * a passage, and so on — read off its outline row, for the indent when a
+ * subsection is folded out on the track (from Ken, 6 December). 0 for a
+ * passage with no row.
+ */
+export const passageDepth = (file: ProjectFile, beatId: BeatId | string): number => {
+  for (const outline of file.outlines ?? []) {
+    const row = outline.items.find((item) => (item.boundBeatId as string | null) === (beatId as string));
+    if (!row) continue;
+    let depth = 0;
+    for (
+      let at = row.parentId ? outline.items.find((one) => one.id === row.parentId) : undefined, step = 0;
+      at && step <= outline.items.length;
+      step += 1
+    ) {
+      if (trackLevelOf(outline, at) !== 'beneath') break;
+      depth += 1;
+      const parentId = at.parentId;
+      at = parentId ? outline.items.find((one) => one.id === parentId) : undefined;
+    }
+    return depth;
+  }
+  return 0;
+};
+
+/**
+ * The passage a passage sits under, where it is one level deeper — null for
+ * one straight under its subsection, or with no row. So the track can fold
+ * each level out on its own, as the outline does (from Ken, 6 December: *the
+ * track view will need to be able to unfold just like the outline view*).
+ */
+export const parentPassage = (file: ProjectFile, beatId: BeatId | string): string | null => {
+  const beats = new Set(file.beats.map((beat) => beat.id as string));
+  for (const outline of file.outlines ?? []) {
+    const row = outline.items.find((item) => (item.boundBeatId as string | null) === (beatId as string));
+    if (!row) continue;
+    const parent = row.parentId ? outline.items.find((one) => one.id === row.parentId) : undefined;
+    if (!parent || trackLevelOf(outline, parent) !== 'beneath' || !parent.boundBeatId) return null;
+    return beats.has(parent.boundBeatId as string) ? (parent.boundBeatId as string) : null;
+  }
+  return null;
+};

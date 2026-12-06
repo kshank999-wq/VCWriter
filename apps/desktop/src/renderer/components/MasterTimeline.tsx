@@ -13,6 +13,9 @@ import {
   beatsForUnit,
   moveTrackBeat,
   passageBeatIds,
+  passageDepth,
+  parentPassage,
+  passagesOf,
   subsectionOfPassage,
   trackBeatsForUnit,
   isInstructional,
@@ -272,6 +275,41 @@ export function MasterTimeline({
     selectedBeatId && passages.has(selectedBeatId as string)
       ? (subsectionOfPassage(file, selectedBeatId, passages)?.id ?? selectedBeatId)
       : selectedBeatId;
+  /**
+   * **A subsection folds out to its passages** (from Ken, 6 December: *we need
+   * to add another layer on the track view to where you can fold out the
+   * subsections … to see all the passages underneath it*). Folded by default;
+   * which are open is kept on this computer. A passage chosen anywhere opens
+   * its subsection, so the track shows the very thing being written.
+   */
+  const [openSubs, setOpenSubs] = useState<ReadonlySet<string>>(() => {
+    try {
+      return new Set(JSON.parse(window.localStorage.getItem('vcw-track-open-subsections') ?? '[]') as string[]);
+    } catch {
+      return new Set();
+    }
+  });
+  const toggleSub = (beatId: string, open: boolean) =>
+    setOpenSubs((current) => {
+      const next = new Set(current);
+      if (open) next.add(beatId);
+      else next.delete(beatId);
+      try {
+        window.localStorage.setItem('vcw-track-open-subsections', JSON.stringify([...next]));
+      } catch {
+        // Kept for this visit only.
+      }
+      return next;
+    });
+  const passageOwner = selectedBeatId && passages.has(selectedBeatId as string) ? onTrackBeatId : null;
+  useEffect(() => {
+    if (!passageOwner || !selectedBeatId) return;
+    // The subsection, and every passage above the chosen one.
+    const chain = [passageOwner as string];
+    for (let at = parentPassage(file, selectedBeatId); at; at = parentPassage(file, at)) chain.push(at);
+    for (const id of chain) if (!openSubs.has(id)) toggleSub(id, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [passageOwner, selectedBeatId]);
   const selectedBeat = selectedBeatId ? file.beats.find((beat) => beat.id === selectedBeatId) : undefined;
   // What was clicked wins; otherwise the scene being written in.
   const selectedUnitId = givenSelectedUnitId ?? selectedBeat?.unitId ?? null;
@@ -762,6 +800,9 @@ export function MasterTimeline({
               shortForm={shortForm}
               rowsFor={(unitId) => sheet?.segments.find((segment) => segment.unitId === unitId)?.rows ?? []}
               selectedBeatId={onTrackBeatId}
+              chosenBeatId={selectedBeatId ?? null}
+              openSubs={openSubs}
+              onToggleSub={toggleSub}
               selectedUnitId={selectedUnitId}
               laneAt={laneAt}
               chipsFor={chipsFor}
@@ -1027,6 +1068,11 @@ interface TrackRowProps {
   /** The sheet's rows for a segment, so a shot is the same width in both tracks. */
   rowsFor(unitId: StructuralUnitId): AvRow[];
   selectedBeatId: BeatId | null;
+  /** The beat chosen anywhere, a passage included, where `selectedBeatId` is its subsection. */
+  chosenBeatId?: BeatId | null;
+  /** Subsections folded out to their passages (from Ken, 6 December). */
+  openSubs?: ReadonlySet<string>;
+  onToggleSub?(beatId: string, open: boolean): void;
   selectedUnitId: string | null;
   laneAt: number;
   /** How wide the beats are drawn, and the drag that sets it (§4f). */
@@ -1071,6 +1117,9 @@ function TrackRow({
   shortForm,
   rowsFor,
   selectedBeatId,
+  chosenBeatId = null,
+  openSubs = new Set<string>(),
+  onToggleSub,
   selectedUnitId,
   laneAt,
   chipsFor,
@@ -1636,9 +1685,12 @@ function TrackRow({
                   onDropBeat(unit.id, beats.length);
                 }}
               >
-                {beats.map((beat, beatIndex) => (
+                {beats.map((beat, beatIndex) => {
+                  const under = passagesOf(file, beat.id, passages);
+                  const unfolded = under.length > 0 && openSubs.has(beat.id as string);
+                  return (
+                  <Fragment key={beat.id}>
                   <li
-                    key={beat.id}
                     className={dropClass(drag.dropTarget, beat.id).trim()}
                     draggable
                     onDragStart={(event) => {
@@ -1671,6 +1723,26 @@ function TrackRow({
                       openMenu(event, t('What to do with this {subWord}', { subWord }), beatMenu(unit.id, beat, beatIndex));
                     }}
                   >
+                    {under.length > 0 ? (
+                      <button
+                        type="button"
+                        className="ghost passage-fold"
+                        aria-expanded={unfolded}
+                        aria-label={
+                          unfolded
+                            ? t('Fold away the passages of {title}', { title: beat.title || t('this subsection') })
+                            : t('Show the {count} passages of {title}', { count: under.length, title: beat.title || t('this subsection') })
+                        }
+                        title={unfolded ? t('Fold the passages away') : t('Show the passages written under this subsection')}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onToggleSub?.(beat.id as string, !unfolded);
+                        }}
+                      >
+                        {unfolded ? '▾' : '▸'}
+                        <span className="passage-count">{under.length}</span>
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className={`beat-row${beat.id === selectedBeatId ? ' selected' : ''}${
@@ -1727,7 +1799,63 @@ function TrackRow({
                       ×
                     </button>
                   </li>
-                ))}
+                  {unfolded
+                    ? (() => {
+                        // Each level folds on its own, as in the outline: a passage shows
+                        // when every passage above it is open too.
+                        const parentOf = new Map(under.map((one) => [one.id as string, parentPassage(file, one.id)]));
+                        const hasChildren = new Set([...parentOf.values()].filter((one): one is string => one !== null));
+                        const shown = (id: string): boolean => {
+                          for (let at = parentOf.get(id) ?? null; at; at = parentOf.get(at) ?? null) {
+                            if (!openSubs.has(at)) return false;
+                          }
+                          return true;
+                        };
+                        return under
+                          .filter((passage) => shown(passage.id as string))
+                          .map((passage) => {
+                            const open = openSubs.has(passage.id as string);
+                            const inner = hasChildren.has(passage.id as string);
+                            return (
+                              <li key={passage.id} className="passage-chip" style={{ paddingLeft: 14 + passageDepth(file, passage.id) * 12 }}>
+                                {inner ? (
+                                  <button
+                                    type="button"
+                                    className="ghost passage-fold"
+                                    aria-expanded={open}
+                                    aria-label={open ? t('Fold away what is under {title}', { title: passage.title || t('this passage') }) : t('Show what is under {title}', { title: passage.title || t('this passage') })}
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      onToggleSub?.(passage.id as string, !open);
+                                    }}
+                                  >
+                                    {open ? '▾' : '▸'}
+                                  </button>
+                                ) : (
+                                  <span className="passage-fold-space" aria-hidden="true" />
+                                )}
+                                <button
+                                  type="button"
+                                  className={`beat-row passage${passage.id === chosenBeatId ? ' selected' : ''}${passage.inScript ? '' : ' off'}`}
+                                  aria-current={passage.id === chosenBeatId ? 'true' : undefined}
+                                  data-beat={passage.id}
+                                  title={t('A passage of {title}: printed under it with its name in bold and no number. Double-click to write it.', { title: beat.title || t('this subsection') })}
+                                  onClick={() => onSelectBeat(passage.id)}
+                                  onDoubleClick={() => onOpenBeat?.(passage.id)}
+                                >
+                                  <span className={`glyph status-${passage.status}`} aria-hidden="true">
+                                    {STATUS_GLYPH[passage.status]}
+                                  </span>
+                                  <span className="beat-row-title">{passage.title.trim() || t('Untitled passage')}</span>
+                                </button>
+                              </li>
+                            );
+                          });
+                      })()
+                    : null}
+                  </Fragment>
+                  );
+                })}
                 {onBeatWidth && wordsFor(span) ? (
                   <li
                     className="beat-resize"

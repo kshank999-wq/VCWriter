@@ -37,6 +37,7 @@ import {
   type ProjectFile,
   type ManuscriptSegment,
   notesForPart,
+  passagesOf,
   moveNoteBeside,
   rowsBeneathBeat,
   placeNoteText,
@@ -742,7 +743,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               ) : null}
             </p>
           ) : null}
-          {headed && !ownerSubsection ? (
+          {headed ? (
             <BookHeadingLine
               heading={subsectionHeading(file, beat)}
               untitled="Untitled subsection"
@@ -801,6 +802,45 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               },
             ]}
           />}
+          {/* **The passages, under it, as the page prints them** (from Ken, 6
+              December: in the manuscript the subsection shows its writing, and
+              opening the same subsection here showed an empty page — *it
+              should match*). Each passage follows, untitled as it prints, and
+              is written in right here; its name above it opens it alone. */}
+          {!marking && beside === 0
+            ? passagesOf(file, beat.id, passageIds).map((passage) => (
+                <section key={passage.id} className="writer-passage" aria-label={t('Passage: {title}', { title: passage.title || t('Untitled passage') })}>
+                  <div className="writer-passage-head">
+                    {headed ? (
+                      <BookHeadingLine
+                        heading={subsectionHeading(file, passage)}
+                        untitled="Untitled passage"
+                        onToggle={(shown) => onUpdate((current) => updateBeat(current, passage.id, { headingShown: shown }))}
+                      />
+                    ) : null}
+                    <button
+                      type="button"
+                      className="ghost small writer-passage-open"
+                      title={t('Open this passage on its own')}
+                      onClick={() => {
+                        const panes = window.vcwriter?.panes;
+                        if (panes?.open) void panes.open(`beat:${passage.id}`);
+                        else onOpenBeat?.(passage.id);
+                      }}
+                    >
+                      {t('Open {title}', { title: passage.title.trim() || t('Untitled passage') })}
+                    </button>
+                  </div>
+                  <BeatBody
+                    file={file}
+                    beat={passage}
+                    emptyLabel={t('Start writing this passage')}
+                    onUpdate={onUpdate}
+                    onActivate={() => onSelect?.(passage.id)}
+                  />
+                </section>
+              ))
+            : null}
         </div>
 
         {/* The drafts beside the working one. Each is a draft of its own, so

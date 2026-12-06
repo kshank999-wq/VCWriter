@@ -51,7 +51,7 @@ export interface BookHeading {
   number: string;
   title: string;
   shown: boolean;
-  /** A passage of a subsection: no heading at all, not even a hidden one to switch on. */
+  /** A passage of a subsection: its heading is its name in bold, never numbered. */
   passage?: boolean;
 }
 
@@ -70,12 +70,14 @@ export const subsectionHeading = (file: ProjectFile, beat: Beat, numbers = struc
     level: 'subsection',
     number: passage ? '' : (numbers.subs.get(beat.id as string) ?? ''),
     title: titleCase(beat.title),
-    // A passage runs on from its subsection untitled (from Ken, 15 November).
-    shown: !passage && beat.headingShown !== false && beat.title.trim().length > 0,
+    // A passage carries its name as a bold heading with no number (from Ken,
+    // 6 December: *the 2.2.4.1 would be a slug line heading in bold*). Off,
+    // or with no name, it runs on from its subsection as before.
+    shown: beat.headingShown !== false && beat.title.trim().length > 0,
     ...(passage ? { passage: true } : {}),
   };
 };
 
 /** The heading as the manuscript carries it, the number bold: `**1.1** Why Do You Want to Write?` */
 export const headingLine = (heading: BookHeading): string =>
-  heading.number ? `**${heading.number}** ${heading.title}` : heading.title;
+  heading.passage ? `**${heading.title}**` : heading.number ? `**${heading.number}** ${heading.title}` : heading.title;

@@ -80,11 +80,47 @@ export function ContextMenu({ x, y, label, entries: given, onClose }: ContextMen
   /** For joining an item to the note under it. */
   const id = useId();
 
+  // The latest close, without re-running the listeners below: an opener that
+  // passes a fresh function on every render would otherwise reset them in the
+  // middle of a drag on the scroll bar.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
+    const onClose = () => closeRef.current();
     panel.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
-    const away = () => onClose();
-    window.addEventListener('pointerdown', away);
-    window.addEventListener('resize', away);
+    /**
+     * **Scrolling the menu never shuts it** (from Ken, 6 December: *if you try
+     * to scroll with the middle mouse button, it just closes … if you try to
+     * select the scroll bar to scroll down, it just closes*). Whether a press
+     * is the menu's is asked of the menu itself, here at the window, rather
+     * than trusted to the press stopping on its way out; and while a press or
+     * a wheel that began on the menu is under way — the scroll bar dragged,
+     * the middle button's autoscroll, a wheel run past the end — no scroll
+     * anywhere closes it.
+     */
+    const inside = (event: Event) => event.target instanceof Node && Boolean(panel.current?.contains(event.target));
+    let pressing = false;
+    let wheelUntil = 0;
+    const away = (event: Event) => {
+      if (inside(event)) {
+        pressing = true;
+        return;
+      }
+      onClose();
+    };
+    const released = () => {
+      // The autoscroll a middle press starts runs on a moment after the release.
+      window.setTimeout(() => {
+        pressing = false;
+      }, 250);
+    };
+    const wheeled = (event: Event) => {
+      if (inside(event)) wheelUntil = Date.now() + 400;
+    };
+    window.addEventListener('pointerdown', away, true);
+    window.addEventListener('pointerup', released, true);
+    window.addEventListener('wheel', wheeled, { capture: true, passive: true });
+    window.addEventListener('resize', onClose);
     /**
      * **The menu must not be shut by the scroll that opened it** (addendum 20
      * §9ac, found by driving the Layout room and by no test at all).
@@ -115,17 +151,19 @@ export function ContextMenu({ x, y, label, entries: given, onClose }: ContextMen
     const scrolled = (event: Event) => {
       // Scrolling the menu itself is reading it, not leaving it (from Ken,
       // 5 December: *when I go to scroll down … it just shuts*).
-      if (event.target instanceof Node && panel.current?.contains(event.target)) return;
+      if (inside(event) || pressing || Date.now() < wheelUntil) return;
       if (watching) onClose();
     };
     window.addEventListener('scroll', scrolled, true);
     return () => {
       cancelAnimationFrame(settle);
-      window.removeEventListener('pointerdown', away);
+      window.removeEventListener('pointerdown', away, true);
+      window.removeEventListener('pointerup', released, true);
+      window.removeEventListener('wheel', wheeled, { capture: true } as EventListenerOptions);
       window.removeEventListener('scroll', scrolled, true);
-      window.removeEventListener('resize', away);
+      window.removeEventListener('resize', onClose);
     };
-  }, [onClose]);
+  }, []);
 
   /**
    * **The menu belongs to the window, not to the panel it came out of**
@@ -147,7 +185,7 @@ export function ContextMenu({ x, y, label, entries: given, onClose }: ContextMen
       // scrolls inside the window rather than running off the bottom of it.
       style={(() => {
         const at = placed(x, y);
-        return { ...at, ...(lift === null ? {} : { top: lift }), maxHeight: 'calc(100vh - 16px)', overflowY: 'auto' as const };
+        return { ...at, ...(lift === null ? {} : { top: lift }), maxHeight: 'calc(100vh - 16px)', overflowY: 'auto' as const, overscrollBehavior: 'contain' as const };
       })()}
       onPointerDown={(event) => event.stopPropagation()}
       onContextMenu={(event) => event.preventDefault()}

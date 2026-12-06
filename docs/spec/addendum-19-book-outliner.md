@@ -999,3 +999,27 @@ passages of the subsection before them.
   passage among those beside it; the outline row moves and the page follows,
   as every outline move does. Nested passages are indented, and the list is
   in reading order (`rowsBeneathBeat`).
+
+## Passages: a bold heading, folded out on the track, and under their subsection (December 2026)
+
+From Ken, 6 December, with the manuscript showing The Big Boys' writing and
+the same subsection's screen empty: *it should match … we need to add another
+layer on the track view to where you can fold out the subsections … the track
+view will need to be able to unfold just like the outline view*; and *these
+leveled subsections or passages will be put in as slug lines or bold headings
+without a number*.
+
+- **A passage prints its name as a bold heading, never numbered**
+  (`subsectionHeading` marks it `passage`, shown where it has a name and its
+  heading is on; `headingLine` gives `**Name**`). It replaces the 15 November
+  rule that a passage ran on untitled; the Heading switch still takes one out.
+  Subsections still count 1, 2, 3 as though the passages were not there.
+- **The track folds a subsection out to its passages, level by level**, as
+  the outline does: a ▸ with the count on each subsection that has passages,
+  and a ▸ on each passage that has passages under it (`parentPassage`,
+  indented by `passageDepth`). Folded by default, kept on this computer;
+  choosing a passage anywhere opens its subsection and every passage above it.
+  A double-click writes it.
+- **A subsection's writing screen shows its passages under it**, each under
+  its bold heading and written in right there, so the screen reads as the
+  manuscript does; *Open …* above each opens it alone.

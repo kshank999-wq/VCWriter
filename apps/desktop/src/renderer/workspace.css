@@ -25573,3 +25573,27 @@ dialog.preferences .pack-actions {
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 .research-card .note-mark { position: absolute; top: 8px; right: 30px; }
+
+/* **A subsection folds out to its passages on the track, level by level, as
+   the outline does** (from Ken, 6 December). */
+.passage-fold {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 3px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.passage-fold .passage-count { font-size: 9.5px; }
+.passage-fold-space { flex: 0 0 auto; width: 14px; }
+.block-beats li.passage-chip { gap: 2px; }
+.block-beats li.passage-chip .beat-row { font-size: calc(var(--ui) - 1px); opacity: 0.92; }
+.block-beats li.passage-chip .beat-row-title { font-style: italic; }
+
+/* A passage under its subsection in the writing screen, as the page prints it. */
+.writer-passage { margin-top: 18px; }
+.writer-passage-head { position: relative; }
+.writer-passage-open { position: absolute; right: 0; top: -18px; font-size: 11px; }
+.book-heading.passage { font-weight: 700; }
+.book-heading.passage .book-heading-title { font-weight: 700; }

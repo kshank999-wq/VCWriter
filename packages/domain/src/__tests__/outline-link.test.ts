@@ -58,7 +58,7 @@ const outlineOrder = (file: ProjectFile, id: ReturnType<typeof book>['id']) =>
 
 describe('rows deeper than a subsection are its passages (from Ken, 11 and 15 November)', () => {
   it('puts them in the page under their subsection, untitled and unnumbered, and off the track', async () => {
-    const { rowsBeneathBeat, trackLevelOf, trackBeatsForUnit, passagesOf, structureNumbers, subsectionHeading } = await import('../index.js');
+    const { rowsBeneathBeat, trackLevelOf, trackBeatsForUnit, passagesOf, structureNumbers, subsectionHeading, headingLine } = await import('../index.js');
     const made = book();
     const outline = findOutline(made.file, made.id)!;
     const row = (key: string) => outline.items.find((one) => one.id === made.rows[key])!;
@@ -72,13 +72,14 @@ describe('rows deeper than a subsection are its passages (from Ken, 11 and 15 No
     const bigBoys = made.file.beats.find((beat) => beat.title === 'Big boys')!;
     expect(passagesOf(made.file, bigBoys.id).map((beat) => beat.title)).toEqual(['Major houses', 'Major studios']);
     expect(rowsBeneathBeat(made.file, bigBoys.id as string).map((one) => one.title)).toEqual(['Major houses', 'Major studios']);
-    // No number and no heading for a passage; the subsections count on as if it were not there.
+    // No number for a passage, and its name as a bold heading (from Ken, 6 December); the subsections count on as if it were not there.
     const numbers = structureNumbers(made.file);
     const houses = made.file.beats.find((beat) => beat.title === 'Major houses')!;
     const independents = made.file.beats.find((beat) => beat.title === 'Independents')!;
     expect(numbers.subs.get(houses.id as string)).toBeUndefined();
     expect(numbers.subs.get(independents.id as string)).toBe('1.1.2');
-    expect(subsectionHeading(made.file, houses, numbers)).toMatchObject({ shown: false, passage: true, number: '' });
+    expect(subsectionHeading(made.file, houses, numbers)).toMatchObject({ shown: true, passage: true, number: '' });
+    expect(headingLine(subsectionHeading(made.file, houses, numbers))).toBe('**Major Houses**');
   });
 
   it('adds a passage at the end of its subsection, and moves a subsection with its passages', async () => {
@@ -247,5 +248,30 @@ describe('the track takes the outline’s numbers (from Ken, 11 November)', () =
     expect(d.numberOfUnit(file, unit.id)).toBe('3.1');
     const beat = file.beats.find((one) => one.title === 'A situation')!;
     expect(d.numberOfSub(file, beat.id)).toBe('3.1.1');
+  });
+});
+
+describe('passages fold level by level on the track (from Ken, 6 December)', () => {
+  it('knows each passage’s depth and the passage it sits under', async () => {
+    const { addItem, createOutline, createProjectFile, promoteAll, passageDepth, parentPassage } = await import('../index.js');
+    let file = createProjectFile({ title: 'Villains', format: 'instructional' });
+    const made = createOutline(file, { name: 'Outline' });
+    file = made.file;
+    const rows: Record<string, string> = {};
+    const add = (key: string, kind: string, title: string, parent?: string) => {
+      const r = addItem(file, made.outline.id, { kind, title, ...(parent ? { parentId: rows[parent] as never } : {}) });
+      file = r.file;
+      rows[key] = r.itemId as string;
+    };
+    add('s', 'scene', 'The truth');
+    add('b', 'beat', 'The big boys', 's');
+    add('p', 'beat', 'Brain surgeon', 'b');
+    add('pp', 'beat', 'They might give you a chance', 'p');
+    file = promoteAll(file, made.outline.id).file;
+    const beatOf = (title: string) => file.beats.find((beat) => beat.title === title)!.id;
+    expect(passageDepth(file, beatOf('Brain surgeon'))).toBe(0);
+    expect(passageDepth(file, beatOf('They might give you a chance'))).toBe(1);
+    expect(parentPassage(file, beatOf('Brain surgeon'))).toBeNull();
+    expect(parentPassage(file, beatOf('They might give you a chance'))).toBe(beatOf('Brain surgeon'));
   });
 });
