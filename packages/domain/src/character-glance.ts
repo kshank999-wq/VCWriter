@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import { castColours } from './story-threads.js';
 import { nounsFor } from './formats.js';
 import { placedMarkerForUnit } from './markers.js';
@@ -128,9 +129,9 @@ export const upNext = (input: { characterId: string; file: ProjectFile }): NextS
       kind: 'on_deck',
       text:
         waiting.length === 1
-          ? `One moment for “${entry.trait.name}” is still on deck.`
-          : `${waiting.length} moments for “${entry.trait.name}” are still on deck.`,
-      act: 'Place one',
+          ? tx('One moment for “{trait}” is still on deck.', { trait: entry.trait.name })
+          : tx('{count} moments for “{trait}” are still on deck.', { count: waiting.length, trait: entry.trait.name }),
+      act: tx('Place one'),
       where: { tab: 'traits', traitId: entry.trait.id as string },
       waiting: true,
     });
@@ -147,9 +148,9 @@ export const upNext = (input: { characterId: string; file: ProjectFile }): NextS
       kind: 'unfiled',
       text:
         unfiled.length === 1
-          ? 'One moment is not under a trait yet.'
-          : `${unfiled.length} moments are not under a trait yet.`,
-      act: 'File them',
+          ? tx('One moment is not under a trait yet.')
+          : tx('{count} moments are not under a trait yet.', { count: unfiled.length }),
+      act: tx('File them'),
       where: { tab: 'traits', traitId: null },
       waiting: false,
     });
@@ -160,8 +161,8 @@ export const upNext = (input: { characterId: string; file: ProjectFile }): NextS
     if (row.point.retired) continue;
     steps.push({
       kind: 'arc_on_deck',
-      text: `Arc point “${row.point.text}” has no scene yet.`,
-      act: 'Open the arc',
+      text: tx('Arc point “{point}” has no scene yet.', { point: row.point.text }),
+      act: tx('Open the arc'),
       where: { tab: 'arc' },
       waiting: true,
     });
@@ -177,9 +178,9 @@ export const upNext = (input: { characterId: string; file: ProjectFile }): NextS
     steps.push({
       kind: 'unanswered',
       text: towards
-        ? `Where it stands with ${row.otherName} is not set yet.`
-        : `${row.otherName} → them has no current state.`,
-      act: 'Fill it in',
+        ? tx('Where it stands with {name} is not set yet.', { name: row.otherName })
+        : tx('{name} → them has no current state.', { name: row.otherName }),
+      act: tx('Fill it in'),
       where: { tab: 'relationships' },
       waiting: false,
     });
@@ -196,18 +197,18 @@ export const upNext = (input: { characterId: string; file: ProjectFile }): NextS
  */
 export const describeUpNext = (steps: readonly NextStep[]): string =>
   steps.length === 0
-    ? 'Nothing waiting. Everything planned for them is in the writing.'
+    ? tx('Nothing waiting. Everything planned for them is in the writing.')
     : steps.length <= UP_NEXT_LIMIT
       ? ''
-      : `${steps.length - UP_NEXT_LIMIT} more.`;
+      : tx('{count} more.', { count: steps.length - UP_NEXT_LIMIT });
 
 /** A count for the header's pills: the two the handoff puts beside the name. */
 export const glancePills = (glance: Glance): { used: string; onDeck: string; arc: string | null } => ({
-  used: `${glance.moments.used} used`,
-  onDeck: `${glance.moments.onDeck} on deck`,
+  used: tx('{count} used', { count: glance.moments.used }),
+  onDeck: tx('{count} on deck', { count: glance.moments.onDeck }),
   // Absent where there is no arc: a pill reading *0 / 0 placed* says nothing,
   // and most characters in most scripts have no arc (addendum 08 §9).
-  arc: glance.arc.total === 0 ? null : `Arc ${glance.arc.placed} / ${glance.arc.total} placed`,
+  arc: glance.arc.total === 0 ? null : tx('Arc {placed} / {total} placed', { placed: glance.arc.placed, total: glance.arc.total }),
 });
 
 export type { CharacterizationRow };
@@ -301,7 +302,7 @@ export const storyPanel = (input: { characterId: string; file: ProjectFile }): S
       if (placed) division = placed.label;
       return {
         unitId: unit.id,
-        label: unit.title.trim() || `Untitled ${nouns.unit.toLowerCase()}`,
+        label: unit.title.trim() || tx('Untitled {unit}', { unit: tx(nouns.unit).toLowerCase() }),
         division: division || unit.sequenceLabel.trim(),
         appears,
         beatId: beats[0]?.id ?? null,
@@ -312,5 +313,7 @@ export const storyPanel = (input: { characterId: string; file: ProjectFile }): S
 
 /** What the panel says under its heading, in the format's own nouns. */
 export const describeStoryPanel = (file: ProjectFile, name: string): string =>
-  `Drag something on deck onto a ${nounsFor(file.project.format).unit.toLowerCase()} to use it. ` +
-  `${name.trim() || 'They'} is in the bright ones.`;
+  tx('Drag something on deck onto a {unit} to use it. {name} is in the bright ones.', {
+    unit: tx(nounsFor(file.project.format).unit).toLowerCase(),
+    name: name.trim() || tx('They'),
+  });

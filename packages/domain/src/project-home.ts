@@ -1,3 +1,4 @@
+import { tx, N_ } from './say.js';
 import { nowIso } from './entities/common.js';
 import { newId } from './ids.js';
 import { assetSchema, type Asset } from './entities/asset.js';
@@ -37,11 +38,11 @@ export const PROJECT_STATUSES: readonly ProjectStatus[] = [
 /** What each one is called. */
 export const statusName = (status: ProjectStatus): string =>
   ({
-    development: 'In development',
-    drafting: 'Drafting',
-    revising: 'Revising',
-    complete: 'Complete',
-    archived: 'Put away',
+    development: N_('In development'),
+    drafting: N_('Drafting'),
+    revising: N_('Revising'),
+    complete: N_('Complete'),
+    archived: N_('Put away'),
   })[status];
 
 /** The fields §4 lists, and the only ones this module writes. */
@@ -176,14 +177,14 @@ export const whereYouAre = (file: ProjectFile): WhereYouAre | null => {
 
   const nouns = nounsFor(file.project.format);
   const number = numbers.get(unit.id as string) ?? 1;
-  const unitTitle = unit.title.trim() || `Untitled ${nouns.unit.toLowerCase()}`;
+  const unitTitle = unit.title.trim() || tx('Untitled {unit}', { unit: tx(nouns.unit).toLowerCase() });
   return {
     beatId: latest.id,
     unitId: unit.id,
-    beatTitle: latest.title.trim() || `Untitled ${nouns.sub.toLowerCase()}`,
+    beatTitle: latest.title.trim() || tx('Untitled {unit}', { unit: tx(nouns.sub).toLowerCase() }),
     unitTitle,
     unitNumber: number,
-    says: `${nouns.unit} ${number} · ${unitTitle}`,
+    says: tx('{unit} {number} · {title}', { unit: tx(nouns.unit), number, title: unitTitle }),
   };
 };
 
@@ -322,12 +323,12 @@ export const oneSheet = (file: ProjectFile): OneSheet => {
  */
 export const oneSheetGaps = (file: ProjectFile): string[] => {
   const gaps: string[] = [];
-  if (file.project.author.trim().length === 0) gaps.push('author');
-  if (file.project.logline.trim().length === 0) gaps.push('logline');
-  if (file.project.elevatorPitch.trim().length === 0) gaps.push('elevator pitch');
-  if (file.project.synopsis.trim().length === 0) gaps.push('synopsis');
-  if (file.project.genre.trim().length === 0) gaps.push('genre');
-  if (!file.project.posterAssetId) gaps.push('poster');
+  if (file.project.author.trim().length === 0) gaps.push(N_('author'));
+  if (file.project.logline.trim().length === 0) gaps.push(N_('logline'));
+  if (file.project.elevatorPitch.trim().length === 0) gaps.push(N_('elevator pitch'));
+  if (file.project.synopsis.trim().length === 0) gaps.push(N_('synopsis'));
+  if (file.project.genre.trim().length === 0) gaps.push(N_('genre'));
+  if (!file.project.posterAssetId) gaps.push(N_('poster'));
   return gaps;
 };
 
@@ -335,9 +336,11 @@ export const oneSheetGaps = (file: ProjectFile): string[] => {
 export const describeGaps = (file: ProjectFile): string | null => {
   const gaps = oneSheetGaps(file);
   if (gaps.length === 0) return null;
-  const last = gaps[gaps.length - 1]!;
-  const list = gaps.length === 1 ? last : `${gaps.slice(0, -1).join(', ')} and ${last}`;
-  return `No ${list} yet. The sheet prints without ${gaps.length === 1 ? 'it' : 'them'}.`;
+  const said = gaps.map((gap) => tx(gap));
+  const last = said[said.length - 1]!;
+  if (said.length === 1) return tx('No {list} yet. The sheet prints without it.', { list: last });
+  const list = tx('{list} and {last}', { list: said.slice(0, -1).join(', '), last });
+  return tx('No {list} yet. The sheet prints without them.', { list });
 };
 
 export type { Project, ProjectStatus } from './entities/project.js';

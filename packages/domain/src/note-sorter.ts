@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import { SORTED_NOTES_DESCRIPTION, SORTED_NOTES_NAME } from './project-file.js';
 import { noteSessionSchema, noteSourceSchema, type NoteSession, type NoteSource, type NoteSourceKind } from './entities/note-sorter.js';
 import { researchCategorySchema, researchItemSchema, type ResearchCategory, type ResearchItem } from './entities/research.js';
@@ -174,9 +175,12 @@ export const sittingsStanding = (file: ProjectFile): SittingStanding[] =>
     const cards = sessionCards(file, session.id).length;
     const held =
       sources === 0 && cards === 0
-        ? 'nothing in it yet'
-        : `${sources} source${sources === 1 ? '' : 's'} · ${cards} note${cards === 1 ? '' : 's'}`;
-    return { session, sources, cards, says: `${session.name} — ${held}` };
+        ? tx('nothing in it yet')
+        : tx('{sources} · {cards}', {
+            sources: sources === 1 ? tx('{count} source', { count: 1 }) : tx('{count} sources', { count: sources }),
+            cards: cards === 1 ? tx('{count} note', { count: 1 }) : tx('{count} notes', { count: cards }),
+          });
+    return { session, sources, cards, says: tx('{name} — {held}', { name: session.name, held }) };
   });
 
 /** The sources of one sitting, in the order they were added. */
@@ -242,7 +246,7 @@ export const everyNote = (file: ProjectFile, sessionId: NoteSessionId): FiledNot
   const folders = new Map(sessionCategories(file, sessionId).map((one) => [one.id as string, one] as const));
   return sessionCards(file, sessionId).map((card) => {
     const category = folders.get(card.categoryId as string) ?? null;
-    return { card, category, where: category ? category.name : 'Unsorted' };
+    return { card, category, where: category ? category.name : tx('Unsorted') };
   });
 };
 
@@ -354,7 +358,7 @@ export const passageOf = (file: ProjectFile, card: ResearchItem): string => {
 export const whereFrom = (file: ProjectFile, card: ResearchItem): string => {
   if (card.sourceId === null || card.sourceFrom === null) return '';
   const source = file.noteSources.find((one) => (one.id as string) === (card.sourceId as string));
-  if (!source) return 'Source gone';
+  if (!source) return tx('Source gone');
   // Which paragraph of the source it starts in: the blank lines before it.
   const before = source.text.slice(0, card.sourceFrom);
   const paragraph = before.split(/\n\s*\n/).length;
@@ -622,19 +626,19 @@ export const extractOffer = (
   input: { sourceId: NoteSourceId; from: number; to: number; categoryId: ResearchCategoryId },
 ): ExtractOffer => {
   const source = file.noteSources.find((one) => (one.id as string) === (input.sourceId as string));
-  if (!source) return { can: false, says: 'That source is not in this session.', title: '' };
+  if (!source) return { can: false, says: tx('That source is not in this session.'), title: '' };
   const from = Math.max(0, Math.min(input.from, input.to));
   const to = Math.min(source.text.length, Math.max(input.from, input.to));
   const passage = source.text.slice(from, to);
   if (passage.trim().length === 0) {
-    return { can: false, says: 'Highlight some words first.', title: '' };
+    return { can: false, says: tx('Highlight some words first.'), title: '' };
   }
   const category = file.researchCategories.find(
     (one) => (one.id as string) === (input.categoryId as string),
   );
-  if (!category) return { can: false, says: 'That category is not there.', title: '' };
+  if (!category) return { can: false, says: tx('That category is not there.'), title: '' };
   const title = titleFrom(passage);
-  return { can: true, says: `A card in ${category.name}, called “${title}”.`, title };
+  return { can: true, says: tx('A card in {category}, called “{title}”.', { category: category.name, title }), title };
 };
 
 /**
@@ -733,10 +737,10 @@ export const outlineDropOffer = (
   input: { sessionId: NoteSessionId; sourceId: NoteSourceId; from: number; to: number; where: string },
 ): { can: boolean; says: string } => {
   const pile = unsortedOf(file, input.sessionId);
-  if (!pile) return { can: false, says: 'This batch has nowhere to put a note yet.' };
+  if (!pile) return { can: false, says: tx('This batch has nowhere to put a note yet.') };
   const offer = extractOffer(file, { ...input, categoryId: pile.id });
   if (!offer.can) return { can: false, says: offer.says };
-  return { can: true, says: `File it under ${input.where}. It waits in Unsorted until you give it a folder.` };
+  return { can: true, says: tx('File it under {where}. It waits in Unsorted until you give it a folder.', { where: input.where }) };
 };
 
 /** Move a card to another category, keeping its lineage (§10). */
@@ -977,18 +981,19 @@ export const categoryRemoval = (
 ): string => {
   const going = file.researchCategories.find((one) => (one.id as string) === (categoryId as string));
   if (going?.systemKey === UNSORTED_KEY) {
-    return 'This is where a deleted category’s cards land, so it stays.';
+    return tx('This is where a deleted category’s cards land, so it stays.');
   }
   const into = intoId
     ? file.researchCategories.find((one) => (one.id as string) === (intoId as string))
     : null;
-  const where = into ? into.name : 'unsorted';
+  const where = into ? into.name : tx('unsorted');
   const held = cardsIn(file, categoryId).filter(
     (one) => (one.categoryId as string) === (categoryId as string),
   ).length;
-  if (held === 0) return 'Nothing is filed here. The category goes and nothing else changes.';
-  const many = held === 1 ? '1 card goes' : `${held} cards go`;
-  return `${many} to ${where}. Not a word is lost, and the source is untouched.`;
+  if (held === 0) return tx('Nothing is filed here. The category goes and nothing else changes.');
+  return held === 1
+    ? tx('1 card goes to {where}. Not a word is lost, and the source is untouched.', { where })
+    : tx('{count} cards go to {where}. Not a word is lost, and the source is untouched.', { count: held, where });
 };
 
 // -------------------------------------------------------------- the search

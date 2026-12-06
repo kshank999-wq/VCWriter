@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import { newId } from './ids.js';
 import { nowIso } from './entities/common.js';
 import { initialOrderKeys, orderKeyBetween } from './ordering.js';
@@ -374,14 +375,21 @@ export const whatGoesWithRows = (outline: Outline, itemIds: readonly OutlineItem
 
 /** The question, said before anything goes: what is chosen, and what goes with it. */
 export const rowsRemovalQuestion = (going: WhatGoesRows): string => {
-  if (going.rows === 0) return 'Nothing is chosen.';
-  const name =
-    going.titles.length === 1 ? `“${going.titles[0] || 'this row'}”` : `these ${going.titles.length} rows`;
+  if (going.rows === 0) return tx('Nothing is chosen.');
+  const one = going.titles.length === 1;
+  const name = one
+    ? tx('“{title}”', { title: going.titles[0] || tx('this row') })
+    : tx('these {count} rows', { count: going.titles.length });
   const under = going.rows - going.titles.length;
-  if (under <= 0) return `Delete ${name}?`;
-  return `Delete ${name}? It takes ${under} ${under === 1 ? 'row' : 'rows'} under ${
-    going.titles.length === 1 ? 'it' : 'them'
-  } too.`;
+  if (under <= 0) return tx('Delete {name}?', { name });
+  if (under === 1) {
+    return one
+      ? tx('Delete {name}? It takes {count} row under it too.', { name, count: under })
+      : tx('Delete {name}? It takes {count} row under them too.', { name, count: under });
+  }
+  return one
+    ? tx('Delete {name}? It takes {count} rows under it too.', { name, count: under })
+    : tx('Delete {name}? It takes {count} rows under them too.', { name, count: under });
 };
 
 /**
@@ -391,10 +399,10 @@ export const rowsRemovalQuestion = (going: WhatGoesRows): string => {
  */
 export const rowsRemovalComfort = (going: WhatGoesRows, manuscript: string): string | null => {
   if (going.promoted === 0) return null;
-  const where = manuscript.toLowerCase();
+  const where = tx(manuscript).toLowerCase();
   return going.promoted === 1
-    ? `One of them is already in the ${where}; what it stands for stays there.`
-    : `${going.promoted} of them are already in the ${where}; what they stand for stays there.`;
+    ? tx('One of them is already in the {where}; what it stands for stays there.', { where })
+    : tx('{count} of them are already in the {where}; what they stand for stays there.', { count: going.promoted, where });
 };
 
 /** How far along several rows are, said once (§8). */

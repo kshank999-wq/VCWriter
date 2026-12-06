@@ -7,6 +7,7 @@ import type { Board, SculptorNode } from './entities/sculptor.js';
 import type { Beat, StructuralUnit } from './entities/structure.js';
 import type { ProjectFile } from './project-file.js';
 import type { BeatId, BoardId, SculptorNodeId, StructuralUnitId } from './ids.js';
+import { N_, tx } from './say.js';
 
 /**
  * Binding a node to the script (addendum 03 §6), stage 6.
@@ -257,6 +258,14 @@ export type TrackRefusal =
   | 'already on the track'
   | 'there is no track to put a scene in';
 
+/** Each refusal as the writer is told it. */
+const REFUSAL_WORDS: Record<TrackRefusal, string> = {
+  'a block is the shape of the story rather than a scene in it': N_('a block is the shape of the story rather than a scene in it'),
+  'its scene is still an idea': N_('its scene is still an idea'),
+  'already on the track': N_('already on the track'),
+  'there is no track to put a scene in': N_('there is no track to put a scene in'),
+};
+
 /**
  * What putting this node on the track would do.
  *
@@ -320,11 +329,12 @@ export const trackOffer = (file: ProjectFile, board: Board, nodeId: SculptorNode
  * panel cannot disagree about what a press would do.
  */
 export const sayTrackOffer = (offer: TrackOffer, node: SculptorNode, nouns: FormatNouns): string => {
-  const beats = `${offer.beats} ${(offer.beats === 1 ? nouns.sub : nouns.subPlural).toLowerCase()}`;
-  if (offer.refusal !== null) return offer.refusal;
-  if (!offer.self) return `Add its ${beats} to the track`;
-  if (bindKindOf(node) === 'beat') return 'Add to track';
-  return offer.beats > 0 ? `Add to track — and its ${beats}` : 'Add to track';
+  const count = offer.beats;
+  const noun = tx(count === 1 ? nouns.sub : nouns.subPlural).toLowerCase();
+  if (offer.refusal !== null) return tx(REFUSAL_WORDS[offer.refusal]);
+  if (!offer.self) return tx('Add its {count} {noun} to the track', { count, noun });
+  if (bindKindOf(node) === 'beat') return tx('Add to track');
+  return count > 0 ? tx('Add to track — and its {count} {noun}', { count, noun }) : tx('Add to track');
 };
 
 /**
@@ -428,7 +438,7 @@ export const outOfStep = (file: ProjectFile, board: Board, nodeId: SculptorNodeI
       const canvasFirst = step === 1;
       const scriptFirst = mine < theirs;
       if (canvasFirst !== scriptFirst) {
-        return { nodeId, otherTitle: other.title.trim() || 'the one beside it', canvasFirst };
+        return { nodeId, otherTitle: other.title.trim() || tx('the one beside it'), canvasFirst };
       }
       break;
     }

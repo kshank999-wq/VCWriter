@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import { choicesOf, elementsOf, resourcesOf, statesOf } from './narrative.js';
 import { depths, reachable } from './narrative-eval.js';
 import { narrativeFindings } from './narrative-check.js';
@@ -47,22 +48,22 @@ export interface NarrativeReport {
   emptyWord: string;
 }
 
-const yes = (value: boolean): string => (value ? 'yes' : '');
+const yes = (value: boolean): string => (value ? tx('yes') : '');
 
 // -------------------------------------------------------------- the reports
 
 /** §18.1. Every choice, with what it needs, what it changes and where it goes. */
 export const choiceReport = (file: ProjectFile): NarrativeReport => ({
   id: 'choices',
-  title: 'Choices and consequences',
-  note: 'Every choice in the game, as the rule builder reads it back.',
-  columns: ['At', 'Choice', 'Rule'],
+  title: tx('Choices and consequences'),
+  note: tx('Every choice in the game, as the rule builder reads it back.'),
+  columns: [tx('At'), tx('Choice'), tx('Rule|game rule')],
   rows: choicesOf(file).map((choice) => [
-    elementsOf(file).find((one) => one.id === choice.elementId)?.name || 'an unnamed node',
-    choice.name || choice.text || 'an unnamed choice',
+    elementsOf(file).find((one) => one.id === choice.elementId)?.name || tx('an unnamed node'),
+    choice.name || choice.text || tx('an unnamed choice'),
     sayRuleLine(file, choice),
   ]),
-  emptyWord: 'No choices yet.',
+  emptyWord: tx('No choices yet.'),
 });
 
 /**
@@ -81,19 +82,19 @@ export const spineReport = (file: ProjectFile): NarrativeReport => {
 
   return {
     id: 'spine',
-    title: 'Critical path',
-    note: 'What the manuscript puts on the spine, in its order, and anything else marked mandatory.',
-    columns: ['#', 'Node', 'Kind', 'Mandatory'],
+    title: tx('Critical path'),
+    note: tx('What the manuscript puts on the spine, in its order, and anything else marked mandatory.'),
+    columns: ['#', tx('Node'), tx('Kind'), tx('Mandatory')],
     rows: [
       ...bound.map((one, index) => [
         String(index + 1),
-        one.name || 'an unnamed node',
+        one.name || tx('an unnamed node'),
         one.kind,
         yes(one.mandatory),
       ]),
-      ...mandatory.map((one) => ['—', one.name || 'an unnamed node', one.kind, 'yes']),
+      ...mandatory.map((one) => ['—', one.name || tx('an unnamed node'), one.kind, tx('yes')]),
     ],
-    emptyWord: 'Nothing is bound to the manuscript and nothing is marked mandatory.',
+    emptyWord: tx('Nothing is bound to the manuscript and nothing is marked mandatory.'),
   };
 };
 
@@ -102,9 +103,9 @@ export const branchReport = (file: ProjectFile): NarrativeReport => {
   const rank = depths(file);
   return {
     id: 'branches',
-    title: 'Branches and convergence',
-    note: 'Nodes that open more than one way, and nodes that more than one way arrives at.',
-    columns: ['Node', 'Ways in', 'Ways on', 'Steps from a start'],
+    title: tx('Branches and convergence'),
+    note: tx('Nodes that open more than one way, and nodes that more than one way arrives at.'),
+    columns: [tx('Node'), tx('Ways in'), tx('Ways on'), tx('Steps from a start')],
     rows: elementsOf(file)
       .map((one) => ({
         element: one,
@@ -113,23 +114,23 @@ export const branchReport = (file: ProjectFile): NarrativeReport => {
       }))
       .filter((one) => one.waysIn > 1 || one.waysOut > 1)
       .map((one) => [
-        one.element.name || 'an unnamed node',
+        one.element.name || tx('an unnamed node'),
         String(one.waysIn),
         String(one.waysOut),
         String(rank.get(one.element.id as string) ?? '—'),
       ]),
-    emptyWord: 'Nothing branches and nothing converges: this is a straight line.',
+    emptyWord: tx('Nothing branches and nothing converges: this is a straight line.'),
   };
 };
 
 /** §18.5 and §18.6, which are one reading of the economy either way. */
 export const resourceReport = (file: ProjectFile): NarrativeReport => ({
   id: 'resources',
-  title: 'Resources',
-  note: 'Where each one comes from, where it goes, and what needs it — read off the graph.',
-  columns: ['Resource', 'Kind', 'Tier', 'Starts with', 'Sources', 'Sinks', 'Asked about', 'Reading'],
+  title: tx('Resources'),
+  note: tx('Where each one comes from, where it goes, and what needs it — read off the graph.'),
+  columns: [tx('Resource'), tx('Kind'), tx('Tier'), tx('Starts with'), tx('Sources'), tx('Sinks'), tx('Asked about'), tx('Reading')],
   rows: economyOf(file).map((economy) => [
-    economy.resource.name || 'an unnamed resource',
+    economy.resource.name || tx('an unnamed resource'),
     economy.resource.kind,
     economy.resource.tier > 0 ? String(economy.resource.tier) : '—',
     String(economy.resource.initial),
@@ -138,28 +139,28 @@ export const resourceReport = (file: ProjectFile): NarrativeReport => ({
     String(economy.gates.length),
     describeEconomy(economy),
   ]),
-  emptyWord: 'No resources defined.',
+  emptyWord: tx('No resources defined.'),
 });
 
 /** §18.6's own half: a weapon and what feeds it. */
 export const weaponReport = (file: ProjectFile): NarrativeReport => ({
   id: 'weapons',
-  title: 'Weapons and ammunition',
-  note: 'Every weapon, what feeds it, and whether the player is ever given any.',
-  columns: ['Weapon', 'Ammunition', 'Ever granted', 'Starts with'],
+  title: tx('Weapons and ammunition'),
+  note: tx('Every weapon, what feeds it, and whether the player is ever given any.'),
+  columns: [tx('Weapon'), tx('Ammunition'), tx('Ever granted'), tx('Starts with')],
   rows: economyOf(file)
     .filter((one) => one.resource.kind === 'weapon')
     .map((weapon) => {
       const feeds = weapon.feeds;
       const given = feeds.some((one) => (resourceEconomyOf(file, one.id as string)?.sources.length ?? 0) > 0);
       return [
-        weapon.resource.name || 'an unnamed weapon',
-        feeds.map((one) => one.name || 'an unnamed resource').join(', ') || 'none',
+        weapon.resource.name || tx('an unnamed weapon'),
+        feeds.map((one) => one.name || tx('an unnamed resource')).join(', ') || tx('none'),
         feeds.length === 0 ? '—' : yes(given),
         feeds.map((one) => String(one.initial)).join(', ') || '—',
       ];
     }),
-  emptyWord: 'No weapons defined.',
+  emptyWord: tx('No weapons defined.'),
 });
 
 /** A small helper so the weapon report can ask about its ammunition by id. */
@@ -171,49 +172,49 @@ export const endingReport = (file: ProjectFile): NarrativeReport => {
   const matrix = outcomeMatrix(file);
   return {
     id: 'endings',
-    title: 'Ending requirements',
-    note: 'What decides each ending: a requirement it cannot happen without, or a weight that counts towards it.',
-    columns: ['What decides it', ...matrix.endings.map((one) => one.name || 'an unnamed ending')],
+    title: tx('Ending requirements'),
+    note: tx('What decides each ending: a requirement it cannot happen without, or a weight that counts towards it.'),
+    columns: [tx('What decides it'), ...matrix.endings.map((one) => one.name || tx('an unnamed ending'))],
     rows: [
       [
-        'Needs a score of',
-        ...matrix.endings.map((one) => (isScored(one) ? String(one.threshold) : 'not scored')),
+        tx('Needs a score of'),
+        ...matrix.endings.map((one) => (isScored(one) ? String(one.threshold) : tx('not scored'))),
       ],
       ...matrix.rows.map((row) => [row.subject, ...row.cells.map((cell) => describeCell(file, cell))]),
     ],
-    emptyWord: 'No endings yet.',
+    emptyWord: tx('No endings yet.'),
   };
 };
 
 /** §18.9. Stage 3, in a table. */
 export const findingsReport = (file: ProjectFile): NarrativeReport => ({
   id: 'findings',
-  title: 'Errors and dead ends',
-  note: 'Every check, read from the graph as it stands. Nothing here is stored.',
-  columns: ['Check', 'What it says'],
+  title: tx('Errors and dead ends'),
+  note: tx('Every check, read from the graph as it stands. Nothing here is stored.'),
+  columns: [tx('Check'), tx('What it says')],
   rows: [
     ...narrativeFindings(file).map((one) => [one.check, one.says]),
     ...unreachableEndings(file).map((one) => ['ending_unearnable', one.says]),
   ],
-  emptyWord: 'Nothing to report.',
+  emptyWord: tx('Nothing to report.'),
 });
 
 /** §18.10. The saved paths, replayed against the graph as it stands now. */
 export const playthroughReport = (file: ProjectFile): NarrativeReport => ({
   id: 'playthroughs',
-  title: 'Saved playthroughs',
-  note: 'Each kept path, walked again against the game as it is now.',
-  columns: ['Path', 'Started at', 'Choices', 'Reading'],
+  title: tx('Saved playthroughs'),
+  note: tx('Each kept path, walked again against the game as it is now.'),
+  columns: [tx('Path'), tx('Started at'), tx('Choices'), tx('Reading')],
   rows: runsOf(file).map((run) => {
     const played = replayRun(file, run);
     return [
-      run.name || 'an unnamed path',
-      elementsOf(file).find((one) => one.id === run.startedAt)?.name || 'a node that has gone',
+      run.name || tx('an unnamed path'),
+      elementsOf(file).find((one) => one.id === run.startedAt)?.name || tx('a node that has gone'),
       String(run.steps.length),
       describeRun(file, run),
     ];
   }),
-  emptyWord: 'No paths kept yet.',
+  emptyWord: tx('No paths kept yet.'),
 });
 
 /** Everything a node's own rules say — the inspector, as a table. */
@@ -221,21 +222,21 @@ export const nodeReport = (file: ProjectFile): NarrativeReport => {
   const found = reachable(file);
   return {
     id: 'nodes',
-    title: 'Nodes',
-    note: 'Every node, what lets the player be there, and what arriving changes.',
-    columns: ['Node', 'Kind', 'Scene', 'Reachable', 'Being here', 'On arrival'],
+    title: tx('Nodes'),
+    note: tx('Every node, what lets the player be there, and what arriving changes.'),
+    columns: [tx('Node'), tx('Kind'), tx('Scene'), tx('Reachable'), tx('Being here'), tx('On arrival')],
     rows: elementsOf(file).map((one) => {
       const rule = sayElementRule(file, one);
       return [
-        one.name || 'an unnamed node',
-        isEnding(one) ? 'ending' : one.kind,
-        one.boundBeatId ? 'bound' : '—',
+        one.name || tx('an unnamed node'),
+        isEnding(one) ? tx('ending') : one.kind,
+        one.boundBeatId ? tx('bound') : '—',
         yes(found.has(one.id as string)),
         rule.when,
         rule.onArrival || '—',
       ];
     }),
-    emptyWord: 'No nodes yet.',
+    emptyWord: tx('No nodes yet.'),
   };
 };
 
@@ -329,11 +330,17 @@ export const narrativeJson = (file: ProjectFile): string => JSON.stringify(narra
 export const describeNarrativeExport = (file: ProjectFile): string => {
   const carried = statesOf(file).length + resourcesOf(file).length;
   const parts = [
-    `${elementsOf(file).length} node${elementsOf(file).length === 1 ? '' : 's'}`,
-    `${choicesOf(file).length} choice${choicesOf(file).length === 1 ? '' : 's'}`,
+    elementsOf(file).length === 1
+      ? tx('{count} node', { count: 1 })
+      : tx('{count} nodes', { count: elementsOf(file).length }),
+    choicesOf(file).length === 1
+      ? tx('{count} choice', { count: 1 })
+      : tx('{count} choices', { count: choicesOf(file).length }),
     // "1 state and resources" is what the obvious plural gives, and it is the
     // kind of thing only reading the real output catches.
-    `${carried} ${carried === 1 ? 'state or resource' : 'states and resources'}`,
+    carried === 1
+      ? tx('{count} state or resource', { count: carried })
+      : tx('{count} states and resources', { count: carried }),
   ];
-  return `${parts.join(' · ')}, with their own ids.`;
+  return tx('{parts}, with their own ids.', { parts: parts.join(' · ') });
 };

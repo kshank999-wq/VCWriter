@@ -3,6 +3,7 @@ import { tracksInOrder, unitsInStoryOrder } from './selectors.js';
 import type { ProjectFile } from './project-file.js';
 import type { Track } from './entities/structure.js';
 import type { TrackId } from './ids.js';
+import { tx } from './say.js';
 
 /**
  * Removing a plot track (addendum 24 §5e, from Ken: *I need a delete for plots
@@ -41,7 +42,7 @@ export interface TrackRemoval {
 export const trackRemoval = (file: ProjectFile, trackId: TrackId): TrackRemoval => {
   const track = file.tracks.find((one) => one.id === trackId);
   if (!track) {
-    return { allowed: false, sceneCount: 0, moveTo: null, sentence: 'That plot is not here.' };
+    return { allowed: false, sceneCount: 0, moveTo: null, sentence: tx('That plot is not here.') };
   }
   // The last one cannot go: scenes and chapters have nowhere to live without
   // a track, so this is a fact about the project rather than a warning.
@@ -50,23 +51,24 @@ export const trackRemoval = (file: ProjectFile, trackId: TrackId): TrackRemoval 
       allowed: false,
       sceneCount: file.units.filter((unit) => unit.trackId === trackId).length,
       moveTo: null,
-      sentence: 'A story needs one plot track, so this one stays.',
+      sentence: tx('A story needs one plot track, so this one stays.'),
     };
   }
 
   const sceneCount = file.units.filter((unit) => unit.trackId === trackId).length;
   const moveTo = tracksInOrder(file).find((one) => one.id !== trackId) ?? null;
   if (sceneCount === 0) {
-    return { allowed: true, sceneCount, moveTo, sentence: 'Nothing is on it.' };
+    return { allowed: true, sceneCount, moveTo, sentence: tx('Nothing is on it.') };
   }
-  const scenes = `${sceneCount} ${sceneCount === 1 ? 'scene' : 'scenes'}`;
+  const plot = moveTo?.name || tx('the other plot');
   return {
     allowed: true,
     sceneCount,
     moveTo,
-    sentence: `${scenes} ${sceneCount === 1 ? 'is' : 'are'} on it. They can move to ${
-      moveTo?.name || 'the other plot'
-    }, or go with it.`,
+    sentence:
+      sceneCount === 1
+        ? tx('1 scene is on it. They can move to {plot}, or go with it.', { plot })
+        : tx('{count} scenes are on it. They can move to {plot}, or go with it.', { count: sceneCount, plot }),
   };
 };
 

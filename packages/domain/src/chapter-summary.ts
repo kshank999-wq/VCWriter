@@ -4,6 +4,7 @@ import { divisionSpan } from './outline-binding.js';
 import { sectionTextFor } from './learning.js';
 import type { ProjectFile } from './project-file.js';
 import type { StoryMarkerId } from './ids.js';
+import { tx } from './say.js';
 
 /**
  * A suggested chapter summary (addendum 19 §7, the last stage on purpose).
@@ -72,9 +73,9 @@ export const chapterTextIsCut = (file: ProjectFile, markerId: StoryMarkerId): bo
  * is nothing under it to read yet.
  */
 export const summaryRefusal = (file: ProjectFile, markerId: StoryMarkerId): string | null => {
-  if (!file.markers.some((marker) => marker.id === markerId)) return 'There is no such chapter.';
+  if (!file.markers.some((marker) => marker.id === markerId)) return tx('There is no such chapter.');
   return chapterTextFor(file, markerId).trim().length === 0
-    ? 'Nothing under this chapter has been written yet, so there is nothing to summarise.'
+    ? tx('Nothing under this chapter has been written yet, so there is nothing to summarise.')
     : null;
 };
 

@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import { isProseFormat } from './formats.js';
 import { beatsForUnit, unitsInStoryOrder } from './selectors.js';
 import { updateBeat } from './mutations.js';
@@ -388,14 +389,14 @@ export const findingAnchor = (file: ProjectFile, finding: EditFinding): { state:
 export const applyFix = (file: ProjectFile, key: string): { file: ProjectFile; done: boolean; why?: string } => {
   const review = editReviewOf(file);
   const finding = review.findings.find((one) => one.key === key);
-  if (!finding) return { file, done: false, why: 'That finding is not in the review any more.' };
+  if (!finding) return { file, done: false, why: tx('That finding is not in the review any more.') };
   if (finding.fix === null || finding.severity !== 'error' || !isNarrowFix(finding.fix)) {
-    return { file, done: false, why: 'This is a note to revise by hand; there is no fix to accept.' };
+    return { file, done: false, why: tx('This is a note to revise by hand; there is no fix to accept.') };
   }
   const where = findingAnchor(file, finding);
-  if (where.state === 'stale') return { file, done: false, why: 'The words have changed since the check; run it again.' };
+  if (where.state === 'stale') return { file, done: false, why: tx('The words have changed since the check; run it again.') };
   const beat = file.beats.find((one) => one.manuscript.elements.some((element) => element.id === finding.elementId));
-  if (!beat) return { file, done: false, why: 'That line is not in the manuscript any more.' };
+  if (!beat) return { file, done: false, why: tx('That line is not in the manuscript any more.') };
   const elements = beat.manuscript.elements.map((element) =>
     element.id === finding.elementId ? { ...element, text: element.text.slice(0, where.start) + finding.fix + element.text.slice(where.end) } : element,
   );

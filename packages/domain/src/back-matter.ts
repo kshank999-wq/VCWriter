@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { BookPart, PartKind } from './entities/book.js';
 import type { ProjectFile } from './project-file.js';
 import { bookNames } from './book-layout.js';
+import { N_, tx } from './say.js';
 export { BACK_SINKS, backSinkOf, sinkDrop, sinkPatch, type Sink } from './sinks.js';
 
 /**
@@ -81,9 +82,9 @@ export const AUTHOR_LINKS = ['website', 'newsletter', 'social'] as const;
 export type AuthorLinkKind = (typeof AUTHOR_LINKS)[number];
 
 export const AUTHOR_LINK_WORDS: Record<AuthorLinkKind, string> = {
-  website: 'Website',
-  newsletter: 'Newsletter',
-  social: 'Social',
+  website: N_('Website'),
+  newsletter: N_('Newsletter'),
+  social: N_('Social'),
 };
 
 /**
@@ -166,14 +167,14 @@ export const backMatterStatus = (part: BookPart): BackMatterStatus => {
     case 'acknowledgements': {
       const words = wordsIn(part.text);
       return words > ACKNOWLEDGEMENTS_ONE_PAGE
-        ? { text: `Running past one page — ${words} words`, warn: true }
-        : { text: 'Fits on one page', warn: false };
+        ? { text: tx('Running past one page — {count} words', { count: words }), warn: true }
+        : { text: tx('Fits on one page'), warn: false };
     }
     case 'about_the_author': {
       const words = wordsIn(part.text);
       return words > BIO_ONE_PAGE
-        ? { text: `A bio over ${BIO_ONE_PAGE} words may run to a second page`, warn: true }
-        : { text: `Bio length looks right · ${words} words`, warn: false };
+        ? { text: tx('A bio over {count} words may run to a second page', { count: BIO_ONE_PAGE }), warn: true }
+        : { text: tx('Bio length looks right · {count} words', { count: words }), warn: false };
     }
     default:
       return { text: '', warn: false };

@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import {
   allConditions,
   allEffects,
@@ -192,22 +193,32 @@ export const describeEconomy = (economy: ResourceEconomy): string => {
   // ago is an accusation rather than a reading.
   const mentioned =
     economy.sources.length + economy.sinks.length + economy.gates.length > 0 || economy.resource.initial > 0;
-  if (!mentioned) return 'Nothing in the game mentions it yet.';
+  if (!mentioned) return tx('Nothing in the game mentions it yet.');
   if (!economy.obtainable) {
-    parts.push('nothing gives it and the player starts with none');
+    parts.push(tx('nothing gives it and the player starts with none'));
   } else {
-    if (economy.resource.initial > 0) parts.push(`starts with ${economy.resource.initial}`);
+    if (economy.resource.initial > 0) parts.push(tx('starts with {count}', { count: economy.resource.initial }));
     if (economy.sources.length > 0) {
-      parts.push(`${economy.sources.length} source${economy.sources.length === 1 ? '' : 's'}`);
+      parts.push(
+        economy.sources.length === 1
+          ? tx('{count} source', { count: 1 })
+          : tx('{count} sources', { count: economy.sources.length }),
+      );
     }
   }
-  if (economy.sinks.length > 0) parts.push(`${economy.sinks.length} sink${economy.sinks.length === 1 ? '' : 's'}`);
-  if (economy.gates.length > 0) {
+  if (economy.sinks.length > 0) {
     parts.push(
-      economy.gates.length === 1 ? '1 rule asks about it' : `${economy.gates.length} rules ask about it`,
+      economy.sinks.length === 1 ? tx('{count} sink', { count: 1 }) : tx('{count} sinks', { count: economy.sinks.length }),
     );
   }
-  if (economy.required) parts.push('something mandatory needs it');
+  if (economy.gates.length > 0) {
+    parts.push(
+      economy.gates.length === 1
+        ? tx('1 rule asks about it')
+        : tx('{count} rules ask about it', { count: economy.gates.length }),
+    );
+  }
+  if (economy.required) parts.push(tx('something mandatory needs it'));
   return `${parts.join(' · ')}.`;
 };
 
@@ -306,12 +317,12 @@ export const nodesTouching = (file: ProjectFile, subjectId: string): ReadonlySet
  */
 export const describeProgression = (file: ProjectFile): string => {
   const all = economyOf(file);
-  if (all.length === 0) return 'No resources yet. A game without an economy is a game without one.';
+  if (all.length === 0) return tx('No resources yet. A game without an economy is a game without one.');
   const unreachable = all.filter((one) => !one.obtainable).length;
   const idle = all.filter((one) => one.gates.length === 0 && one.sinks.length === 0).length;
-  const parts = [`${all.length} resource${all.length === 1 ? '' : 's'}`];
-  if (unreachable > 0) parts.push(`${unreachable} the player cannot get`);
-  if (idle > 0) parts.push(`${idle} nothing spends or asks about`);
+  const parts = [all.length === 1 ? tx('{count} resource', { count: 1 }) : tx('{count} resources', { count: all.length })];
+  if (unreachable > 0) parts.push(tx('{count} the player cannot get', { count: unreachable }));
+  if (idle > 0) parts.push(tx('{count} nothing spends or asks about', { count: idle }));
   return `${parts.join(' · ')}.`;
 };
 
@@ -323,4 +334,4 @@ export const reachableAt = (file: ProjectFile, points: readonly EconomyPoint[]):
 
 /** Every node in the graph, for a caller that wants to name one. */
 export const elementNames = (file: ProjectFile): Map<string, string> =>
-  new Map(elementsOf(file).map((one) => [one.id as string, one.name || 'an unnamed node']));
+  new Map(elementsOf(file).map((one) => [one.id as string, one.name || tx('an unnamed node')]));

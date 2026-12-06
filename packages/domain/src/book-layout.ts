@@ -11,6 +11,7 @@ import type { ProjectFormat } from './entities/project.js';
 import type { ProjectFile } from './project-file.js';
 import { nowIso } from './entities/common.js';
 import { newId } from './ids.js';
+import { N_, tx } from './say.js';
 import { titlePageOf } from './entities/title-page.js';
 
 /**
@@ -40,15 +41,15 @@ export interface TrimPreset {
 
 /** The sizes printers take, in inches. */
 export const TRIM_PRESETS: readonly TrimPreset[] = [
-  { id: '5x8', name: '5 × 8 in', width: 5, height: 8, note: 'a small paperback' },
-  { id: '5.25x8', name: '5¼ × 8 in', width: 5.25, height: 8, note: 'a small paperback' },
-  { id: '5.5x8.5', name: '5½ × 8½ in', width: 5.5, height: 8.5, note: 'the usual trade paperback' },
-  { id: '6x9', name: '6 × 9 in', width: 6, height: 9, note: 'a trade paperback or hardback' },
-  { id: 'royal', name: 'Royal · 6.14 × 9.21 in', width: 6.14, height: 9.21, note: 'a UK hardback' },
-  { id: 'b_format', name: 'B format · 5.06 × 7.81 in', width: 5.06, height: 7.81, note: 'a UK paperback' },
-  { id: 'a5', name: 'A5 · 5.83 × 8.27 in', width: 5.83, height: 8.27, note: 'a European paperback' },
-  { id: '7x10', name: '7 × 10 in', width: 7, height: 10, note: 'a textbook or a workbook' },
-  { id: '8.5x11', name: '8½ × 11 in', width: 8.5, height: 11, note: 'a manual or a large workbook' },
+  { id: '5x8', name: '5 × 8 in', width: 5, height: 8, note: N_('a small paperback') },
+  { id: '5.25x8', name: '5¼ × 8 in', width: 5.25, height: 8, note: N_('a small paperback') },
+  { id: '5.5x8.5', name: '5½ × 8½ in', width: 5.5, height: 8.5, note: N_('the usual trade paperback') },
+  { id: '6x9', name: '6 × 9 in', width: 6, height: 9, note: N_('a trade paperback or hardback') },
+  { id: 'royal', name: 'Royal · 6.14 × 9.21 in', width: 6.14, height: 9.21, note: N_('a UK hardback') },
+  { id: 'b_format', name: 'B format · 5.06 × 7.81 in', width: 5.06, height: 7.81, note: N_('a UK paperback') },
+  { id: 'a5', name: 'A5 · 5.83 × 8.27 in', width: 5.83, height: 8.27, note: N_('a European paperback') },
+  { id: '7x10', name: '7 × 10 in', width: 7, height: 10, note: N_('a textbook or a workbook') },
+  { id: '8.5x11', name: '8½ × 11 in', width: 8.5, height: 11, note: N_('a manual or a large workbook') },
 ];
 
 /** What a format is set in until somebody says otherwise. */
@@ -161,31 +162,31 @@ export const FACE_STACKS: Record<BookFace, string> = {
 };
 
 export const FACE_NAMES: Record<BookFace, string> = {
-  old_style: 'Old-style serif',
-  transitional: 'Transitional serif',
-  modern: 'Modern serif',
-  sans: 'Sans serif',
+  old_style: N_('Old-style serif'),
+  transitional: N_('Transitional serif'),
+  modern: N_('Modern serif'),
+  sans: N_('Sans serif'),
   garamond: 'Garamond',
   baskerville: 'Baskerville',
   georgia: 'Georgia',
   caslon: 'Caslon',
   gill_sans: 'Gill Sans',
   lato: 'Lato',
-  imported: 'As imported',
+  imported: N_('As imported'),
 };
 
 export const FACE_NOTES: Record<BookFace, string> = {
-  old_style: 'Palatino, Iowan — what most novels are set in',
-  transitional: 'Baskerville, Times — a little crisper',
-  modern: 'Didot, Bodoni — high contrast; best at larger sizes',
-  sans: 'Helvetica — for a textbook or a manual',
-  garamond: 'The old-style classic; sets small, so give it a point more',
-  baskerville: 'Crisper than Garamond, and wider',
-  georgia: 'On nearly every machine there is — the safe choice',
-  caslon: 'When in doubt, set it in Caslon',
-  gill_sans: 'A humanist sans; a clean, English look',
-  lato: 'A modern sans; even and quiet at text sizes',
-  imported: 'Each paragraph in the face and size its Word document gave it',
+  old_style: N_('Palatino, Iowan — what most novels are set in'),
+  transitional: N_('Baskerville, Times — a little crisper'),
+  modern: N_('Didot, Bodoni — high contrast; best at larger sizes'),
+  sans: N_('Helvetica — for a textbook or a manual'),
+  garamond: N_('The old-style classic; sets small, so give it a point more'),
+  baskerville: N_('Crisper than Garamond, and wider'),
+  georgia: N_('On nearly every machine there is — the safe choice'),
+  caslon: N_('When in doubt, set it in Caslon'),
+  gill_sans: N_('A humanist sans; a clean, English look'),
+  lato: N_('A modern sans; even and quiet at text sizes'),
+  imported: N_('Each paragraph in the face and size its Word document gave it'),
 };
 
 /**
@@ -346,9 +347,9 @@ export const BOOK_PRESETS: Record<BookPreset, PresetFields> = {
 };
 
 export const PRESET_INFO: Record<BookPreset, { name: string; about: string }> = {
-  classic: { name: 'Classic', about: 'old-style serif, small capitals to open, a blank line between scenes, folios at the outer foot' },
-  modern: { name: 'Modern', about: 'transitional serif, a drop cap, openings on either page, folios at the outer head' },
-  textbook: { name: 'Textbook', about: 'sans serif, ragged right, no hyphenation, folios at the centre foot' },
+  classic: { name: N_('Classic'), about: N_('old-style serif, small capitals to open, a blank line between scenes, folios at the outer foot') },
+  modern: { name: N_('Modern'), about: N_('transitional serif, a drop cap, openings on either page, folios at the outer head') },
+  textbook: { name: N_('Textbook'), about: N_('sans serif, ragged right, no hyphenation, folios at the centre foot') },
 };
 
 /** Which preset the settings match whole, or null where a field was changed by hand. */
@@ -484,13 +485,13 @@ export const MARGIN_STANDARD: Record<TrimClass, MarginStandard> = {
   // The head and the foot break at 5½ × 8½ rather than at each row (§3b): up
   // to that size the standard takes the **bottom** of its own range, to
   // maximise reading space on a small page, so pocket and digest share them.
-  pocket: { name: 'a pocket paperback', outside: 0.5, top: 0.5, bottom: 0.625, insideLeast: 0.625, insideMost: 0.75 },
-  digest: { name: 'a digest paperback', outside: 0.5625, top: 0.5, bottom: 0.625, insideLeast: 0.75, insideMost: 0.875 },
-  trade: { name: 'a trade paperback', outside: 0.625, top: 0.6875, bottom: 0.8125, insideLeast: 0.75, insideMost: 0.9375 },
+  pocket: { name: N_('a pocket paperback'), outside: 0.5, top: 0.5, bottom: 0.625, insideLeast: 0.625, insideMost: 0.75 },
+  digest: { name: N_('a digest paperback'), outside: 0.5625, top: 0.5, bottom: 0.625, insideLeast: 0.75, insideMost: 0.875 },
+  trade: { name: N_('a trade paperback'), outside: 0.625, top: 0.6875, bottom: 0.8125, insideLeast: 0.75, insideMost: 0.9375 },
   // The standard stops at 6 × 9, novels being what it is written for. A
   // workbook is extrapolated from the same shape, said here rather than
   // pretending the table covers it.
-  large: { name: 'a textbook or a workbook', outside: 0.75, top: 0.75, bottom: 0.875, insideLeast: 0.875, insideMost: 1.125 },
+  large: { name: N_('a textbook or a workbook'), outside: 0.75, top: 0.75, bottom: 0.875, insideLeast: 0.875, insideMost: 1.125 },
 };
 
 /**
@@ -663,7 +664,7 @@ const fraction = (inches: number): string => {
  */
 export const describeSpine = (geometry: BookGeometry): string => {
   if (geometry.overridden.inside) {
-    return 'The inside margin is typed, so nothing is being added for the spine. Clear it to have the allowance worked out from the page count again.';
+    return tx('The inside margin is typed, so nothing is being added for the spine. Clear it to have the allowance worked out from the page count again.');
   }
   const { trim, pages } = geometry;
   const band = MARGIN_STANDARD[trimClassOf(trim)];
@@ -672,17 +673,23 @@ export const describeSpine = (geometry: BookGeometry): string => {
   const wider = next === undefined ? null : insideFor(trim, next + 1);
   const growth =
     wider === null || wider === insideFor(trim, pages)
-      ? 'It is as wide as the standard takes it.'
-      : `Past ${next} pages it widens to ${fraction(wider)} in by itself.`;
-  return (
-    `The standard for ${band.name} puts the inside margin between ${fraction(band.insideLeast)} and ${fraction(band.insideMost)} in. ` +
-    `At ${pages} ${pages === 1 ? 'page' : 'pages'} it is ${fraction(geometry.margins.inside)} in, which is ${fraction(gutter)} in more than the ` +
-    `fore-edge for the spine, so the text clears the binding on every page. ${growth}`
-  );
+      ? tx('It is as wide as the standard takes it.')
+      : tx('Past {pages} pages it widens to {inside} in by itself.', { pages: String(next), inside: fraction(wider) });
+  const standard = tx('The standard for {book} puts the inside margin between {least} and {most} in.', {
+    book: tx(band.name),
+    least: fraction(band.insideLeast),
+    most: fraction(band.insideMost),
+  });
+  const now = { pages, inside: fraction(geometry.margins.inside), gutter: fraction(gutter) };
+  const carries =
+    pages === 1
+      ? tx('At {pages} page it is {inside} in, which is {gutter} in more than the fore-edge for the spine, so the text clears the binding on every page.', now)
+      : tx('At {pages} pages it is {inside} in, which is {gutter} in more than the fore-edge for the spine, so the text clears the binding on every page.', now);
+  return `${standard} ${carries} ${growth}`;
 };
 
 /** A trim as a printer names it: *5½ × 8½ in*, or the preset's name. */
-export const describeTrim = (trim: Trim): string => trimPresetOf(trim)?.name ?? `${fraction(trim.width)} × ${fraction(trim.height)} in`;
+export const describeTrim = (trim: Trim): string => trimPresetOf(trim)?.name ?? tx('{width} × {height} in', { width: fraction(trim.width), height: fraction(trim.height) });
 
 /**
  * The geometry in words, for the inspector: what was chosen, what was
@@ -694,18 +701,40 @@ export const describeGeometry = (geometry: BookGeometry, face: string, fonts: re
   const { margins, overridden } = geometry;
   const anyTyped = Object.values(overridden).some(Boolean);
   const how = anyTyped
-    ? 'Margins partly typed'
-    : `Margins worked out from the trim and ${geometry.pages} ${geometry.pages === 1 ? 'page' : 'pages'}`;
+    ? tx('Margins partly typed')
+    : geometry.pages === 1
+      ? tx('Margins worked out from the trim and {pages} page', { pages: geometry.pages })
+      : tx('Margins worked out from the trim and {pages} pages', { pages: geometry.pages });
   const edge = (name: keyof typeof margins) =>
-    `${name} ${fraction(margins[name])} in${overridden[name] ? ' (typed)' : ''}`;
-  return (
-    `${describeTrim(geometry.trim)}. ${how}: ${edge('inside')}, ${edge('outside')}, ${edge('top')}, ${edge('bottom')}. ` +
-    // An imported font is named rather than described: the table has no
-    // sentence for somebody else's face (§6b).
-    `${geometry.linesPerPage} lines of ${fontOf(face, fonts)?.family ?? FACE_NAMES[face as BookFace]?.toLowerCase() ?? 'the book’s face'} ` +
-    `at ${geometry.size} on ${geometry.leading} pt, ` +
-    `about ${geometry.measure} characters to the line.`
+    tx(EDGE_WORDS[name][overridden[name] ? 1 : 0], { size: fraction(margins[name]) });
+  // An imported font is named rather than described: the table has no
+  // sentence for somebody else's face (§6b).
+  const named = FACE_NAMES[face as BookFace] as string | undefined;
+  const faceName = fontOf(face, fonts)?.family ?? (named === undefined ? tx('the book’s face') : tx(named).toLowerCase());
+  return tx(
+    '{trim}. {how}: {inside}, {outside}, {top}, {bottom}. {lines} lines of {face} at {size} on {leading} pt, about {measure} characters to the line.',
+    {
+      trim: describeTrim(geometry.trim),
+      how,
+      inside: edge('inside'),
+      outside: edge('outside'),
+      top: edge('top'),
+      bottom: edge('bottom'),
+      lines: geometry.linesPerPage,
+      face: faceName,
+      size: geometry.size,
+      leading: geometry.leading,
+      measure: geometry.measure,
+    },
   );
+};
+
+/** Each margin in the geometry sentence, as worked out and as typed. */
+const EDGE_WORDS: Record<'inside' | 'outside' | 'top' | 'bottom', readonly [string, string]> = {
+  inside: [N_('inside {size} in'), N_('inside {size} in (typed)')],
+  outside: [N_('outside {size} in'), N_('outside {size} in (typed)')],
+  top: [N_('top {size} in'), N_('top {size} in (typed)')],
+  bottom: [N_('bottom {size} in'), N_('bottom {size} in (typed)')],
 };
 
 /**
@@ -716,10 +745,10 @@ export const describeGeometry = (geometry: BookGeometry, face: string, fonts: re
  */
 export const measureWarning = (geometry: BookGeometry): string | null => {
   if (geometry.measure > 75) {
-    return `About ${geometry.measure} characters to the line is a long line to read: a larger size, or wider margins, would shorten it.`;
+    return tx('About {measure} characters to the line is a long line to read: a larger size, or wider margins, would shorten it.', { measure: geometry.measure });
   }
   if (geometry.measure < 45 && geometry.measure > 0) {
-    return `About ${geometry.measure} characters to the line is a short line: a smaller size, or narrower margins, would lengthen it.`;
+    return tx('About {measure} characters to the line is a short line: a smaller size, or narrower margins, would lengthen it.', { measure: geometry.measure });
   }
   return null;
 };

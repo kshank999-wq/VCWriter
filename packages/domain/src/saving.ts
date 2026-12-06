@@ -1,4 +1,5 @@
 import type { ProjectFile } from './project-file.js';
+import { N_, tx } from './say.js';
 
 /**
  * Save as, and save a copy (addendum 29 §1, from Ken: *the ability in every
@@ -34,8 +35,8 @@ import type { ProjectFile } from './project-file.js';
 export type SaveKind = 'as' | 'copy';
 
 export const SAVE_KIND_WORDS: Record<SaveKind, string> = {
-  as: 'Save as…',
-  copy: 'Save a copy…',
+  as: N_('Save as…'),
+  copy: N_('Save a copy…'),
 };
 
 /**
@@ -96,14 +97,14 @@ export interface SaveOffer {
  * the copy becomes the thing you are editing.
  */
 export const saveOffer = (file: ProjectFile | null, kind: SaveKind): SaveOffer => {
-  const label = SAVE_KIND_WORDS[kind];
+  const label = tx(SAVE_KIND_WORDS[kind]);
   if (!file) {
     return {
       kind,
       label,
       allowed: false,
       suggestedName: '',
-      sentence: 'Nothing is open to save.',
+      sentence: tx('Nothing is open to save.'),
     };
   }
 
@@ -115,8 +116,8 @@ export const saveOffer = (file: ProjectFile | null, kind: SaveKind): SaveOffer =
     suggestedName: suggestedFileName(title, kind),
     sentence:
       kind === 'as'
-        ? `Choose where “${title}” goes from now on. You carry on writing in the new one, and the old one stays where it is, holding the work as it stands now.`
-        : `Leave a copy of “${title}” somewhere, called “${copyTitle(title)}” so you can tell the two apart. You carry on writing in this one, which is not changed.`,
+        ? tx('Choose where “{title}” goes from now on. You carry on writing in the new one, and the old one stays where it is, holding the work as it stands now.', { title })
+        : tx('Leave a copy of “{title}” somewhere, called “{copy}” so you can tell the two apart. You carry on writing in this one, which is not changed.', { title, copy: copyTitle(title) }),
   };
 };
 
@@ -153,14 +154,14 @@ export interface SavedTo {
 export const describeSavedTo = (saved: SavedTo): string => {
   if (saved.where) {
     const { place, live } = saved.where;
-    if (!saved.working) return `A copy is at ${place}. You are still writing in the one you were.`;
+    if (!saved.working) return tx('A copy is at {place}. You are still writing in the one you were.', { place });
     return live
-      ? `Saved to ${place}. You are writing in it from now on: every save goes to that file as well as to this browser.`
-      : `Saved to ${place}. This browser cannot keep that file up to date, so use Save as again for a newer copy there. You go on writing in this browser.`;
+      ? tx('Saved to {place}. You are writing in it from now on: every save goes to that file as well as to this browser.', { place })
+      : tx('Saved to {place}. This browser cannot keep that file up to date, so use Save as again for a newer copy there. You go on writing in this browser.', { place });
   }
   return saved.working
-    ? `Saved. You are writing in ${saved.path} from now on, and it is on your recent list.`
-    : `A copy is at ${saved.path}, and it is on your recent list. You are still writing in the one you were.`;
+    ? tx('Saved. You are writing in {path} from now on, and it is on your recent list.', { path: saved.path })
+    : tx('A copy is at {path}, and it is on your recent list. You are still writing in the one you were.', { path: saved.path });
 };
 
 /* --------------------------------------------- where new projects go (§34) */
@@ -208,8 +209,8 @@ export interface ProjectFolder {
  */
 export const describeProjectFolder = (where: ProjectFolder): string =>
   where.canChoose
-    ? 'Any folder will do, including one a cloud drive keeps in step — iCloud Drive, Dropbox, OneDrive. The file is named from the title, and nothing already in the folder is replaced.'
-    : 'This browser keeps projects in its own storage rather than in folders. Choosing where they go is the desktop application’s.';
+    ? tx('Any folder will do, including one a cloud drive keeps in step — iCloud Drive, Dropbox, OneDrive. The file is named from the title, and nothing already in the folder is replaced.')
+    : tx('This browser keeps projects in its own storage rather than in folders. Choosing where they go is the desktop application’s.');
 
 /**
  * A name nothing already there answers to.

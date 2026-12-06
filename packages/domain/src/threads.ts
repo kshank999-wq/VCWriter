@@ -10,6 +10,7 @@ import type { StoryLink } from './entities/links.js';
 import type { UsageLink } from './character-creator.js';
 import type { ProjectFile } from './project-file.js';
 import type { BeatId, ManuscriptElementId, StoryLinkId, StoryThreadId, UsageLinkId } from './ids.js';
+import { tx } from './say.js';
 
 /**
  * Narrative threads (addendum 15, from Ken's Research Links spec).
@@ -271,7 +272,7 @@ export const momentsOf = (file: ProjectFile, threadId: StoryThreadId): ThreadMom
     .map((node): ThreadMoment => {
       const beat = file.beats.find((one) => one.id === node.beatId);
       if (!beat) {
-        return { node, unitIndex: -1, beatIndex: -1, where: 'The writing it was on has gone', text: '', resolved: false };
+        return { node, unitIndex: -1, beatIndex: -1, where: tx('The writing it was on has gone'), text: '', resolved: false };
       }
       const unitIndex = indexOf.get(beat.unitId as string) ?? -1;
       const beatIndex = beatsForUnit(file, beat.unitId).findIndex((one) => one.id === beat.id);
@@ -287,8 +288,10 @@ export const momentsOf = (file: ProjectFile, threadId: StoryThreadId): ThreadMom
         unitIndex,
         beatIndex,
         where: resolved
-          ? `Scene ${unitIndex + 1} · Beat ${beatIndex + 1}${unit?.title ? ` — ${unit.title}` : ''}`
-          : 'The writing it was on has gone',
+          ? unit?.title
+            ? tx('Scene {scene} · Beat {beat} — {title}', { scene: unitIndex + 1, beat: beatIndex + 1, title: unit.title })
+            : tx('Scene {scene} · Beat {beat}', { scene: unitIndex + 1, beat: beatIndex + 1 })
+          : tx('The writing it was on has gone'),
         text: element?.text ?? node.quote,
         resolved,
       };
@@ -313,18 +316,30 @@ export const describeThread = (file: ProjectFile, thread: StoryThread): string =
   const lost = moments.length - placed.length;
   const parts: string[] = [];
 
-  if (placed.length === 0) parts.push('No moments marked yet.');
-  else if (placed.length === 1) parts.push('One moment. A thread wants two.');
-  else parts.push(`${placed.length} moments, scenes ${placed[0]!.unitIndex + 1} to ${placed[placed.length - 1]!.unitIndex + 1}.`);
+  if (placed.length === 0) parts.push(tx('No moments marked yet.'));
+  else if (placed.length === 1) parts.push(tx('One moment. A thread wants two.'));
+  else {
+    parts.push(
+      tx('{count} moments, scenes {first} to {last}.', {
+        count: placed.length,
+        first: placed[0]!.unitIndex + 1,
+        last: placed[placed.length - 1]!.unitIndex + 1,
+      }),
+    );
+  }
 
-  if (lost > 0) parts.push(`${lost} ${lost === 1 ? 'points' : 'point'} at writing that has gone.`);
+  if (lost > 0) {
+    parts.push(lost === 1 ? tx('1 points at writing that has gone.') : tx('{count} point at writing that has gone.', { count: lost }));
+  }
 
   if (thread.relationship === 'dependency') {
     const declared = dependenciesIn(file, thread.id).length;
     parts.push(
       declared === 0
-        ? 'No dependency drawn yet — the order alone is not a cause, so nothing is joined until you say what relies on what.'
-        : `${declared} ${declared === 1 ? 'dependency' : 'dependencies'} drawn.`,
+        ? tx('No dependency drawn yet — the order alone is not a cause, so nothing is joined until you say what relies on what.')
+        : declared === 1
+          ? tx('1 dependency drawn.')
+          : tx('{count} dependencies drawn.', { count: declared }),
     );
   }
 
@@ -334,10 +349,13 @@ export const describeThread = (file: ProjectFile, thread: StoryThread): string =
 /** What the module owes, in one line. */
 export const describeThreads = (file: ProjectFile): string => {
   const threads = threadsInOrder(file);
-  if (threads.length === 0) return 'No threads yet.';
+  if (threads.length === 0) return tx('No threads yet.');
   const thin = threads.filter((thread) => momentsOf(file, thread.id).filter((one) => one.resolved).length < 2).length;
-  if (thin === 0) return `${threads.length} ${threads.length === 1 ? 'thread' : 'threads'}.`;
-  return `${threads.length} ${threads.length === 1 ? 'thread' : 'threads'} · ${thin} with fewer than two moments`;
+  const count = threads.length;
+  if (thin === 0) return count === 1 ? tx('1 thread.') : tx('{count} threads.', { count });
+  return count === 1
+    ? tx('1 thread · {thin} with fewer than two moments', { thin })
+    : tx('{count} threads · {thin} with fewer than two moments', { count, thin });
 };
 
 // ------------------------------------------------- from the writing (§11)

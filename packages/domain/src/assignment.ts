@@ -4,6 +4,7 @@ import { beatsForUnit, researchCategoriesInOrder, researchItemsIn, unitsInStoryO
 import type { ManuscriptSegment } from './entities/manuscript.js';
 import type { ProjectFile } from './project-file.js';
 import { episodeOfBeat, episodeOfUnit, episodes, type Episode } from './episodes.js';
+import { N_, tx } from './say.js';
 
 /**
  * Assignments, and the menu that makes them (addendum 07 §8, stage 8).
@@ -41,11 +42,11 @@ export const assignmentTargetSchema = z.enum(ASSIGNMENT_TARGETS);
 export type AssignmentTarget = (typeof ASSIGNMENT_TARGETS)[number];
 
 export const TARGET_NAMES: Record<AssignmentTarget, string> = {
-  scene: 'Scene',
-  beat: 'Beat',
-  act: 'Act',
-  research: 'Research',
-  episode: 'Episode',
+  scene: N_('Scene'),
+  beat: N_('Beat'),
+  act: N_('Act'),
+  research: N_('Research'),
+  episode: N_('Episode'),
 };
 
 export const ASSIGNMENT_STATES = ['assigned', 'accepted', 'in_progress', 'done', 'cancelled'] as const;
@@ -53,11 +54,11 @@ export const assignmentStateSchema = z.enum(ASSIGNMENT_STATES);
 export type AssignmentState = (typeof ASSIGNMENT_STATES)[number];
 
 export const ASSIGNMENT_STATE_NAMES: Record<AssignmentState, string> = {
-  assigned: 'Assigned',
-  accepted: 'Accepted',
-  in_progress: 'Being written',
-  done: 'Done',
-  cancelled: 'Called off',
+  assigned: N_('Assigned'),
+  accepted: N_('Accepted'),
+  in_progress: N_('Being written'),
+  done: N_('Done'),
+  cancelled: N_('Called off'),
 };
 
 /** How pressing a task is (addendum 07 §35). Normal unless the showrunner says otherwise. */
@@ -65,10 +66,10 @@ export const ASSIGNMENT_PRIORITIES = ['low', 'normal', 'high', 'urgent'] as cons
 export const assignmentPrioritySchema = z.enum(ASSIGNMENT_PRIORITIES);
 export type AssignmentPriority = (typeof ASSIGNMENT_PRIORITIES)[number];
 export const PRIORITY_NAMES: Record<AssignmentPriority, string> = {
-  low: 'Low',
-  normal: 'Normal',
-  high: 'High',
-  urgent: 'Urgent',
+  low: N_('Low'),
+  normal: N_('Normal'),
+  high: N_('High'),
+  urgent: N_('Urgent'),
 };
 /** Higher sorts first. */
 export const PRIORITY_RANK: Record<AssignmentPriority, number> = { urgent: 3, high: 2, normal: 1, low: 0 };
@@ -161,13 +162,13 @@ export type AssignRefusal =
 export const assignRefusalText = (refusal: AssignRefusal): string => {
   switch (refusal.reason) {
     case 'cannot_assign':
-      return 'Giving out work is the showrunner’s.';
+      return tx('Giving out work is the showrunner’s.');
     case 'no_such_seat':
-      return 'That person is not in this room.';
+      return tx('That person is not in this room.');
     case 'seat_gone':
-      return 'That seat has been taken out of the room.';
+      return tx('That seat has been taken out of the room.');
     case 'nothing_asked':
-      return 'Say what is being asked for, or point it at something.';
+      return tx('Say what is being asked for, or point it at something.');
   }
 };
 
@@ -238,15 +239,15 @@ export const isOverdue = (assignment: Pick<Assignment, 'state' | 'dueOn'>, today
 export const askedOf = (assignment: Assignment): string => {
   switch (assignment.state) {
     case 'assigned':
-      return 'Waiting on you. Nothing is locked — anybody can write it, and both passes survive.';
+      return tx('Waiting on you. Nothing is locked — anybody can write it, and both passes survive.');
     case 'accepted':
-      return 'You have taken it.';
+      return tx('You have taken it.');
     case 'in_progress':
-      return 'You are writing it.';
+      return tx('You are writing it.');
     case 'done':
-      return 'Closed by the showrunner. Everything sent for it is kept.';
+      return tx('Closed by the showrunner. Everything sent for it is kept.');
     case 'cancelled':
-      return 'Called off. Anything you wrote for it is still yours and still here.';
+      return tx('Called off. Anything you wrote for it is still yours and still here.');
   }
 };
 
@@ -255,9 +256,10 @@ export const describeAssignment = (assignment: Assignment): string => {
   const label = assignment.targetLabel.trim();
   const note = assignment.note.trim();
   if (label.length > 0 && assignment.targetKind) {
-    return note.length > 0 ? `${TARGET_NAMES[assignment.targetKind]} — ${label}: ${note}` : `${TARGET_NAMES[assignment.targetKind]} — ${label}`;
+    const kind = tx(TARGET_NAMES[assignment.targetKind]);
+    return note.length > 0 ? tx('{kind} — {label}: {note}', { kind, label, note }) : tx('{kind} — {label}', { kind, label });
   }
-  return note.length > 0 ? note : 'A task with nothing said about it.';
+  return note.length > 0 ? note : tx('A task with nothing said about it.');
 };
 
 /**
@@ -269,15 +271,15 @@ export const describeAssignment = (assignment: Assignment): string => {
  */
 export const askTitle = (assignment: Assignment): string => {
   const label = assignment.targetLabel.trim();
-  if (label.length > 0 && assignment.targetKind) return `${TARGET_NAMES[assignment.targetKind]} — ${label}`;
+  if (label.length > 0 && assignment.targetKind) return tx('{kind} — {label}', { kind: tx(TARGET_NAMES[assignment.targetKind]), label });
   const note = assignment.note.trim();
-  return note.length > 0 ? note.replace(/[.!?]+$/, '') : 'a task';
+  return note.length > 0 ? note.replace(/[.!?]+$/, '') : tx('a task');
 };
 
 /** Who it is being asked of, for a row on the dashboard. */
 export const assigneeName = (assignment: Assignment, seats: readonly Seat[]): string => {
   const seat = seats.find((one) => one.userId === assignment.assigneeId);
-  return seat ? seatName(seat) : 'Somebody no longer in the room';
+  return seat ? seatName(seat) : tx('Somebody no longer in the room');
 };
 
 /**
@@ -336,9 +338,15 @@ export const owedBySeat = (input: {
 
 /** The one line under a seat's name on the dashboard. */
 export const owedNote = (row: OwedRow): string => {
-  if (row.owed.length === 0) return 'Nothing outstanding.';
-  const many = row.owed.length === 1 ? '1 thing' : `${row.owed.length} things`;
-  return row.overdue > 0 ? `${many} outstanding, ${row.overdue} past its date.` : `${many} outstanding.`;
+  if (row.owed.length === 0) return tx('Nothing outstanding.');
+  const count = row.owed.length;
+  const overdue = row.overdue;
+  if (overdue > 0) {
+    return count === 1
+      ? tx('1 thing outstanding, {overdue} past its date.', { overdue })
+      : tx('{count} things outstanding, {overdue} past its date.', { count, overdue });
+  }
+  return count === 1 ? tx('1 thing outstanding.') : tx('{count} things outstanding.', { count });
 };
 
 // --------------------------------------------------- what a menu can point at

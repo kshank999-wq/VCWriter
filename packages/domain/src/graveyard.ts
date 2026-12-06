@@ -1,3 +1,4 @@
+import { tx, N_ } from './say.js';
 import { nowIso } from './entities/common.js';
 import type { ProjectFile } from './project-file.js';
 
@@ -77,13 +78,13 @@ const COLLECTION: Record<BuriedKind, keyof ProjectFile> = {
 
 /** What each kind is called on the screen, singular. */
 export const BURIED_WORDS: Record<BuriedKind, string> = {
-  researchItem: 'Note',
-  character: 'Character',
-  location: 'Location',
-  theme: 'Theme',
-  motif: 'Motif',
-  setupPayoff: 'Setup & payoff',
-  thread: 'Thread',
+  researchItem: N_('Note'),
+  character: N_('Character'),
+  location: N_('Location'),
+  theme: N_('Theme'),
+  motif: N_('Motif'),
+  setupPayoff: N_('Setup & payoff'),
+  thread: N_('Thread'),
 };
 
 /** A record that may be buried: anything with an id and a stamp. */
@@ -136,8 +137,8 @@ const rowsFor = (file: ProjectFile, kind: BuriedKind): BuriedRow[] =>
       // A record with no name is listed by its kind rather than as an empty
       // row: what a writer needs to decide is whether to put it back, and a
       // blank line says less than *Note (no name)*.
-      name: (record.name ?? record.title ?? '').trim() || `${BURIED_WORDS[kind]} (no name)`,
-      word: BURIED_WORDS[kind],
+      name: (record.name ?? record.title ?? '').trim() || tx('{kind} (no name)', { kind: tx(BURIED_WORDS[kind]) }),
+      word: tx(BURIED_WORDS[kind]),
       at: record.deletedAt as string,
     }));
 
@@ -236,8 +237,8 @@ export const hangingOn = (file: ProjectFile, ref: BuriedRef): number => {
  */
 export const describeDeleting = (file: ProjectFile, ref: BuriedRef): string =>
   hangingOn(file, ref) > 0
-    ? 'It goes to the Archive, with what is filed under it, and can be restored from there. Not a word of the writing is cut.'
-    : 'It goes to the Archive, and can be restored from there. Not a word of the writing is cut.';
+    ? tx('It goes to the Archive, with what is filed under it, and can be restored from there. Not a word of the writing is cut.')
+    : tx('It goes to the Archive, and can be restored from there. Not a word of the writing is cut.');
 
 /**
  * Empty the graveyard: **the one act in the module that destroys anything**,
@@ -273,8 +274,8 @@ export const forgetOne = (file: ProjectFile, ref: BuriedRef): ProjectFile => {
  */
 export const describeEmptying = (file: ProjectFile): string => {
   const count = graveyardCount(file);
-  if (count === 0) return 'The Archive is empty.';
+  if (count === 0) return tx('The Archive is empty.');
   return count === 1
-    ? 'One thing goes for good. This is the only act here that cannot be undone.'
-    : `All ${count} go for good. This is the only act here that cannot be undone.`;
+    ? tx('One thing goes for good. This is the only act here that cannot be undone.')
+    : tx('All {count} go for good. This is the only act here that cannot be undone.', { count });
 };

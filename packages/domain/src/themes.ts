@@ -14,6 +14,7 @@ import {
   type ThematicState,
 } from './entities/themes.js';
 import type { ProjectFile } from './project-file.js';
+import { tx } from './say.js';
 import type {
   BeatId,
   ManuscriptElementId,
@@ -339,7 +340,7 @@ export const occurrencesOf = (file: ProjectFile, kind: ThematicKind, ownerId: st
     .map((link): Occurrence => {
       const beat = file.beats.find((one) => one.id === link.beatId);
       if (!beat) {
-        return { link, unitIndex: -1, beatIndex: -1, where: 'The writing it was on has gone', text: '', resolved: false };
+        return { link, unitIndex: -1, beatIndex: -1, where: tx('The writing it was on has gone'), text: '', resolved: false };
       }
       const unitIndex = indexOf.get(beat.unitId as string) ?? -1;
       const beatIndex = beatsForUnit(file, beat.unitId).findIndex((one) => one.id === beat.id);
@@ -351,8 +352,10 @@ export const occurrencesOf = (file: ProjectFile, kind: ThematicKind, ownerId: st
       const resolved = unitIndex >= 0 && (!link.elementId || element !== undefined);
       const unit = findUnit(file, beat.unitId);
       const where = resolved
-        ? `Scene ${unitIndex + 1} · Beat ${beatIndex + 1}${unit?.title ? ` — ${unit.title}` : ''}`
-        : 'The writing it was on has gone';
+        ? unit?.title
+          ? tx('Scene {scene} · Beat {beat} — {title}', { scene: unitIndex + 1, beat: beatIndex + 1, title: unit.title })
+          : tx('Scene {scene} · Beat {beat}', { scene: unitIndex + 1, beat: beatIndex + 1 })
+        : tx('The writing it was on has gone');
       return {
         link,
         unitIndex,
@@ -401,8 +404,9 @@ export const thematicWorkIn = (
 export const describeThematics = (file: ProjectFile): string => {
   const themes = themesInOrder(file).length;
   const motifs = motifsInOrder(file).length;
-  if (themes + motifs === 0) return 'Nothing named yet.';
-  return `${themes} ${themes === 1 ? 'theme' : 'themes'} · ${motifs} ${motifs === 1 ? 'motif' : 'motifs'}`;
+  if (themes + motifs === 0) return tx('Nothing named yet.');
+  if (themes === 1) return motifs === 1 ? tx('1 theme · 1 motif') : tx('1 theme · {motifs} motifs', { motifs });
+  return motifs === 1 ? tx('{themes} themes · 1 motif', { themes }) : tx('{themes} themes · {motifs} motifs', { themes, motifs });
 };
 
 // ------------------------------------------------------------ the two tracks
@@ -451,17 +455,19 @@ export const thematicTracks = (
         linkId: one.link.id as string,
         unitIndex: one.unitIndex,
         resolved: true,
-        label: `${name} — ${one.where}${one.link.note ? ` · ${one.link.note}` : ''}`,
+        label: one.link.note
+          ? tx('{name} — {where} · {note}', { name, where: one.where, note: one.link.note })
+          : tx('{name} — {where}', { name, where: one.where }),
       })),
   });
 
   return {
     themes: themesInOrder(file)
       .filter((theme) => theme.state !== 'set_aside')
-      .map((theme) => rowFor('theme', theme.id as string, theme.name || 'Untitled theme', '')),
+      .map((theme) => rowFor('theme', theme.id as string, theme.name || tx('Untitled theme'), '')),
     motifs: motifsInOrder(file)
       .filter((motif) => motif.state !== 'set_aside')
-      .map((motif) => rowFor('motif', motif.id as string, motif.name || 'Untitled motif', motif.motifType)),
+      .map((motif) => rowFor('motif', motif.id as string, motif.name || tx('Untitled motif'), motif.motifType)),
   };
 };
 

@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import { addItem, addResearchRow, createOutline, findOutline, outlinesOf } from './outline.js';
 import { isInstructional } from './formats.js';
 import { cardsIn, moveCard, sortCategories } from './note-sorter.js';
@@ -210,7 +211,7 @@ export const sendCount = (
   const total = Object.values(byKind).reduce((sum, n) => sum + n, 0);
   return {
     byKind,
-    says: total === 0 ? 'Nothing is ticked, so nothing would be sent.' : parts.join(' · '),
+    says: total === 0 ? tx('Nothing is ticked, so nothing would be sent.') : parts.join(' · '),
     total,
   };
 };
@@ -311,14 +312,14 @@ export const shelfOffer = (
   categoryId: ResearchCategoryId,
 ): { can: boolean; says: string } => {
   const card = onlyLiving(file.researchItems).find((one) => (one.id as string) === (cardId as string));
-  if (!card) return { can: false, says: 'That card is not there.' };
+  if (!card) return { can: false, says: tx('That card is not there.') };
   const folder = file.researchCategories.find((one) => (one.id as string) === (categoryId as string));
-  if (!folder) return { can: false, says: 'That folder is not there.' };
+  if (!folder) return { can: false, says: tx('That folder is not there.') };
   if (folder.sessionId !== null) {
-    return { can: false, says: 'That is one of this sitting’s categories rather than a shelf.' };
+    return { can: false, says: tx('That is one of this sitting’s categories rather than a shelf.') };
   }
   return {
     can: true,
-    says: `It joins ${folder.name} on the shelf and leaves this sitting. An outline row still reads it, and the source keeps its grey.`,
+    says: tx('It joins {folder} on the shelf and leaves this sitting. An outline row still reads it, and the source keeps its grey.', { folder: folder.name }),
   };
 };

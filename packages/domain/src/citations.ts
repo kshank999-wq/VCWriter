@@ -18,6 +18,7 @@ import type { BookPart } from './entities/book.js';
 import { glossaryEntries, readerExtraOf } from './back-matter-pages.js';
 import type { ProjectFile } from './project-file.js';
 import type { BeatId, CitationId, ManuscriptElementId, ReferenceId, StructuralUnitId } from './ids.js';
+import { N_, tx } from './say.js';
 
 /**
  * **The Reference Library and its citations** (addendum 43).
@@ -44,14 +45,14 @@ export const setCitationSettings = (file: ProjectFile, patch: Partial<CitationSe
 // ----------------------------------------------------------------- library
 
 export const REFERENCE_TYPE_NAMES: Record<ReferenceType, string> = {
-  book: 'Book',
-  chapter: 'Chapter in a book',
-  journal: 'Journal article',
-  website: 'Website',
-  report: 'Report',
-  interview: 'Interview',
-  video: 'Video',
-  other: 'Other',
+  book: N_('Book'),
+  chapter: N_('Chapter in a book'),
+  journal: N_('Journal article'),
+  website: N_('Website'),
+  report: N_('Report'),
+  interview: N_('Interview'),
+  video: N_('Video'),
+  other: N_('Other'),
 };
 
 export type ReferenceField = Exclude<keyof Reference, 'id' | 'projectId' | 'type' | 'archivedAt' | 'createdAt' | 'updatedAt' | 'tags' | 'notes' | 'shortCode' | 'asWritten' | 'link'>;
@@ -71,32 +72,32 @@ export const REFERENCE_FIELDS: Record<ReferenceType, ReferenceField[]> = {
 /** What each field is called, for a type where the general name would mislead. */
 export const fieldLabel = (type: ReferenceType, field: ReferenceField): string => {
   const special: Partial<Record<ReferenceType, Partial<Record<ReferenceField, string>>>> = {
-    chapter: { title: 'Chapter title', container: 'Book title', editors: 'Book editors' },
-    journal: { title: 'Article title', container: 'Journal' },
-    website: { title: 'Page title', container: 'Website', organization: 'Organisation (as author)' },
-    report: { volume: 'Report number', publisher: 'Institution', organization: 'Organisation (as author)' },
-    interview: { authors: 'Interviewee', editors: 'Interviewer', container: 'Where it appeared' },
-    video: { authors: 'Creator or director', container: 'Platform or channel', organization: 'Organisation (as author)' },
+    chapter: { title: N_('Chapter title'), container: N_('Book title'), editors: N_('Book editors') },
+    journal: { title: N_('Article title'), container: N_('Journal') },
+    website: { title: N_('Page title'), container: N_('Website'), organization: N_('Organisation (as author)') },
+    report: { volume: N_('Report number'), publisher: N_('Institution'), organization: N_('Organisation (as author)') },
+    interview: { authors: N_('Interviewee'), editors: N_('Interviewer'), container: N_('Where it appeared') },
+    video: { authors: N_('Creator or director'), container: N_('Platform or channel'), organization: N_('Organisation (as author)') },
   };
   const general: Record<ReferenceField, string> = {
-    authors: 'Authors',
-    editors: 'Editors',
-    organization: 'Organisation',
-    title: 'Title',
-    container: 'Published in',
-    publisher: 'Publisher',
-    place: 'Place of publication',
-    edition: 'Edition',
-    date: 'Date',
-    volume: 'Volume',
-    issue: 'Issue',
-    pages: 'Pages',
-    doi: 'DOI',
-    url: 'URL',
-    accessed: 'Accessed',
-    isbn: 'ISBN',
+    authors: N_('Authors'),
+    editors: N_('Editors'),
+    organization: N_('Organisation'),
+    title: N_('Title'),
+    container: N_('Published in'),
+    publisher: N_('Publisher'),
+    place: N_('Place of publication'),
+    edition: N_('Edition'),
+    date: N_('Date'),
+    volume: N_('Volume'),
+    issue: N_('Issue'),
+    pages: N_('Pages'),
+    doi: N_('DOI'),
+    url: N_('URL'),
+    accessed: N_('Accessed'),
+    isbn: N_('ISBN'),
   };
-  return special[type]?.[field] ?? general[field];
+  return tx(special[type]?.[field] ?? general[field]);
 };
 
 export type ReferenceInput = Partial<Omit<Reference, 'id' | 'projectId' | 'createdAt' | 'updatedAt' | 'archivedAt'>>;
@@ -174,20 +175,20 @@ export const tagsInLibrary = (file: ProjectFile): string[] =>
 export const referenceProblems = (reference: Reference): Partial<Record<ReferenceField | 'shortCode', string>> => {
   const problems: Partial<Record<ReferenceField | 'shortCode', string>> = {};
   const datePattern = /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
-  if (reference.date && !datePattern.test(reference.date.trim())) problems.date = 'Write it as 2024, 2024-03 or 2024-03-15.';
-  if (reference.accessed && !datePattern.test(reference.accessed.trim())) problems.accessed = 'Write it as 2024-03-15.';
+  if (reference.date && !datePattern.test(reference.date.trim())) problems.date = tx('Write it as 2024, 2024-03 or 2024-03-15.');
+  if (reference.accessed && !datePattern.test(reference.accessed.trim())) problems.accessed = tx('Write it as 2024-03-15.');
   const doi = normalizeDoi(reference.doi);
-  if (reference.doi && !/^10\.\d{4,9}\/\S+$/.test(doi)) problems.doi = 'A DOI starts 10. and a number, then a slash: 10.1000/xyz123.';
+  if (reference.doi && !/^10\.\d{4,9}\/\S+$/.test(doi)) problems.doi = tx('A DOI starts 10. and a number, then a slash: 10.1000/xyz123.');
   if (reference.url && !/^https?:\/\/[^\s/?#.]+\.[^\s]+$/i.test(reference.url.trim())) {
-    problems.url = 'That is not a complete web address. It should start https://.';
+    problems.url = tx('That is not a complete web address. It should start https://.');
   }
   if (reference.isbn) {
     const digits = reference.isbn.replace(/[\s-]/g, '');
-    if (!/^(\d{9}[\dXx]|\d{13})$/.test(digits)) problems.isbn = 'An ISBN has 10 or 13 digits.';
+    if (!/^(\d{9}[\dXx]|\d{13})$/.test(digits)) problems.isbn = tx('An ISBN has 10 or 13 digits.');
   }
   if (flattened(reference)) {
-    problems.title = 'Brought in from Word as one line. Separate it into author, title, publisher and the rest, so the style can set it; until then it prints as written.';
-  } else if (!reference.title.trim()) problems.title = 'A source needs a title.';
+    problems.title = tx('Brought in from Word as one line. Separate it into author, title, publisher and the rest, so the style can set it; until then it prints as written.');
+  } else if (!reference.title.trim()) problems.title = tx('A source needs a title.');
   return problems;
 };
 
@@ -584,7 +585,7 @@ export const citationLabels = (file: ProjectFile): Map<string, string> => {
     }
     if (occurrence.citation.form === 'author-date') {
       const year = /\d{4}/.exec(occurrence.reference.date)?.[0];
-      out.set(occurrence.key, `${referenceCreator(occurrence.reference) || 'Source'}${year ? ` ${year}` : ''}`);
+      out.set(occurrence.key, `${referenceCreator(occurrence.reference) || tx('Source')}${year ? ` ${year}` : ''}`);
     } else out.set(occurrence.key, occurrence.marker);
   }
   return out;

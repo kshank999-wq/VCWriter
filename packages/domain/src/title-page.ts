@@ -1,3 +1,4 @@
+import { N_ } from './say.js';
 import { z } from 'zod';
 import type { BookPart } from './entities/book.js';
 import type { ProjectFile } from './project-file.js';
@@ -212,29 +213,29 @@ export const TITLE_TEMPLATE_WORDS: Record<
   { name: string; says: string; drop: number; authorDrop: number | null; align: 'left' | 'center' | 'right' }
 > = {
   classic: {
-    name: 'Classic',
-    says: 'The title a third down, the author well below it.',
+    name: N_('Classic'),
+    says: N_('The title a third down, the author well below it.'),
     drop: 30,
     authorDrop: 52,
     align: 'center',
   },
   stacked: {
-    name: 'Stacked',
-    says: 'The author directly under the title, as one block.',
+    name: N_('Stacked'),
+    says: N_('The author directly under the title, as one block.'),
     drop: 36,
     authorDrop: null,
     align: 'center',
   },
   high: {
-    name: 'Set high',
-    says: 'Both placed high, the space beneath doing the work.',
+    name: N_('Set high'),
+    says: N_('Both placed high, the space beneath doing the work.'),
     drop: 20,
     authorDrop: 36,
     align: 'center',
   },
   flush_left: {
-    name: 'Flush left',
-    says: 'Classic’s heights, ranged to the left margin.',
+    name: N_('Flush left'),
+    says: N_('Classic’s heights, ranged to the left margin.'),
     drop: 30,
     authorDrop: 52,
     align: 'left',

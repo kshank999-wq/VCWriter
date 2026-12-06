@@ -2,6 +2,7 @@ import { bookSettingsOf, faceStackOf, geometryOf, trimOf } from './book-layout.j
 import { chapterPageStyleOf, type LineStyle } from './chapter-style.js';
 import type { BookFont } from './entities/book.js';
 import type { ProjectFile } from './project-file.js';
+import { tx } from './say.js';
 
 /**
  * **What of the Layout room reaches the eBook** (addendum 23 §12, from Ken:
@@ -250,8 +251,14 @@ export const ebookTransferLog = (file: ProjectFile): string[] => {
   const trim = trimOf(settings, file.project.format);
   const margins = ebookMargins(file);
   return [
-    'Page numbers, running heads and blank versos were left out: a reflowable book has no pages.',
-    `The trim (${trim.width} × ${trim.height} in) could not travel, but its proportions did: the margins are ${margins.side} of the screen at the sides and ${margins.head} of the body type at the head.`,
-    `The book's type travelled — the face, how it is ranged, the indent, the hyphenation, and every size as a share of the body — so the reader's own size still rules. No font file was embedded, so a device without ${settings.face.replace(/_/g, ' ')} falls back.`,
+    tx('Page numbers, running heads and blank versos were left out: a reflowable book has no pages.'),
+    tx(
+      'The trim ({width} × {height} in) could not travel, but its proportions did: the margins are {side} of the screen at the sides and {head} of the body type at the head.',
+      { width: trim.width, height: trim.height, side: margins.side, head: margins.head },
+    ),
+    tx(
+      'The book\'s type travelled — the face, how it is ranged, the indent, the hyphenation, and every size as a share of the body — so the reader\'s own size still rules. No font file was embedded, so a device without {face} falls back.',
+      { face: settings.face.replace(/_/g, ' ') },
+    ),
   ];
 };

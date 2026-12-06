@@ -1,4 +1,5 @@
 import { newId } from './ids.js';
+import { tx } from './say.js';
 import { sendToGraveyard } from './graveyard.js';
 import { initialOrderKeys, keysInOrder, orderKeyForIndex } from './ordering.js';
 // Where the plan and the script meet: a scene bound to a node on a board, or
@@ -430,7 +431,7 @@ export const setDualDialogue = (
   if (!beat) throw new DomainError(`Beat ${beatId} does not exist`);
   const element = beat.manuscript.elements.find((candidate) => candidate.id === elementId);
   if (!element) throw new DomainError(`Element ${elementId} is not in beat ${beatId}`);
-  if (element.type !== 'character') throw new DomainError('Only a character cue can be marked dual');
+  if (element.type !== 'character') throw new DomainError(tx('Only a character cue can be marked dual'));
 
   const elements = beat.manuscript.elements.map((candidate) => {
     if (candidate.id !== elementId) return candidate;
@@ -1016,7 +1017,7 @@ export const restoreFormatDefaults = (file: ProjectFile): ProjectFile =>
  */
 export const applyCustomTemplate = (file: ProjectFile, template: CustomTemplate): ProjectFile => {
   if (!templateFits(file, template)) {
-    throw new DomainError(`The template ${template.name} is for another kind of script`);
+    throw new DomainError(tx('The template {name} is for another kind of script', { name: template.name }));
   }
   return touchProject({
     ...file,
@@ -1094,7 +1095,7 @@ export const setCasting = (file: ProjectFile, characterId: CharacterId, patch: P
     throw new DomainError(`Character ${characterId} does not exist`);
   }
   if (patch.doubles != null) {
-    if (patch.doubles === characterId) throw new DomainError('A role cannot be doubled with itself');
+    if (patch.doubles === characterId) throw new DomainError(tx('A role cannot be doubled with itself'));
     if (!file.characters.some((character) => character.id === patch.doubles)) {
       throw new DomainError(`Character ${patch.doubles} does not exist`);
     }
@@ -1132,7 +1133,7 @@ export const setEpisodeTitlePage = (
     const clash = episodeNumberClash(file, markerId, next.episode);
     if (clash) {
       throw new DomainError(
-        `${clash.label} already carries that number. Two episodes cannot be numbered the same.`,
+        tx('{label} already carries that number. Two episodes cannot be numbered the same.', { label: clash.label }),
       );
     }
   }
@@ -1300,7 +1301,7 @@ export const moveTrack = (file: ProjectFile, trackId: TrackId, index: number): P
  */
 export const removeTrack = (file: ProjectFile, trackId: TrackId): ProjectFile => {
   if (!file.tracks.some((track) => track.id === trackId)) throw new DomainError(`Track ${trackId} does not exist`);
-  if (file.tracks.length === 1) throw new DomainError('A project needs at least one plot track');
+  if (file.tracks.length === 1) throw new DomainError(tx('A project needs at least one plot track'));
 
   const removedUnitIds = new Set(file.units.filter((unit) => unit.trackId === trackId).map((unit) => unit.id as string));
   const removedBeatIds = new Set(
@@ -1376,7 +1377,7 @@ export const splitUnit = (
   const beats = beatsForUnit(file, unitId);
   const at = beats.findIndex((beat) => beat.id === atBeatId);
   if (at === -1) throw new DomainError(`Beat ${atBeatId} is not in ${unitId}`);
-  if (at === 0) throw new DomainError('A scene cannot be split at its first beat');
+  if (at === 0) throw new DomainError(tx('A scene cannot be split at its first beat'));
 
   const order = unitsInStoryOrder(file);
   const position = order.findIndex((candidate) => candidate.id === unitId);
@@ -1511,13 +1512,13 @@ export const reparentResearchCategory = (
 ): ProjectFile => {
   const category = file.researchCategories.find((candidate) => candidate.id === categoryId);
   if (!category) throw new DomainError(`Research category ${categoryId} does not exist`);
-  if (category.systemKey !== null) throw new DomainError('A seeded folder cannot be moved');
+  if (category.systemKey !== null) throw new DomainError(tx('A seeded folder cannot be moved'));
   if (parentId !== null) {
     if (!file.researchCategories.some((candidate) => candidate.id === parentId)) {
       throw new DomainError(`Research category ${parentId} does not exist`);
     }
     if (researchSubtree(file, categoryId).includes(parentId)) {
-      throw new DomainError('A folder cannot be filed inside itself');
+      throw new DomainError(tx('A folder cannot be filed inside itself'));
     }
   }
   const siblings = researchCategoriesInOrder(file).filter(
@@ -1541,12 +1542,12 @@ export const reparentResearchCategory = (
 export const removeResearchCategory = (file: ProjectFile, categoryId: ResearchCategoryId): ProjectFile => {
   const category = file.researchCategories.find((candidate) => candidate.id === categoryId);
   if (!category) throw new DomainError(`Research category ${categoryId} does not exist`);
-  if (category.systemKey !== null) throw new DomainError('A seeded folder cannot be removed');
+  if (category.systemKey !== null) throw new DomainError(tx('A seeded folder cannot be removed'));
 
   const parentId = category.parentId ?? null;
   const home =
     parentId ?? researchCategoriesInOrder(file).find((candidate) => candidate.id !== categoryId)?.id ?? null;
-  if (home === null) throw new DomainError('The last research folder cannot be removed');
+  if (home === null) throw new DomainError(tx('The last research folder cannot be removed'));
 
   return touchProject({
     ...file,

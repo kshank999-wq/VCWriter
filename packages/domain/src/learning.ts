@@ -1,3 +1,4 @@
+import { tx, N_ } from './say.js';
 import { newId } from './ids.js';
 import { nowIso } from './entities/common.js';
 import { learningAidSchema, learningSuggestionSchema } from './entities/learning.js';
@@ -17,13 +18,13 @@ import type { BeatId, LearningAidId } from './ids.js';
  */
 
 const EMPTY: Record<LearningAidKind, string> = {
-  summary: 'Summary',
-  what_you_learned: 'What you learned',
-  quiz: 'Review questions',
+  summary: N_('Summary'),
+  what_you_learned: N_('What you learned'),
+  quiz: N_('Review questions'),
 };
 
 /** What a kind is called, wherever one is named. */
-export const aidTitle = (kind: LearningAidKind): string => EMPTY[kind];
+export const aidTitle = (kind: LearningAidKind): string => tx(EMPTY[kind]);
 
 // ------------------------------------------------------------------ making
 
@@ -183,14 +184,14 @@ export const aidStanding = (aid: LearningAid): AidStanding => {
   const offered = aid.suggestion.trim().length > 0 || aid.suggestedQuestions.length > 0;
 
   const says = !written && !offered
-    ? 'Nothing written yet.'
+    ? tx('Nothing written yet.')
     : offered && written
-      ? 'A suggestion is waiting. Accepting it replaces what you wrote, and hands the old wording back.'
+      ? tx('A suggestion is waiting. Accepting it replaces what you wrote, and hands the old wording back.')
       : offered
-        ? 'A suggestion is waiting.'
+        ? tx('A suggestion is waiting.')
         : aid.approved
-          ? 'In the book.'
-          : 'Written, and not in the book yet.';
+          ? tx('In the book.')
+          : tx('Written, and not in the book yet.');
 
   return { aid, written, offered, says };
 };
@@ -222,11 +223,16 @@ export const orphanedAids = (file: ProjectFile): LearningAid[] => {
 /** What the book's aids owe, in one line. */
 export const describeAids = (file: ProjectFile): string => {
   const all = (file.learningAids ?? []).filter((one) => aidStanding(one).written);
-  if (all.length === 0) return 'No learning aids yet.';
+  if (all.length === 0) return tx('No learning aids yet.');
   const waiting = all.filter((one) => !one.approved).length;
-  const noun = all.length === 1 ? 'aid' : 'aids';
-  if (waiting === 0) return `${all.length} ${noun}, all in the book.`;
-  return `${all.length} ${noun} · ${waiting} not in the book yet`;
+  if (waiting === 0) {
+    return all.length === 1
+      ? tx('{count} aid, all in the book.', { count: 1 })
+      : tx('{count} aids, all in the book.', { count: all.length });
+  }
+  return all.length === 1
+    ? tx('{count} aid · {waiting} not in the book yet', { count: 1, waiting })
+    : tx('{count} aids · {waiting} not in the book yet', { count: all.length, waiting });
 };
 
 /**

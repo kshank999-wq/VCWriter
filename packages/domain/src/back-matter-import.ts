@@ -4,6 +4,7 @@ import { newId } from './ids.js';
 import { addPart, partsOf, updatePart } from './book-plan.js';
 import { glossaryOf } from './back-matter-pages.js';
 import { findForIndex, sameHeading } from './book-index.js';
+import { tx } from './say.js';
 
 /**
  * **Importing a back-matter page** (addendum 20 §17c, from Ken: *for the
@@ -117,7 +118,7 @@ const readTerms = (text: string): ReadBackMatter => {
     }
     if (isLetterDivider(line)) {
       close();
-      out.skipped.push({ line, why: 'a letter heading — this page draws its own' });
+      out.skipped.push({ line, why: tx('a letter heading — this page draws its own') });
       continue;
     }
     // A continuation: the entry is open and this line carries no separator,
@@ -135,7 +136,7 @@ const readTerms = (text: string): ReadBackMatter => {
     const term = line.slice(0, at).trim();
     const definition = line.slice(at).replace(TERM_SPLIT, '').trim();
     if (term.length === 0) {
-      out.skipped.push({ line, why: 'no term before the separator' });
+      out.skipped.push({ line, why: tx('no term before the separator') });
       continue;
     }
     open = { term, definition };
@@ -174,7 +175,7 @@ const readEntries = (text: string): ReadBackMatter => {
     const line = raw.replace(/\s+$/, '');
     if (line.trim().length === 0) continue;
     if (isLetterDivider(line)) {
-      out.skipped.push({ line: line.trim(), why: 'a letter heading — this page draws its own' });
+      out.skipped.push({ line: line.trim(), why: tx('a letter heading — this page draws its own') });
       continue;
     }
     const indented = /^[\s ]{2,}|^\t/.test(raw);
@@ -182,14 +183,14 @@ const readEntries = (text: string): ReadBackMatter => {
     const pages = found?.[1]?.trim() ?? '';
     const words = (found ? line.slice(0, found.index) : line).trim().replace(/[.,;\s]+$/, '');
     if (words.length === 0) {
-      out.skipped.push({ line: line.trim(), why: 'numbers with no heading' });
+      out.skipped.push({ line: line.trim(), why: tx('numbers with no heading') });
       continue;
     }
     // A *see* line is a cross-reference rather than a heading with pages, and
     // the index keeps those as records of their own (addendum 10), so it is
     // read and named rather than filed as a heading nobody wrote.
     if (/\bsee(?:\s+also)?\b/i.test(words) && !found) {
-      out.skipped.push({ line: line.trim(), why: 'a cross-reference — add it in Editor ▸ Index…' });
+      out.skipped.push({ line: line.trim(), why: tx('a cross-reference — add it in Editor ▸ Index…') });
       continue;
     }
     if (indented && heading.length > 0) {
@@ -224,45 +225,53 @@ export interface ImportOffer {
 
 const no = (refusal: string): ImportOffer => ({ can: false, refusal, says: '', adding: 0, already: 0 });
 
-const count = (many: number, one: string, plural = `${one}s`): string => `${many} ${many === 1 ? one : plural}`;
-
 /**
  * What bringing this file in would do, said before it can be asked for —
  * `trackRemoval`'s shape, and **it adds and never overwrites**, which is
  * §17a's rule and is what makes a second press safe.
  */
 export const textImportOffer = (file: ProjectFile, part: BookPart, read: ReadBackMatter): ImportOffer => {
-  if (!mayImport(part.kind)) return no('Nothing can be imported into this page.');
+  if (!mayImport(part.kind)) return no(tx('Nothing can be imported into this page.'));
   if (part.kind === 'glossary') {
     const standing = glossaryOf(part).terms;
     const fresh = read.terms.filter((one) => !standing.some((had) => same(had.term, one.term)));
     if (fresh.length === 0) {
       return no(
         read.terms.length === 0
-          ? 'No terms were found in that file. A glossary reads a term and what it means, one to a line.'
-          : `Every one of those ${read.terms.length} terms is already on the page. Nothing would change.`,
+          ? tx('No terms were found in that file. A glossary reads a term and what it means, one to a line.')
+          : tx('Every one of those {count} terms is already on the page. Nothing would change.', { count: read.terms.length }),
       );
     }
+    const kept = read.terms.length - fresh.length;
+    const adds =
+      fresh.length === 1
+        ? tx('Add 1 term to the glossary.')
+        : tx('Add {count} terms to the glossary.', { count: fresh.length });
+    const leaves =
+      kept === 0
+        ? tx('Nothing already on the page is touched.')
+        : kept === 1
+          ? tx('1 term already on the page is left exactly as it is.')
+          : tx('{count} terms already on the page are left exactly as they are.', { count: kept });
     return {
       can: true,
       refusal: null,
-      says: `Add ${count(fresh.length, 'term')} to the glossary. ${
-        read.terms.length - fresh.length > 0
-          ? `${count(read.terms.length - fresh.length, 'term')} already on the page ${read.terms.length - fresh.length === 1 ? 'is' : 'are'} left exactly as ${read.terms.length - fresh.length === 1 ? 'it is' : 'they are'}.`
-          : 'Nothing already on the page is touched.'
-      }`,
+      says: `${adds} ${leaves}`,
       adding: fresh.length,
       already: read.terms.length - fresh.length,
     };
   }
   if (part.kind === 'appendix') {
-    if (read.paragraphs.length === 0) return no('There were no words in that file.');
+    if (read.paragraphs.length === 0) return no(tx('There were no words in that file.'));
     return {
       can: true,
       refusal: null,
-      says: `Add ${count(read.paragraphs.length, 'paragraph')} to the end of this appendix. What is already here stays above ${
-        read.paragraphs.length === 1 ? 'it' : 'them'
-      }.`,
+      says:
+        read.paragraphs.length === 1
+          ? tx('Add 1 paragraph to the end of this appendix. What is already here stays above it.')
+          : tx('Add {count} paragraphs to the end of this appendix. What is already here stays above them.', {
+              count: read.paragraphs.length,
+            }),
       adding: read.paragraphs.length,
       already: 0,
     };
@@ -274,8 +283,8 @@ export const textImportOffer = (file: ProjectFile, part: BookPart, read: ReadBac
   if (fresh.length === 0) {
     return no(
       read.entries.length === 0
-        ? 'No entries were found in that file. An index reads a heading and its page numbers, one to a line.'
-        : 'Every one of those entries is already on the list. Nothing would change.',
+        ? tx('No entries were found in that file. An index reads a heading and its page numbers, one to a line.')
+        : tx('Every one of those entries is already on the list. Nothing would change.'),
     );
   }
   const numbered = fresh.filter((one) => one.pages.length > 0).length;
@@ -285,12 +294,25 @@ export const textImportOffer = (file: ProjectFile, part: BookPart, read: ReadBac
     // **The dropped numbers are said first**, because it is the one thing a
     // writer would not guess and the one thing they would resent finding out
     // afterwards.
-    says: `Take ${count(fresh.length, 'heading')} from that index${
-      numbered > 0 ? `, and drop the page numbers on ${numbered === 1 ? 'one of them' : `${numbered} of them`}` : ''
-    } — this book works its own out. Nothing is marked: each heading becomes a line to work through.`,
+    says: takeHeadings(fresh.length, numbered),
     adding: fresh.length,
     already: read.entries.length - fresh.length,
   };
+};
+
+/** What taking headings from an old index does, one whole sentence per count. */
+const takeHeadings = (count: number, numbered: number): string => {
+  if (count === 1) {
+    return numbered === 0
+      ? tx('Take 1 heading from that index — this book works its own out. Nothing is marked: each heading becomes a line to work through.')
+      : tx('Take 1 heading from that index, and drop the page numbers on one of them — this book works its own out. Nothing is marked: each heading becomes a line to work through.');
+  }
+  if (numbered === 0) {
+    return tx('Take {count} headings from that index — this book works its own out. Nothing is marked: each heading becomes a line to work through.', { count });
+  }
+  return numbered === 1
+    ? tx('Take {count} headings from that index, and drop the page numbers on one of them — this book works its own out. Nothing is marked: each heading becomes a line to work through.', { count })
+    : tx('Take {count} headings from that index, and drop the page numbers on {numbered} of them — this book works its own out. Nothing is marked: each heading becomes a line to work through.', { count, numbered });
 };
 
 // ------------------------------------------------------- the index worklist
@@ -347,11 +369,20 @@ export const indexWorklist = (file: ProjectFile, part: Pick<BookPart, 'about'>):
 export const describeWorklist = (rows: readonly IndexWorkRow[]): string => {
   if (rows.length === 0) return '';
   const left = rows.filter((one) => !one.done);
-  if (left.length === 0) return `All ${count(rows.length, 'imported heading')} ${rows.length === 1 ? 'is' : 'are'} marked.`;
+  if (left.length === 0) {
+    return rows.length === 1
+      ? tx('All 1 imported heading is marked.')
+      : tx('All {count} imported headings are marked.', { count: rows.length });
+  }
   const absent = left.filter((one) => one.hits === 0).length;
-  return `${count(left.length, 'heading')} still to mark${
-    absent > 0 ? `, ${absent} of which this manuscript never mentions` : ''
-  }.`;
+  if (left.length === 1) {
+    return absent > 0
+      ? tx('1 heading still to mark, 1 of which this manuscript never mentions.')
+      : tx('1 heading still to mark.');
+  }
+  return absent > 0
+    ? tx('{count} headings still to mark, {absent} of which this manuscript never mentions.', { count: left.length, absent })
+    : tx('{count} headings still to mark.', { count: left.length });
 };
 
 /** Take an imported heading off the list — it was marked, or it is not wanted. */
@@ -417,22 +448,24 @@ export interface ReadPage {
  * the half a writer would otherwise find out after the book is printed.
  */
 export const pageImportOffer = (kind: PartKind, pages: readonly ReadPage[]): ImportOffer => {
-  if (!mayImport(kind)) return no('Nothing can be imported into this page.');
-  if (pages.length === 0) return no('That PDF had no pages in it.');
+  if (!mayImport(kind)) return no(tx('Nothing can be imported into this page.'));
+  if (pages.length === 0) return no(tx('That PDF had no pages in it.'));
   const name = kind === 'index' ? 'index' : kind === 'glossary' ? 'glossary' : 'appendix';
   return {
     can: true,
     refusal: null,
-    says: `Put ${count(pages.length, 'page')} into the back of the book exactly as ${
-      pages.length === 1 ? 'it is' : 'they are'
-    }. ${
+    says: `${
+      pages.length === 1
+        ? tx('Put 1 page into the back of the book exactly as it is.')
+        : tx('Put {count} pages into the back of the book exactly as they are.', { count: pages.length })
+    } ${
       kind === 'index'
         ? // The refusal that is not a refusal: he asked for it, so it is built
           // — with the one fact that makes it a decision rather than a trap.
-          'The page numbers in that index are the old book’s. They will not follow this book’s writing, because they are a picture.'
-        : `It keeps its own type and layout, so it is a picture of ${
-            name === 'appendix' ? 'an appendix' : 'a glossary'
-          } rather than ${name === 'appendix' ? 'an appendix' : 'a glossary'} — no running head, no searching, and it will not reflow in the eBook.`
+          tx('The page numbers in that index are the old book’s. They will not follow this book’s writing, because they are a picture.')
+        : name === 'appendix'
+          ? tx('It keeps its own type and layout, so it is a picture of an appendix rather than an appendix — no running head, no searching, and it will not reflow in the eBook.')
+          : tx('It keeps its own type and layout, so it is a picture of a glossary rather than a glossary — no running head, no searching, and it will not reflow in the eBook.')
     }`,
     adding: pages.length,
     already: 0,

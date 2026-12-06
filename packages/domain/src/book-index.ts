@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import { nowIso } from './entities/common.js';
 import { indexMarkSchema, indexRefSchema, type IndexMark, type IndexRef } from './entities/book-index.js';
 import { newId } from './ids.js';
@@ -641,10 +642,17 @@ export const marksUnder = (
 
 /** What the index owes, in one line, for the screen that manages it. */
 export const describeIndex = (index: BookIndex): string => {
-  if (index.headings.length === 0) return 'Nothing is indexed yet.';
-  const headings = `${index.headings.length} ${index.headings.length === 1 ? 'heading' : 'headings'}`;
-  if (index.orphans.length === 0) return `${headings}.`;
-  return `${headings} · ${index.orphans.length} pointing at writing that has gone.`;
+  if (index.headings.length === 0) return tx('Nothing is indexed yet.');
+  const one = index.headings.length === 1;
+  if (index.orphans.length === 0) {
+    return one ? tx('{count} heading.', { count: 1 }) : tx('{count} headings.', { count: index.headings.length });
+  }
+  return one
+    ? tx('{count} heading · {orphans} pointing at writing that has gone.', { count: 1, orphans: index.orphans.length })
+    : tx('{count} headings · {orphans} pointing at writing that has gone.', {
+        count: index.headings.length,
+        orphans: index.orphans.length,
+      });
 };
 
 export type { IndexMark, IndexRef };

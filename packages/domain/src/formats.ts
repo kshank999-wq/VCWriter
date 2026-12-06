@@ -1,3 +1,4 @@
+import { N_ } from './say.js';
 import type { ProjectFormat } from './entities/project.js';
 
 /**
@@ -155,15 +156,15 @@ export const startsHere = (format: ProjectFormat): boolean => builtElsewhere(for
  * them rather than keeping a third.
  */
 const FORMAT_NAMES: Record<ProjectFormat, string> = {
-  screenplay: 'Screenplay',
-  series: 'Series or episodic',
-  novel: 'Novel',
-  instructional: 'Instructional book',
-  game: 'Video game',
-  stage_play: 'Stage play',
-  short_story: 'Short stories and collections',
-  short_form: 'Short form',
-  document: 'Document',
+  screenplay: N_('Screenplay'),
+  series: N_('Series or episodic'),
+  novel: N_('Novel'),
+  instructional: N_('Instructional book'),
+  game: N_('Video game'),
+  stage_play: N_('Stage play'),
+  short_story: N_('Short stories and collections'),
+  short_form: N_('Short form'),
+  document: N_('Document'),
   /**
    * **The ninth, which no screen offers and the record allows.** Every one of
    * the four private lists stopped at eight, so a project carrying this —
@@ -171,7 +172,7 @@ const FORMAT_NAMES: Record<ProjectFormat, string> = {
    * name at all. It reads as what it is rather than falling back to
    * *Screenplay*, which would be a label naming the wrong thing.
    */
-  other: 'Other',
+  other: N_('Other'),
 };
 
 export const formatName = (format: ProjectFormat): string => FORMAT_NAMES[format] ?? FORMAT_NAMES.screenplay;
@@ -214,14 +215,14 @@ export interface FormatNouns {
 }
 
 const SCRIPT_NOUNS: FormatNouns = {
-  unit: 'Scene',
-  unitPlural: 'Scenes',
-  sub: 'Beat',
-  subPlural: 'Beats',
-  division: 'Act',
-  divisionPlural: 'Acts',
-  manuscript: 'Script',
-  work: 'Script',
+  unit: N_('Scene'),
+  unitPlural: N_('Scenes'),
+  sub: N_('Beat'),
+  subPlural: N_('Beats'),
+  division: N_('Act'),
+  divisionPlural: N_('Acts'),
+  manuscript: N_('Script'),
+  work: N_('Script'),
 };
 
 const NOUNS: Partial<Record<ProjectFormat, FormatNouns>> = {
@@ -232,18 +233,18 @@ const NOUNS: Partial<Record<ProjectFormat, FormatNouns>> = {
    */
   series: {
     ...SCRIPT_NOUNS,
-    division: 'Episode',
-    divisionPlural: 'Episodes',
+    division: N_('Episode'),
+    divisionPlural: N_('Episodes'),
   },
   novel: {
-    unit: 'Chapter',
-    unitPlural: 'Chapters',
-    sub: 'Passage',
-    subPlural: 'Passages',
-    division: 'Chapter',
-    divisionPlural: 'Chapters',
-    manuscript: 'Manuscript',
-    work: 'Novel',
+    unit: N_('Chapter'),
+    unitPlural: N_('Chapters'),
+    sub: N_('Passage'),
+    subPlural: N_('Passages'),
+    division: N_('Chapter'),
+    divisionPlural: N_('Chapters'),
+    manuscript: N_('Manuscript'),
+    work: N_('Novel'),
   },
   /**
    * Short stories and collections (addendum 22). A story is a marker over
@@ -251,14 +252,14 @@ const NOUNS: Partial<Record<ProjectFormat, FormatNouns>> = {
    * or twenty, and the work is named for that.
    */
   short_story: {
-    unit: 'Section',
-    unitPlural: 'Sections',
-    sub: 'Passage',
-    subPlural: 'Passages',
-    division: 'Story',
-    divisionPlural: 'Stories',
-    manuscript: 'Manuscript',
-    work: 'Collection',
+    unit: N_('Section'),
+    unitPlural: N_('Sections'),
+    sub: N_('Passage'),
+    subPlural: N_('Passages'),
+    division: N_('Story'),
+    divisionPlural: N_('Stories'),
+    manuscript: N_('Manuscript'),
+    work: N_('Collection'),
   },
   /**
    * **Sections and subsections**, not chapters and sections.
@@ -275,14 +276,14 @@ const NOUNS: Partial<Record<ProjectFormat, FormatNouns>> = {
    * what this format calls it, which is the whole point of the table.
    */
   instructional: {
-    unit: 'Section',
-    unitPlural: 'Sections',
-    sub: 'Subsection',
-    subPlural: 'Subsections',
-    division: 'Chapter',
-    divisionPlural: 'Chapters',
-    manuscript: 'Book',
-    work: 'Book',
+    unit: N_('Section'),
+    unitPlural: N_('Sections'),
+    sub: N_('Subsection'),
+    subPlural: N_('Subsections'),
+    division: N_('Chapter'),
+    divisionPlural: N_('Chapters'),
+    manuscript: N_('Book'),
+    work: N_('Book'),
   },
   /**
    * A game is written as a script, and only the last line differs.
@@ -300,21 +301,21 @@ const NOUNS: Partial<Record<ProjectFormat, FormatNouns>> = {
    */
   game: {
     ...SCRIPT_NOUNS,
-    work: 'Game',
+    work: N_('Game'),
   },
   /**
    * A document is divided by its headings, so its parts are sections and
    * paragraphs, and the work is the document itself (addendum 42).
    */
   document: {
-    unit: 'Section',
-    unitPlural: 'Sections',
-    sub: 'Paragraph',
-    subPlural: 'Paragraphs',
-    division: 'Section',
-    divisionPlural: 'Sections',
-    manuscript: 'Document',
-    work: 'Document',
+    unit: N_('Section'),
+    unitPlural: N_('Sections'),
+    sub: N_('Paragraph'),
+    subPlural: N_('Paragraphs'),
+    division: N_('Section'),
+    divisionPlural: N_('Sections'),
+    manuscript: N_('Document'),
+    work: N_('Document'),
   },
 };
 

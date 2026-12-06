@@ -1,3 +1,4 @@
+import { tx, N_ } from './say.js';
 import { z } from 'zod';
 
 import { chapterPageStyleOf, setChapterPageStyle } from './chapter-style.js';
@@ -151,7 +152,7 @@ const one = (
  * them would take that away.
  */
 export const CHAPTER_LAYOUTS: readonly ChapterLayout[] = [
-  one('classic', 'Classic sink', 'The heading, a third of the way down', [
+  one('classic', N_('Classic sink'), N_('The heading, a third of the way down'), [
     'sink',
     'number',
     'title',
@@ -160,37 +161,37 @@ export const CHAPTER_LAYOUTS: readonly ChapterLayout[] = [
     'contents',
     'body',
   ]),
-  one('top', 'Graphic above', 'A device over the heading', ['sink', 'graphic', 'number', 'title', 'epigraph', 'summary', 'contents', 'body'], {
+  one('top', N_('Graphic above'), N_('A device over the heading'), ['sink', 'graphic', 'number', 'title', 'epigraph', 'summary', 'contents', 'body'], {
     graphic: 'top',
   }),
-  one('mid', 'Graphic between', 'A device under the heading', ['sink', 'number', 'title', 'graphic', 'epigraph', 'summary', 'contents', 'body'], {
+  one('mid', N_('Graphic between'), N_('A device under the heading'), ['sink', 'number', 'title', 'graphic', 'epigraph', 'summary', 'contents', 'body'], {
     graphic: 'middle',
   }),
   one(
     'bottom',
-    'Graphic at foot',
-    'A device at the bottom margin',
+    N_('Graphic at foot'),
+    N_('A device at the bottom margin'),
     ['sink', 'number', 'title', 'epigraph', 'summary', 'contents', 'body', 'graphic'],
     { graphic: 'foot' },
   ),
-  one('full', 'Bleeding header', 'A band of picture across the top', ['graphic', 'number', 'title', 'epigraph', 'summary', 'contents', 'body'], {
+  one('full', N_('Bleeding header'), N_('A band of picture across the top'), ['graphic', 'number', 'title', 'epigraph', 'summary', 'contents', 'body'], {
     graphic: 'bleed',
     ignoresSink: true,
     ignoresGraphicSize: true,
   }),
-  one('left', 'Flush left', 'A large number at the left margin', ['sink', 'number', 'rule', 'title', 'epigraph', 'summary', 'contents', 'body'], {
+  one('left', N_('Flush left'), N_('A large number at the left margin'), ['sink', 'number', 'rule', 'title', 'epigraph', 'summary', 'contents', 'body'], {
     align: 'left',
     numberScale: 'large',
     rule: true,
   }),
-  one('epi', 'With epigraph', 'A quotation given its own measure', ['sink', 'number', 'title', 'epigraph', 'summary', 'contents', 'body'], {
+  one('epi', N_('With epigraph'), N_('A quotation given its own measure'), ['sink', 'number', 'title', 'epigraph', 'summary', 'contents', 'body'], {
     epigraphApart: true,
   }),
-  one('bignum', 'Numeral only', 'The number alone, very large', ['sink', 'number', 'epigraph', 'summary', 'contents', 'body'], {
+  one('bignum', N_('Numeral only'), N_('The number alone, very large'), ['sink', 'number', 'epigraph', 'summary', 'contents', 'body'], {
     numberScale: 'display',
     hideTitle: true,
   }),
-  one('art', 'A page of art', 'The picture is the page, edge to edge', ['graphic'], {
+  one('art', N_('A page of art'), N_('The picture is the page, edge to edge'), ['graphic'], {
     graphic: 'page',
     ignoresSink: true,
     ignoresGraphicSize: true,
@@ -230,9 +231,9 @@ export const TEMPLATE_OF_LAYOUT: Partial<Record<ChapterLayoutId, ChapterTemplate
  * the three is lit is read back from them.
  */
 export const CHAPTER_SINKS = [
-  { id: 'shallow', label: 'Shallow', share: 0.03 },
-  { id: 'standard', label: 'Standard', share: 0.12 },
-  { id: 'deep', label: 'Deep', share: 0.23 },
+  { id: 'shallow', label: N_('Shallow'), share: 0.03 },
+  { id: 'standard', label: N_('Standard'), share: 0.12 },
+  { id: 'deep', label: N_('Deep'), share: 0.23 },
 ] as const;
 export type ChapterSink = (typeof CHAPTER_SINKS)[number]['id'];
 
@@ -252,9 +253,9 @@ export const sinkOf = (dropInches: number, pageHeight: number): ChapterSink | nu
 
 /** How wide the picture draws, as a share of the text block. */
 export const GRAPHIC_SIZES = [
-  { id: 's', label: 'S', says: 'Small graphic', share: 26 },
-  { id: 'm', label: 'M', says: 'Medium graphic', share: 45 },
-  { id: 'l', label: 'L', says: 'Large graphic', share: 70 },
+  { id: 's', label: 'S', says: N_('Small graphic'), share: 26 },
+  { id: 'm', label: 'M', says: N_('Medium graphic'), share: 45 },
+  { id: 'l', label: 'L', says: N_('Large graphic'), share: 70 },
 ] as const;
 export type GraphicSize = (typeof GRAPHIC_SIZES)[number]['id'];
 
@@ -268,9 +269,9 @@ export const graphicSizeOf = (width: number): GraphicSize | null =>
  * default a book can be given without being asked, so the book chooses once.
  */
 export const FIRST_LINES: ReadonlyArray<{ id: FirstLine; label: string; says: string }> = [
-  { id: 'drop_cap', label: 'Drop cap', says: 'The first letter, three lines deep' },
-  { id: 'lead_in', label: 'Small caps lead-in', says: 'The first few words in small capitals' },
-  { id: 'plain', label: 'Neither', says: 'The paragraph as it stands' },
+  { id: 'drop_cap', label: N_('Drop cap'), says: N_('The first letter, three lines deep') },
+  { id: 'lead_in', label: N_('Small caps lead-in'), says: N_('The first few words in small capitals') },
+  { id: 'plain', label: N_('Neither'), says: N_('The paragraph as it stands') },
 ];
 
 /** How many words a lead-in takes. Five is the convention and the handoff's. */
@@ -390,7 +391,9 @@ export const chaptersOverriding = (file: ProjectFile): StoryMarker[] =>
 /** What applying to every opener would take, in a sentence a writer can act on. */
 export const describeApplyToAll = (file: ProjectFile, layout: ChapterLayoutId): string => {
   const held = chaptersOverriding(file);
-  const name = chapterLayout(layout).name.toLowerCase();
-  if (held.length === 0) return `Every chapter opens as ${name}. None of them is set on its own.`;
-  return `Every chapter opens as ${name}. ${held.length === 1 ? 'One chapter is' : `${held.length} chapters are`} set on their own, and that goes.`;
+  const name = tx(chapterLayout(layout).name).toLowerCase();
+  if (held.length === 0) return tx('Every chapter opens as {name}. None of them is set on its own.', { name });
+  return held.length === 1
+    ? tx('Every chapter opens as {name}. One chapter is set on their own, and that goes.', { name })
+    : tx('Every chapter opens as {name}. {count} chapters are set on their own, and that goes.', { name, count: held.length });
 };

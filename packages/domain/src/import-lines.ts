@@ -2,6 +2,7 @@ import { TRANSITION_WORDS } from './editing.js';
 import { summarise, type ImportedElement, type ImportedScript } from './importing.js';
 import { scenesFrom } from './import-fdx.js';
 import type { ManuscriptElementType } from './entities/manuscript.js';
+import { tx } from './say.js';
 
 /**
  * Reading a script out of a PDF (addendum 02 §18).
@@ -342,16 +343,18 @@ export const readLaidOutLines = (lines: readonly LaidOutLine[], options: { title
   }
 
   if (elements.length === 0) {
-    warnings.push('No text could be read out of that PDF. If it is a scan, it has no text layer to read.');
+    warnings.push(tx('No text could be read out of that PDF. If it is a scan, it has no text layer to read.'));
   }
   if (guessedCount > 0) {
     warnings.push(
-      `${guessedCount} ${guessedCount === 1 ? 'line was' : 'lines were'} worked out from their shape rather than read outright. They are marked, and worth a look.`,
+      guessedCount === 1
+        ? tx('1 line was worked out from their shape rather than read outright. They are marked, and worth a look.')
+        : tx('{count} lines were worked out from their shape rather than read outright. They are marked, and worth a look.', { count: guessedCount }),
     );
   }
   const pages = new Set(usable.map((line) => line.page)).size;
   if (pages > 0 && elements.length / pages < 8) {
-    warnings.push('Very little text per page — the PDF may be a scan, or laid out in a way this could not follow.');
+    warnings.push(tx('Very little text per page — the PDF may be a scan, or laid out in a way this could not follow.'));
   }
 
   return summarise({

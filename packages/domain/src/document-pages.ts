@@ -7,6 +7,7 @@ import {
 } from './entities/document.js';
 import type { ProjectFile } from './project-file.js';
 import type { WpDocumentId } from './ids.js';
+import { N_ } from './say.js';
 
 /**
  * **Headers, footers and page numbers** (addendum 42 §15).
@@ -27,10 +28,10 @@ import type { WpDocumentId } from './ids.js';
  */
 
 export const HEADER_FOOTER_FIELDS = [
-  { token: '{page}', name: 'Page number' },
-  { token: '{pages}', name: 'Number of pages' },
-  { token: '{title}', name: 'Title' },
-  { token: '{date}', name: 'Date' },
+  { token: '{page}', name: N_('Page number') },
+  { token: '{pages}', name: N_('Number of pages') },
+  { token: '{title}', name: N_('Title') },
+  { token: '{date}', name: N_('Date') },
 ] as const;
 
 export type BandSlot = keyof DocumentBand;
@@ -58,11 +59,11 @@ export const setHeaderFooter = (
 
 /** Word's Page Number gallery, the common ones: where the number goes and how it reads. */
 export const PAGE_NUMBER_PRESETS = [
-  { id: 'bottom-center', name: 'Bottom of page, centre: 1', band: 'footer', slot: 'center', text: '{page}' },
-  { id: 'bottom-right', name: 'Bottom of page, right: 1', band: 'footer', slot: 'right', text: '{page}' },
-  { id: 'bottom-right-of', name: 'Bottom of page, right: Page 1 of 3', band: 'footer', slot: 'right', text: 'Page {page} of {pages}' },
-  { id: 'top-right', name: 'Top of page, right: 1', band: 'header', slot: 'right', text: '{page}' },
-  { id: 'top-center', name: 'Top of page, centre: 1', band: 'header', slot: 'center', text: '{page}' },
+  { id: 'bottom-center', name: N_('Bottom of page, centre: 1'), band: 'footer', slot: 'center', text: '{page}' },
+  { id: 'bottom-right', name: N_('Bottom of page, right: 1'), band: 'footer', slot: 'right', text: '{page}' },
+  { id: 'bottom-right-of', name: N_('Bottom of page, right: Page 1 of 3'), band: 'footer', slot: 'right', text: 'Page {page} of {pages}' },
+  { id: 'top-right', name: N_('Top of page, right: 1'), band: 'header', slot: 'right', text: '{page}' },
+  { id: 'top-center', name: N_('Top of page, centre: 1'), band: 'header', slot: 'center', text: '{page}' },
 ] as const;
 export type PageNumberPreset = (typeof PAGE_NUMBER_PRESETS)[number]['id'];
 

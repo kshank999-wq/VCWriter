@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import { choicesAt, findChoice, findElement, entryPoints } from './narrative.js';
 import { choose, evaluate, initialState } from './narrative-eval.js';
 import { simulationRunSchema } from './entities/narrative.js';
@@ -105,9 +106,9 @@ export const recordStep = (
   choiceId: ChoiceId,
 ): { file: ProjectFile; refused: Reason[] } => {
   const run = findRun(file, runId);
-  if (!run) return { file, refused: [{ kind: 'missing', says: 'that path has gone' }] };
+  if (!run) return { file, refused: [{ kind: 'missing', says: tx('that path has gone') }] };
   const played = replayRun(file, run);
-  if (!played.at) return { file, refused: [{ kind: 'missing', says: 'the node it started at has gone' }] };
+  if (!played.at) return { file, refused: [{ kind: 'missing', says: tx('the node it started at has gone') }] };
   const move = choose(file, played.state, played.at.id, choiceId);
   if (move.refused.length > 0) return { file, refused: move.refused };
   return { file: updateRun(file, runId, { steps: [...run.steps, choiceId] }), refused: [] };
@@ -193,7 +194,7 @@ export const replayRun = (file: ProjectFile, run: SimulationRun): Played => {
         from,
         to: null,
         log: [],
-        refused: [{ kind: 'missing', says: 'that choice has been cut from the game' }],
+        refused: [{ kind: 'missing', says: tx('that choice has been cut from the game') }],
       });
       brokenAt = index;
       break;
@@ -223,16 +224,19 @@ export const replayRun = (file: ProjectFile, run: SimulationRun): Played => {
 export const describeRun = (file: ProjectFile, run: SimulationRun): string => {
   const played = replayRun(file, run);
   const steps = run.steps.length;
-  const walked = `${steps} choice${steps === 1 ? '' : 's'}`;
+  const walked = steps === 1 ? tx('{count} choice', { count: steps }) : tx('{count} choices', { count: steps });
   const here = played.at;
   // The start having gone is asked first: it is the more specific answer, and
   // it is the one a designer can act on.
-  if (!here) return `${walked} — the node it started at has gone.`;
+  if (!here) return tx('{walked} — the node it started at has gone.', { walked });
   if (played.brokenAt !== null) {
-    return `${walked} — stops working at step ${played.brokenAt + 1}.`;
+    return tx('{walked} — stops working at step {step}.', { walked, step: played.brokenAt + 1 });
   }
   const ending = here.endsHere || here.kind === 'ending';
-  return `${walked} — ${ending ? 'ends at' : 'stops at'} ${here.name || 'an unnamed node'}.`;
+  const name = here.name || tx('an unnamed node');
+  return ending
+    ? tx('{walked} — ends at {name}.', { walked, name })
+    : tx('{walked} — stops at {name}.', { walked, name });
 };
 
 // ------------------------------------------------------------ the comparison
@@ -285,7 +289,7 @@ export const compareRuns = (file: ProjectFile, left: SimulationRun, right: Simul
     const one = a.state.states[id] ?? definition.initial;
     const two = b.state.states[id] ?? definition.initial;
     if (one !== two) {
-      differences.push({ subject: definition.key || 'an unnamed state', left: one, right: two });
+      differences.push({ subject: definition.key || tx('an unnamed state'), left: one, right: two });
     }
   }
   for (const definition of file.resourceDefinitions ?? []) {
@@ -294,7 +298,7 @@ export const compareRuns = (file: ProjectFile, left: SimulationRun, right: Simul
     const two = b.state.resources[id] ?? definition.initial;
     if (one !== two) {
       differences.push({
-        subject: definition.name || 'an unnamed resource',
+        subject: definition.name || tx('an unnamed resource'),
         left: String(one),
         right: String(two),
       });
@@ -309,23 +313,26 @@ export const describeComparison = (comparison: RunComparison): string => {
   const parts = [
     comparison.divergedAt === null
       ? comparison.shared === 0
-        ? 'They share nothing.'
-        : `One is the first ${comparison.shared} of the other.`
-      : `They part at step ${comparison.divergedAt + 1}.`,
+        ? tx('They share nothing.')
+        : tx('One is the first {count} of the other.', { count: comparison.shared })
+      : tx('They part at step {step}.', { step: comparison.divergedAt + 1 }),
   ];
   if (comparison.leftEnd && comparison.rightEnd) {
     parts.push(
       comparison.leftEnd.id === comparison.rightEnd.id
-        ? `Both finish at ${comparison.leftEnd.name || 'an unnamed node'}.`
-        : `One finishes at ${comparison.leftEnd.name || 'an unnamed node'}, the other at ${
-            comparison.rightEnd.name || 'an unnamed node'
-          }.`,
+        ? tx('Both finish at {name}.', { name: comparison.leftEnd.name || tx('an unnamed node') })
+        : tx('One finishes at {left}, the other at {right}.', {
+            left: comparison.leftEnd.name || tx('an unnamed node'),
+            right: comparison.rightEnd.name || tx('an unnamed node'),
+          }),
     );
   }
   parts.push(
     comparison.differences.length === 0
-      ? 'The player ends up holding the same things.'
-      : `${comparison.differences.length} thing${comparison.differences.length === 1 ? '' : 's'} differ at the end.`,
+      ? tx('The player ends up holding the same things.')
+      : comparison.differences.length === 1
+        ? tx('{count} thing differ at the end.', { count: 1 })
+        : tx('{count} things differ at the end.', { count: comparison.differences.length }),
   );
   return parts.join(' ');
 };
@@ -351,14 +358,14 @@ export const holdings = (file: ProjectFile, state: PlayState): Holding[] => [
   ...(file.stateDefinitions ?? []).map((one) => {
     const value = state.states[one.id as string] ?? one.initial;
     return {
-      subject: one.key || 'an unnamed state',
+      subject: one.key || tx('an unnamed state'),
       value: one.kind === 'flag' ? (value === 'true' ? 'true' : 'false') : value || '—',
       moved: value !== one.initial,
     };
   }),
   ...(file.resourceDefinitions ?? []).map((one) => {
     const value = state.resources[one.id as string] ?? one.initial;
-    return { subject: one.name || 'an unnamed resource', value: String(value), moved: value !== one.initial };
+    return { subject: one.name || tx('an unnamed resource'), value: String(value), moved: value !== one.initial };
   }),
 ];
 

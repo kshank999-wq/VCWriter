@@ -1,3 +1,4 @@
+import { tx, N_ } from './say.js';
 import { z } from 'zod';
 import type { BookPart } from './entities/book.js';
 import { bookNames } from './book-layout.js';
@@ -159,19 +160,19 @@ export interface CopyrightElement {
 }
 
 export const COPYRIGHT_ELEMENTS: readonly CopyrightElement[] = [
-  { id: 'disclaimer', name: 'Fiction disclaimer', kind: 'text', required: false, field: 'disclaimer' },
-  { id: 'notice', name: 'Copyright notice', kind: 'text', required: true },
-  { id: 'rights', name: 'All rights reserved', kind: 'text', required: true, field: 'rights' },
-  { id: 'permissions', name: 'Permissions', kind: 'text', required: false, field: 'permissions' },
-  { id: 'publisher', name: 'Publisher', kind: 'text', required: false },
-  { id: 'lccn', name: 'Library of Congress', kind: 'text', required: false, field: 'lccn' },
-  { id: 'isbn', name: 'ISBNs', kind: 'numbers', required: false },
-  { id: 'barcode', name: 'ISBN barcode', kind: 'barcode', required: false },
-  { id: 'credits', name: 'Credits', kind: 'text', required: false, field: 'credits' },
-  { id: 'website', name: 'Website', kind: 'text', required: false, field: 'publisherUrl' },
-  { id: 'edition', name: 'Edition & number line', kind: 'text', required: false, field: 'edition' },
-  { id: 'printed', name: 'Country of printing', kind: 'text', required: false, field: 'printedIn' },
-  { id: 'more', name: 'Anything else', kind: 'text', required: false, field: 'more' },
+  { id: 'disclaimer', name: N_('Fiction disclaimer'), kind: 'text', required: false, field: 'disclaimer' },
+  { id: 'notice', name: N_('Copyright notice'), kind: 'text', required: true },
+  { id: 'rights', name: N_('All rights reserved'), kind: 'text', required: true, field: 'rights' },
+  { id: 'permissions', name: N_('Permissions'), kind: 'text', required: false, field: 'permissions' },
+  { id: 'publisher', name: N_('Publisher'), kind: 'text', required: false },
+  { id: 'lccn', name: N_('Library of Congress'), kind: 'text', required: false, field: 'lccn' },
+  { id: 'isbn', name: N_('ISBNs'), kind: 'numbers', required: false },
+  { id: 'barcode', name: N_('ISBN barcode'), kind: 'barcode', required: false },
+  { id: 'credits', name: N_('Credits'), kind: 'text', required: false, field: 'credits' },
+  { id: 'website', name: N_('Website'), kind: 'text', required: false, field: 'publisherUrl' },
+  { id: 'edition', name: N_('Edition & number line'), kind: 'text', required: false, field: 'edition' },
+  { id: 'printed', name: N_('Country of printing'), kind: 'text', required: false, field: 'printedIn' },
+  { id: 'more', name: N_('Anything else'), kind: 'text', required: false, field: 'more' },
 ];
 
 export const copyrightElement = (id: string): CopyrightElement | undefined =>
@@ -209,10 +210,10 @@ export interface CopyrightPreset {
 
 /** The four standard orders of the handoff, as data. */
 export const COPYRIGHT_PRESETS: readonly CopyrightPreset[] = [
-  { id: 'trade', name: 'Trade standard', order: TRADE_ORDER, hidden: [], position: 'bottom', align: 'left' },
+  { id: 'trade', name: N_('Trade standard'), order: TRADE_ORDER, hidden: [], position: 'bottom', align: 'left' },
   {
     id: 'legal',
-    name: 'Legal first',
+    name: N_('Legal first'),
     order: ['notice', 'rights', 'isbn', 'barcode', 'publisher', 'edition', 'printed', 'lccn', 'disclaimer', 'permissions', 'credits', 'website', 'more'],
     hidden: [],
     position: 'top',
@@ -220,13 +221,13 @@ export const COPYRIGHT_PRESETS: readonly CopyrightPreset[] = [
   },
   {
     id: 'minimal',
-    name: 'Indie minimal',
+    name: N_('Indie minimal'),
     order: ['notice', 'rights', 'disclaimer', 'isbn', 'barcode', 'credits', 'website', 'edition', 'permissions', 'publisher', 'lccn', 'printed', 'more'],
     hidden: ['permissions', 'publisher', 'lccn', 'printed'],
     position: 'middle',
     align: 'center',
   },
-  { id: 'centered', name: 'Centered classic', order: TRADE_ORDER, hidden: [], position: 'bottom', align: 'center' },
+  { id: 'centered', name: N_('Centered classic'), order: TRADE_ORDER, hidden: [], position: 'bottom', align: 'center' },
 ];
 
 /**
@@ -380,7 +381,12 @@ export const barcodeResolution = (
     coarse: true,
     // The number, the size it is about, and the way out — a warning that
     // does not say what would fix it is one a writer can only ignore.
-    warning: `${dpi} dpi at ${inches.toFixed(2)} in. A printer wants ${BARCODE_DPI}. Use a wider picture, or set it narrower than ${(picture.width / BARCODE_DPI).toFixed(2)} in.`,
+    warning: tx('{dpi} dpi at {inches} in. A printer wants {wanted}. Use a wider picture, or set it narrower than {narrower} in.', {
+      dpi,
+      inches: inches.toFixed(2),
+      wanted: BARCODE_DPI,
+      narrower: (picture.width / BARCODE_DPI).toFixed(2),
+    }),
   };
 };
 
@@ -595,12 +601,12 @@ export const removeBookNumber = (page: CopyrightPage, at: number): CopyrightPage
  */
 export const describeCopyright = (part: BookPart, file: ProjectFile): string => {
   const page = copyrightOf(part);
-  if (!page) return 'Nothing is set yet. The page prints whatever words it holds.';
+  if (!page) return tx('Nothing is set yet. The page prints whatever words it holds.');
   const missing: string[] = [];
-  if (copyrightNotice(page, file).length === 0) missing.push('the notice');
-  if (page.numbers.every((one) => one.number.trim().length === 0)) missing.push('a number');
-  if (page.publisher.trim().length === 0) missing.push('a publisher');
+  if (copyrightNotice(page, file).length === 0) missing.push(tx('the notice'));
+  if (page.numbers.every((one) => one.number.trim().length === 0)) missing.push(tx('a number'));
+  if (page.publisher.trim().length === 0) missing.push(tx('a publisher'));
   const lines = copyrightLines(part, file).length;
-  const said = `${lines} ${lines === 1 ? 'line' : 'lines'} print.`;
-  return missing.length === 0 ? said : `${said} Still without ${missing.join(', ')}.`;
+  const said = lines === 1 ? tx('{count} line print.', { count: 1 }) : tx('{count} lines print.', { count: lines });
+  return missing.length === 0 ? said : tx('{said} Still without {missing}.', { said, missing: missing.join(', ') });
 };

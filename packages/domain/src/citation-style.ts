@@ -1,3 +1,4 @@
+import { N_ } from './say.js';
 import { citationOccurrences, citationSettingsOf, flattened, occurrencesIn, normalizeDoi, citedReferences, referenceCreator, type CitationOccurrence } from './citations.js';
 import type { Citation, CitationSettings, LocatorKind, Reference } from './entities/reference.js';
 import type { ProjectFile } from './project-file.js';
@@ -26,7 +27,7 @@ export const REFERENCE_STYLE_NAMES: Record<CitationSettings['style'], string> = 
   chicago: 'Chicago',
   apa: 'APA',
   mla: 'MLA',
-  custom: 'your custom style',
+  custom: N_('your custom style'),
 };
 
 /** Whether this style cites with markers and notes at the foot of the page. */

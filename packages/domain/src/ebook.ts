@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import { isFullPageArt } from './chapter-style.js';
 import { bookBlocks, partsOf, partHeading, type BookBlock } from './book-plan.js';
 import { bookNames, bookSettingsOf } from './book-layout.js';
@@ -332,7 +333,7 @@ export const imageBank = (assets: ReadonlyMap<string, Asset>, log: string[]): Im
     }
     const decoded = decodeDataUrl(dataUrl);
     if (!decoded) {
-      log.push(`The picture "${name}" is in a form an eBook cannot carry and was left out.`);
+      log.push(tx('The picture "{name}" is in a form an eBook cannot carry and was left out.', { name }));
       return null;
     }
     const index = images.length + 1;
@@ -358,7 +359,7 @@ export const imageBank = (assets: ReadonlyMap<string, Asset>, log: string[]): Im
     if (!assetId) return null;
     const one = assets.get(assetId);
     if (!one || one.kind !== 'image' || one.data.length === 0) {
-      log.push('A figure named a picture the library no longer holds and was left out.');
+      log.push(tx('A figure named a picture the library no longer holds and was left out.'));
       return null;
     }
     const described = one.altText.trim().length > 0;
@@ -380,11 +381,11 @@ export const coverOf = (
   const asset = assets.get(coverAssetId as string);
   const decoded = asset && asset.kind === 'image' ? decodeDataUrl(asset.data) : null;
   if (!asset || !decoded) {
-    log.push('The chosen cover is not a picture an eBook can carry and was left out.');
+    log.push(tx('The chosen cover is not a picture an eBook can carry and was left out.'));
     return null;
   }
   const extension = IMAGE_EXTENSIONS[decoded.mediaType] as string;
-  if (!settings.ebook.coverAssetId) log.push("The project's key art stands as the cover, no cover having been chosen.");
+  if (!settings.ebook.coverAssetId) log.push(tx('The project\'s key art stands as the cover, no cover having been chosen.'));
   return {
     id: 'cover-image',
     href: `images/cover.${extension}`,
@@ -833,12 +834,12 @@ export const ebookOf = (
     waiting = [...waiting, ...(pageStarts.get(block.id) ?? []).filter((start) => start.at === 0 || !TEXTUAL.has(block.kind))];
     if (part && (!current || current.id !== partKey(part))) {
       if (part.kind === 'contents') {
-        log.push('The contents page is the navigation document, which readers also show as their own table of contents.');
+        log.push(tx('The contents page is the navigation document, which readers also show as their own table of contents.'));
         current = null;
         continue;
       }
       if (part.kind === 'index') {
-        log.push('The index was left out: it is a list of page numbers, and a reflowable book has no pages.');
+        log.push(tx('The index was left out: it is a list of page numbers, and a reflowable book has no pages.'));
         current = null;
         continue;
       }

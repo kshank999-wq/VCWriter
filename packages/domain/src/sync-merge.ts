@@ -1,4 +1,5 @@
 import { projectFileSchema, type ProjectFile } from './project-file.js';
+import { tx } from './say.js';
 import {
   PLAN_COLLECTIONS,
   SYNC_COLLECTIONS,
@@ -378,14 +379,14 @@ export const mergeProjects = (
 /** A one-line report of what a sync did, for the status area. */
 export const describeMerge = (result: MergeResult): string => {
   const parts: string[] = [];
-  if (result.summary.pulled > 0) parts.push(`${result.summary.pulled} in`);
-  if (result.summary.pushed > 0) parts.push(`${result.summary.pushed} out`);
-  if (result.summary.deletedLocally > 0) parts.push(`${result.summary.deletedLocally} removed`);
+  if (result.summary.pulled > 0) parts.push(tx('{count} in|synced', { count: result.summary.pulled }));
+  if (result.summary.pushed > 0) parts.push(tx('{count} out|synced', { count: result.summary.pushed }));
+  if (result.summary.deletedLocally > 0) parts.push(tx('{count} removed', { count: result.summary.deletedLocally }));
   if (result.conflicts.length > 0) {
-    parts.push(`${result.conflicts.length} ${result.conflicts.length === 1 ? 'conflict' : 'conflicts'}`);
+    parts.push(result.conflicts.length === 1 ? tx('1 conflict') : tx('{count} conflicts', { count: result.conflicts.length }));
   }
   if (result.summary.revivedByEdit > 0) {
-    parts.push(`${result.summary.revivedByEdit} kept after an edit elsewhere`);
+    parts.push(tx('{count} kept after an edit elsewhere', { count: result.summary.revivedByEdit }));
   }
-  return parts.length === 0 ? 'Already up to date' : parts.join(' · ');
+  return parts.length === 0 ? tx('Already up to date') : parts.join(' · ');
 };

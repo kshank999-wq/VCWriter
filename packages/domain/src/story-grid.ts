@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { newId } from './ids.js';
+import { N_, tx } from './say.js';
 import { nowIso } from './entities/common.js';
 import { findUnit, unitsInStoryOrder } from './selectors.js';
 import { placedMarkerForUnit, placedMarkers } from './markers.js';
@@ -52,16 +53,16 @@ export const globalGenreSchema = z.enum(GLOBAL_GENRES);
 export type GlobalGenre = z.infer<typeof globalGenreSchema>;
 
 export const GENRE_NAMES: Record<GlobalGenre, string> = {
-  action: 'Action',
-  horror: 'Horror',
-  crime: 'Crime',
-  thriller: 'Thriller',
-  love: 'Love',
-  performance: 'Performance',
-  society: 'Society',
-  status: 'Status',
-  worldview: 'Worldview',
-  morality: 'Morality',
+  action: N_('Action'),
+  horror: N_('Horror'),
+  crime: N_('Crime'),
+  thriller: N_('Thriller'),
+  love: N_('Love'),
+  performance: N_('Performance'),
+  society: N_('Society'),
+  status: N_('Status'),
+  worldview: N_('Worldview'),
+  morality: N_('Morality'),
 };
 
 /** The value each genre moves, offered as the obvious answer and no more. */
@@ -117,20 +118,20 @@ export const COMMANDMENTS = ['inciting', 'complication', 'crisis', 'climax', 're
 export type Commandment = (typeof COMMANDMENTS)[number];
 
 export const COMMANDMENT_NAMES: Record<Commandment, string> = {
-  inciting: 'Inciting incident',
-  complication: 'Progressive complication',
-  crisis: 'Crisis',
-  climax: 'Climax',
-  resolution: 'Resolution',
+  inciting: N_('Inciting incident'),
+  complication: N_('Progressive complication'),
+  crisis: N_('Crisis'),
+  climax: N_('Climax'),
+  resolution: N_('Resolution'),
 };
 
 /** What each one asks, in the words of §4. */
 export const COMMANDMENT_ASKS: Record<Commandment, string> = {
-  inciting: 'What upsets the balance',
-  complication: 'The turn that makes going back impossible',
-  crisis: 'The best bad choice, or the irreconcilable good',
-  climax: 'The choice, taken',
-  resolution: 'What it settles into',
+  inciting: N_('What upsets the balance'),
+  complication: N_('The turn that makes going back impossible'),
+  crisis: N_('The best bad choice, or the irreconcilable good'),
+  climax: N_('The choice, taken'),
+  resolution: N_('What it settles into'),
 };
 
 export const commandmentsSchema = z.object({
@@ -345,7 +346,7 @@ export const promisesForGenre = (genre: GlobalGenre): GridPromise[] => {
  * scene is not "The harbour" in one list and "3 The harbour" in the next.
  */
 const sceneLabel = (file: ProjectFile, unitId: StructuralUnitId, title: string, position: number): string =>
-  title || placedMarkerForUnit(file, unitId as string)?.label || `Scene ${position}`;
+  title || placedMarkerForUnit(file, unitId as string)?.label || tx('Scene {position}', { position });
 
 /** The project's grid, with its defaults filled in. */
 export const storyGridOf = (file: ProjectFile): StoryGrid =>
@@ -576,13 +577,13 @@ export interface GridView {
 }
 
 export const GRID_SHOW_NAMES: Record<GridView['show'], string> = {
-  '': 'Every scene',
-  no_turn: 'Scenes that do not turn',
-  flat: 'Scenes that do not move',
-  negative: 'The negative ones',
-  positive: 'The positive ones',
-  no_value: 'Nothing at stake yet',
-  unasked: 'Nothing said about them yet',
+  '': N_('Every scene'),
+  no_turn: N_('Scenes that do not turn'),
+  flat: N_('Scenes that do not move'),
+  negative: N_('The negative ones'),
+  positive: N_('The positive ones'),
+  no_value: N_('Nothing at stake yet'),
+  unasked: N_('Nothing said about them yet'),
 };
 
 const MATCHES: Record<GridView['show'], (row: GridRow) => boolean> = {
@@ -764,8 +765,8 @@ export const valueGraphLayout = (graph: ValueGraph, options: ValueLayoutOptions 
  */
 export const valueGraphNote = (graph: ValueGraph): string => {
   if (graph.said < 4) return '';
-  if (!graph.everBelow) return 'The value never falls below where it started.';
-  if (!graph.everBack) return 'Once the value goes below where it started, it never comes back.';
+  if (!graph.everBelow) return tx('The value never falls below where it started.');
+  if (!graph.everBack) return tx('Once the value goes below where it started, it never comes back.');
   return '';
 };
 

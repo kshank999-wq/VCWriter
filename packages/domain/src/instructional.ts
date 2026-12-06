@@ -1,4 +1,5 @@
 import { newId } from './ids.js';
+import { tx } from './say.js';
 import { nowIso } from './entities/common.js';
 import { assetSchema } from './entities/asset.js';
 import { INSTRUCTIONAL_RESEARCH_CATEGORIES } from './entities/research.js';
@@ -269,11 +270,15 @@ export const figuresWithoutAltText = (file: ProjectFile): FigurePlacement[] =>
 /** What the graphics library owes, in one line. */
 export const describeGraphics = (file: ProjectFile): string => {
   const all = graphicsInOrder(file);
-  if (all.length === 0) return 'No graphics yet.';
+  if (all.length === 0) return tx('No graphics yet.');
   const placed = figuresInOrder(file).length;
   const noAlt = figuresWithoutAltText(file).length;
-  const parts = [`${all.length} ${all.length === 1 ? 'graphic' : 'graphics'} · ${placed} placed`];
-  if (noAlt > 0) parts.push(`${noAlt} without a description`);
+  const parts = [
+    all.length === 1
+      ? tx('1 graphic · {placed} placed', { placed })
+      : tx('{count} graphics · {placed} placed', { count: all.length, placed }),
+  ];
+  if (noAlt > 0) parts.push(tx('{count} without a description', { count: noAlt }));
   return parts.join(' · ');
 };
 

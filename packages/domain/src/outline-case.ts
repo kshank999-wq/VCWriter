@@ -1,3 +1,4 @@
+import { tx, N_ } from './say.js';
 import type { ProjectFile } from './project-file.js';
 import type { Outline, OutlineItem } from './entities/outline.js';
 import type { OutlineId, OutlineItemId } from './ids.js';
@@ -28,9 +29,9 @@ export type OutlineCase = (typeof OUTLINE_CASES)[number];
 
 /** What each is called, in one place, so no screen writes its own. */
 export const OUTLINE_CASE_WORDS: Record<OutlineCase, string> = {
-  as_typed: 'As typed',
-  title: 'Title Case',
-  sentence: 'Sentence case',
+  as_typed: N_('As typed'),
+  title: N_('Title Case'),
+  sentence: N_('Sentence case'),
 };
 
 /**
@@ -214,14 +215,16 @@ export const rowsCaseWouldChange = (file: ProjectFile, how: OutlineCase): Outlin
  * (`trackRemoval`'s shape).
  */
 export const describeOutlineCase = (file: ProjectFile, how: OutlineCase): string => {
-  if (how === 'as_typed') return 'Names are left exactly as they are typed.';
+  if (how === 'as_typed') return tx('Names are left exactly as they are typed.');
   const what =
     how === 'title'
-      ? 'Every word but the small ones takes a capital.'
-      : 'The first word takes a capital and the rest do not.';
+      ? tx('Every word but the small ones takes a capital.')
+      : tx('The first word takes a capital and the rest do not.');
   const count = rowsCaseWouldChange(file, how).length;
-  if (count === 0) return `${what} Nothing in the outline reads differently.`;
-  return `${what} ${count === 1 ? '1 row is' : `${count} rows are`} renamed, and a promoted one renames what it is in the book.`;
+  if (count === 0) return tx('{what} Nothing in the outline reads differently.', { what });
+  return count === 1
+    ? tx('{what} 1 row is renamed, and a promoted one renames what it is in the book.', { what })
+    : tx('{what} {count} rows are renamed, and a promoted one renames what it is in the book.', { what, count });
 };
 
 /**

@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import { beatsForUnit } from './selectors.js';
 import { speakersIn } from './story-threads.js';
 import { workingSetups } from './setups.js';
@@ -55,19 +56,19 @@ export const cueOffer = (file: ProjectFile, unitId: StructuralUnitId, name: stri
   // control is absent rather than refusing — this answer is for a caller that
   // asks anyway.
   if (isProseFormat(file.project.format)) {
-    return { beatId: null, refusal: 'A novel has no character cues.', sentence: '' };
+    return { beatId: null, refusal: tx('A novel has no character cues.'), sentence: '' };
   }
-  if (called.length === 0) return { beatId: null, refusal: 'Nobody is named.', sentence: '' };
+  if (called.length === 0) return { beatId: null, refusal: tx('Nobody is named.'), sentence: '' };
   if (last === null) {
-    return { beatId: null, refusal: 'There is nothing written here yet to put a cue in.', sentence: '' };
+    return { beatId: null, refusal: tx('There is nothing written here yet to put a cue in.'), sentence: '' };
   }
   if (sceneCast(file, unitId).includes(called)) {
-    return { beatId: last.id, refusal: `${called} already speaks here.`, sentence: '' };
+    return { beatId: last.id, refusal: tx('{name} already speaks here.', { name: called }), sentence: '' };
   }
   return {
     beatId: last.id,
     refusal: null,
-    sentence: `${called} gets a cue at the end of the writing. Type the line and the list fills itself.`,
+    sentence: tx('{name} gets a cue at the end of the writing. Type the line and the list fills itself.', { name: called }),
   };
 };
 

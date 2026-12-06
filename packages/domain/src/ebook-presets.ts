@@ -1,3 +1,5 @@
+import { N_ } from './say.js';
+
 /**
  * Where an eBook is going, as data (addendum 23 §3).
  *
@@ -51,8 +53,8 @@ const rules = (input: EbookRules): EbookRules => input;
 export const EBOOK_RULES: Record<EbookTarget, EbookRules> = {
   universal: rules({
     id: 'universal',
-    name: 'Universal EPUB',
-    about: 'One standards EPUB 3.3 that every store takes; the recommended export.',
+    name: N_('Universal EPUB'),
+    about: N_('One standards EPUB 3.3 that every store takes; the recommended export.'),
     maxFileMB: null,
     coverMinShortAxis: 1400,
     coverMinEachSide: null,
@@ -64,12 +66,12 @@ export const EBOOK_RULES: Record<EbookTarget, EbookRules> = {
     requiresIsbn: false,
     includeNcx: true,
     fixedLayout: 'yes',
-    checklist: ['Upload the EPUB to each store; upload the cover file where the store asks for one separately.'],
+    checklist: [N_('Upload the EPUB to each store; upload the cover file where the store asks for one separately.')],
   }),
   kindle: rules({
     id: 'kindle',
     name: 'Amazon Kindle (KDP)',
-    about: 'EPUB for KDP, which converts it itself; MOBI is not made.',
+    about: N_('EPUB for KDP, which converts it itself; MOBI is not made.'),
     maxFileMB: null,
     coverMinShortAxis: 625,
     coverMinEachSide: null,
@@ -82,14 +84,14 @@ export const EBOOK_RULES: Record<EbookTarget, EbookRules> = {
     includeNcx: true,
     fixedLayout: 'yes',
     checklist: [
-      'Open the EPUB in Kindle Previewer before uploading; KDP recommends it.',
-      'Upload the cover file on the KDP form (ideal 2560 × 1600 px, JPEG or TIFF, RGB).',
+      N_('Open the EPUB in Kindle Previewer before uploading; KDP recommends it.'),
+      N_('Upload the cover file on the KDP form (ideal 2560 × 1600 px, JPEG or TIFF, RGB).'),
     ],
   }),
   apple: rules({
     id: 'apple',
     name: 'Apple Books',
-    about: 'EPUB 3.3 with Apple’s cover and picture limits checked.',
+    about: N_('EPUB 3.3 with Apple’s cover and picture limits checked.'),
     maxFileMB: null,
     coverMinShortAxis: 1400,
     coverMinEachSide: null,
@@ -101,12 +103,12 @@ export const EBOOK_RULES: Record<EbookTarget, EbookRules> = {
     requiresIsbn: false,
     includeNcx: false,
     fixedLayout: 'yes',
-    checklist: ['Upload the EPUB and the cover in Apple Books for Authors or iTunes Producer.'],
+    checklist: [N_('Upload the EPUB and the cover in Apple Books for Authors or iTunes Producer.')],
   }),
   nook: rules({
     id: 'nook',
     name: 'Barnes & Noble Press (NOOK)',
-    about: 'Reflowable EPUB with an EPUB 2 contents file for older NOOKs.',
+    about: N_('Reflowable EPUB with an EPUB 2 contents file for older NOOKs.'),
     maxFileMB: null,
     coverMinShortAxis: null,
     coverMinEachSide: 1400,
@@ -118,12 +120,12 @@ export const EBOOK_RULES: Record<EbookTarget, EbookRules> = {
     requiresIsbn: false,
     includeNcx: true,
     fixedLayout: 'limited',
-    checklist: ['Upload the EPUB and the cover on B&N Press.'],
+    checklist: [N_('Upload the EPUB and the cover on B&N Press.')],
   }),
   kobo: rules({
     id: 'kobo',
     name: 'Kobo Writing Life',
-    about: 'EPUB under 100 MB, cover under 5 MB.',
+    about: N_('EPUB under 100 MB, cover under 5 MB.'),
     maxFileMB: 100,
     coverMinShortAxis: null,
     coverMinEachSide: null,
@@ -135,12 +137,12 @@ export const EBOOK_RULES: Record<EbookTarget, EbookRules> = {
     requiresIsbn: false,
     includeNcx: true,
     fixedLayout: 'yes',
-    checklist: ['Upload the EPUB and the cover (portrait, about 3:4) on Kobo Writing Life.'],
+    checklist: [N_('Upload the EPUB and the cover (portrait, about 3:4) on Kobo Writing Life.')],
   }),
   google: rules({
     id: 'google',
     name: 'Google Play Books',
-    about: 'EPUB 3.3 with the cover inside it; the printed PDF may go beside it.',
+    about: N_('EPUB 3.3 with the cover inside it; the printed PDF may go beside it.'),
     maxFileMB: 2000,
     coverMinShortAxis: 640,
     coverMinEachSide: null,
@@ -153,14 +155,14 @@ export const EBOOK_RULES: Record<EbookTarget, EbookRules> = {
     includeNcx: true,
     fixedLayout: 'yes',
     checklist: [
-      'Upload the EPUB on the Play Books Partner Center.',
-      'To offer the printed layout too, export the book as a PDF from the Layout room and upload it beside the EPUB.',
+      N_('Upload the EPUB on the Play Books Partner Center.'),
+      N_('To offer the printed layout too, export the book as a PDF from the Layout room and upload it beside the EPUB.'),
     ],
   }),
   d2d: rules({
     id: 'd2d',
     name: 'Draft2Digital',
-    about: 'A finished EPUB with the cover as its first page, and the cover beside it.',
+    about: N_('A finished EPUB with the cover as its first page, and the cover beside it.'),
     maxFileMB: 90,
     coverMinShortAxis: null,
     coverMinEachSide: null,
@@ -172,12 +174,12 @@ export const EBOOK_RULES: Record<EbookTarget, EbookRules> = {
     requiresIsbn: false,
     includeNcx: true,
     fixedLayout: 'no',
-    checklist: ['Upload the EPUB as your own file on Draft2Digital, and the cover on the cover step.'],
+    checklist: [N_('Upload the EPUB as your own file on Draft2Digital, and the cover on the cover step.')],
   }),
   ingram: rules({
     id: 'ingram',
     name: 'IngramSpark',
-    about: 'EPUB under 100 MB with an eBook ISBN, and a JPEG cover beside it.',
+    about: N_('EPUB under 100 MB with an eBook ISBN, and a JPEG cover beside it.'),
     maxFileMB: 100,
     coverMinShortAxis: null,
     coverMinEachSide: null,
@@ -189,7 +191,7 @@ export const EBOOK_RULES: Record<EbookTarget, EbookRules> = {
     requiresIsbn: true,
     includeNcx: true,
     fixedLayout: 'limited',
-    checklist: ['Upload the EPUB as the interior and the JPEG as the cover on IngramSpark.'],
+    checklist: [N_('Upload the EPUB as the interior and the JPEG as the cover on IngramSpark.')],
   }),
 };
 

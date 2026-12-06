@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { N_, tx } from './say.js';
 
 /**
  * Where a local project stands against the room's master (addendum 07 §14,
@@ -41,11 +42,11 @@ export type Standing = (typeof STANDINGS)[number];
 
 /** §14's words, said to the writer rather than about the data. */
 export const STANDING_WORDS: Record<Standing, string> = {
-  unmoored: 'Not in the room',
-  current: 'Current',
-  ahead: 'Ahead',
-  behind: 'Behind',
-  diverged: 'Diverged',
+  unmoored: N_('Not in the room'),
+  current: N_('Current'),
+  ahead: N_('Ahead'),
+  behind: N_('Behind'),
+  diverged: N_('Diverged'),
 };
 
 export interface RoomMaster {
@@ -103,15 +104,15 @@ export const standingOfProject = (input: {
 export const whatToDo = (standing: Standing, master: RoomMaster): string => {
   switch (standing) {
     case 'unmoored':
-      return 'This project is not in the room. Sending it makes a contribution the room can look at; nothing here becomes the master by itself.';
+      return tx('This project is not in the room. Sending it makes a contribution the room can look at; nothing here becomes the master by itself.');
     case 'current':
-      return 'The same as the room’s draft. Nothing to send and nothing to fetch.';
+      return tx('The same as the room’s draft. Nothing to send and nothing to fetch.');
     case 'ahead':
-      return 'You have work the room has not seen. Send it and it arrives as a contribution — it never overwrites the master.';
+      return tx('You have work the room has not seen. Send it and it arrives as a contribution — it never overwrites the master.');
     case 'behind':
-      return `The room has agreed on ${master.label || 'a newer draft'} since you last did. Fetch it, and anything you write after that is a contribution on top of it.`;
+      return tx('The room has agreed on {draft} since you last did. Fetch it, and anything you write after that is a contribution on top of it.', { draft: master.label || tx('a newer draft') });
     case 'diverged':
-      return `You have written since the room agreed on ${master.label || 'a newer draft'}. Send yours as a contribution and fetch theirs — both survive, and the showrunner decides what the master carries.`;
+      return tx('You have written since the room agreed on {draft}. Send yours as a contribution and fetch theirs — both survive, and the showrunner decides what the master carries.', { draft: master.label || tx('a newer draft') });
   }
 };
 
