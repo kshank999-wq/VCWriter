@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { roleCan, type RoomRole } from './room.js';
+import { tx } from './say.js';
 
 /**
  * Branches and versions (addendum 07, stage 3).
@@ -146,8 +147,11 @@ export const describeVersion = (version: Version): string => {
   const stamp = Number.isNaN(when.getTime())
     ? version.createdAt
     : when.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  const what = version.kind === 'master' ? 'Master' : version.kind === 'submission' ? 'Submitted' : 'Snapshot';
-  return `${what} · ${stamp}`;
+  return version.kind === 'master'
+    ? tx('Master · {when}', { when: stamp })
+    : version.kind === 'submission'
+      ? tx('Submitted · {when}', { when: stamp })
+      : tx('Snapshot · {when}', { when: stamp });
 };
 
 /**

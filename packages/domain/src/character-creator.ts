@@ -5,6 +5,7 @@ import { castCalled, workingCast } from './characters.js';
 import { orderKeyBetween } from './ordering.js';
 import { updateCharacter } from './mutations.js';
 import { newId } from './ids.js';
+import { tx, N_ } from './say.js';
 import { placedMarkerForUnit } from './markers.js';
 import type {
   ArcPointId,
@@ -53,10 +54,10 @@ export type TraitTone = (typeof TRAIT_TONES)[number];
  * something they fail to avoid (§4).
  */
 export const TRAIT_TONE_WORDS: Record<TraitTone, string> = {
-  unsaid: 'Not saying',
-  positive: 'A virtue',
-  negative: 'A flaw',
-  neutral: 'Neither',
+  unsaid: N_('Not saying'),
+  positive: N_('A virtue'),
+  negative: N_('A flaw'),
+  neutral: N_('Neither'),
 };
 
 /**
@@ -219,15 +220,15 @@ export const arcPointKindSchema = z.enum(ARC_POINT_KINDS);
 export type ArcPointKind = (typeof ARC_POINT_KINDS)[number];
 
 export const ARC_POINT_NAMES: Record<ArcPointKind, string> = {
-  movement: 'A movement',
-  setback: 'A setback',
-  discovery: 'A discovery',
-  decision: 'A decision',
-  test: 'A test',
-  turning_point: 'A turning point',
-  opportunity: 'A chance to change',
-  refusal: 'Refuses it',
-  doubling_down: 'Doubles down',
+  movement: N_('A movement'),
+  setback: N_('A setback'),
+  discovery: N_('A discovery'),
+  decision: N_('A decision'),
+  test: N_('A test'),
+  turning_point: N_('A turning point'),
+  opportunity: N_('A chance to change'),
+  refusal: N_('Refuses it'),
+  doubling_down: N_('Doubles down'),
 };
 
 /**
@@ -242,9 +243,9 @@ export const ARC_INTENTS = ['positive', 'negative', 'refused'] as const;
 export type ArcIntent = (typeof ARC_INTENTS)[number];
 
 export const ARC_INTENT_WORDS: Record<ArcIntent, string> = {
-  positive: 'Grows',
-  negative: 'Falls',
-  refused: 'Refuses to change',
+  positive: N_('Grows'),
+  negative: N_('Falls'),
+  refused: N_('Refuses to change'),
 };
 
 export const characterArcSchema = z.object({
@@ -468,9 +469,9 @@ export const usageColour = (input: {
 
 /** What the colour means, said to the writer rather than about the data. */
 export const USAGE_WORDS: Record<UsageColour, string> = {
-  green: 'In the writing',
-  red: 'On deck',
-  grey: 'Set aside',
+  green: N_('In the writing'),
+  red: N_('On deck'),
+  grey: N_('Set aside'),
 };
 
 // ---------------------------------------------------------- reading it back
@@ -482,11 +483,11 @@ export const USAGE_WORDS: Record<UsageColour, string> = {
  * writer could add up: a defining flaw and a defining virtue are both 5.
  */
 export const PROMINENCE_WORDS: Record<number, string> = {
-  1: 'Barely',
-  2: 'Sometimes',
-  3: 'Often',
-  4: 'Strongly',
-  5: 'Defining',
+  1: N_('Barely'),
+  2: N_('Sometimes'),
+  3: N_('Often'),
+  4: N_('Strongly'),
+  5: N_('Defining'),
 };
 
 /** A trait with the ways it gets shown, which is the way round §1 asks for. */
@@ -563,15 +564,15 @@ export const stillOnDeck = (input: {
 });
 
 export const onDeckNote = (onDeck: { characterization: unknown[]; arc: unknown[] }): string => {
+  const moments = onDeck.characterization.length;
+  const points = onDeck.arc.length;
   const parts = [
-    onDeck.characterization.length > 0
-      ? `${onDeck.characterization.length} moment${onDeck.characterization.length === 1 ? '' : 's'}`
-      : '',
-    onDeck.arc.length > 0
-      ? `${onDeck.arc.length} arc point${onDeck.arc.length === 1 ? '' : 's'}`
-      : '',
+    moments > 0 ? (moments === 1 ? tx('{count} moment', { count: moments }) : tx('{count} moments', { count: moments })) : '',
+    points > 0 ? (points === 1 ? tx('{count} arc point', { count: points }) : tx('{count} arc points', { count: points })) : '',
   ].filter(Boolean);
-  return parts.length === 0 ? 'Everything planned is in the writing.' : `${parts.join(' and ')} still on deck.`;
+  if (parts.length === 0) return tx('Everything planned is in the writing.');
+  const things = parts.length === 2 ? tx('{list} and {last}', { list: parts[0]!, last: parts[1]! }) : parts[0]!;
+  return tx('{things} still on deck.', { things });
 };
 
 // ------------------------------------------------------------- the arc, read
@@ -605,11 +606,11 @@ export const arcShape = (input: {
 };
 
 export const ARC_SHAPE_WORDS: Record<ArcShape, string> = {
-  positive: 'Changes',
-  negative: 'Comes apart',
-  refused: 'Is offered the change and refuses it',
-  flat: 'Stays who they are',
-  unstarted: 'No arc yet',
+  positive: N_('Changes'),
+  negative: N_('Comes apart'),
+  refused: N_('Is offered the change and refuses it'),
+  flat: N_('Stays who they are'),
+  unstarted: N_('No arc yet'),
 };
 
 /** Whether this character was ever given a real chance to change (§9). */
@@ -713,10 +714,10 @@ export const MOMENT_FILTERS = ['all', 'used', 'on_deck', 'retired'] as const;
 export type MomentFilter = (typeof MOMENT_FILTERS)[number];
 
 export const MOMENT_FILTER_WORDS: Record<MomentFilter, string> = {
-  all: 'All',
-  used: 'Used',
-  on_deck: 'On deck',
-  retired: 'Retired',
+  all: N_('All'),
+  used: N_('Used'),
+  on_deck: N_('On deck'),
+  retired: N_('Retired'),
 };
 
 /** Which colour each filter keeps. `all` keeps everything. */
@@ -780,7 +781,7 @@ export const conflictsFor = (
 export const describeConflicts = (against: readonly CharacterTrait[]): string =>
   against.length === 0
     ? ''
-    : `pulls against ${against.map((trait) => trait.name).join(', ')}`;
+    : tx('pulls against {names}', { names: against.map((trait) => trait.name).join(', ') });
 
 /**
  * Say that two traits pull against each other, or stop saying it.
@@ -825,11 +826,11 @@ export const setConflict = (
  */
 export const characterStanding = (board: CharacterBoard): string => {
   const { shown, onDeck, setAside } = board.counts;
-  if (shown + onDeck + setAside === 0) return 'Nothing written down for them yet.';
+  if (shown + onDeck + setAside === 0) return tx('Nothing written down for them yet.');
   const parts = [
-    shown > 0 ? `${shown} in the writing` : '',
-    onDeck > 0 ? `${onDeck} on deck` : '',
-    setAside > 0 ? `${setAside} set aside` : '',
+    shown > 0 ? tx('{count} in the writing', { count: shown }) : '',
+    onDeck > 0 ? tx('{count} on deck', { count: onDeck }) : '',
+    setAside > 0 ? tx('{count} set aside', { count: setAside }) : '',
   ].filter(Boolean);
   return `${parts.join(', ')}.`;
 };
@@ -1089,11 +1090,11 @@ export interface UsageAppearance {
 }
 
 export const USAGE_STANDING_WORDS: Record<UsageStanding, string> = {
-  used: 'In the writing',
+  used: N_('In the writing'),
   // §3.2: the quote and the manuscript diverge the moment somebody improves the
   // sentence. Still linked, still green — the row just says so.
-  rewritten: 'The line has changed since',
-  gone: 'That writing is no longer there',
+  rewritten: N_('The line has changed since'),
+  gone: N_('That writing is no longer there'),
 };
 
 export const whereItAppears = (input: {
@@ -1115,7 +1116,7 @@ export const whereItAppears = (input: {
       return {
         link,
         standing: usageStanding(link, file),
-        unitTitle: unit ? `${unit.sequenceLabel} ${unit.title}`.trim() || 'Untitled scene' : '',
+        unitTitle: unit ? `${unit.sequenceLabel} ${unit.title}`.trim() || tx('Untitled scene') : '',
         beatTitle: beat ? beat.title : '',
         quote: link.quote,
       };
@@ -1417,7 +1418,7 @@ export const arcBoard = (input: { characterId: string; file: ProjectFile }): Arc
       point: entry.point,
       used,
       colour: usageColour({ retired: entry.point.retired, used }),
-      unitTitle: unit ? `${unit.sequenceLabel} ${unit.title}`.trim() || 'Untitled scene' : null,
+      unitTitle: unit ? `${unit.sequenceLabel} ${unit.title}`.trim() || tx('Untitled scene') : null,
       unitId: unit?.id ?? null,
       where: entry.where,
     };
@@ -1706,7 +1707,7 @@ export const onDeckForBeat = (
 /** How a piece of work reads in a list that is not about one character. */
 export const describeWork = (work: CharacterWork): string =>
   work.kind === 'arc_point'
-    ? `${ARC_POINT_NAMES[work.pointKind ?? 'movement']}: ${work.text}`
+    ? `${tx(ARC_POINT_NAMES[work.pointKind ?? 'movement'])}: ${work.text}`
     : work.traitName
       ? `${work.traitName} — ${work.text}`
       : work.text;
@@ -1714,23 +1715,23 @@ export const describeWork = (work: CharacterWork): string =>
 // ------------------------------------------------------- relationships (§11)
 
 export const RELATIONSHIP_KIND_NAMES: Record<RelationshipKind, string> = {
-  family: 'Family',
-  romantic: 'Romantic',
-  friend: 'Friend',
-  mentor: 'Mentor',
-  rival: 'Rival',
-  enemy: 'Enemy',
-  professional: 'Professional',
-  alliance: 'Alliance',
-  dependency: 'Dependency',
-  custom: 'Something else',
+  family: N_('Family'),
+  romantic: N_('Romantic'),
+  friend: N_('Friend'),
+  mentor: N_('Mentor'),
+  rival: N_('Rival'),
+  enemy: N_('Enemy'),
+  professional: N_('Professional'),
+  alliance: N_('Alliance'),
+  dependency: N_('Dependency'),
+  custom: N_('Something else'),
 };
 
 /** What to call it: the writer's own label wins over the kind (§11). */
 export const relationshipName = (relationship: CharacterRelationship): string =>
   relationship.label.trim().length > 0
     ? relationship.label.trim()
-    : RELATIONSHIP_KIND_NAMES[relationship.kind];
+    : tx(RELATIONSHIP_KIND_NAMES[relationship.kind]);
 
 /** One relationship, with the person at the other end of it. */
 export interface RelationshipRow {
@@ -1759,7 +1760,7 @@ export const relationshipsOf = (input: {
 }): { outward: RelationshipRow[]; inward: RelationshipRow[] } => {
   const { file } = input;
   const nameOf = (id: string): string =>
-    file.characters.find((one) => (one.id as string) === id)?.name ?? 'Somebody';
+    file.characters.find((one) => (one.id as string) === id)?.name ?? tx('Somebody');
 
   const reverseExists = (from: string, to: string): boolean =>
     file.characterRelationships.some(
@@ -1928,7 +1929,7 @@ export const relationshipStages = (
     return {
       stage,
       division: unit ? (division.get(unit.id as string) ?? '') : '',
-      unitTitle: unit ? unit.title.trim() || 'Untitled scene' : null,
+      unitTitle: unit ? unit.title.trim() || tx('Untitled scene') : null,
       at: unit ? (order.get(unit.id as string) ?? null) : null,
     };
   });
@@ -1949,7 +1950,7 @@ export const describeRelationshipChange = (relationship: CharacterRelationship):
     ? ''
     : relationship.evolution.trim().length > 0
       ? relationship.evolution
-      : 'Nothing said about how it changes. A step is where it stands, at a scene.';
+      : tx('Nothing said about how it changes. A step is where it stands, at a scene.');
 
 export const addRelationshipStage = (
   file: ProjectFile,
@@ -2290,7 +2291,7 @@ export const characterRail = (input: {
     const rows = rowsOf(board.unfiled);
     blocks.push({
       key: 'unfiled',
-      title: 'Noticed, not filed',
+      title: tx('Noticed, not filed'),
       kind: 'unfiled',
       traitId: null,
       rows,
@@ -2308,7 +2309,7 @@ export const characterRail = (input: {
   if (arcRows.length > 0) {
     blocks.push({
       key: 'arc',
-      title: 'Arc',
+      title: tx('Arc'),
       kind: 'arc',
       traitId: null,
       rows: arcRows,
@@ -2319,7 +2320,7 @@ export const characterRail = (input: {
 
   const notes = notesAbout(characterId, file);
   if (notes.length > 0) {
-    blocks.push({ key: 'notes', title: 'Notes', kind: 'notes', traitId: null, rows: notes, onDeck: 0, empty: false });
+    blocks.push({ key: 'notes', title: tx('Notes'), kind: 'notes', traitId: null, rows: notes, onDeck: 0, empty: false });
   }
 
   return blocks;
@@ -2328,6 +2329,6 @@ export const characterRail = (input: {
 /** What the rail owes, in one line, for the head of it. */
 export const railStanding = (blocks: readonly RailBlock[]): string => {
   const owed = blocks.reduce((total, block) => total + block.onDeck, 0);
-  if (blocks.length === 0) return 'Nothing made for them yet';
-  return owed === 0 ? 'All of it is in the writing' : `${owed} still on deck`;
+  if (blocks.length === 0) return tx('Nothing made for them yet');
+  return owed === 0 ? tx('All of it is in the writing') : tx('{count} still on deck', { count: owed });
 };

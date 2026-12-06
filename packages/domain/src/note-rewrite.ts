@@ -1,3 +1,4 @@
+import { tx } from './say.js';
 import { addBeat, markResearchUsed, setResearchArchived, updateBeat } from './mutations.js';
 import { beatsForUnit, noteOnTrack, shelvedItems } from './selectors.js';
 import { onlyLiving } from './graveyard.js';
@@ -185,18 +186,18 @@ const targetFor = (file: ProjectFile, item: ResearchItem, afterBeatId: BeatId | 
   if (!place || !placeStillThere(file, place)) {
     const after = afterBeatId ? afterBeat(file, afterBeatId) : null;
     if (after) return after;
-    return { why: 'Drag it into a chapter or section first, so it knows where in the book it goes.' };
+    return { why: tx('Drag it into a chapter or section first, so it knows where in the book it goes.') };
   }
   if (place.kind === 'section') return endOfUnit(file, place.unitId);
   if (place.kind === 'chapter') {
     const span = divisionSpan(file, place.markerId);
     const last = span[span.length - 1];
-    return last ? endOfUnit(file, last.id) : { why: 'That chapter has no section to write in yet.' };
+    return last ? endOfUnit(file, last.id) : { why: tx('That chapter has no section to write in yet.') };
   }
 
   const outline = (file.outlines ?? []).find((one) => one.items.some((row) => row.id === place.itemId));
   const row = outline?.items.find((one) => one.id === place.itemId);
-  if (!outline || !row) return { why: 'That part of the outline is not there any more.' };
+  if (!outline || !row) return { why: tx('That part of the outline is not there any more.') };
   // The row and everything above it, nearest first.
   const chain: OutlineItem[] = [];
   for (let at: OutlineItem | undefined = row; at; at = at.parentId ? outline.items.find((one) => one.id === at!.parentId) : undefined) {
@@ -225,10 +226,10 @@ const targetFor = (file: ProjectFile, item: ResearchItem, afterBeatId: BeatId | 
     if (one.kind !== 'chapter') break;
   }
   if (refusal === 'a chapter starts on a section, and this one has none yet') {
-    return { why: 'Add a section under this chapter in the Outliner first, so the writing has somewhere to start.' };
+    return { why: tx('Add a section under this chapter in the Outliner first, so the writing has somewhere to start.') };
   }
-  if (refusal === 'there is no track to put a scene in') return { why: 'There is no track to put it on yet.' };
-  return { why: 'It is filed under an idea that is not in the book. Drag it into a chapter or section to place it.' };
+  if (refusal === 'there is no track to put a scene in') return { why: tx('There is no track to put it on yet.') };
+  return { why: tx('It is filed under an idea that is not in the book. Drag it into a chapter or section to place it.') };
 };
 
 /** The words as manuscript lines, a paragraph each. */
@@ -259,9 +260,9 @@ export const placeNoteOnTrack = (
   options: { text?: string; afterBeatId?: BeatId | null } = {},
 ): PlaceOnTrack => {
   const item = onlyLiving(file.researchItems).find((one) => (one.id as string) === (itemId as string));
-  if (!item) return { ok: false, why: 'That note is not on the shelf any more.' };
+  if (!item) return { ok: false, why: tx('That note is not on the shelf any more.') };
   const text = (options.text ?? textToPlace(item)).trim();
-  if (!text) return { ok: false, why: 'There is nothing written to place yet.' };
+  if (!text) return { ok: false, why: tx('There is nothing written to place yet.') };
 
   let current = file;
   let target = targetFor(current, item, options.afterBeatId ?? null);
@@ -270,7 +271,7 @@ export const placeNoteOnTrack = (
     target = targetFor(current, item, options.afterBeatId ?? null);
   }
   if ('why' in target) return { ok: false, why: target.why };
-  if ('promote' in target) return { ok: false, why: 'That part of the outline could not be added to the track.' };
+  if ('promote' in target) return { ok: false, why: tx('That part of the outline could not be added to the track.') };
 
   const added = addBeat(current, { unitId: target.unitId, title: item.title, index: target.index });
   current = updateBeat(added.file, added.beat.id, { manuscript: { elements: linesOf(current, text) } });
@@ -424,11 +425,11 @@ export const placeNoteText = (
   afterElementId: ManuscriptElementId | null,
 ): { ok: true; file: ProjectFile; elementIds: ManuscriptElementId[] } | { ok: false; why: string } => {
   const item = onlyLiving(file.researchItems).find((one) => (one.id as string) === (itemId as string));
-  if (!item) return { ok: false, why: 'That note is not on the shelf any more.' };
+  if (!item) return { ok: false, why: tx('That note is not on the shelf any more.') };
   const beat = file.beats.find((one) => one.id === beatId);
-  if (!beat) return { ok: false, why: 'That is not open any more.' };
+  if (!beat) return { ok: false, why: tx('That is not open any more.') };
   const lines = linesOf(file, textToPlace(item));
-  if (lines.length === 0) return { ok: false, why: 'There is nothing written to place yet.' };
+  if (lines.length === 0) return { ok: false, why: tx('There is nothing written to place yet.') };
   const elements = beat.manuscript.elements;
   const at = afterElementId ? elements.findIndex((one) => one.id === afterElementId) : -1;
   const index = at === -1 ? elements.length : at + 1;

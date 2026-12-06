@@ -1,5 +1,6 @@
 import { findElement, findResource, findState, resourcesOf, statesOf } from './narrative.js';
 import { sayCondition } from './narrative-eval.js';
+import { tx, N_ } from './say.js';
 import { emptyConditions } from './entities/narrative.js';
 import type {
   Choice,
@@ -40,25 +41,25 @@ import type { ProjectFile } from './project-file.js';
 // -------------------------------------------------------------- the sentence
 
 const JOIN_WORDS: Record<ConditionGroup['join'], string> = {
-  all: ' AND ',
-  any: ' OR ',
-  none: ' OR ',
+  all: N_('AND'),
+  any: N_('OR'),
+  none: N_('OR'),
 };
 
 export const JOIN_NAMES: Record<ConditionGroup['join'], string> = {
-  all: 'ALL of',
-  any: 'ANY of',
-  none: 'NONE of',
+  all: N_('ALL of'),
+  any: N_('ANY of'),
+  none: N_('NONE of'),
 };
 
 /** The tests, as the designer reads them in the control that picks one. */
 export const OP_NAMES: Record<Condition['op'], string> = {
-  is: 'is',
-  is_not: 'is not',
-  at_least: 'is at least',
-  at_most: 'is at most',
-  more_than: 'is more than',
-  less_than: 'is less than',
+  is: N_('is'),
+  is_not: N_('is not'),
+  at_least: N_('is at least'),
+  at_most: N_('is at most'),
+  more_than: N_('is more than'),
+  less_than: N_('is less than'),
 };
 
 /**
@@ -92,8 +93,8 @@ export const sayGroup = (file: ProjectFile, group: ConditionGroup): string => {
     ...group.groups.filter((one) => !isEmpty(one)).map((one) => `(${sayGroup(file, one)})`),
   ];
   if (parts.length === 0) return '';
-  const joined = parts.join(JOIN_WORDS[group.join]);
-  return group.join === 'none' ? `NOT (${joined})` : joined;
+  const joined = parts.join(` ${tx(JOIN_WORDS[group.join])} `);
+  return group.join === 'none' ? tx('NOT ({conditions})', { conditions: joined }) : joined;
 };
 
 const isEmpty = (group: ConditionGroup): boolean =>
@@ -103,12 +104,12 @@ const nameOfTarget = (file: ProjectFile, effect: Effect): string => {
   switch (effect.kind) {
     case 'set':
     case 'add':
-      return findState(file, effect.targetId as never)?.key || 'a state that has gone';
+      return findState(file, effect.targetId as never)?.key || tx('a state that has gone');
     case 'grant':
     case 'consume':
-      return findResource(file, effect.targetId as never)?.name || 'a resource that has gone';
+      return findResource(file, effect.targetId as never)?.name || tx('a resource that has gone');
     default:
-      return findElement(file, effect.targetId as never)?.name || 'a node that has gone';
+      return findElement(file, effect.targetId as never)?.name || tx('a node that has gone');
   }
 };
 
@@ -122,30 +123,32 @@ const nameOfTarget = (file: ProjectFile, effect: Effect): string => {
  */
 export const sayEffect = (file: ProjectFile, effect: Effect): string => {
   const name = nameOfTarget(file, effect);
-  const value = effect.value || '(nothing)';
+  const value = effect.value || tx('(nothing)');
   switch (effect.kind) {
     case 'set':
-      return `set ${name} to ${value}`;
+      return tx('set {name} to {value}', { name, value });
     case 'add':
-      return `add ${value} to ${name}`;
+      return tx('add {value} to {name}', { name, value });
     case 'grant':
-      return `give ${value} ${name}`;
+      return tx('give {value} {name}', { name, value });
     case 'consume':
-      return `take ${value} ${name}`;
+      return tx('take {value} {name}', { name, value });
     case 'unlock':
-      return `unlock ${name}`;
+      return tx('unlock {name}', { name });
     case 'block':
-      return `block ${name}`;
+      return tx('block {name}', { name });
     case 'reveal':
-      return `reveal ${name}`;
+      return tx('reveal {name}', { name });
     case 'hide':
-      return `hide ${name}`;
+      return tx('hide {name}', { name });
   }
 };
 
 /** Effects in the order they are applied, which is the order they are written. */
 export const sayEffects = (file: ProjectFile, effects: readonly Effect[]): string =>
-  effects.map((one) => sayEffect(file, one)).join(', then ');
+  effects
+    .map((one) => sayEffect(file, one))
+    .reduce((first, next, at) => (at === 0 ? next : tx('{first}, then {next}', { first, next })), '');
 
 export interface RuleLines {
   when: string;
@@ -163,18 +166,18 @@ export interface RuleLines {
  * they can read a screen of choices without opening each one.
  */
 export const sayRule = (file: ProjectFile, choice: Choice): RuleLines => ({
-  when: sayGroup(file, choice.conditions) || 'always',
+  when: sayGroup(file, choice.conditions) || tx('always'),
   then: sayEffects(file, choice.effects),
-  goTo: choice.toElementId ? findElement(file, choice.toElementId)?.name || 'a node that has gone' : '',
+  goTo: choice.toElementId ? findElement(file, choice.toElementId)?.name || tx('a node that has gone') : '',
 });
 
 /** The same three lines as one string, for a list or a report. */
 export const sayRuleLine = (file: ProjectFile, choice: Choice): string => {
   const lines = sayRule(file, choice);
   return [
-    `WHEN ${lines.when}`,
-    lines.then.length > 0 ? `DO ${lines.then}` : '',
-    lines.goTo.length > 0 ? `GO TO ${lines.goTo}` : 'stay here',
+    tx('WHEN {conditions}', { conditions: lines.when }),
+    lines.then.length > 0 ? tx('DO {effects}', { effects: lines.then }) : '',
+    lines.goTo.length > 0 ? tx('GO TO {node}', { node: lines.goTo }) : tx('stay here'),
   ]
     .filter((one) => one.length > 0)
     .join(' → ');
@@ -185,7 +188,7 @@ export const sayRuleLine = (file: ProjectFile, choice: Choice): string => {
  * changes. A node has no GO TO, because it **is** the destination.
  */
 export const sayElementRule = (file: ProjectFile, element: NarrativeElement): { when: string; onArrival: string } => ({
-  when: sayGroup(file, element.conditions) || 'anybody who gets here may be here',
+  when: sayGroup(file, element.conditions) || tx('anybody who gets here may be here'),
   onArrival: sayEffects(file, element.effects),
 });
 
@@ -278,14 +281,14 @@ export const removeSubGroup = (group: ConditionGroup, path: GroupPath, index: nu
 // ------------------------------------------------------ editing the effects
 
 export const EFFECT_NAMES: Record<EffectKind, string> = {
-  set: 'Set a state',
-  add: 'Add to a number',
-  grant: 'Give a resource',
-  consume: 'Take a resource',
-  unlock: 'Unlock a node',
-  block: 'Block a node',
-  reveal: 'Reveal a node',
-  hide: 'Hide a node',
+  set: N_('Set a state'),
+  add: N_('Add to a number'),
+  grant: N_('Give a resource'),
+  consume: N_('Take a resource'),
+  unlock: N_('Unlock a node'),
+  block: N_('Block a node'),
+  reveal: N_('Reveal a node'),
+  hide: N_('Hide a node'),
 };
 
 /** Which list an effect of this kind picks its target from. */

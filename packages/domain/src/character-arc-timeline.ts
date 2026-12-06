@@ -1,3 +1,4 @@
+import { tx, N_ } from './say.js';
 import { arcPointSchema, arcBoard, ARC_POINT_NAMES, type ArcPoint, type UsageColour } from './character-creator.js';
 import { nowIso } from './entities/common.js';
 import { newId } from './ids.js';
@@ -103,9 +104,9 @@ export const ARC_LINK_KINDS = ['beat', 'theme', 'motif'] as const;
 export type ArcLinkKind = (typeof ARC_LINK_KINDS)[number];
 
 export const ARC_LINK_KIND_WORDS: Record<ArcLinkKind, string> = {
-  beat: 'In the script',
-  theme: 'A theme',
-  motif: 'A motif',
+  beat: N_('In the script'),
+  theme: N_('A theme'),
+  motif: N_('A motif'),
 };
 
 /** Everything joined to one arc point, in the order it was made. */
@@ -149,13 +150,13 @@ export const arcTimeline = (input: { characterId: string; file: ProjectFile }): 
     key: 'beginning',
     kind: 'beginning',
     pointId: null,
-    title: 'Begins',
+    title: tx('Begins'),
     text: arc?.beginning ?? '',
     // **A placeholder names the question rather than answering it.** The first
     // draft put an example sentence here, which on a dark screen read as
     // content — a writer meeting the tab saw two filled boxes — and it named a
     // pronoun, so it was somebody else's character standing in theirs.
-    placeholder: 'Who they are when we meet them',
+    placeholder: tx('Who they are when we meet them'),
     colour: null,
     where: '',
     linkable: false,
@@ -166,9 +167,9 @@ export const arcTimeline = (input: { characterId: string; file: ProjectFile }): 
     key: 'ending',
     kind: 'ending',
     pointId: null,
-    title: 'Becomes',
+    title: tx('Becomes'),
     text: arc?.ending ?? '',
-    placeholder: 'Who they are by the end',
+    placeholder: tx('Who they are by the end'),
     colour: null,
     where: '',
     linkable: false,
@@ -179,9 +180,9 @@ export const arcTimeline = (input: { characterId: string; file: ProjectFile }): 
     key: row.point.id as string,
     kind: 'point',
     pointId: row.point.id,
-    title: ARC_POINT_NAMES[row.point.kind],
+    title: tx(ARC_POINT_NAMES[row.point.kind]),
     text: row.point.text,
-    placeholder: 'What happens',
+    placeholder: tx('What happens'),
     colour: row.colour,
     where: row.unitTitle ?? '',
     linkable: true,
@@ -216,11 +217,16 @@ export const describeArcTimeline = (stops: readonly ArcStop[]): string => {
   const points = stops.filter((stop) => stop.kind === 'point');
   const placed = points.filter((stop) => stop.colour === 'green').length;
   if (points.length === 0) {
-    return 'Begins here and becomes that. Double-click the line between them to put a moment in.';
+    return tx('Begins here and becomes that. Double-click the line between them to put a moment in.');
   }
-  const many = points.length === 1 ? 'One moment' : `${points.length} moments`;
-  const written = placed === 0 ? 'none of them in the writing yet' : `${placed} of them in the writing`;
-  return `${many} between, ${written}. Double-click the line to put another in.`;
+  const vars = { count: points.length, placed };
+  if (points.length === 1)
+    return placed === 0
+      ? tx('One moment between, none of them in the writing yet. Double-click the line to put another in.')
+      : tx('One moment between, {placed} of them in the writing. Double-click the line to put another in.', vars);
+  return placed === 0
+    ? tx('{count} moments between, none of them in the writing yet. Double-click the line to put another in.', vars)
+    : tx('{count} moments between, {placed} of them in the writing. Double-click the line to put another in.', vars);
 };
 
 /**

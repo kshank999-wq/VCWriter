@@ -1,3 +1,4 @@
+import { tx, N_ } from './say.js';
 import { licenseLive } from './entities/commerce.js';
 import type { License, LicenseGrant, LicenseStatus } from './entities/commerce.js';
 
@@ -116,8 +117,9 @@ export const licenseStatusForSubscription = (stripeStatus: string): LicenseStatu
  * printing, exporting and being copied somewhere else, which is the half the
  * promise exists to make.
  */
-export const DESKTOP_LAPSE_PROMISE =
-  'Your projects stay on your machine and go on opening, printing and exporting. What stops is changing them, installing on another computer, and the parts that reach vc-writer.com.';
+export const DESKTOP_LAPSE_PROMISE = N_(
+  'Your projects stay on your machine and go on opening, printing and exporting. What stops is changing them, installing on another computer, and the parts that reach vc-writer.com.',
+);
 
 // ---------------------------------------------------------------------------
 // What this machine may do (§8)
@@ -270,8 +272,9 @@ export interface WritingStanding {
  * What an installation that has never been activated says (addendum 41 §10,
  * from Ken: *read-only until activated*).
  */
-export const NOT_ACTIVATED_NOTICE =
-  'This computer is not activated yet. Activate VC Writer with your serial number to write. Until then your work opens, prints and exports, but cannot be changed.';
+export const NOT_ACTIVATED_NOTICE = N_(
+  'This computer is not activated yet. Activate VC Writer with your serial number to write. Until then your work opens, prints and exports, but cannot be changed.',
+);
 
 /**
  * Why it ended, in the writer's terms.
@@ -282,11 +285,12 @@ export const NOT_ACTIVATED_NOTICE =
  */
 const lapseWords = (standing: DeskStanding): string => {
   if (standing.status === 'expired' || standing.status === 'active') {
-    const on = standing.expiresAt ? ` on ${standing.expiresAt.slice(0, 10)}` : '';
-    if (standing.grant === 'academic') return `Your VC Writer academic licence ended${on}.`;
-    return `Your VC Writer subscription ended${on}.`;
+    const date = standing.expiresAt ? standing.expiresAt.slice(0, 10) : null;
+    if (standing.grant === 'academic')
+      return date ? tx('Your VC Writer academic licence ended on {date}.', { date }) : tx('Your VC Writer academic licence ended.');
+    return date ? tx('Your VC Writer subscription ended on {date}.', { date }) : tx('Your VC Writer subscription ended.');
   }
-  return 'This copy’s licence is no longer active.';
+  return tx('This copy’s licence is no longer active.');
 };
 
 /**
@@ -311,7 +315,7 @@ export const writingStanding = (
   // host that does not licence writing at all (the browser preview, a build
   // without the cloud, a development run), and those stay writable.
   if (activated === false) {
-    return { writable: false, notice: NOT_ACTIVATED_NOTICE, warning: false, needsActivation: true };
+    return { writable: false, notice: tx(NOT_ACTIVATED_NOTICE), warning: false, needsActivation: true };
   }
 
   // Activated, but nothing heard about the subscription yet: offline since
@@ -334,8 +338,8 @@ export const writingStanding = (
       writable: true,
       notice:
         standing.grant === 'academic'
-          ? `${ended} Ask whoever gave it to you to extend it, to sync your work and to install on another computer.`
-          : `${ended} Renew it to sync your work and to install on another computer.`,
+          ? `${ended} ${tx('Ask whoever gave it to you to extend it, to sync your work and to install on another computer.')}`
+          : `${ended} ${tx('Renew it to sync your work and to install on another computer.')}`,
       warning: true,
       needsActivation: false,
     };
@@ -345,7 +349,7 @@ export const writingStanding = (
   if (now.getTime() < bitesAt) {
     return {
       writable: true,
-      notice: `${ended} This copy stays writable until ${sayDay(bitesAt)}. After that your work still opens, prints and exports, but cannot be changed.`,
+      notice: `${ended} ${tx('This copy stays writable until {date}. After that your work still opens, prints and exports, but cannot be changed.', { date: sayDay(bitesAt) })}`,
       warning: true,
       needsActivation: false,
     };
@@ -353,7 +357,7 @@ export const writingStanding = (
 
   return {
     writable: false,
-    notice: `${ended} This copy is read-only. ${DESKTOP_LAPSE_PROMISE}`,
+    notice: `${ended} ${tx('This copy is read-only.')} ${tx(DESKTOP_LAPSE_PROMISE)}`,
     warning: false,
     needsActivation: false,
   };

@@ -1,4 +1,5 @@
 import { workingCast } from './characters.js';
+import { tx } from './say.js';
 import {
   peopleSpeakingIn,
   relationshipName,
@@ -160,10 +161,10 @@ export const charactersInScenes = (file: ProjectFile, range: SceneRange): Charac
 
 /** What the range says on the screen, so a filtered map admits it is filtered. */
 export const describeRange = (file: ProjectFile, range?: SceneRange | null): string => {
-  if (isWholeScript(file, range)) return 'The whole script';
+  if (isWholeScript(file, range)) return tx('The whole script');
   const low = Math.min(range!.from, range!.to);
   const high = Math.max(range!.from, range!.to);
-  return low === high ? `Scene ${low} alone` : `Scenes ${low} to ${high}`;
+  return low === high ? tx('Scene {number} alone', { number: low }) : tx('Scenes {from} to {to}', { from: low, to: high });
 };
 
 /** The label an edge wears in one direction, or an empty string for none. */

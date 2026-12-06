@@ -1,4 +1,5 @@
 import { structureNumbers } from './numbering.js';
+import { tx, N_ } from './say.js';
 import { headingLine, printsBookHeadings, sectionHeading as bookSectionHeading, subsectionHeading as bookSubsectionHeading } from './book-headings.js';
 import {
   MAX_BLANK_PAGES,
@@ -69,35 +70,35 @@ const info = (
 ): PartKindInfo => ({ kind, name, carries, half, once, note });
 
 export const PART_INFO: Record<PartKind, PartKindInfo> = {
-  half_title: info('half_title', 'Half title', 'reading', 'front', true, 'the title alone, on the first leaf'),
-  title_page: info('title_page', 'Title page', 'reading', 'front', true, 'title, author and publisher'),
-  copyright: info('copyright', 'Copyright', 'text', 'front', true, 'the notice, the ISBN, the edition'),
-  dedication: info('dedication', 'Dedication', 'text', 'front', true, 'a few lines, on a page of their own'),
-  epigraph: info('epigraph', 'Epigraph', 'text', 'front', true, 'a quotation before the story'),
-  contents: info('contents', 'Contents', 'reading', 'front', true, 'the chapters and where they begin'),
-  foreword: info('foreword', 'Foreword', 'text', 'front', false, 'by somebody other than the author'),
-  preface: info('preface', 'Preface', 'text', 'front', false, 'the author, on the book'),
-  introduction: info('introduction', 'Introduction', 'text', 'front', false, 'the author, on the subject'),
-  prologue: info('prologue', 'Prologue', 'text', 'front', false, 'story before the story'),
-  epilogue: info('epilogue', 'Epilogue', 'text', 'back', false, 'story after the story'),
-  afterword: info('afterword', 'Afterword', 'text', 'back', false, 'the author, afterwards'),
-  acknowledgements: info('acknowledgements', 'Acknowledgements', 'text', 'back', false, 'thanks to the people who helped make the book'),
+  half_title: info('half_title', N_('Half title'), 'reading', 'front', true, N_('the title alone, on the first leaf')),
+  title_page: info('title_page', N_('Title page'), 'reading', 'front', true, N_('title, author and publisher')),
+  copyright: info('copyright', N_('Copyright'), 'text', 'front', true, N_('the notice, the ISBN, the edition')),
+  dedication: info('dedication', N_('Dedication'), 'text', 'front', true, N_('a few lines, on a page of their own')),
+  epigraph: info('epigraph', N_('Epigraph'), 'text', 'front', true, N_('a quotation before the story')),
+  contents: info('contents', N_('Contents'), 'reading', 'front', true, N_('the chapters and where they begin')),
+  foreword: info('foreword', N_('Foreword'), 'text', 'front', false, N_('by somebody other than the author')),
+  preface: info('preface', N_('Preface'), 'text', 'front', false, N_('the author, on the book')),
+  introduction: info('introduction', N_('Introduction'), 'text', 'front', false, N_('the author, on the subject')),
+  prologue: info('prologue', N_('Prologue'), 'text', 'front', false, N_('story before the story')),
+  epilogue: info('epilogue', N_('Epilogue'), 'text', 'back', false, N_('story after the story')),
+  afterword: info('afterword', N_('Afterword'), 'text', 'back', false, N_('the author, afterwards')),
+  acknowledgements: info('acknowledgements', N_('Acknowledgements'), 'text', 'back', false, N_('thanks to the people who helped make the book')),
   // The three the back matter's handoff added (§17). An appendix and a
   // reader extra may each appear several times; a bibliography is one list.
-  appendix: info('appendix', 'Appendix', 'text', 'back', false, 'supporting material that would interrupt the story'),
-  bibliography: info('bibliography', 'Bibliography', 'text', 'back', true, 'sources and references used for research'),
-  reader_extra: info('reader_extra', 'Reader extras', 'text', 'back', false, 'calls to action and teasers'),
-  glossary: info('glossary', 'Glossary', 'text', 'back', false, 'the terms, explained'),
-  about_the_author: info('about_the_author', 'About the author', 'text', 'back', true, 'a short biography'),
-  also_by: info('also_by', 'Also by', 'text', 'back', true, 'the author’s other books'),
-  index: info('index', 'Index', 'reading', 'back', true, 'the marks the writer placed, with their pages'),
-  plate: info('plate', 'Art page', 'plate', 'either', false, 'a picture that fills the page, edge to edge'),
+  appendix: info('appendix', N_('Appendix'), 'text', 'back', false, N_('supporting material that would interrupt the story')),
+  bibliography: info('bibliography', N_('Bibliography'), 'text', 'back', true, N_('sources and references used for research')),
+  reader_extra: info('reader_extra', N_('Reader extras'), 'text', 'back', false, N_('calls to action and teasers')),
+  glossary: info('glossary', N_('Glossary'), 'text', 'back', false, N_('the terms, explained')),
+  about_the_author: info('about_the_author', N_('About the author'), 'text', 'back', true, N_('a short biography')),
+  also_by: info('also_by', N_('Also by'), 'text', 'back', true, N_('the author’s other books')),
+  index: info('index', N_('Index'), 'reading', 'back', true, N_('the marks the writer placed, with their pages')),
+  plate: info('plate', N_('Art page'), 'plate', 'either', false, N_('a picture that fills the page, edge to edge')),
   /**
    * **A page of your own** (§19). `text` so it carries words, `either` so it
    * may stand in the story where the blank leaf it replaced stood, and not
    * `once` because a book may have as many as a writer puts in.
    */
-  leaf: info('leaf', 'A page of your own', 'text', 'either', false, 'a picture, a few words, or both — set like any other page'),
+  leaf: info('leaf', N_('A page of your own'), 'text', 'either', false, N_('a picture, a few words, or both — set like any other page')),
 };
 
 export const partInfo = (kind: PartKind): PartKindInfo => PART_INFO[kind];
@@ -386,8 +387,14 @@ export const partToHalf = (
   if (halfOf(part) === half) return { file, refusal: null };
   const fixed = PART_INFO[part.kind].half;
   if (fixed !== 'either') {
-    const where = fixed === 'front' ? 'the front matter' : 'the back matter';
-    return { file, refusal: `${PART_INFO[part.kind].name} belongs in ${where}. That is what the page is, so it stays there.` };
+    const name = tx(PART_INFO[part.kind].name);
+    return {
+      file,
+      refusal:
+        fixed === 'front'
+          ? tx('{part} belongs in the front matter. That is what the page is, so it stays there.', { part: name })
+          : tx('{part} belongs in the back matter. That is what the page is, so it stays there.', { part: name }),
+    };
   }
   // An art page facing a chapter comes out of the story to go to either half.
   const moved = updatePart(file, partId, { inFront: half === 'front', beforeMarkerId: null });
@@ -1500,8 +1507,9 @@ export const INSET_STANDOFF = { min: 0, max: 3, default: 1 } as const;
  * they meet it, and two screens saying it in their own words would be two
  * answers the first time the band moved.
  */
-export const INSET_RULE =
-  'A picture the text runs round is flush to one margin — the left-hand one at the left, the right-hand one at the right — and at most half the measure wide. Wider than that it stands across the measure, with the words above and below it.';
+export const INSET_RULE = N_(
+  'A picture the text runs round is flush to one margin — the left-hand one at the left, the right-hand one at the right — and at most half the measure wide. Wider than that it stands across the measure, with the words above and below it.',
+);
 
 /**
  * **How wide a picture across the measure may be** (§9ak, from Ken: *if there
@@ -1585,15 +1593,21 @@ export interface PictureCost {
 const landingClause = (cost: PictureCost): string | null => {
   const { chosen, landed, room, wants, span } = cost;
   if (!chosen || !landed || chosen === landed) return null;
-  const where = `It stands on page ${landed}, not page ${chosen}`;
-  if (room === undefined || wants === undefined || wants <= 0) return `${where}: it does not fit in the room left there.`;
-  if (room <= 0) return `${where}: there is no room left on that page.`;
-  const why = `it takes ${wants} line${wants === 1 ? '' : 's'} and ${room} ${room === 1 ? 'is' : 'are'} left there`;
+  if (room === undefined || wants === undefined || wants <= 0)
+    return tx('It stands on page {landed}, not page {chosen}: it does not fit in the room left there.', { landed, chosen });
+  if (room <= 0) return tx('It stands on page {landed}, not page {chosen}: there is no room left on that page.', { landed, chosen });
   // Narrower by the same proportion as the lines it must give up, floored at
   // the band's own narrowest so the sentence never names a width the control
   // cannot be dragged to.
   const fits = Math.max(MEASURE_SPAN.min, (span ?? 1) * (room / wants));
-  return `${where}: ${why}. Narrow it to about ${Math.floor(fits * 100)}% and it comes back.`;
+  const vars = { landed, chosen, wants, room, percent: Math.floor(fits * 100) };
+  if (wants === 1)
+    return room === 1
+      ? tx('It stands on page {landed}, not page {chosen}: it takes {wants} line and {room} is left there. Narrow it to about {percent}% and it comes back.', vars)
+      : tx('It stands on page {landed}, not page {chosen}: it takes {wants} line and {room} are left there. Narrow it to about {percent}% and it comes back.', vars);
+  return room === 1
+    ? tx('It stands on page {landed}, not page {chosen}: it takes {wants} lines and {room} is left there. Narrow it to about {percent}% and it comes back.', vars)
+    : tx('It stands on page {landed}, not page {chosen}: it takes {wants} lines and {room} are left there. Narrow it to about {percent}% and it comes back.', vars);
 };
 
 /**
@@ -1621,11 +1635,15 @@ const landingClause = (cost: PictureCost): string | null => {
 export const sayPictureCost = (cost: PictureCost): string => {
   const length =
     cost.pages === 0
-      ? 'The book is the length it was.'
+      ? tx('The book is the length it was.')
       : cost.pages > 0
-        ? `The book is ${cost.pages} page${cost.pages === 1 ? '' : 's'} longer.`
-        : `The book is ${-cost.pages} page${cost.pages === -1 ? '' : 's'} shorter.`;
-  if (cost.place === 'free') return 'Nothing moves: it stands over the page and the words are exactly where they were.';
+        ? cost.pages === 1
+          ? tx('The book is {count} page longer.', { count: cost.pages })
+          : tx('The book is {count} pages longer.', { count: cost.pages })
+        : cost.pages === -1
+          ? tx('The book is {count} page shorter.', { count: -cost.pages })
+          : tx('The book is {count} pages shorter.', { count: -cost.pages });
+  if (cost.place === 'free') return tx('Nothing moves: it stands over the page and the words are exactly where they were.');
   /**
    * **Where it is comes before what it does to the words** (§9au), and
    * **instead of it**: a writer looking at a page they did not press is asking
@@ -1635,12 +1653,12 @@ export const sayPictureCost = (cost: PictureCost): string => {
    */
   const moved = landingClause(cost);
   if (moved) return `${moved} ${length}`;
-  if (cost.place === 'page') return `It is a page of its own, and the words go on after it. ${length}`;
+  if (cost.place === 'page') return `${tx('It is a page of its own, and the words go on after it.')} ${length}`;
   if (cost.place === 'measure')
-    return `The words stand above it and below it, never beside it. ${length}`;
+    return `${tx('The words stand above it and below it, never beside it.')} ${length}`;
   return cost.runsRound
-    ? `The words after it run round it. ${length}`
-    : `Nothing follows it for the words to run round, so it stands across the measure. ${length}`;
+    ? `${tx('The words after it run round it.')} ${length}`
+    : `${tx('Nothing follows it for the words to run round, so it stands across the measure.')} ${length}`;
 };
 
 /**
@@ -1871,12 +1889,12 @@ export interface BlankHold {
  * two near-identical notes one under the other under two buttons — §9an's own
  * finding, that where both sides say the same thing it is printed once.
  */
-export const sayBlankFreed = (hold: BlankHold | null, divisions = 'works'): string => {
+export const sayBlankFreed = (hold: BlankHold | null, divisions = N_('works')): string => {
   if (!hold) return '';
   if (hold.frees === 'back') {
-    return `This page is kept empty because ${sayBlankReason(
-      hold.why,
-    )}. What you put here is printed on that back instead, and no other page moves.`;
+    return tx('This page is kept empty because {reason}. What you put here is printed on that back instead, and no other page moves.', {
+      reason: sayBlankReason(hold.why),
+    });
   }
   if (hold.frees === 'sheet') {
     /**
@@ -1891,15 +1909,20 @@ export const sayBlankFreed = (hold: BlankHold | null, divisions = 'works'): stri
      * and the detail that holds for only one of them is left out rather than
      * said to both: §9ae's *the note gives no number*.
      */
-    return `This page is one of the two the book leaves blank between ${divisions}. That sheet goes and what you put here stands in its place.`;
+    return tx('This page is one of the two the book leaves blank between {divisions}. That sheet goes and what you put here stands in its place.', {
+      divisions: tx(divisions),
+    });
   }
   if (hold.frees === 'ending') {
-    return `This page is one of the two the book leaves blank after the last of the ${divisions}. That sheet goes and what you put here stands in its place.`;
+    return tx(
+      'This page is one of the two the book leaves blank after the last of the {divisions}. That sheet goes and what you put here stands in its place.',
+      { divisions: tx(divisions) },
+    );
   }
   // The verso the book keeps in front of an opening. Nothing is turned off:
   // what stands here takes the next page there is, and that gap *is* the next
   // page there is, so the book is the length it was (§9aa, §9ac).
-  return 'This page is the one the book leaves blank because of how the page after it opens. What you put here stands in it, so the book does not grow by it.';
+  return tx('This page is the one the book leaves blank because of how the page after it opens. What you put here stands in it, so the book does not grow by it.');
 };
 
 /**
@@ -1989,26 +2012,26 @@ export const sayBlankReason = (
    * named for it), so a caller with no noun to hand says something general
    * and never something wrong.
    */
-  divisions = 'works',
+  divisions = N_('works'),
 ): string => {
   const here = about === 'the leaf';
-  if (reason === 'writer') return here ? 'you put it here' : 'you put it there';
+  if (reason === 'writer') return here ? tx('you put it here') : tx('you put it there');
   // One sentence for both voices: *it* can only be the blank either way, the
   // separation being named in the same breath (`back`'s own shape).
-  if (reason === 'between') return `the book leaves a blank sheet between ${divisions}`;
+  if (reason === 'between') return tx('the book leaves a blank sheet between {divisions}', { divisions: tx(divisions) });
   // **The other end of the same sheet** (§9ao), and the sentence says which
   // end — *between works* said of the last one would be a claim about a work
   // that is not there.
-  if (reason === 'ending') return `the book leaves a blank sheet after the last of the ${divisions}`;
+  if (reason === 'ending') return tx('the book leaves a blank sheet after the last of the {divisions}', { divisions: tx(divisions) });
   // The back of a picture reads the same either way: *it* can only be the
   // blank, the picture being named in the same breath.
-  if (reason === 'back') return 'it is the back of the picture in front of it, kept empty so nothing shows through';
+  if (reason === 'back') return tx('it is the back of the picture in front of it, kept empty so nothing shows through');
   if (reason === 'page_back') {
     return here
-      ? 'the page in front of it is set to leave its back blank'
-      : 'the page in front of this one is set to leave its back blank';
+      ? tx('the page in front of it is set to leave its back blank')
+      : tx('the page in front of this one is set to leave its back blank');
   }
-  return here ? 'the page after it opens on a right-hand page' : 'this page opens on a right-hand page';
+  return here ? tx('the page after it opens on a right-hand page') : tx('this page opens on a right-hand page');
 };
 
 /**
@@ -2121,7 +2144,7 @@ export const blankOffer = (
     note: null,
     refusal,
   });
-  if (!page) return none('The book is still being set.');
+  if (!page) return none(tx('The book is still being set.'));
   /**
    * **Why there is no leaf to be had here** (§9y). This answered with silence,
    * which was enough while the only caller was a panel that simply drew no
@@ -2146,10 +2169,15 @@ export const blankOffer = (
    */
   const nothingOn = (atSheet: number, which: 'this page' | 'the page after this one'): string => {
     const why = blankReason(rows, atSheet);
-    const named = which === 'this page' ? 'This page' : 'The page after this one';
-    return why
-      ? `${named} is already blank — ${sayBlankReason(why)}. It has a row of its own in the rail, with a × on it.`
-      : `Nothing of the book stands on ${which} for a leaf to go in front of.`;
+    if (why) {
+      const reason = sayBlankReason(why);
+      return which === 'this page'
+        ? tx('This page is already blank — {reason}. It has a row of its own in the rail, with a × on it.', { reason })
+        : tx('The page after this one is already blank — {reason}. It has a row of its own in the rail, with a × on it.', { reason });
+    }
+    return which === 'this page'
+      ? tx('Nothing of the book stands on this page for a leaf to go in front of.')
+      : tx('Nothing of the book stands on the page after this one for a leaf to go in front of.');
   };
 
   const spot = blankSpot(place, page);
@@ -2205,7 +2233,7 @@ export const blankOffer = (
         spot: at,
         act: null,
         note: null,
-        refusal: `${standing} blank pages already stand there, which is as many as one place takes.`,
+        refusal: tx('{count} blank pages already stand there, which is as many as one place takes.', { count: standing }),
       };
     }
     const held = inFrontOf(rows, atSheet);
@@ -2242,13 +2270,15 @@ export const blankOffer = (
      * would describe something that cannot happen here.
      */
     const note = at === BOOK_END
-      ? 'Nothing comes after it, so the book simply grows by a page. Put two in and the last leaf is blank on both sides.'
+      ? tx('Nothing comes after it, so the book simply grows by a page. Put two in and the last leaf is blank on both sides.')
       : held
-        ? `A blank page already stands ${where === 'before' ? 'in front of this one' : 'after this one'} because of how the book opens. The first one you put in takes its place and becomes yours, so the book does not grow by it.`
-        : 'A blank page is one side of one leaf: the pages after it swap sides with it, as far as the next opening the book holds on a right-hand page. Put two in and nothing moves — that is a whole sheet, blank front and back.';
+        ? where === 'before'
+          ? tx('A blank page already stands in front of this one because of how the book opens. The first one you put in takes its place and becomes yours, so the book does not grow by it.')
+          : tx('A blank page already stands after this one because of how the book opens. The first one you put in takes its place and becomes yours, so the book does not grow by it.')
+        : tx('A blank page is one side of one leaf: the pages after it swap sides with it, as far as the next opening the book holds on a right-hand page. Put two in and nothing moves — that is a whole sheet, blank front and back.');
     return {
       spot: at,
-      act: where === 'before' ? 'A blank page before this one' : 'A blank page after this one',
+      act: where === 'before' ? tx('A blank page before this one') : tx('A blank page after this one'),
       note,
       refusal: null,
     };
@@ -2259,10 +2289,10 @@ export const blankOffer = (
   return {
     before,
     after,
-    fewer: pages > 0 ? (pages === 1 ? 'Take the blank page away' : 'Take one away') : null,
+    fewer: pages > 0 ? (pages === 1 ? tx('Take the blank page away') : tx('Take one away')) : null,
     pages,
     note: before.note ?? after.note,
-    refusal: room ? null : `${pages} blank pages already stand here, which is as many as one place takes.`,
+    refusal: room ? null : tx('{count} blank pages already stand here, which is as many as one place takes.', { count: pages }),
   };
 };
 
@@ -2322,21 +2352,21 @@ export const partBlankOffer = (
   const after: BlankSide = ends
     ? {
         spot: BOOK_END,
-        act: standing < MAX_BLANK_PAGES ? 'A blank page after this one' : null,
+        act: standing < MAX_BLANK_PAGES ? tx('A blank page after this one') : null,
         note:
           standing < MAX_BLANK_PAGES
-            ? 'Nothing comes after it, so the book simply grows by a page. Put two in and the last leaf is blank on both sides.'
+            ? tx('Nothing comes after it, so the book simply grows by a page. Put two in and the last leaf is blank on both sides.')
             : null,
         refusal:
           standing < MAX_BLANK_PAGES
             ? null
-            : `${standing} blank pages already stand there, which is as many as one place takes.`,
+            : tx('{count} blank pages already stand there, which is as many as one place takes.', { count: standing }),
       }
     : {
         spot: null,
         act: null,
         note: null,
-        refusal: 'A page after this one is set on that page’s own screen, which is what knows where it falls.',
+        refusal: tx('A page after this one is set on that page’s own screen, which is what knows where it falls.'),
       };
   const room = pages < MAX_BLANK_PAGES;
   /**
@@ -2348,22 +2378,22 @@ export const partBlankOffer = (
   const note = !room
     ? null
     : held
-      ? 'A blank page already stands in front of this one because of how the book opens. The first one you put in takes its place and becomes yours, so the book does not grow by it.'
+      ? tx('A blank page already stands in front of this one because of how the book opens. The first one you put in takes its place and becomes yours, so the book does not grow by it.')
       : other
-        ? 'A blank page is one side of one leaf: the pages after it swap sides with it, as far as the next opening the book holds on a right-hand page. Put two in and nothing moves — that is a whole sheet, blank front and back.'
+        ? tx('A blank page is one side of one leaf: the pages after it swap sides with it, as far as the next opening the book holds on a right-hand page. Put two in and nothing moves — that is a whole sheet, blank front and back.')
         : null;
   return {
     before: {
       spot: part.id,
-      act: room ? 'A blank page before this one' : null,
+      act: room ? tx('A blank page before this one') : null,
       note,
-      refusal: room ? null : `${pages} blank pages already stand there, which is as many as one place takes.`,
+      refusal: room ? null : tx('{count} blank pages already stand there, which is as many as one place takes.', { count: pages }),
     },
     after,
-    fewer: pages > 0 ? (pages === 1 ? 'Take the blank page away' : 'Take one away') : null,
+    fewer: pages > 0 ? (pages === 1 ? tx('Take the blank page away') : tx('Take one away')) : null,
     pages,
     note,
-    refusal: room ? null : `${pages} blank pages already stand there, which is as many as one place takes.`,
+    refusal: room ? null : tx('{count} blank pages already stand there, which is as many as one place takes.', { count: pages }),
   };
 };
 
@@ -2532,8 +2562,9 @@ export interface PictureOffer {
  * that promises a control the next press does not produce is worse than the
  * absence it was written to explain.
  */
-export const OWN_PAGE_ONLY_NOTE =
-  'A box is cut into the words and a graphic is set over them, and this page has none of either. What can stand here is a picture that is the page itself.';
+export const OWN_PAGE_ONLY_NOTE = N_(
+  'A box is cut into the words and a graphic is set over them, and this page has none of either. What can stand here is a picture that is the page itself.',
+);
 
 /**
  * **A picture goes on a blank page by designing the page** (§9ar, from Ken,
@@ -2578,15 +2609,16 @@ export const OWN_PAGE_ONLY_NOTE =
  */
 export const BECOMES_YOUR_PAGE = 'becomes a page you set yourself — a picture, a few words, or both.';
 
-export const PICTURE_BY_DESIGNING =
-  'A picture goes on a blank page by designing the page: press Design this page… and choose the picture there, and it lands on this page. Put in among the writing instead, a picture that is a page of its own is placed by the rules that decide which side of the paper a plate falls on — which is how one asked for here came out on the page opposite.';
+export const PICTURE_BY_DESIGNING = N_(
+  'A picture goes on a blank page by designing the page: press Design this page… and choose the picture there, and it lands on this page. Put in among the writing instead, a picture that is a page of its own is placed by the rules that decide which side of the paper a plate falls on — which is how one asked for here came out on the page opposite.',
+);
 
 export const pictureOffer = (
   place: PagePlace,
   rows: readonly BookPageRow[],
   sheet: number,
   /** What the book holds, in the format's own plural (addendum 22 §9). */
-  divisions = 'works',
+  divisions = N_('works'),
 ): PictureOffer => {
   const page = rows.find((one) => one.sheet === sheet);
   const none = (refusal: string): PictureOffer => ({
@@ -2603,7 +2635,7 @@ export const pictureOffer = (
     frees: null,
     refusal,
   });
-  if (!page) return none('The book is still being set.');
+  if (!page) return none(tx('The book is still being set.'));
   /**
    * **On a blank page there is one route and it is the design** (§9ar). It is
    * asked here, before any of the three branches below, because the point is
@@ -2618,7 +2650,7 @@ export const pictureOffer = (
    * page is left with nothing, which is the rule this room keeps breaking and
    * is what every one of these reports has been about.
    */
-  if (page.blank && !designOffer(place, rows, sheet, divisions).refusal) return none(PICTURE_BY_DESIGNING);
+  if (page.blank && !designOffer(place, rows, sheet, divisions).refusal) return none(tx(PICTURE_BY_DESIGNING));
   /**
    * **A leaf held empty by a rule is freed by the act** (§9al). §9aa refused
    * here and named the switch, which is §9w's detour in another control: the
@@ -2717,8 +2749,8 @@ export const pictureOffer = (
      */
     return none(
       page.blank
-        ? 'This page is blank and nothing of the book follows it, so there is nowhere for a picture to stand.'
-        : 'Nothing of the book stands on this page yet.',
+        ? tx('This page is blank and nothing of the book follows it, so there is nowhere for a picture to stand.')
+        : tx('Nothing of the book stands on this page yet.'),
     );
   }
   /**
@@ -2798,11 +2830,11 @@ export const pictureOffer = (
     note:
       freedNote ??
       (leaf
-        ? `A picture of its own will stand on page ${leaf.counted}: the leaf in front of this page is empty, and it fills that rather than adding one.`
+        ? tx('A picture of its own will stand on page {page}: the leaf in front of this page is empty, and it fills that rather than adding one.', { page: leaf.counted })
         : place.opensMarkerId !== null && place.standsBefore === null
-          ? 'A picture of its own goes in front of the opening that stands here, so the opening moves on a page. Setting this page’s own art instead puts the picture on the opening, and nothing moves.'
+          ? tx('A picture of its own goes in front of the opening that stands here, so the opening moves on a page. Setting this page’s own art instead puts the picture on the opening, and nothing moves.')
           : began
-            ? `This page is the middle of one paragraph, which begins on page ${began}. A picture cut into the text stands in front of a paragraph rather than inside one, so a box asked for here will stand on page ${began}; a picture of its own still stands on this page.`
+            ? tx('This page is the middle of one paragraph, which begins on page {page}. A picture cut into the text stands in front of a paragraph rather than inside one, so a box asked for here will stand on page {page}; a picture of its own still stands on this page.', { page: began })
             : null),
     newPageBefore: null,
     frees,
@@ -2985,12 +3017,12 @@ export const designOffer = (
   rows: readonly BookPageRow[],
   sheet: number,
   /** What the book holds, in the format's own plural (addendum 22 §9). */
-  divisions = 'works',
+  divisions = N_('works'),
 ): DesignOffer => {
   const page = rows.find((one) => one.sheet === sheet);
   const none = (refusal: string): DesignOffer => ({ leafId: null, leafAt: 0, beforeId: null, frees: null, note: '', refusal });
-  if (!page) return none('The book is still being set.');
-  if (!page.blank) return none('There is writing on this page already.');
+  if (!page) return none(tx('The book is still being set.'));
+  if (!page.blank) return none(tx('There is writing on this page already.'));
   /**
    * **Which record carries the rule** — `blankHold`, the one place that knows,
    * so this and the page's × cannot reach different ones (§9al).
@@ -2998,7 +3030,7 @@ export const designOffer = (
   const hold = blankHold(rows, sheet);
   const frees = freedBlank(hold);
   if (hold && (hold.frees === 'back' || hold.frees === 'sheet') && !frees) {
-    return none('Nothing on the page in front of this one says why it is kept empty, so there is no rule here to free.');
+    return none(tx('Nothing on the page in front of this one says why it is kept empty, so there is no rule here to free.'));
   }
   /**
    * **Where the page stands**, which `blankSpot` has answered since §9r: the
@@ -3018,7 +3050,7 @@ export const designOffer = (
    */
   const ahead = rows.find((one) => one.sheet > sheet && one.partId !== null);
   const beforeId = blankSpot(place, page) ?? ahead?.partId ?? null;
-  if (!beforeId) return none('Nothing of the book stands after this page for a page of your own to go in front of.');
+  if (!beforeId) return none(tx('Nothing of the book stands after this page for a page of your own to go in front of.'));
   /**
    * **After the writer's own leaves on that record** (§19a). A gap the cutter
    * left falls immediately before the opening, so it stands after any leaf the
@@ -3054,7 +3086,9 @@ export const designOffer = (
      * words, one copy — what it costs first where there is a cost, then what
      * it becomes.
      */
-    note: page.blankFor ? `This blank page ${BECOMES_YOUR_PAGE}` : `${sayBlankFreed(hold, divisions)} It ${BECOMES_YOUR_PAGE}`,
+    note: page.blankFor
+      ? tx('This blank page becomes a page you set yourself — a picture, a few words, or both.')
+      : `${sayBlankFreed(hold, divisions)} ${tx('It becomes a page you set yourself — a picture, a few words, or both.')}`,
     refusal: null,
   };
 };
@@ -3078,7 +3112,7 @@ export const designPage = (
   place: PagePlace,
   rows: readonly BookPageRow[],
   sheet: number,
-  divisions = 'works',
+  divisions = N_('works'),
 ): { file: ProjectFile; partId: string | null; refusal: string | null } => {
   const offer = designOffer(place, rows, sheet, divisions);
   if (offer.refusal || !offer.beforeId) return { file, partId: null, refusal: offer.refusal };

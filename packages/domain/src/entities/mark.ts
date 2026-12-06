@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { N_ } from '../say.js';
 
 /**
  * One mark on a piece of script (addendum 07 §27): its own small file so a
@@ -10,11 +11,11 @@ export const markKindSchema = z.enum(MARK_KINDS);
 export type MarkKind = (typeof MARK_KINDS)[number];
 
 export const MARK_KIND_NAMES: Record<MarkKind, string> = {
-  highlight: 'Highlight',
-  strike: 'Cross out',
-  underline: 'Underline',
-  note: 'Note',
-  suggest: 'Suggest wording',
+  highlight: N_('Highlight'),
+  strike: N_('Cross out'),
+  underline: N_('Underline'),
+  note: N_('Note'),
+  suggest: N_('Suggest wording'),
 };
 
 /** The highlighter's colours: few, and readable on the page in either theme. */

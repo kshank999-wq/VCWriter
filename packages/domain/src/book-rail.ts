@@ -1,4 +1,5 @@
 import { contentsDivisions, type PlacedMarker } from './markers.js';
+import { tx } from './say.js';
 import { beatsInScript } from './selectors.js';
 import { removeFigure } from './instructional.js';
 import { divisionSpan, divisionRemoval, removeDivision, unclaimedUnits, type DivisionRemoval } from './outline-binding.js';
@@ -99,7 +100,7 @@ const plateName = (file: ProjectFile, part: BookPart): string => {
   const named = part.title.trim();
   if (named) return named;
   const asset = file.assets.find((one) => (one.id as string) === part.assetId);
-  return asset?.name.trim() || 'Picture';
+  return asset?.name.trim() || tx('Picture');
 };
 
 const partRow = (file: ProjectFile, part: BookPart, depth: number): BookRow => ({
@@ -144,7 +145,7 @@ const figureRow = (figure: BookFigure, depth: number): BookRow => ({
   kind: 'picture',
   figure,
   half: 'body',
-  title: figure.caption.trim() || figure.assetName.trim() || 'Picture',
+  title: figure.caption.trim() || figure.assetName.trim() || tx('Picture'),
   label: '',
   depth,
   /**
@@ -174,7 +175,7 @@ export const bookRows = (file: ProjectFile): BookRow[] => {
   const parts = partsOf(file);
   const figures = bookFigures(file);
   const chapters = isCollection(file.project.format);
-  const noun = chapters ? 'Story' : 'Chapter';
+  const noun = chapters ? tx('Story') : tx('Chapter');
   const rows: BookRow[] = [];
 
   /**
@@ -484,10 +485,10 @@ export const rowHasUnder = (
 export const whatGoesWithRow = (file: ProjectFile, row: BookRow): DivisionRemoval => {
   const goes = (comfort: string): DivisionRemoval => ({ comfort, refusal: null });
   if (row.kind === 'part') {
-    return goes(row.part?.kind === 'plate' ? 'The page goes; the picture stays in the library.' : 'The page goes.');
+    return goes(row.part?.kind === 'plate' ? tx('The page goes; the picture stays in the library.') : tx('The page goes.'));
   }
-  if (row.kind === 'picture') return goes('The picture comes out of the writing; it stays in the library.');
-  if (row.kind === 'section') return goes('The chapter break goes. Its words join the chapter before; not a word is cut.');
+  if (row.kind === 'picture') return goes(tx('The picture comes out of the writing; it stays in the library.'));
+  if (row.kind === 'section') return goes(tx('The chapter break goes. Its words join the chapter before; not a word is cut.'));
   const marker = row.placed?.marker;
   if (!marker) return goes('');
   // One answer, wherever a division is removed from (addendum 22 §7): the
@@ -570,7 +571,7 @@ export interface PageRemoval {
 export const pageRemoval = (file: ProjectFile, rows: readonly BookPageRow[], sheet: number): PageRemoval => {
   const page = rows.find((one) => one.sheet === sheet);
   const no = (refusal: string): PageRemoval => ({ id: null, what: null, act: null, comfort: '', refusal });
-  if (!page) return no('The book is still being set.');
+  if (!page) return no(tx('The book is still being set.'));
 
   /**
    * **What holds the page blank, asked once** (§9al). This walked the
@@ -587,7 +588,7 @@ export const pageRemoval = (file: ProjectFile, rows: readonly BookPageRow[], she
       return {
         id: hold.id,
         what: 'leaf',
-        act: 'Take this page away',
+        act: tx('Take this page away'),
         /**
          * **One page, because one page is what a press puts in** (§9ao).
          * §9ad made the leaf a sheet and the × took both of its pages, which
@@ -599,7 +600,7 @@ export const pageRemoval = (file: ProjectFile, rows: readonly BookPageRow[], she
          * of. One in, one out; two presses still make a sheet and two × still
          * take it.
          */
-        comfort: 'The blank page goes. Put two in and you have a whole blank sheet; take one away and the other stays.',
+        comfort: tx('The blank page goes. Put two in and you have a whole blank sheet; take one away and the other stays.'),
         refusal: null,
       };
     }
@@ -616,8 +617,11 @@ export const pageRemoval = (file: ProjectFile, rows: readonly BookPageRow[], she
       return {
         id: hold.id,
         what: 'between',
-        act: 'Take this page away',
-        comfort: `The blank sheet goes — both its pages. Only this ${one} stops being separated by one; every other ${one} keeps its sheet, and Book settings is where they are all decided.`,
+        act: tx('Take this page away'),
+        comfort: tx(
+          'The blank sheet goes — both its pages. Only this {division} stops being separated by one; every other {division} keeps its sheet, and Book settings is where they are all decided.',
+          { division: tx(one) },
+        ),
         refusal: null,
       };
     }
@@ -637,8 +641,10 @@ export const pageRemoval = (file: ProjectFile, rows: readonly BookPageRow[], she
         // whose rule this is.
         id: null,
         what: 'ending',
-        act: 'Take this page away',
-        comfort: `The blank sheet goes — both its pages. The book stops ending the ${many} with one; the back matter then follows the story directly.`,
+        act: tx('Take this page away'),
+        comfort: tx('The blank sheet goes — both its pages. The book stops ending the {divisions} with one; the back matter then follows the story directly.', {
+          divisions: tx(many),
+        }),
         refusal: null,
       };
     }
@@ -657,17 +663,20 @@ export const pageRemoval = (file: ProjectFile, rows: readonly BookPageRow[], she
         return {
           id: hold.id,
           what: 'back',
-          act: 'Take this page away',
-          comfort: `The picture ${before?.figureId === hold.id ? 'before' : 'after'} it stops leaving its back blank. The picture stays where it is.`,
+          act: tx('Take this page away'),
+          comfort:
+            before?.figureId === hold.id
+              ? tx('The picture before it stops leaving its back blank. The picture stays where it is.')
+              : tx('The picture after it stops leaving its back blank. The picture stays where it is.'),
           refusal: null,
         };
       }
       return {
         id: hold.id,
         what: 'back',
-        act: 'Take this page away',
+        act: tx('Take this page away'),
         comfort:
-          'The page before it stops leaving its back blank, so what follows prints on its reverse again. The book may lose more than this one leaf.',
+          tx('The page before it stops leaving its back blank, so what follows prints on its reverse again. The book may lose more than this one leaf.'),
         refusal: null,
       };
     }
@@ -676,8 +685,8 @@ export const pageRemoval = (file: ProjectFile, rows: readonly BookPageRow[], she
       return {
         id: hold.id,
         what: 'recto',
-        act: 'Take this page away',
-        comfort: 'The chapter after it opens on whichever page comes next, rather than on a right-hand one. Only that chapter changes.',
+        act: tx('Take this page away'),
+        comfort: tx('The chapter after it opens on whichever page comes next, rather than on a right-hand one. Only that chapter changes.'),
         refusal: null,
       };
     }
@@ -693,7 +702,7 @@ export const pageRemoval = (file: ProjectFile, rows: readonly BookPageRow[], she
       // a blank page could be designed, it read *that is the page to set* —
       // pointing at the page after it — which now stands under a *Design this
       // page…* on this very screen and reads as a contradiction.
-      'This page is blank because the page after it opens on a right-hand page, which is a convention of that page rather than a rule to turn off — so there is nothing here to take away. A page you set here stands in it instead.',
+      tx('This page is blank because the page after it opens on a right-hand page, which is a convention of that page rather than a rule to turn off — so there is nothing here to take away. A page you set here stands in it instead.'),
     );
   }
 
@@ -701,15 +710,15 @@ export const pageRemoval = (file: ProjectFile, rows: readonly BookPageRow[], she
     return {
       id: page.figureId,
       what: 'picture',
-      act: 'Take this page away',
-      comfort: 'The picture comes out of the writing; it stays in the library. Any leaf behind it goes with it.',
+      act: tx('Take this page away'),
+      comfort: tx('The picture comes out of the writing; it stays in the library. Any leaf behind it goes with it.'),
       refusal: null,
     };
   }
 
   // A page of the book's own front or back matter has a row of its own
   // above, with a × on it since §9a.
-  if (page.partId) return no('This page belongs to a page of the book, which has a row of its own above.');
+  if (page.partId) return no(tx('This page belongs to a page of the book, which has a row of its own above.'));
 
   /**
    * **The words on the page** (§9x). It is the biggest thing a × does in this
@@ -721,8 +730,11 @@ export const pageRemoval = (file: ProjectFile, rows: readonly BookPageRow[], she
     return {
       id: page.sheet.toString(),
       what: 'words',
-      act: 'Take this page away',
-      comfort: `${count} ${count === 1 ? 'paragraph goes' : 'paragraphs go'} — the words on this page are cut from the manuscript, and what follows moves up.`,
+      act: tx('Take this page away'),
+      comfort:
+        count === 1
+          ? tx('{count} paragraph goes — the words on this page are cut from the manuscript, and what follows moves up.', { count })
+          : tx('{count} paragraphs go — the words on this page are cut from the manuscript, and what follows moves up.', { count }),
       refusal: null,
     };
   }
@@ -756,12 +768,12 @@ export const pageRemoval = (file: ProjectFile, rows: readonly BookPageRow[], she
     return {
       id: page.markerId,
       what: 'division',
-      act: 'Take this page away',
+      act: tx('Take this page away'),
       comfort: division.comfort,
       refusal: null,
     };
   }
-  return no('Nothing of the book stands on this page.');
+  return no(tx('Nothing of the book stands on this page.'));
 };
 
 /**

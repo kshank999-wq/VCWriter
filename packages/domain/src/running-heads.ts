@@ -3,6 +3,7 @@ import { lineStyleSchema, lineStyleVars, type LineStyle } from './chapter-style.
 import { PART_FACES } from './part-style.js';
 import { faceStackOf } from './book-layout.js';
 import { nounsFor } from './formats.js';
+import { tx, N_ } from './say.js';
 import type { ProjectFormat } from './entities/project.js';
 import type { BookFont } from './entities/book.js';
 import type { BookFace, BookSettings, FolioPlace, HeadContent, HeadPlace, SectionLayout } from './entities/book.js';
@@ -132,12 +133,12 @@ export const footTextFor = (settings: BookSettings, names: RunningNames, chapter
  * the custom text is everything else.
  */
 export const HEAD_FIELDS = [
-  { field: '{title}', words: 'Book title' },
-  { field: '{chapter}', words: 'This division’s title' },
-  { field: '{author}', words: 'Author' },
-  { field: '{page}', words: 'Page number' },
-  { field: '{pages}', words: 'Page count' },
-  { field: '{date}', words: 'Date' },
+  { field: '{title}', words: N_('Book title') },
+  { field: '{chapter}', words: N_('This division’s title') },
+  { field: '{author}', words: N_('Author') },
+  { field: '{page}', words: N_('Page number') },
+  { field: '{pages}', words: N_('Page count') },
+  { field: '{date}', words: N_('Date') },
 ] as const;
 
 /** The fields the laying knows: the titles and the author. The page's own wait for the page. */
@@ -205,38 +206,43 @@ export const describeHeadTops = (
   format: ProjectFormat,
 ): string => {
   const noun = nounsFor(format).division.toLowerCase();
-  const phrase = (side: 'verso' | 'recto'): string => {
+  /** What a top prints, or null where it prints nothing. */
+  const phrase = (side: 'verso' | 'recto'): string | null => {
     const what: HeadContent = side === 'verso' ? settings.runningHeads.verso : settings.runningHeads.recto;
-    if (what === 'chapter' && !divisionTitle.trim()) return `each ${noun}’s own title`;
+    if (what === 'chapter' && !divisionTitle.trim()) return tx('each {division}’s own title', { division: tx(noun) });
     const words = headTextFor(side, settings, names, divisionTitle).trim();
-    return words ? `“${words}”` : 'nothing';
+    return words ? `“${words}”` : null;
   };
   const left = phrase('verso');
   const right = phrase('recto');
-  if (left === 'nothing' && right === 'nothing') return 'Nothing is printed along the top of either page.';
-  const said = `${left[0]!.toUpperCase()}${left.slice(1)} on the left, ${right} on the right.`;
+  if (left === null && right === null) return tx('Nothing is printed along the top of either page.');
+  const shownLeft = left ?? tx('nothing');
+  const said = tx('{left} on the left, {right} on the right.', {
+    left: `${shownLeft[0]!.toUpperCase()}${shownLeft.slice(1)}`,
+    right: right ?? tx('nothing'),
+  });
   // The two being the same words is a fact about the book rather than a fault,
   // and saying so is what stops it reading as one.
-  return left === right ? `${said} Both tops read the same words.` : said;
+  return left === right ? `${said} ${tx('Both tops read the same words.')}` : said;
 };
 
 export const HEAD_CONTENT_WORDS: Record<HeadContent, string> = {
-  author: 'The author',
-  title: 'The book’s title',
-  chapter: 'The division’s title',
-  custom: 'Words of your own',
-  none: 'Nothing',
+  author: N_('The author'),
+  title: N_('The book’s title'),
+  chapter: N_('The division’s title'),
+  custom: N_('Words of your own'),
+  none: N_('Nothing'),
 };
 
 export const HEAD_PLACE_WORDS: Record<HeadPlace, string> = {
-  centre: 'Centred',
-  outside: 'At the outer edge',
-  inside: 'At the inner edge',
+  centre: N_('Centred'),
+  outside: N_('At the outer edge'),
+  inside: N_('At the inner edge'),
 };
 
 export const FOLIO_PLACE_WORDS: Record<FolioPlace, string> = {
-  foot_outside: 'At the outer foot',
-  foot_centre: 'Centred at the foot',
-  head_outside: 'At the outer head',
-  none: 'No page numbers',
+  foot_outside: N_('At the outer foot'),
+  foot_centre: N_('Centred at the foot'),
+  head_outside: N_('At the outer head'),
+  none: N_('No page numbers'),
 };

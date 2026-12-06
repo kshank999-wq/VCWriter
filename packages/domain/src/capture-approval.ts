@@ -1,4 +1,5 @@
 import { nowIso } from './entities/common.js';
+import { tx } from './say.js';
 import { captureKeyName, captureVocabulary } from './capture-vocabulary.js';
 import { ref, type StoryEntityRef } from './entities/links.js';
 import {
@@ -287,21 +288,26 @@ export const groupOffer = (
       parentId: null,
       existingId: null,
       count: waiting.length,
-      why: `${captureKeyName(category ?? '', null)} notes have no folder — place these by hand`,
+      why: tx('{category} notes have no folder — place these by hand', { category: tx(captureKeyName(category ?? '', null)) }),
     };
   }
   if (waiting.length === 0) {
-    return { parentId: folder.id, existingId: null, count: 0, why: 'Nothing waiting in that group' };
+    return { parentId: folder.id, existingId: null, count: 0, why: tx('Nothing waiting in that group') };
   }
   const existing = childNamed(file, folder.id, group);
-  const notes = waiting.length === 1 ? '1 note' : `${waiting.length} notes`;
+  const one = waiting.length === 1;
+  const vars = { count: waiting.length, group, folder: folder.name, existing: existing?.name ?? '' };
   return {
     parentId: folder.id,
     existingId: existing?.id ?? null,
     count: waiting.length,
     why: existing
-      ? `File ${notes} into ${existing.name}, under ${folder.name}`
-      : `Make ${group} under ${folder.name} and file ${notes} into it`,
+      ? one
+        ? tx('File 1 note into {existing}, under {folder}', vars)
+        : tx('File {count} notes into {existing}, under {folder}', vars)
+      : one
+        ? tx('Make {group} under {folder} and file 1 note into it', vars)
+        : tx('Make {group} under {folder} and file {count} notes into it', vars),
   };
 };
 
@@ -319,7 +325,7 @@ export const openGroupFolder = (
   group: string,
 ): { file: ProjectFile; categoryId: ResearchCategoryId } => {
   const folder = folderForCategory(file, category);
-  if (!folder) throw new DomainError('There is nowhere to file that group');
+  if (!folder) throw new DomainError(tx('There is nowhere to file that group'));
   const existing = childNamed(file, folder.id, group);
   if (existing) return { file, categoryId: existing.id };
   const made = addResearchCategory(file, { name: group.trim(), parentId: folder.id });
@@ -354,20 +360,23 @@ const spokenSuggestion = (file: ProjectFile, capture: CaptureItem): RoutingSugge
      * their own word back knows it was heard, and the drag is still there for
      * filing it the other way.
      */
-    const aside = said ? ` · you also said ${said}, which does not narrow a person` : '';
+    const aside = said ? ` · ${tx('you also said {group}, which does not narrow a person', { group: said })}` : '';
     const known = knowsCharacter(file, name);
     if (known) {
       return {
         decision: { kind: 'about_character', characterId: known.id },
         confidence: 1,
-        reason: `You said ${captureKeyName(category, file.project.format as ProjectFormat)} — ${known.name}, who is already in the cast${aside}`,
+        reason: `${tx('You said {category} — {name}, who is already in the cast', {
+          category: tx(captureKeyName(category, file.project.format as ProjectFormat)),
+          name: known.name,
+        })}${aside}`,
       };
     }
     if (category === 'character') {
       return {
         decision: { kind: 'character', name },
         confidence: 1,
-        reason: `You said Character — ${name}, who is not in the cast yet${aside}`,
+        reason: `${tx('You said Character — {name}, who is not in the cast yet', { name })}${aside}`,
       };
     }
   }
@@ -379,6 +388,7 @@ const spokenSuggestion = (file: ProjectFile, capture: CaptureItem): RoutingSugge
    * it is; nothing here had asked it.
    */
   const words = (one: string): string => captureKeyName(one, file.project.format as ProjectFormat);
+  const said_ = (one: string): string => tx(words(one));
 
   /**
    * **A folder named like the note** (from Ken: *if the title is
@@ -391,7 +401,7 @@ const spokenSuggestion = (file: ProjectFile, capture: CaptureItem): RoutingSugge
       return {
         decision: { kind: 'research', categoryId: match.id },
         confidence: 1,
-        reason: `Its title matches the ${match.name} folder`,
+        reason: tx('Its title matches the {folder} folder', { folder: match.name }),
       };
     }
   }
@@ -411,11 +421,11 @@ const spokenSuggestion = (file: ProjectFile, capture: CaptureItem): RoutingSugge
     const divisionName = words(category);
     const existing = researchCategoriesInOrder(file).find((one) => plainly(one.name) === plainly(divisionName));
     return existing
-      ? { decision: { kind: 'research', categoryId: existing.id }, confidence: 1, reason: `You said ${divisionName}` }
+      ? { decision: { kind: 'research', categoryId: existing.id }, confidence: 1, reason: tx('You said {category}', { category: tx(divisionName) }) }
       : {
           decision: { kind: 'research_folder', name: divisionName },
           confidence: 1,
-          reason: `You said ${divisionName} — a ${divisionName} folder is made for it`,
+          reason: tx('You said {category} — a {folder} folder is made for it', { category: tx(divisionName), folder: divisionName }),
         };
   }
 
@@ -434,12 +444,12 @@ const spokenSuggestion = (file: ProjectFile, capture: CaptureItem): RoutingSugge
       ? {
           decision: { kind: 'research', categoryId: under.id },
           confidence: 1,
-          reason: `You said ${words(category)}, ${group} — which is already under ${folder.name}`,
+          reason: tx('You said {category}, {group} — which is already under {folder}', { category: said_(category), group, folder: folder.name }),
         }
       : {
           decision: { kind: 'research', categoryId: folder.id },
           confidence: 1,
-          reason: `You said ${words(category)}, ${group} — no ${group} folder yet`,
+          reason: tx('You said {category}, {group} — no {group} folder yet', { category: said_(category), group }),
         };
   }
 
@@ -448,8 +458,8 @@ const spokenSuggestion = (file: ProjectFile, capture: CaptureItem): RoutingSugge
     confidence: 1,
     reason:
       category === 'arc'
-        ? 'An arc note with nobody named — Ideas until you say otherwise'
-        : `You said ${words(category)}`,
+        ? tx('An arc note with nobody named — Ideas until you say otherwise')
+        : tx('You said {category}', { category: said_(category) }),
   };
 };
 
@@ -469,7 +479,7 @@ export const suggestRouting = (file: ProjectFile, capture: CaptureItem): Routing
       return {
         decision: { kind: 'character', name: inference?.entityName ?? captureTitle(capture) },
         confidence: 1,
-        reason: 'You chose Characters when you captured this',
+        reason: tx('You chose Characters when you captured this'),
       };
     }
     if (requested.kind === 'research') {
@@ -480,7 +490,7 @@ export const suggestRouting = (file: ProjectFile, capture: CaptureItem): Routing
         return {
           decision: { kind: 'research', categoryId: category.id },
           confidence: 1,
-          reason: `You chose ${category.name} when you captured this`,
+          reason: tx('You chose {folder} when you captured this', { folder: category.name }),
         };
       }
     }
@@ -499,8 +509,8 @@ export const suggestRouting = (file: ProjectFile, capture: CaptureItem): Routing
       decision: { kind: 'character', name: inference.entityName ?? captureTitle(capture) },
       confidence: inference.confidence,
       reason: inference.entityName
-        ? `Named a character: ${inference.entityName}`
-        : 'Routed to Characters',
+        ? tx('Named a character: {name}', { name: inference.entityName })
+        : tx('Routed to Characters'),
     };
   }
 
@@ -510,7 +520,7 @@ export const suggestRouting = (file: ProjectFile, capture: CaptureItem): Routing
       return {
         decision: { kind: 'research', categoryId: category.id },
         confidence: inference.confidence,
-        reason: `Routed to ${category.name}`,
+        reason: tx('Routed to {folder}', { folder: category.name }),
       };
     }
   }
@@ -519,7 +529,7 @@ export const suggestRouting = (file: ProjectFile, capture: CaptureItem): Routing
   return {
     decision: ideas ? { kind: 'research', categoryId: ideas.id } : null,
     confidence: inference?.confidence ?? 0,
-    reason: ideas ? `No category identified — defaulting to ${ideas.name}` : 'No research categories yet',
+    reason: ideas ? tx('No category identified — defaulting to {folder}', { folder: ideas.name }) : tx('No research categories yet'),
   };
 };
 
@@ -544,7 +554,7 @@ export const approveCapture = (
   decision: ApprovalDecision,
 ): ApprovalResult => {
   if (capture.status === 'approved') {
-    throw new DomainError('This capture has already been approved');
+    throw new DomainError(tx('This capture has already been approved'));
   }
 
   const reviewedAt = nowIso();
@@ -569,7 +579,7 @@ export const approveCapture = (
       ...fromPhone,
     });
     const created = next.researchItems[next.researchItems.length - 1];
-    if (!created) throw new DomainError('The research note could not be created');
+    if (!created) throw new DomainError(tx('The research note could not be created'));
     resultRef = ref('research_item', created.id);
   } else if (decision.kind === 'research') {
     next = addResearchItem(file, {
@@ -583,7 +593,7 @@ export const approveCapture = (
       ...fromPhone,
     });
     const created = next.researchItems[next.researchItems.length - 1];
-    if (!created) throw new DomainError('The research note could not be created');
+    if (!created) throw new DomainError(tx('The research note could not be created'));
     resultRef = ref('research_item', created.id);
   } else if (decision.kind === 'beat') {
     const added = addBeat(file, {
@@ -595,14 +605,14 @@ export const approveCapture = (
     resultRef = ref('beat', added.beat.id);
   } else if (decision.kind === 'about_character') {
     const person = file.characters.find((one) => (one.id as string) === (decision.characterId as string));
-    if (!person) throw new DomainError('That character is not in the project');
+    if (!person) throw new DomainError(tx('That character is not in the project'));
 
     // Filed where notes about people already live, and linked to them, so it
     // turns up in their Related Elements without the Creator being involved.
     const folder =
       researchCategoriesInOrder(file).find((category) => category.systemKey === 'characters') ??
       researchCategoriesInOrder(file)[0];
-    if (!folder) throw new DomainError('There is nowhere to file this note');
+    if (!folder) throw new DomainError(tx('There is nowhere to file this note'));
 
     next = addResearchItem(file, {
       categoryId: folder.id,
@@ -611,7 +621,7 @@ export const approveCapture = (
       ...fromPhone,
     });
     const created = next.researchItems[next.researchItems.length - 1];
-    if (!created) throw new DomainError('The research note could not be created');
+    if (!created) throw new DomainError(tx('The research note could not be created'));
     next = linkEntities(next, { from: ref('research_item', created.id), to: ref('character', person.id) });
     resultRef = ref('research_item', created.id);
   } else if (decision.kind === 'outline' || decision.kind === 'board') {
@@ -625,7 +635,7 @@ export const approveCapture = (
      * writer was watching a board is the one confusing outcome.
      */
     const folder = filingFolder(file, capture, decision.categoryId ?? null);
-    if (!folder) throw new DomainError('There is nowhere to file this note');
+    if (!folder) throw new DomainError(tx('There is nowhere to file this note'));
 
     next = addResearchItem(file, {
       categoryId: folder,
@@ -634,7 +644,7 @@ export const approveCapture = (
       ...fromPhone,
     });
     const item = next.researchItems[next.researchItems.length - 1];
-    if (!item) throw new DomainError('The research note could not be created');
+    if (!item) throw new DomainError(tx('The research note could not be created'));
 
     if (decision.kind === 'outline') {
       // A **reference**, never a copy (addendum 06 §5): the row reads the note's
@@ -644,7 +654,7 @@ export const approveCapture = (
         afterId: decision.afterId ?? null,
         beforeId: decision.beforeId ?? null,
       });
-      if (!put.itemId) throw new DomainError('That note could not be placed in the outline');
+      if (!put.itemId) throw new DomainError(tx('That note could not be placed in the outline'));
       next = put.file;
     } else {
       // The board holds no reference, so a card carries the words (addendum 03
@@ -653,7 +663,7 @@ export const approveCapture = (
         decision.parentId
           ? addChild(next, decision.boardId, decision.parentId, { title: item.title })
           : addBlock(next, decision.boardId, { title: item.title });
-      if (!made.nodeId) throw new DomainError('That note could not be placed on the board');
+      if (!made.nodeId) throw new DomainError(tx('That note could not be placed on the board'));
       next = made.file;
     }
 
@@ -664,7 +674,7 @@ export const approveCapture = (
       description: capture.rawText,
     });
     const created = next.characters[next.characters.length - 1];
-    if (!created) throw new DomainError('The character could not be created');
+    if (!created) throw new DomainError(tx('The character could not be created'));
     resultRef = ref('character', created.id);
   }
 
@@ -701,7 +711,7 @@ export const noteOffer = (
   const name = captureTitle(capture);
   const folder = filingFolder(file, capture, null);
   if (!folder) {
-    return { can: false, act: 'File it', says: 'There is nowhere to file this note yet.' };
+    return { can: false, act: tx('File it'), says: tx('There is nowhere to file this note yet.') };
   }
   const where = researchCategoriesInOrder(file).find((one) => one.id === folder);
   if (into === 'outline') {
@@ -709,19 +719,19 @@ export const noteOffer = (
     return outline
       ? {
           can: true,
-          act: 'To the Outliner',
-          says: `“${name}” is filed under ${where?.name ?? 'Notes'} and a row that reads it joins the outline.`,
+          act: tx('To the Outliner'),
+          says: tx('“{name}” is filed under {folder} and a row that reads it joins the outline.', { name, folder: where?.name ?? tx('Notes') }),
         }
-      : { can: false, act: 'To the Outliner', says: 'There is no outline yet to put it in.' };
+      : { can: false, act: tx('To the Outliner'), says: tx('There is no outline yet to put it in.') };
   }
   const board = boardsOf(file)[0];
   return board
     ? {
         can: true,
-        act: 'To the Story Sculptor',
-        says: `“${name}” is filed under ${where?.name ?? 'Notes'} and a card carrying its words joins the board.`,
+        act: tx('To the Story Sculptor'),
+        says: tx('“{name}” is filed under {folder} and a card carrying its words joins the board.', { name, folder: where?.name ?? tx('Notes') }),
       }
-    : { can: false, act: 'To the Story Sculptor', says: 'There is no board yet to put it on.' };
+    : { can: false, act: tx('To the Story Sculptor'), says: tx('There is no board yet to put it on.') };
 };
 
 /** Rejection keeps the capture and its raw text; only its status changes. */
@@ -816,7 +826,7 @@ export const inboxGroups = (
   if (uncategorised.length > 0) {
     groups.push({
       category: null,
-      name: 'No category',
+      name: tx('No category'),
       captures: uncategorised,
       under: divide(uncategorised),
     });
@@ -858,6 +868,6 @@ const divide = (captures: readonly CaptureItem[]): InboxSubgroup[] => {
   }));
   // Last, because a note nobody grouped has no place among the ones somebody
   // did — `arcBoard`'s split, and the graveyard's orphans.
-  if (loose.length > 0) out.push({ group: null, name: 'No group', captures: loose });
+  if (loose.length > 0) out.push({ group: null, name: tx('No group'), captures: loose });
   return out;
 };

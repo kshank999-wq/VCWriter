@@ -1,4 +1,5 @@
 import { newId } from './ids.js';
+import { tx } from './say.js';
 import { nowIso } from './entities/common.js';
 import { addBeat, addResearchCategory, addResearchItem, addUnit, updateBeat, updateResearchItem } from './mutations.js';
 import { deleteExtract } from './extracts.js';
@@ -80,15 +81,19 @@ const isProseTarget = (target: ProjectFile): boolean => isProseFormat(target.pro
 export const destinationOptions = (target: ProjectFile): DestinationOption[] => {
   const shelves = researchCategoriesInOrder(target).map((category) => ({
     key: `shelf:${category.id}`,
-    label: `Research › ${category.name}`,
+    label: tx('Research › {shelf}', { shelf: category.name }),
   }));
   if (!takesScenes(target)) return shelves;
   return [
     ...shelves,
-    { key: 'scene', label: isProseTarget(target) ? 'A new chapter' : 'A new scene' },
+    { key: 'scene', label: isProseTarget(target) ? tx('A new chapter') : tx('A new scene') },
     ...unitsInStoryOrder(target).map((unit, index) => ({
       key: `beat:${unit.id}`,
-      label: `A beat in “${unit.title || `${isProseTarget(target) ? 'Chapter' : 'Scene'} ${index + 1}`}”`,
+      label: unit.title
+        ? tx('A beat in “{title}”', { title: unit.title })
+        : isProseTarget(target)
+          ? tx('A beat in “Chapter {number}”', { number: index + 1 })
+          : tx('A beat in “Scene {number}”', { number: index + 1 }),
     })),
   ];
 };

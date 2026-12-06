@@ -3,6 +3,7 @@ import { onlyLiving } from './graveyard.js';
 import { outlineNumbers, structureNumbers } from './numbering.js';
 import { outlineRows, rowTitle } from './outline.js';
 import { nounsFor } from './formats.js';
+import { tx } from './say.js';
 import { nowIso } from './entities/common.js';
 import { researchItemSchema } from './entities/research.js';
 import type { ProjectFile } from './project-file.js';
@@ -208,10 +209,10 @@ export const noteProgress = (file: ProjectFile, item: ResearchItem): NoteProgres
 /** What the light means, in words, for the row it sits on. */
 export const describeProgress = (progress: NoteProgress): string =>
   progress === 'written'
-    ? 'In the book'
+    ? tx('In the book')
     : progress === 'planned'
-      ? 'Placed, not written yet'
-      : 'Not placed yet';
+      ? tx('Placed, not written yet')
+      : tx('Not placed yet');
 
 // ------------------------------------------------------------ the whole shelf
 
@@ -452,8 +453,8 @@ export const describeContentsRow = (row: ContentsRow, file: ProjectFile): string
   const named = row.title.trim();
   const number = contentsNumber(row);
   if (number && named) return `${number} ${named}`;
-  if (number) return `${number} Untitled ${noun.toLocaleLowerCase()}`;
-  return named || `Untitled ${noun.toLocaleLowerCase()}`;
+  if (number) return tx('{number} Untitled {unit}', { number, unit: tx(noun.toLocaleLowerCase()) });
+  return named || tx('Untitled {unit}', { unit: tx(noun.toLocaleLowerCase()) });
 };
 
 // --------------------------------------------------------------- filing a note
@@ -479,18 +480,18 @@ export const filingOffer = (
   place: NotePlace,
 ): FilingOffer => {
   const item = onlyLiving(file.researchItems).find((one) => (one.id as string) === (itemId as string));
-  if (!item) return { says: 'That note is not on the shelf any more.', may: false };
+  if (!item) return { says: tx('That note is not on the shelf any more.'), may: false };
   if (!placeStillThere(file, place)) {
-    return { says: 'That part of the book is not there any more.', may: false };
+    return { says: tx('That part of the book is not there any more.'), may: false };
   }
 
   const row = contentsRowAt(file, place);
-  const where = row ? describeContentsRow(row, file) : 'the book';
+  const where = row ? describeContentsRow(row, file) : tx('the book');
   // Read through the binding too, or filing a note onto the chapter a plan row
   // became would read as a move from somewhere it already is.
   const already = placeNow(file, placeOf(item.place));
   if (already && samePlace(already, place)) {
-    return { says: `“${item.title}” is already under ${where}.`, may: false };
+    return { says: tx('“{title}” is already under {where}.', { title: item.title, where }), may: false };
   }
   if (already) {
     const from = contentsRowAt(file, already);
@@ -498,11 +499,15 @@ export const filingOffer = (
       // Said because it is the one outcome a writer would not guess: a note
       // has one place, so dropping it somewhere else is a move rather than a
       // second filing, and the shelf it came off loses a row.
-      says: `Move “${item.title}” from ${from ? describeContentsRow(from, file) : 'where it was'} to ${where}. The note itself does not change.`,
+      says: tx('Move “{title}” from {from} to {where}. The note itself does not change.', {
+        title: item.title,
+        from: from ? describeContentsRow(from, file) : tx('where it was'),
+        where,
+      }),
       may: true,
     };
   }
-  return { says: `File “${item.title}” under ${where}. The note itself does not change.`, may: true };
+  return { says: tx('File “{title}” under {where}. The note itself does not change.', { title: item.title, where }), may: true };
 };
 
 /**
@@ -568,21 +573,29 @@ export const describeContents = (file: ProjectFile): string => {
     // is actually there.
     const nouns = nounsFor(file.project.format);
     if (rows.length > 0) {
-      const what = rows.length === 1 ? `1 ${nouns.unit.toLowerCase()}` : `${rows.length} ${nouns.unitPlural.toLowerCase()}`;
-      return `${what}, and no chapters yet. Add chapters in the Outliner and these fall under them.`;
+      return rows.length === 1
+        ? tx('1 {unit}, and no chapters yet. Add chapters in the Outliner and these fall under them.', {
+            unit: tx(nouns.unit.toLowerCase()),
+          })
+        : tx('{count} {units}, and no chapters yet. Add chapters in the Outliner and these fall under them.', {
+            count: rows.length,
+            units: tx(nouns.unitPlural.toLowerCase()),
+          });
     }
-    return 'No chapters yet. Add them in the Outliner and they turn up here, and on the timeline.';
+    return tx('No chapters yet. Add them in the Outliner and they turn up here, and on the timeline.');
   }
   const filed = rows.reduce((total, row) => total + row.notes.length, 0);
   const loose = onlyLiving(file.researchItems).filter(
     (item) => noteProgress(file, item) === 'unfiled',
   ).length;
 
-  const said = chapters === 1 ? '1 chapter' : `${chapters} chapters`;
-  if (filed === 0 && loose === 0) return `${said}. Nothing filed under them yet.`;
-  if (loose === 0) return `${said}, and every note is placed.`;
-  const notes = loose === 1 ? '1 note is' : `${loose} notes are`;
-  return `${said}. ${notes} not placed yet.`;
+  const one = chapters === 1;
+  const vars = { count: chapters, loose };
+  if (filed === 0 && loose === 0)
+    return one ? tx('1 chapter. Nothing filed under them yet.') : tx('{count} chapters. Nothing filed under them yet.', vars);
+  if (loose === 0) return one ? tx('1 chapter, and every note is placed.') : tx('{count} chapters, and every note is placed.', vars);
+  if (loose === 1) return one ? tx('1 chapter. 1 note is not placed yet.') : tx('{count} chapters. 1 note is not placed yet.', vars);
+  return one ? tx('1 chapter. {loose} notes are not placed yet.', vars) : tx('{count} chapters. {loose} notes are not placed yet.', vars);
 };
 
 /**

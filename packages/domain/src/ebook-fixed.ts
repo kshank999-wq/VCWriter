@@ -1,6 +1,7 @@
 import type { PrintPageStart } from './ebook.js';
 import { partsOf, partHeading, type BookBlock } from './book-plan.js';
 import { bookSettingsOf } from './book-layout.js';
+import { tx } from './say.js';
 import { BOOK_STYLES, bookMetrics, bookVars, renderBookPage, type BookRenderContext } from './print-book.js';
 import type { BookPage } from './book-pages.js';
 import { ebookRulesFor } from './ebook-presets.js';
@@ -193,8 +194,11 @@ export const fixedEbookOf = (file: ProjectFile, laid: LaidForEbook, options: { m
 
   const trim = laid.context.geometry.trim;
   log.unshift(
-    `Every page is kept as laid: ${laid.pages.length} pages at ${trim.width} × ${trim.height} in, page numbers and running heads included. The reader shows each page whole and scales it; nothing reflows.`,
-    'The faces are not embedded. A reader without the book’s face sets each page in its own, and the lines may fall differently within the page.',
+    tx(
+      'Every page is kept as laid: {count} pages at {width} × {height} in, page numbers and running heads included. The reader shows each page whole and scales it; nothing reflows.',
+      { count: laid.pages.length, width: trim.width, height: trim.height },
+    ),
+    tx('The faces are not embedded. A reader without the book’s face sets each page in its own, and the lines may fall differently within the page.'),
   );
 
   return finishPackage({

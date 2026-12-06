@@ -1,6 +1,7 @@
 import { markForIndex, sameHeading } from './book-index.js';
 import { workingCast } from './characters.js';
 import { onlyLiving } from './graveyard.js';
+import { tx, N_ } from './say.js';
 import { beatsInStoryOrder } from './selectors.js';
 import type { ProjectFile } from './project-file.js';
 import type { UsageLink } from './character-creator.js';
@@ -94,11 +95,11 @@ export interface IndexProposal {
 
 /** What each kind of owner is called where a screen has to group them. */
 export const PROPOSAL_SOURCES: Record<UsageLink['ownerKind'], string> = {
-  characterization: 'Characters',
-  arc_point: 'Characters',
-  theme: 'Themes',
-  motif: 'Motifs',
-  thread: 'Links',
+  characterization: N_('Characters'),
+  arc_point: N_('Characters'),
+  theme: N_('Themes'),
+  motif: N_('Motifs'),
+  thread: N_('Links'),
 };
 
 // --------------------------------------------------------- naming a heading
@@ -248,14 +249,15 @@ export const newPlaces = (proposal: IndexProposal): ProposedPlace[] =>
  */
 export const describeProposal = (proposal: IndexProposal): string => {
   const fresh = newPlaces(proposal).length;
-  if (fresh === 0) return 'Already in the index.';
-  const places = fresh === 1 ? 'one passage' : `${fresh} passages`;
+  if (fresh === 0) return tx('Already in the index.');
+  const index = fresh === 1 ? tx('Index one passage.') : tx('Index {count} passages.', { count: fresh });
   const standing = proposal.places.length - fresh;
+  if (standing === 0) return index;
   const kept =
-    standing === 0
-      ? ''
-      : ` The ${standing === 1 ? 'one' : standing} already there ${standing === 1 ? 'is' : 'are'} left alone.`;
-  return `Index ${places}.${kept}`;
+    standing === 1
+      ? tx('The one already there is left alone.')
+      : tx('The {count} already there are left alone.', { count: standing });
+  return `${index} ${kept}`;
 };
 
 /**
@@ -268,16 +270,22 @@ export const describeProposal = (proposal: IndexProposal): string => {
  */
 export const describeProposals = (proposals: readonly IndexProposal[]): string => {
   if (proposals.length === 0) {
-    return 'Nothing in this book is anchored to a passage yet. An index is built from the work you have already marked — a character moment, a theme, a motif, a moment on a story link — so anything you pin in the Character Creator or tag in the manuscript turns up here.';
+    return tx('Nothing in this book is anchored to a passage yet. An index is built from the work you have already marked — a character moment, a theme, a motif, a moment on a story link — so anything you pin in the Character Creator or tag in the manuscript turns up here.');
   }
   const fresh = proposals.filter((one) => newPlaces(one).length > 0).length;
-  const headings = proposals.length === 1 ? '1 heading' : `${proposals.length} headings`;
+  const one = proposals.length === 1;
+  const count = proposals.length;
   if (fresh === 0) {
-    return `${headings}, and every one of them is already in the index.`;
+    return one
+      ? tx('1 heading, and every one of them is already in the index.')
+      : tx('{count} headings, and every one of them is already in the index.', { count });
   }
   const done = proposals.length - fresh;
-  const standing = done === 0 ? '' : ` ${done} of them ${done === 1 ? 'is' : 'are'} already in it.`;
-  return `${headings} the book already carries, read off what you have marked elsewhere.${standing}`;
+  const carried = one
+    ? tx('1 heading the book already carries, read off what you have marked elsewhere.')
+    : tx('{count} headings the book already carries, read off what you have marked elsewhere.', { count });
+  if (done === 0) return carried;
+  return `${carried} ${done === 1 ? tx('{count} of them is already in it.', { count: done }) : tx('{count} of them are already in it.', { count: done })}`;
 };
 
 // --------------------------------------------------------------- the one act
@@ -345,8 +353,8 @@ export const acceptAll = (
 
 /** What `acceptAll` did, said afterwards. */
 export const describeAccepted = (made: number, headings: number): string => {
-  if (made === 0) return 'Nothing to add — every passage was already in the index.';
-  const places = made === 1 ? '1 passage' : `${made} passages`;
-  const under = headings === 1 ? '1 heading' : `${headings} headings`;
-  return `${places} indexed, under ${under}.`;
+  if (made === 0) return tx('Nothing to add — every passage was already in the index.');
+  const vars = { count: made, headings };
+  if (made === 1) return headings === 1 ? tx('1 passage indexed, under 1 heading.') : tx('1 passage indexed, under {headings} headings.', vars);
+  return headings === 1 ? tx('{count} passages indexed, under 1 heading.', vars) : tx('{count} passages indexed, under {headings} headings.', vars);
 };

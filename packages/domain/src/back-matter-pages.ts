@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { BookPart, PartKind } from './entities/book.js';
 import type { ProjectFile } from './project-file.js';
 import { bookNames } from './book-layout.js';
+import { tx, N_ } from './say.js';
 
 /**
  * **What each back-matter page holds** (addendum 20 §17, from Ken's handoff
@@ -57,9 +58,9 @@ export const TERM_STYLES = ['bold', 'small_caps', 'italic'] as const;
 export type TermStyle = (typeof TERM_STYLES)[number];
 
 export const TERM_STYLE_WORDS: Record<TermStyle, string> = {
-  bold: 'Bold',
-  small_caps: 'Small caps',
-  italic: 'Italic',
+  bold: N_('Bold'),
+  small_caps: N_('Small caps'),
+  italic: N_('Italic'),
 };
 
 /** Run-in sets *Term — definition*; stacked puts the definition under it. */
@@ -212,10 +213,10 @@ export const EXTRA_KINDS = ['newsletter', 'questions', 'preview', 'also_by'] as 
 export type ExtraKind = (typeof EXTRA_KINDS)[number];
 
 export const EXTRA_WORDS: Record<ExtraKind, { label: string; note: string; heading: string }> = {
-  newsletter: { label: 'Newsletter sign-up', note: 'a link, and a code to scan', heading: 'Want More?' },
-  questions: { label: 'Discussion questions', note: 'for a reading group', heading: 'Questions for Discussion' },
-  preview: { label: 'Preview chapter', note: 'the opening of the next book', heading: 'A Sneak Peek' },
-  also_by: { label: 'Also by the author', note: 'the other titles', heading: 'Also by' },
+  newsletter: { label: N_('Newsletter sign-up'), note: N_('a link, and a code to scan'), heading: 'Want More?' },
+  questions: { label: N_('Discussion questions'), note: N_('for a reading group'), heading: 'Questions for Discussion' },
+  preview: { label: N_('Preview chapter'), note: N_('the opening of the next book'), heading: 'A Sneak Peek' },
+  also_by: { label: N_('Also by the author'), note: N_('the other titles'), heading: 'Also by' },
 };
 
 export const QUESTION_NUMBERING = ['numbers', 'bullets'] as const;
@@ -265,8 +266,8 @@ export const extraWarning = (part: Pick<BookPart, 'about'>): string | null => {
   const own = readerExtraOf(part);
   if (own.kind !== 'newsletter') return null;
   const link = own.link.trim();
-  if (link.length === 0) return own.qr ? 'No link yet, so no code will print.' : null;
-  return /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(link) ? null : 'That does not read as a web address. It will print as written.';
+  if (link.length === 0) return own.qr ? tx('No link yet, so no code will print.') : null;
+  return /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(link) ? null : tx('That does not read as a web address. It will print as written.');
 };
 
 // ------------------------------------------------------------------ defaults

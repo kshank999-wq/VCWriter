@@ -1,6 +1,7 @@
 import { approveCapture, suggestRouting } from './capture-approval.js';
 import { WAITING_STATUSES, type CaptureItem, type CaptureStatus } from './entities/capture.js';
 import { addResearchCategory } from './mutations.js';
+import { tx } from './say.js';
 import { researchCategoriesInOrder } from './selectors.js';
 import type { ProjectFile } from './project-file.js';
 import type { ResearchCategoryId } from './ids.js';
@@ -55,7 +56,7 @@ export const phoneNoteGroups = (
     const key = id ?? '';
     const group =
       groups.get(key) ??
-      { projectId: id, title: id === null ? 'No project chosen' : (byId.get(id) ?? 'A project no longer on your account'), notes: [] };
+      { projectId: id, title: id === null ? tx('No project chosen') : (byId.get(id) ?? tx('A project no longer on your account')), notes: [] };
     group.notes.push(note);
     groups.set(key, group);
   }
@@ -135,8 +136,10 @@ export const archiveFolders = (notes: readonly CaptureItem[]): ArchiveFolder[] =
   for (const note of notes) {
     if (!isArchived(note)) continue;
     const day = note.reviewedAt ? note.reviewedAt.slice(0, 10) : null;
-    const title = note.status === 'rejected' ? 'Set aside' : (note.filedInto?.trim() || 'Earlier');
-    const key = `${day ?? ''}|${title}`;
+    // The key is the English name, so it is the same whatever language says the title.
+    const named = note.status === 'rejected' ? 'Set aside' : (note.filedInto?.trim() || 'Earlier');
+    const title = note.status === 'rejected' ? tx('Set aside') : (note.filedInto?.trim() || tx('Earlier'));
+    const key = `${day ?? ''}|${named}`;
     const folder = folders.get(key) ?? { key, day, title, notes: [] };
     folder.notes.push(note);
     folders.set(key, folder);

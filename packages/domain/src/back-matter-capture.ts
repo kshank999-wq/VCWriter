@@ -1,6 +1,7 @@
 import type { BookPart, PartKind } from './entities/book.js';
 import type { ProjectFile } from './project-file.js';
 import { newId } from './ids.js';
+import { tx } from './say.js';
 import { addPart, partsOf, updatePart } from './book-plan.js';
 import { glossaryOf, appendixLabel, appendixOf } from './back-matter-pages.js';
 
@@ -56,10 +57,10 @@ const same = (a: string, b: string): boolean => a.trim().toLowerCase() === b.tri
 
 export const glossaryCaptureOffer = (file: ProjectFile, term: string): CaptureOffer => {
   const said = term.trim();
-  if (said.length === 0) return no('Pick a word first.');
+  if (said.length === 0) return no(tx('Pick a word first.'));
   const page = pageOf(file, 'glossary');
   if (page && glossaryOf(page).terms.some((one) => same(one.term, said))) {
-    return no(`“${said}” is already in the glossary.`);
+    return no(tx('“{term}” is already in the glossary.', { term: said }));
   }
   return {
     can: true,
@@ -68,8 +69,8 @@ export const glossaryCaptureOffer = (file: ProjectFile, term: string): CaptureOf
     // sentence under it: *start a glossary* and *the book has no glossary
     // yet* are one fact, and a screen saying both twice reads as two.
     says: page
-      ? `Add “${said}” to the glossary. What it means stays yours to write.`
-      : `Start a glossary at the back of the book, with “${said}” in it. What it means stays yours to write.`,
+      ? tx('Add “{term}” to the glossary. What it means stays yours to write.', { term: said })
+      : tx('Start a glossary at the back of the book, with “{term}” in it. What it means stays yours to write.', { term: said }),
     makesPage: page === null,
   };
 };
@@ -108,7 +109,7 @@ export const appendicesOf = (file: ProjectFile): Array<{ part: BookPart; label: 
 
 export const appendixCaptureOffer = (file: ProjectFile, passage: string, partId?: string): CaptureOffer => {
   const said = passage.trim();
-  if (said.length === 0) return no('Pick a passage first.');
+  if (said.length === 0) return no(tx('Pick a passage first.'));
   const mine = appendicesOf(file);
   const chosen = partId ? mine.find((one) => (one.part.id as string) === partId) : mine[0];
   return {
@@ -117,8 +118,8 @@ export const appendixCaptureOffer = (file: ProjectFile, passage: string, partId?
     // **The passage rather than the word**, said plainly: an appendix holds
     // material, and a writer who expected one word would find a paragraph.
     says: chosen
-      ? `Add this passage to the end of Appendix ${chosen.label}. The writing it came from is untouched.`
-      : 'Start an appendix at the back of the book, with this passage in it. The writing it came from is untouched.',
+      ? tx('Add this passage to the end of Appendix {label}. The writing it came from is untouched.', { label: chosen.label })
+      : tx('Start an appendix at the back of the book, with this passage in it. The writing it came from is untouched.'),
     makesPage: mine.length === 0,
   };
 };

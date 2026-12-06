@@ -1,4 +1,5 @@
 import { newId } from './ids.js';
+import { tx } from './say.js';
 import { living, onlyLiving, sendToGraveyard } from './graveyard.js';
 import { nowIso } from './entities/common.js';
 import { beatsForUnit, unitsInStoryOrder } from './selectors.js';
@@ -344,10 +345,13 @@ export const insertDescription = (
 /** What the module owes, in one line. */
 export const describeLocations = (file: ProjectFile): string => {
   const active = locationsInOrder(file);
-  if (active.length === 0) return 'No locations yet.';
+  if (active.length === 0) return tx('No locations yet.');
   const unused = active.filter((one) => timesUsed(file, one.id) === 0).length;
-  if (unused === 0) return `${active.length} ${active.length === 1 ? 'location' : 'locations'}, all used.`;
-  return `${active.length} ${active.length === 1 ? 'location' : 'locations'} · ${unused} not in the script yet`;
+  const vars = { count: active.length, unused };
+  if (unused === 0) return active.length === 1 ? tx('{count} location, all used.', vars) : tx('{count} locations, all used.', vars);
+  return active.length === 1
+    ? tx('{count} location · {unused} not in the script yet', vars)
+    : tx('{count} locations · {unused} not in the script yet', vars);
 };
 
 export { locationDescriptionSchema, locationSchema } from './entities/locations.js';
