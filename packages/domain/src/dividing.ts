@@ -6,6 +6,7 @@ import type { ProjectFile } from './project-file.js';
 import type { Beat, StructuralUnit } from './entities/structure.js';
 import type { ManuscriptElement } from './entities/manuscript.js';
 import type { BeatId, StoryMarkerId, StructuralUnitId, TrackId } from './ids.js';
+import { tx } from './say.js';
 
 /**
  * Dividing a manuscript where the writer points (addendum 21 §10).
@@ -127,8 +128,8 @@ const idAt = (place: ElementPlace): string => place.beat.manuscript.elements[pla
 const ordered = (file: ProjectFile, oneId: string, otherId: string): { from: ElementPlace; to: ElementPlace; fromId: string; toId: string } | string => {
   const one = locateElement(file, oneId);
   const other = locateElement(file, otherId);
-  if (!one || !other) return 'That paragraph is no longer in the manuscript.';
-  if (one.unit.trackId !== other.unit.trackId) return 'The start and the end are on different tracks.';
+  if (!one || !other) return tx('That paragraph is no longer in the manuscript.');
+  if (one.unit.trackId !== other.unit.trackId) return tx('The start and the end are on different tracks.');
   const [from, to] = one.order <= other.order ? [one, other] : [other, one];
   return { from, to, fromId: idAt(from), toId: idAt(to) };
 };
@@ -200,7 +201,7 @@ export const carveBeat = (file: ProjectFile, oneId: string, otherId: string, opt
   const places = ordered(file, oneId, otherId);
   if (typeof places === 'string') return places;
   const { from, to, fromId, toId } = places;
-  if (from.unit.id !== to.unit.id) return 'A passage cannot cross from one chapter into the next; make that stretch a chapter first.';
+  if (from.unit.id !== to.unit.id) return tx('A passage cannot cross from one chapter into the next; make that stretch a chapter first.');
   const count = to.order - from.order + 1;
 
   let next = splitBeatBefore(file, fromId);
@@ -269,20 +270,26 @@ export const beatIntoNewUnit = (
 /** Where a run of beats stands, in the unit they share, or a sentence saying why not. */
 const beatRun = (file: ProjectFile, beatIds: readonly BeatId[]): { unitId: StructuralUnitId; beats: Beat[] } | string => {
   const wanted = [...new Set(beatIds.map((id) => id as string))];
-  if (wanted.length < 2) return 'Choose two or more to join them.';
+  if (wanted.length < 2) return tx('Choose two or more to join them.');
   const found = wanted.map((id) => file.beats.find((beat) => (beat.id as string) === id));
-  if (found.some((beat) => beat === undefined)) return 'One of them is no longer in the project.';
+  if (found.some((beat) => beat === undefined)) return tx('One of them is no longer in the project.');
   const beats = found as Beat[];
   const unitId = beats[0]!.unitId;
-  if (beats.some((beat) => beat.unitId !== unitId)) return 'They are in different ones. Join what is in one at a time.';
+  if (beats.some((beat) => beat.unitId !== unitId)) return tx('They are in different ones. Join what is in one at a time.');
   // Adjacent, in the order they are written: joining the first and the third
   // would have to carry the second's writing with it, which is a reordering
   // rather than a join — and one nobody asked for.
   const order = beatsForUnit(file, unitId);
   const at = beats.map((beat) => order.findIndex((one) => one.id === beat.id)).sort((a, b) => a - b);
-  if (at.some((index, step) => step > 0 && index !== at[step - 1]! + 1)) return 'They do not follow one another.';
+  if (at.some((index, step) => step > 0 && index !== at[step - 1]! + 1)) return tx('They do not follow one another.');
   return { unitId, beats: at.map((index) => order[index]!) };
 };
+
+/** What a join does, said: the noun is the caller's, already in the writer's language. */
+const joinSays = (count: number, noun: string, named: string): string =>
+  named
+    ? tx('{count} {nouns} become one, called {name}. Not a word is cut.', { count, nouns: `${noun}s`, name: named })
+    : tx('{count} {nouns} become one. Not a word is cut.', { count, nouns: `${noun}s` });
 
 /** Why these beats cannot be joined, or **what joining them would do**. */
 export const beatsJoin = (
@@ -296,7 +303,7 @@ export const beatsJoin = (
   const named = kept.title.trim();
   return {
     may: true,
-    says: `${run.beats.length} ${noun}s become one${named ? `, called ${named}` : ''}. Not a word is cut.`,
+    says: joinSays(run.beats.length, noun, named),
   };
 };
 
@@ -313,16 +320,16 @@ export const joinBeats = (file: ProjectFile, beatIds: readonly BeatId[]): Projec
 /** The same for units — a script's scenes, a textbook's sections. */
 const unitRun = (file: ProjectFile, unitIds: readonly StructuralUnitId[]): StructuralUnit[] | string => {
   const wanted = [...new Set(unitIds.map((id) => id as string))];
-  if (wanted.length < 2) return 'Choose two or more to join them.';
+  if (wanted.length < 2) return tx('Choose two or more to join them.');
   const order = unitsInStoryOrder(file);
   const at = wanted.map((id) => order.findIndex((unit) => (unit.id as string) === id)).sort((a, b) => a - b);
-  if (at.some((index) => index < 0)) return 'One of them is no longer in the project.';
-  if (at.some((index, step) => step > 0 && index !== at[step - 1]! + 1)) return 'They do not follow one another in the story.';
+  if (at.some((index) => index < 0)) return tx('One of them is no longer in the project.');
+  if (at.some((index, step) => step > 0 && index !== at[step - 1]! + 1)) return tx('They do not follow one another in the story.');
   const units = at.map((index) => order[index]!);
   // The story order runs across the tracks, so two units next to each other in
   // it may be on different subplots; joining those would take one off its
   // track without being asked.
-  if (units.some((unit) => unit.trackId !== units[0]!.trackId)) return 'They are on different tracks.';
+  if (units.some((unit) => unit.trackId !== units[0]!.trackId)) return tx('They are on different tracks.');
   return units;
 };
 
@@ -340,8 +347,8 @@ export const unitsJoin = (
   return {
     may: true,
     says:
-      `${run.length} ${noun}s become one${named ? `, called ${named}` : ''}. Not a word is cut.` +
-      (breaks > 0 ? ` ${breaks === 1 ? 'One break goes' : `${breaks} breaks go`} with them.` : ''),
+      joinSays(run.length, noun, named) +
+      (breaks > 0 ? ` ${breaks === 1 ? tx('One break goes with them.') : tx('{count} breaks go with them.', { count: breaks })}` : ''),
   };
 };
 

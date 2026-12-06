@@ -5,6 +5,7 @@ import { sceneGridSchema } from './entities/structure.js';
 import type { SceneGrid, StructuralUnit } from './entities/structure.js';
 import type { ProjectFile } from './project-file.js';
 import type { StructuralUnitId } from './ids.js';
+import { N_, tx } from './say.js';
 
 /**
  * Scene polarity and scene purpose (addendum 13, from Ken's Scene Polarity spec).
@@ -50,11 +51,11 @@ export const polarityValueSchema = z.enum(['', ...POLARITIES]);
 export type PolarityValue = z.infer<typeof polarityValueSchema>;
 
 export const POLARITY_NAMES: Record<Polarity, string> = {
-  double_positive: 'Double positive',
-  positive: 'Positive',
-  neutral: 'Neutral',
-  negative: 'Negative',
-  double_negative: 'Double negative',
+  double_positive: N_('Double positive'),
+  positive: N_('Positive'),
+  neutral: N_('Neutral'),
+  negative: N_('Negative'),
+  double_negative: N_('Double negative'),
 };
 
 /**
@@ -96,21 +97,21 @@ export const scenePurposeSchema = z.enum(SCENE_PURPOSES);
 export type ScenePurpose = (typeof SCENE_PURPOSES)[number];
 
 export const PURPOSE_NAMES: Record<ScenePurpose, string> = {
-  advance_plot: 'Advances the plot',
-  reveal_character: 'Reveals character',
-  express_theme: 'Expresses a theme',
-  create_conflict: 'Creates conflict or tension',
-  deliver_information: 'Delivers necessary information',
-  other: 'Something else essential',
+  advance_plot: N_('Advances the plot'),
+  reveal_character: N_('Reveals character'),
+  express_theme: N_('Expresses a theme'),
+  create_conflict: N_('Creates conflict or tension'),
+  deliver_information: N_('Delivers necessary information'),
+  other: N_('Something else essential'),
 };
 
 export const PURPOSE_MEANINGS: Record<ScenePurpose, string> = {
-  advance_plot: 'Story events move forward, or the situation changes.',
-  reveal_character: 'Character, motivation, values, behaviour or change is exposed.',
-  express_theme: 'A theme or motif is explored, challenged, reinforced or complicated.',
-  create_conflict: 'Opposition, pressure, suspense, obstacles or escalation.',
-  deliver_information: 'Something the audience needs for comprehension, or for a later payoff.',
-  other: 'A necessary function the list above does not cover.',
+  advance_plot: N_('Story events move forward, or the situation changes.'),
+  reveal_character: N_('Character, motivation, values, behaviour or change is exposed.'),
+  express_theme: N_('A theme or motif is explored, challenged, reinforced or complicated.'),
+  create_conflict: N_('Opposition, pressure, suspense, obstacles or escalation.'),
+  deliver_information: N_('Something the audience needs for comprehension, or for a later payoff.'),
+  other: N_('A necessary function the list above does not cover.'),
 };
 
 // ------------------------------------------------------------- the reading
@@ -289,7 +290,7 @@ export const polarityGraph = (file: ProjectFile): PolarityGraph => {
  * the time.
  */
 export const FLAT_SCENE_PROMPT =
-  'No polarity change is defined for this scene. Review whether it needs a turn, an escalation, a reversal, or another essential function.';
+  N_('No polarity change is defined for this scene. Review whether it needs a turn, an escalation, a reversal, or another essential function.');
 
 /** The flat scenes, for the review list. */
 export const flatScenes = (file: ProjectFile): PolarityPoint[] =>
@@ -329,8 +330,9 @@ export const handovers = (file: ProjectFile): Handover[] => {
 /** One line about the script's polarity, for a heading. */
 export const describePolarity = (file: ProjectFile): string => {
   const graph = polarityGraph(file);
-  if (graph.points.length === 0) return 'No scenes yet.';
-  if (graph.said === 0) return `${graph.points.length} scenes, none read yet.`;
-  const flat = graph.flat === 0 ? 'none flat' : `${graph.flat} flat`;
-  return `${graph.said} of ${graph.points.length} read · ${flat}`;
+  if (graph.points.length === 0) return tx('No scenes yet.');
+  if (graph.said === 0) return tx('{count} scenes, none read yet.', { count: graph.points.length });
+  return graph.flat === 0
+    ? tx('{said} of {count} read · none flat', { said: graph.said, count: graph.points.length })
+    : tx('{said} of {count} read · {flat} flat', { said: graph.said, count: graph.points.length, flat: graph.flat });
 };

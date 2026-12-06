@@ -8,6 +8,7 @@ import { dependenciesIn, momentsOf, threadsInOrder } from './threads.js';
 import type { SceneRange } from './character-map.js';
 import type { ProjectFile } from './project-file.js';
 import type { BeatId, StructuralUnitId } from './ids.js';
+import { N_, tx } from './say.js';
 
 /**
  * The story-relationship map (addendum 15, from Ken's Research Links spec).
@@ -111,10 +112,10 @@ export interface MapFilter {
 }
 
 const TRACK_TITLES: Record<MapTrackId, string> = {
-  links: 'Links',
-  setups: 'Setups & Payoffs',
-  thematics: 'Themes & Motifs',
-  arcs: 'Character Arcs',
+  links: N_('Links'),
+  setups: N_('Setups & Payoffs'),
+  thematics: N_('Themes & Motifs'),
+  arcs: N_('Character Arcs'),
 };
 
 // ------------------------------------------------------------- the readers
@@ -135,7 +136,7 @@ const threadRows = (file: ProjectFile): TimelineRow[] =>
       index: moment.unitIndex,
       unitId: null,
       beatId: moment.node.beatId,
-      label: `${thread.name || 'Untitled thread'} — ${moment.node.note || moment.text || moment.where}`,
+      label: `${thread.name || tx('Untitled thread')} — ${moment.node.note || moment.text || moment.where}`,
       shape: 'dot',
       warn: false,
     }));
@@ -158,8 +159,8 @@ const threadRows = (file: ProjectFile): TimelineRow[] =>
       trackId: 'links',
       sourceKind: 'thread',
       sourceId: thread.id as string,
-      title: thread.name || 'Untitled thread',
-      detail: thread.relationship === 'dependency' ? 'dependency' : '',
+      title: thread.name || tx('Untitled thread'),
+      detail: thread.relationship === 'dependency' ? tx('dependency') : '',
       // A thread of one is thin rather than wrong, and §11 asks for two.
       warn: nodes.length < 2,
       nodes,
@@ -304,7 +305,7 @@ const arcRows = (file: ProjectFile): TimelineRow[] => {
       sourceKind: 'character_arc',
       sourceId: character.id as string,
       title: character.name,
-      detail: `${nodes.length} in the script`,
+      detail: tx('{count} in the script', { count: nodes.length }),
       warn: false,
       nodes,
       // Declared relationships replace the chain rather than joining it: two
@@ -355,7 +356,7 @@ export const storyMap = (file: ProjectFile, filter: MapFilter = {}): StoryMap =>
       number: index + 1,
       heading: heading
         ? [heading.setting, heading.place, heading.time].filter((part) => part.length > 0).join(' ')
-        : unit.title || 'Untitled',
+        : unit.title || tx('Untitled'),
     };
   });
 
@@ -376,7 +377,7 @@ export const storyMap = (file: ProjectFile, filter: MapFilter = {}): StoryMap =>
       if (!keep) hidden += 1;
       return keep;
     });
-    return { id, title: TRACK_TITLES[id], rows };
+    return { id, title: tx(TRACK_TITLES[id]), rows };
   });
 
   // Rows of a hidden track are hidden too, and a writer who turned a track off
@@ -429,11 +430,13 @@ export const nodeOn = (map: StoryMap, nodeId: string): { row: TimelineRow; node:
 /** What the map holds, in one line. */
 export const describeMap = (map: StoryMap): string => {
   const rows = map.tracks.reduce((count, track) => count + track.rows.length, 0);
-  if (rows === 0) return 'Nothing to map yet.';
+  if (rows === 0) return tx('Nothing to map yet.');
   const nodes = map.tracks.reduce(
     (count, track) => count + track.rows.reduce((inner, row) => inner + row.nodes.length, 0),
     0,
   );
-  const filtered = map.hidden > 0 ? ` · ${map.hidden} filtered out` : '';
-  return `${rows} ${rows === 1 ? 'row' : 'rows'} · ${nodes} ${nodes === 1 ? 'moment' : 'moments'}${filtered}`;
+  const filtered = map.hidden > 0 ? ` · ${tx('{count} filtered out', { count: map.hidden })}` : '';
+  const rowsSaid = rows === 1 ? tx('{count} row', { count: rows }) : tx('{count} rows', { count: rows });
+  const nodesSaid = nodes === 1 ? tx('{count} moment', { count: nodes }) : tx('{count} moments', { count: nodes });
+  return `${rowsSaid} · ${nodesSaid}${filtered}`;
 };

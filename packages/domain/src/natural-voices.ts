@@ -1,6 +1,7 @@
 import type { VoiceDescriptor } from './voice.js';
 import type { ProjectFile } from './project-file.js';
 import type { VoiceAssignment } from './entities/project.js';
+import { tx } from './say.js';
 
 /**
  * Natural voices for read-back (spec §10; addendum 45).
@@ -328,7 +329,7 @@ export const whyNotTheModel = (input: {
   /** The first bytes of the file; 64 is plenty to recognise a document. */
   head: Uint8Array;
 }): string | null => {
-  if (input.size <= 0) return `${input.file} arrived empty.`;
+  if (input.size <= 0) return tx('{file} arrived empty.', { file: input.file });
 
   if (
     input.declaredLength !== null &&
@@ -336,14 +337,21 @@ export const whyNotTheModel = (input: {
     input.declaredLength > 0 &&
     input.size !== input.declaredLength
   ) {
-    return `${input.file} is ${input.size} bytes where the server said ${input.declaredLength} — the download was cut short.`;
+    return tx('{file} is {size} bytes where the server said {declared} — the download was cut short.', {
+      file: input.file,
+      size: input.size,
+      declared: input.declaredLength,
+    });
   }
 
   // Every page that stands in for a file — a block notice, a sign-in form, an
   // error document — opens a tag. No model file does.
   const opening = new TextDecoder().decode(input.head.slice(0, 64)).trimStart();
   if (opening.startsWith('<')) {
-    return `${input.file} came back as a web page rather than a file. A network that filters addresses, or asks you to sign in first, answers every request that way.`;
+    return tx(
+      '{file} came back as a web page rather than a file. A network that filters addresses, or asks you to sign in first, answers every request that way.',
+      { file: input.file },
+    );
   }
 
   return null;

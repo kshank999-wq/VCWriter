@@ -6,6 +6,7 @@ import { beatsForUnit, unitsInStoryOrder } from './selectors.js';
 import type { BeatId, StoryMarkerId, StructuralUnitId } from './ids.js';
 import type { Outline, OutlineItem } from './entities/outline.js';
 import type { ProjectFile } from './project-file.js';
+import { tx } from './say.js';
 
 /**
  * Decimal section numbering (addendum 16 §15).
@@ -309,29 +310,28 @@ export const whyUnnumbered = (file: ProjectFile, outline: Outline, item: Outline
   const nouns = nounsFor(file.project.format);
   const top = outlineChildren(outline, null);
   if (item.parentId === null && top.some((row) => row.kind === 'chapter')) {
-    return `No number: it comes before the first chapter, so it is a ${nouns.unit.toLowerCase()} of no chapter.`;
+    return tx('No number: it comes before the first chapter, so it is a {unit} of no chapter.', { unit: tx(nouns.unit).toLowerCase() });
   }
-  return `No number: it sits under something that is not a ${nouns.unit.toLowerCase()}, so it has no place in the run.`;
+  return tx('No number: it sits under something that is not a {unit}, so it has no place in the run.', { unit: tx(nouns.unit).toLowerCase() });
 };
 
 export const describeNumbering = (file: ProjectFile): string => {
   const nouns = nounsFor(file.project.format);
   if (!numbersDivisions(file)) {
-    return `${nouns.unitPlural} are not numbered. Their titles stand on their own.`;
+    return tx('{Units} are not numbered. Their titles stand on their own.', { Units: tx(nouns.unitPlural) });
   }
-  const unit = nouns.unit.toLowerCase();
+  const unit = tx(nouns.unit).toLowerCase();
+  const units = tx(nouns.unitPlural);
+  const subs = tx(nouns.subPlural).toLowerCase();
   const chaptered = file.markers.some((marker) => marker.kind === 'chapter');
   if (chaptered) {
-    return (
-      `Chapters are numbered 1, 2, 3, ${nouns.unitPlural.toLowerCase()} 1.1, 1.2, 1.3 and ` +
-      `${nouns.subPlural.toLowerCase()} 1.1.1, 1.1.2. Every figure is worked out from where that ` +
-      `${unit} falls, so moving one renumbers whatever it passes; a ${unit} before the first chapter ` +
-      `has no number. There is nowhere to type a number.`
+    return tx(
+      'Chapters are numbered 1, 2, 3, {units} 1.1, 1.2, 1.3 and {subs} 1.1.1, 1.1.2. Every figure is worked out from where that {unit} falls, so moving one renumbers whatever it passes; a {unit} before the first chapter has no number. There is nowhere to type a number.',
+      { units: units.toLowerCase(), subs, unit },
     );
   }
-  return (
-    `${nouns.unitPlural} are numbered 1, 2, 3 and ${nouns.subPlural.toLowerCase()} 1.1, 1.2, 1.3. ` +
-    `Every figure is worked out from where that ${unit} falls, so moving one renumbers ` +
-    `whatever it passes. There is nowhere to type a number.`
+  return tx(
+    '{Units} are numbered 1, 2, 3 and {subs} 1.1, 1.2, 1.3. Every figure is worked out from where that {unit} falls, so moving one renumbers whatever it passes. There is nowhere to type a number.',
+    { Units: units, subs, unit },
   );
 };

@@ -6,6 +6,7 @@ import { countWords } from './entities/manuscript.js';
 import type { ProjectFile } from './project-file.js';
 import type { CharacterId, StructuralUnitId } from './ids.js';
 import type { SceneGrid, SceneRead } from './entities/structure.js';
+import { tx } from './say.js';
 
 /**
  * The Final Editor (spec §8.2).
@@ -349,6 +350,10 @@ export const actShape = (file: ProjectFile): ActShape[] => {
   return acts;
 };
 
+/** The scenes an act runs over, said for the writer. */
+const actScenes = (act: ActShape): string =>
+  act.from === act.to ? tx('Scene {scene}', { scene: act.from }) : tx('Scenes {from}–{to}', { from: act.from, to: act.to });
+
 export interface FinalEditorOptions {
   /** Scenes shorter than this many pages are queried. Eighths of a page. */
   shortScenePages?: number;
@@ -406,9 +411,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'empty_scene',
         severity: 'blocking',
-        message: `${scene.label} has nothing written in it.`,
+        message: tx('{scene} has nothing written in it.', { scene: scene.label }),
         unitId: scene.unitId,
-        detail: 'An empty scene in a finished draft is either a gap or a scene that should go.',
+        detail: tx('An empty scene in a finished draft is either a gap or a scene that should go.'),
       });
       continue;
     }
@@ -417,9 +422,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'outline_only',
         severity: 'question',
-        message: `${scene.label} is still marked as outline.`,
+        message: tx('{scene} is still marked as outline.', { scene: scene.label }),
         unitId: scene.unitId,
-        detail: 'No beat in this scene is marked written or revised.',
+        detail: tx('No beat in this scene is marked written or revised.'),
       });
     }
 
@@ -427,9 +432,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'very_long_scene',
         severity: 'question',
-        message: `${scene.label} runs ${scene.pages} pages.`,
+        message: tx('{scene} runs {count} pages.', { scene: scene.label, count: scene.pages }),
         unitId: scene.unitId,
-        detail: 'Long scenes usually carry more than one turn. Check whether it wants to be two.',
+        detail: tx('Long scenes usually carry more than one turn. Check whether it wants to be two.'),
       });
     }
 
@@ -437,9 +442,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'very_short_scene',
         severity: 'question',
-        message: `${scene.label} is under a quarter page.`,
+        message: tx('{scene} is under a quarter page.', { scene: scene.label }),
         unitId: scene.unitId,
-        detail: 'Very short scenes earn their place or belong inside a neighbour.',
+        detail: tx('Very short scenes earn their place or belong inside a neighbour.'),
       });
     }
 
@@ -447,9 +452,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'no_dialogue',
         severity: 'question',
-        message: `${scene.label} has character cues but no dialogue.`,
+        message: tx('{scene} has character cues but no dialogue.', { scene: scene.label }),
         unitId: scene.unitId,
-        detail: 'A cue with nothing under it is usually an unfinished speech.',
+        detail: tx('A cue with nothing under it is usually an unfinished speech.'),
       });
     }
 
@@ -458,9 +463,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'no_turn',
         severity: 'question',
-        message: `${scene.label} does not appear to turn.`,
+        message: tx('{scene} does not appear to turn.', { scene: scene.label }),
         unitId: scene.unitId,
-        detail: scene.aiVerdict.purpose || 'Nothing changes between the start and the end of the scene.',
+        detail: scene.aiVerdict.purpose || tx('Nothing changes between the start and the end of the scene.'),
       });
     }
   }
@@ -474,9 +479,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'repeated_location',
         severity: 'question',
-        message: `${current.label} is in the same location as the scene before it.`,
+        message: tx('{scene} is in the same location as the scene before it.', { scene: current.label }),
         unitId: current.unitId,
-        detail: `Both are ${current.location}. Two scenes in one place often want to be one scene.`,
+        detail: tx('Both are {location}. Two scenes in one place often want to be one scene.', { location: current.location }),
       });
     }
   }
@@ -494,9 +499,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'single_appearance_character',
         severity: 'question',
-        message: `${name} speaks in one scene only.`,
+        message: tx('{name} speaks in one scene only.', { name }),
         unitId: scenes.find((scene) => scene.position === positions[0])?.unitId ?? null,
-        detail: 'A character with one scene either earns it or belongs to someone already in the story.',
+        detail: tx('A character with one scene either earns it or belongs to someone already in the story.'),
       });
       continue;
     }
@@ -507,9 +512,12 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
         add({
           kind: 'character_absent',
           severity: 'question',
-          message: `${name} is absent for ${gap - 1} scenes.`,
+          message: tx('{name} is absent for {count} scenes.', { name, count: gap - 1 }),
           unitId: scenes.find((scene) => scene.position === positions[index])?.unitId ?? null,
-          detail: `Between scene ${positions[index - 1]} and scene ${positions[index]}. Long absences need to be felt as absence.`,
+          detail: tx('Between scene {from} and scene {to}. Long absences need to be felt as absence.', {
+            from: positions[index - 1] ?? '',
+            to: positions[index] ?? '',
+          }),
         });
         break;
       }
@@ -521,12 +529,14 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
     add({
       kind: 'unresolved_setup',
       severity: record.setups.length > 0 ? 'blocking' : 'question',
-      message: `"${record.title}" is set up but not paid off.`,
+      message: tx('"{title}" is set up but not paid off.', { title: record.title }),
       unitId: null,
       detail:
         record.setups.length > 0
-          ? `${record.setups.length} ${record.setups.length === 1 ? 'setup is' : 'setups are'} in the script with no payoff recorded.`
-          : 'No setup written yet either — decide whether the story still wants this.',
+          ? record.setups.length === 1
+            ? tx('{count} setup is in the script with no payoff recorded.', { count: record.setups.length })
+            : tx('{count} setups are in the script with no payoff recorded.', { count: record.setups.length })
+          : tx('No setup written yet either — decide whether the story still wants this.'),
     });
   }
 
@@ -535,7 +545,10 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
     add({
       kind: 'unused_research',
       severity: 'question',
-      message: `${unused.length} research ${unused.length === 1 ? 'note has' : 'notes have'} not been used.`,
+      message:
+        unused.length === 1
+          ? tx('{count} research note has not been used.', { count: unused.length })
+          : tx('{count} research notes have not been used.', { count: unused.length }),
       unitId: null,
       detail: unused
         .slice(0, 5)
@@ -553,12 +566,12 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'flat_scene',
         severity: 'blocking',
-        message: `${scene.label} does not move.`,
+        message: tx('{scene} does not move.', { scene: scene.label }),
         unitId: scene.unitId,
         detail:
           scene.grid.value.length > 0
-            ? `You marked "${scene.grid.value}" as ending where it started. A scene that changes nothing is a scene the reader can skip.`
-            : 'You marked it as ending where it started. A scene that changes nothing is a scene the reader can skip.',
+            ? tx('You marked "{value}" as ending where it started. A scene that changes nothing is a scene the reader can skip.', { value: scene.grid.value })
+            : tx('You marked it as ending where it started. A scene that changes nothing is a scene the reader can skip.'),
       });
     }
   }
@@ -572,9 +585,12 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'one_note_run',
         severity: 'question',
-        message: `${run.scenes.length} scenes running from ${first.label} all move the same way.`,
+        message: tx('{count} scenes running from {scene} all move the same way.', { count: run.scenes.length, scene: first.label }),
         unitId: first.unitId,
-        detail: `Every one of them goes ${run.polarity}. A run this long with no relief reads as one long scene.`,
+        detail:
+          run.polarity === 'up'
+            ? tx('Every one of them goes up. A run this long with no relief reads as one long scene.')
+            : tx('Every one of them goes down. A run this long with no relief reads as one long scene.'),
       });
     }
     run = { polarity: '', scenes: [] };
@@ -590,10 +606,10 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
     add({
       kind: 'grid_unanswered',
       severity: 'question',
-      message: 'No scene has been read structurally yet.',
+      message: tx('No scene has been read structurally yet.'),
       unitId: null,
       detail:
-        'The grid asks what is at stake in each scene and which way it moves. Nothing here can tell you whether a scene turns until you say — or the structural read does.',
+        tx('The grid asks what is at stake in each scene and which way it moves. Nothing here can tell you whether a scene turns until you say — or the structural read does.'),
     });
   }
 
@@ -606,9 +622,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'thread_single_scene',
         severity: 'question',
-        message: `${thread.name} happens once, at scene ${thread.first}.`,
+        message: tx('{thread} happens once, at scene {scene}.', { thread: thread.name, scene: thread.first ?? '' }),
         unitId: null,
-        detail: 'A thread with one scene is an idea rather than a thread. Either it needs more, or it belongs to another plot.',
+        detail: tx('A thread with one scene is an idea rather than a thread. Either it needs more, or it belongs to another plot.'),
       });
       continue;
     }
@@ -617,9 +633,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'thread_dropped',
         severity: 'question',
-        message: `${thread.name} stops at scene ${thread.last} of ${lastScene}.`,
+        message: tx('{thread} stops at scene {scene} of {total}.', { thread: thread.name, scene: thread.last, total: lastScene }),
         unitId: null,
-        detail: 'It is not seen again. A thread that ends before the story does needs to have been resolved, or it will be missed.',
+        detail: tx('It is not seen again. A thread that ends before the story does needs to have been resolved, or it will be missed.'),
       });
     }
   }
@@ -632,9 +648,13 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'arc_gap',
         severity: 'question',
-        message: `${arc.name} is gone for ${arc.longestGap} scenes after scene ${arc.gapAfter}.`,
+        message: tx('{name} is gone for {count} scenes after scene {scene}.', { name: arc.name, count: arc.longestGap, scene: arc.gapAfter ?? '' }),
         unitId: null,
-        detail: `They speak in ${arc.appearances.length} scenes, from ${arc.first} to ${arc.last}. A gap this long needs a reason the reader can feel.`,
+        detail: tx('They speak in {count} scenes, from {first} to {last}. A gap this long needs a reason the reader can feel.', {
+          count: arc.appearances.length,
+          first: arc.first ?? '',
+          last: arc.last ?? '',
+        }),
       });
     }
   }
@@ -645,9 +665,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
     add({
       kind: 'no_acts',
       severity: 'question',
-      message: 'No act markers in a script of this length.',
+      message: tx('No act markers in a script of this length.'),
       unitId: null,
-      detail: 'Where the acts break is the first thing a reader feels and the last thing that can be fixed cheaply.',
+      detail: tx('Where the acts break is the first thing a reader feels and the last thing that can be fixed cheaply.'),
     });
   }
   for (const act of acts) {
@@ -658,12 +678,12 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'act_out_of_proportion',
         severity: 'question',
-        message: `${act.label} is ${Math.round(act.share * 100)}% of the pages.`,
+        message: tx('{act} is {percent}% of the pages.', { act: act.label, percent: Math.round(act.share * 100) }),
         unitId: null,
         detail:
-          `${act.from === act.to ? `Scene ${act.from}` : `Scenes ${act.from}–${act.to}`}, ` +
-          `${act.pages} ${act.pages === 1 ? 'page' : 'pages'}. ` +
-          'A three-act shape usually runs about a quarter, a half, a quarter.',
+          act.pages === 1
+            ? tx('{scenes}, {count} page. A three-act shape usually runs about a quarter, a half, a quarter.', { scenes: actScenes(act), count: act.pages })
+            : tx('{scenes}, {count} pages. A three-act shape usually runs about a quarter, a half, a quarter.', { scenes: actScenes(act), count: act.pages }),
       });
     }
   }
@@ -680,9 +700,9 @@ export const runFinalEditor = (file: ProjectFile, options: FinalEditorOptions = 
       add({
         kind: 'repetitive_scene',
         severity: 'question',
-        message: `${here.label} is the same people in the same place as the scene before it.`,
+        message: tx('{scene} is the same people in the same place as the scene before it.', { scene: here.label }),
         unitId: here.unitId,
-        detail: 'Two scenes running with the same cast in the same location are usually one scene, or want something between them.',
+        detail: tx('Two scenes running with the same cast in the same location are usually one scene, or want something between them.'),
       });
     }
   }

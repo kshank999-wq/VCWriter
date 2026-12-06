@@ -4,6 +4,7 @@ import { meets, meetsGroup, reachable, sayCondition } from './narrative-eval.js'
 import type { Condition, EndingContributor, NarrativeElement } from './entities/narrative.js';
 import type { PlayState, Reason } from './narrative-eval.js';
 import type { ProjectFile } from './project-file.js';
+import { tx } from './say.js';
 
 /**
  * Interactive Narrative: endings and the outcome matrix (addendum 18, stage 8
@@ -143,12 +144,14 @@ export const earnedEnding = (
 /** What an ending's standing says, in a sentence. */
 export const describeEnding = (standing: EndingStanding): string => {
   if (!standing.allowed) {
-    return `Not possible here: ${standing.blockedBy.map((one) => one.says).join('; ')}.`;
+    return tx('Not possible here: {reasons}.', { reasons: standing.blockedBy.map((one) => one.says).join('; ') });
   }
-  if (!standing.scored) return 'Earned — nothing else is required.';
-  return standing.earned
-    ? `Earned with ${standing.score} of ${standing.threshold} needed.`
-    : `${standing.score} of ${standing.threshold} needed${standing.most < standing.threshold ? ', and only ' + standing.most + ' is reachable at all' : ''}.`;
+  if (!standing.scored) return tx('Earned — nothing else is required.');
+  const figures = { score: standing.score, threshold: standing.threshold, most: standing.most };
+  if (standing.earned) return tx('Earned with {score} of {threshold} needed.', figures);
+  return standing.most < standing.threshold
+    ? tx('{score} of {threshold} needed, and only {most} is reachable at all.', figures)
+    : tx('{score} of {threshold} needed.', figures);
 };
 
 // ---------------------------------------------------------------- the matrix
@@ -196,7 +199,7 @@ export const outcomeMatrix = (file: ProjectFile): OutcomeMatrix => {
         ? findState(file, condition.subjectId as never)?.key
         : findResource(file, condition.subjectId as never)?.name;
     subjects.set(condition.subjectId, {
-      subject: name || (condition.subject === 'state' ? 'a state that has gone' : 'a resource that has gone'),
+      subject: name || (condition.subject === 'state' ? tx('a state that has gone') : tx('a resource that has gone')),
       kind: condition.subject,
     });
   };
@@ -221,10 +224,10 @@ export const outcomeMatrix = (file: ProjectFile): OutcomeMatrix => {
 /** What one cell says, for the matrix's text. */
 export const describeCell = (file: ProjectFile, cell: MatrixCell): string => {
   const parts: string[] = [];
-  if (cell.requires) parts.push(`needs ${sayCondition(file, cell.requires)}`);
+  if (cell.requires) parts.push(tx('needs {condition}', { condition: sayCondition(file, cell.requires) }));
   if (cell.contributes) {
     const weight = cell.contributes.weight;
-    parts.push(`${weight > 0 ? '+' : ''}${weight} if ${sayCondition(file, cell.contributes.condition)}`);
+    parts.push(tx('{weight} if {condition}', { weight: `${weight > 0 ? '+' : ''}${weight}`, condition: sayCondition(file, cell.contributes.condition) }));
   }
   return parts.join(' · ');
 };
@@ -247,20 +250,28 @@ export const unreachableEndings = (file: ProjectFile): { ending: NarrativeElemen
     return [
       {
         ending,
-        says: `${ending.name || 'an unnamed ending'} needs ${ending.threshold} and everything that counts towards it adds up to ${most}.`,
+        says: tx('{ending} needs {threshold} and everything that counts towards it adds up to {most}.', {
+          ending: ending.name || tx('an unnamed ending'),
+          threshold: ending.threshold,
+          most,
+        }),
       },
     ];
   });
 };
 
 export const describeMatrix = (matrix: OutcomeMatrix): string => {
-  if (matrix.endings.length === 0) return 'No endings yet. A node marked as an ending is one.';
+  if (matrix.endings.length === 0) return tx('No endings yet. A node marked as an ending is one.');
   const scored = matrix.endings.filter(isScored).length;
-  const parts = [`${matrix.endings.length} ending${matrix.endings.length === 1 ? '' : 's'}`];
-  if (scored > 0) parts.push(`${scored} scored`);
+  const parts = [
+    matrix.endings.length === 1
+      ? tx('{count} ending', { count: matrix.endings.length })
+      : tx('{count} endings', { count: matrix.endings.length }),
+  ];
+  if (scored > 0) parts.push(tx('{count} scored', { count: scored }));
   if (matrix.rows.length > 0) {
     parts.push(
-      matrix.rows.length === 1 ? '1 thing decides them' : `${matrix.rows.length} things decide them`,
+      matrix.rows.length === 1 ? tx('1 thing decides them') : tx('{count} things decide them', { count: matrix.rows.length }),
     );
   }
   return `${parts.join(' · ')}.`;

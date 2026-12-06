@@ -4,6 +4,7 @@ import { derivedSetupPayoffStatus } from './entities/setups.js';
 import type { SetupPayoff, SetupPoint } from './entities/setups.js';
 import type { StoryEntityRef } from './entities/links.js';
 import type { ProjectFile } from './project-file.js';
+import { tx } from './say.js';
 
 /**
  * Whether a payoff has been prepared (the Setups & Payoffs spec, §7).
@@ -73,11 +74,12 @@ export const storyPositionOf = (file: ProjectFile, ref: StoryEntityRef | null): 
 
 /** "Scene 12 · Beat 3", or what is true instead. */
 export const describePlace = (file: ProjectFile, ref: StoryEntityRef | null): string => {
-  if (!ref) return 'Not placed yet';
+  if (!ref) return tx('Not placed yet');
   const at = storyPositionOf(file, ref);
-  if (!at) return 'The writing it was on has gone';
-  const scene = `Scene ${at.unitIndex + 1}`;
-  return at.beatIndex < 0 ? scene : `${scene} · Beat ${at.beatIndex + 1}`;
+  if (!at) return tx('The writing it was on has gone');
+  return at.beatIndex < 0
+    ? tx('Scene {scene}', { scene: at.unitIndex + 1 })
+    : tx('Scene {scene} · Beat {beat}', { scene: at.unitIndex + 1, beat: at.beatIndex + 1 });
 };
 
 /** One setup point, read against the payoff. */
@@ -116,12 +118,12 @@ export const setupReadiness = (file: ProjectFile, record: SetupPayoff): SetupRea
   const setups: SetupPlace[] = record.setups.map((point) => {
     const at = storyPositionOf(file, point.location);
     const where = describePlace(file, point.location);
-    if (!point.location) return { point, at, counts: false, why: 'Not placed in the writing yet', where };
-    if (!at) return { point, at, counts: false, why: 'The writing it was on has gone', where };
+    if (!point.location) return { point, at, counts: false, why: tx('Not placed in the writing yet'), where };
+    if (!at) return { point, at, counts: false, why: tx('The writing it was on has gone'), where };
     if (!payoffAt) return { point, at, counts: false, why: '', where };
     // The rule: before, or it is an explanation rather than a setup.
     if (comparePositions(at, payoffAt) >= 0) {
-      return { point, at, counts: false, why: 'Falls after the payoff, so it does not count', where };
+      return { point, at, counts: false, why: tx('Falls after the payoff, so it does not count'), where };
     }
     return { point, at, counts: true, why: '', where };
   });
@@ -150,21 +152,25 @@ const sentenceFor = (input: {
   payoffAt: StoryPosition | null;
   setups: SetupPlace[];
 }): string => {
-  if (input.ready) return `Prepared — ${input.valid} setups land before the payoff.`;
+  if (input.ready) return tx('Prepared — {count} setups land before the payoff.', { count: input.valid });
   // A payoff nobody has written yet is a different state from one that is
   // under-prepared, and saying so is the difference between a warning a writer
   // acts on and one they learn to ignore.
   if (!input.payoffPlaced) {
-    return `${input.valid} ${input.valid === 1 ? 'setup is' : 'setups are'} placed. The payoff has not been named in the writing yet.`;
+    return input.valid === 1
+      ? tx('{count} setup is placed. The payoff has not been named in the writing yet.', { count: input.valid })
+      : tx('{count} setups are placed. The payoff has not been named in the writing yet.', { count: input.valid });
   }
-  if (!input.payoffAt) return 'The writing the payoff was on has gone.';
-  const after = input.setups.filter((one) => one.why.startsWith('Falls after')).length;
+  if (!input.payoffAt) return tx('The writing the payoff was on has gone.');
+  // Read off the positions, not the sentence: `why` is said in the writer's language.
+  const payoffAt = input.payoffAt;
+  const after = input.setups.filter((one) => one.at !== null && comparePositions(one.at, payoffAt) >= 0).length;
   const short = input.needed - input.valid;
   const tail =
     after > 0
-      ? ` ${after} ${after === 1 ? 'falls after it and does not count' : 'fall after it and do not count'}.`
+      ? ` ${after === 1 ? tx('{count} falls after it and does not count.', { count: after }) : tx('{count} fall after it and do not count.', { count: after })}`
       : '';
-  return `${short} more ${short === 1 ? 'setup' : 'setups'} before the payoff.${tail}`;
+  return `${short === 1 ? tx('{count} more setup before the payoff.', { count: short }) : tx('{count} more setups before the payoff.', { count: short })}${tail}`;
 };
 
 /**
@@ -206,10 +212,16 @@ export const setupsBoard = (file: ProjectFile, archived = false): ReadyRow[] =>
 /** What the module owes, in one line. */
 export const describeSetups = (file: ProjectFile): string => {
   const rows = setupsBoard(file);
-  if (rows.length === 0) return 'Nothing set up yet.';
+  if (rows.length === 0) return tx('Nothing set up yet.');
   const short = rows.filter((row) => !row.readiness.ready).length;
-  if (short === 0) return `${rows.length} ${rows.length === 1 ? 'payoff' : 'payoffs'}, all prepared.`;
-  return `${short} of ${rows.length} ${short === 1 ? 'is' : 'are'} under-prepared.`;
+  if (short === 0) {
+    return rows.length === 1
+      ? tx('{count} payoff, all prepared.', { count: rows.length })
+      : tx('{count} payoffs, all prepared.', { count: rows.length });
+  }
+  return short === 1
+    ? tx('{short} of {count} is under-prepared.', { short, count: rows.length })
+    : tx('{short} of {count} are under-prepared.', { short, count: rows.length });
 };
 
 export { derivedSetupPayoffStatus };
@@ -258,7 +270,7 @@ export const setupTrack = (file: ProjectFile): SetupTrackRow[] => {
         kind: 'setup',
         unitIndex: place.at.unitIndex,
         counts: place.counts,
-        label: `${record.title} — ${place.point.description || 'setup'} · ${place.where}`,
+        label: `${record.title} — ${place.point.description || tx('setup|setup point')} · ${place.where}`,
       });
     }
     if (readiness.payoffAt) {
@@ -267,7 +279,7 @@ export const setupTrack = (file: ProjectFile): SetupTrackRow[] => {
         kind: 'payoff',
         unitIndex: readiness.payoffAt.unitIndex,
         counts: true,
-        label: `${record.title} — pays off · ${describePlace(file, record.payoff?.location ?? null)}`,
+        label: tx('{title} — pays off · {where}', { title: record.title, where: describePlace(file, record.payoff?.location ?? null) }),
       });
     }
     if (marks.length === 0) continue;

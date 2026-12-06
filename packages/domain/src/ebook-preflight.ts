@@ -1,6 +1,7 @@
 import type { EbookPackage } from './ebook.js';
 import type { EbookRules } from './ebook-presets.js';
 import { crc32 } from './zip-write.js';
+import { tx } from './say.js';
 
 /**
  * Preflight (addendum 23 §6): what would stop the package at the store, what
@@ -71,66 +72,69 @@ export const preflightEbook = (pkg: EbookPackage, rules: EbookRules = pkg.rules)
   const meta = pkg.metadata;
 
   // ---- the package must be named
-  if (meta.title.trim().length === 0 || meta.title === 'Untitled') error('The book has no title.', { kind: 'metadata', id: 'title' });
-  if (meta.authors.length === 0) warning('No author is named; stores ask for one.', { kind: 'metadata', id: 'author' });
+  if (meta.title.trim().length === 0 || meta.title === 'Untitled') error(tx('The book has no title.'), { kind: 'metadata', id: 'title' });
+  if (meta.authors.length === 0) warning(tx('No author is named; stores ask for one.'), { kind: 'metadata', id: 'author' });
   if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(meta.language)) {
-    error(`"${meta.language}" is not a language code; use one like en-US or fr.`, { kind: 'metadata', id: 'language' });
+    error(tx('"{code}" is not a language code; use one like en-US or fr.', { code: meta.language }), { kind: 'metadata', id: 'language' });
   }
   if (rules.requiresIsbn && meta.identifier.scheme !== 'isbn') {
-    error(`${rules.name} needs an eBook ISBN; none is given.`, { kind: 'metadata', id: 'isbn' });
+    error(tx('{store} needs an eBook ISBN; none is given.', { store: rules.name }), { kind: 'metadata', id: 'isbn' });
   }
   if (meta.identifier.scheme === 'isbn' && ![10, 13].includes(meta.identifier.value.length)) {
-    error(`The ISBN "${meta.identifier.value}" is not 10 or 13 digits.`, { kind: 'metadata', id: 'isbn' });
+    error(tx('The ISBN "{isbn}" is not 10 or 13 digits.', { isbn: meta.identifier.value }), { kind: 'metadata', id: 'isbn' });
   }
   if (meta.published && !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(meta.published)) {
-    error(`The publication date "${meta.published}" is not YYYY-MM-DD.`, { kind: 'metadata', id: 'published' });
+    error(tx('The publication date "{date}" is not YYYY-MM-DD.', { date: meta.published }), { kind: 'metadata', id: 'published' });
   }
-  if (meta.description.length === 0) info('No description; stores take one on their own form.');
+  if (meta.description.length === 0) info(tx('No description; stores take one on their own form.'));
 
   // ---- the cover
   if (!pkg.cover) {
-    if (rules.requiresEmbeddedCover) error(`${rules.name} needs the cover inside the book, and no cover is chosen.`, { kind: 'metadata', id: 'cover' });
-    else warning('No cover is chosen; the store will ask for one on its form.', { kind: 'metadata', id: 'cover' });
+    if (rules.requiresEmbeddedCover) error(tx('{store} needs the cover inside the book, and no cover is chosen.', { store: rules.name }), { kind: 'metadata', id: 'cover' });
+    else warning(tx('No cover is chosen; the store will ask for one on its form.'), { kind: 'metadata', id: 'cover' });
   } else {
     const cover = pkg.cover;
     const short = Math.min(cover.width, cover.height);
     const long = Math.max(cover.width, cover.height);
     if (cover.width === 0 || cover.height === 0) {
-      warning('The cover’s size is not known, so its pixels could not be checked.', { kind: 'image', id: cover.id });
+      warning(tx('The cover’s size is not known, so its pixels could not be checked.'), { kind: 'image', id: cover.id });
     } else {
       if (rules.coverMinShortAxis !== null && short < rules.coverMinShortAxis) {
-        error(`The cover is ${cover.width} × ${cover.height} px; ${rules.name} wants at least ${rules.coverMinShortAxis} px on its shorter side.`, { kind: 'image', id: cover.id });
+        error(tx('The cover is {width} × {height} px; {store} wants at least {least} px on its shorter side.', { width: cover.width, height: cover.height, store: rules.name, least: rules.coverMinShortAxis }), { kind: 'image', id: cover.id });
       }
       if (rules.coverMinEachSide !== null && short < rules.coverMinEachSide) {
-        error(`The cover is ${cover.width} × ${cover.height} px; ${rules.name} wants at least ${rules.coverMinEachSide} px on each side.`, { kind: 'image', id: cover.id });
+        error(tx('The cover is {width} × {height} px; {store} wants at least {least} px on each side.', { width: cover.width, height: cover.height, store: rules.name, least: rules.coverMinEachSide }), { kind: 'image', id: cover.id });
       }
       if (rules.coverMaxLongAxis !== null && long > rules.coverMaxLongAxis) {
-        error(`The cover is ${cover.width} × ${cover.height} px; ${rules.name} allows at most ${rules.coverMaxLongAxis} px on its longer side.`, { kind: 'image', id: cover.id });
+        error(tx('The cover is {width} × {height} px; {store} allows at most {most} px on its longer side.', { width: cover.width, height: cover.height, store: rules.name, most: rules.coverMaxLongAxis }), { kind: 'image', id: cover.id });
       }
-      if (cover.width > cover.height) warning('The cover is wider than it is tall; stores expect a portrait cover.', { kind: 'image', id: cover.id });
+      if (cover.width > cover.height) warning(tx('The cover is wider than it is tall; stores expect a portrait cover.'), { kind: 'image', id: cover.id });
     }
     if (rules.coverMaxMB !== null && cover.data.length > rules.coverMaxMB * MB) {
-      error(`The cover file is ${megabytes(cover.data.length)}; ${rules.name} allows ${rules.coverMaxMB} MB.`, { kind: 'image', id: cover.id });
+      error(tx('The cover file is {size}; {store} allows {limit} MB.', { size: megabytes(cover.data.length), store: rules.name, limit: rules.coverMaxMB }), { kind: 'image', id: cover.id });
     }
-    if (rules.id === 'ingram' && cover.mediaType !== 'image/jpeg') warning('IngramSpark wants the cover as a JPEG; this one is not.', { kind: 'image', id: cover.id });
-    if (rules.requiresSeparateCover) info(`The cover is written beside the book as ${cover.fileName}, for the store’s upload form.`);
+    if (rules.id === 'ingram' && cover.mediaType !== 'image/jpeg') warning(tx('IngramSpark wants the cover as a JPEG; this one is not.'), { kind: 'image', id: cover.id });
+    if (rules.requiresSeparateCover) info(tx('The cover is written beside the book as {file}, for the store’s upload form.', { file: cover.fileName }));
   }
 
   // ---- the pictures inside
   for (const image of pkg.images) {
     if (rules.interiorPixelLimit !== null && image.width * image.height > rules.interiorPixelLimit) {
-      error(`"${image.name}" is ${image.width} × ${image.height} px, past ${rules.name}'s ${(rules.interiorPixelLimit / 1_000_000).toFixed(1)} million pixels.`, { kind: 'image', id: image.id });
+      error(tx('"{picture}" is {width} × {height} px, past {store}\'s {limit} million pixels.', { picture: image.name, width: image.width, height: image.height, store: rules.name, limit: (rules.interiorPixelLimit / 1_000_000).toFixed(1) }), { kind: 'image', id: image.id });
     }
-    if (image.needsDescription) warning(`"${image.name}" has no description for a reader who cannot see it.`, { kind: 'image', id: image.id });
+    if (image.needsDescription) warning(tx('"{picture}" has no description for a reader who cannot see it.', { picture: image.name }), { kind: 'image', id: image.id });
   }
 
   // ---- fixed layout (§10): the store's stance, and whether the book is one
   if (pkg.layout === 'fixed') {
-    if (rules.fixedLayout === 'no') error(`${rules.name} does not take a fixed-layout EPUB; export it reflowable for this store.`, { kind: 'metadata', id: 'layout' });
-    else if (rules.fixedLayout === 'limited') warning(`${rules.name} reaches fewer shelves with a fixed-layout EPUB than with a reflowable one.`, { kind: 'metadata', id: 'layout' });
+    if (rules.fixedLayout === 'no') error(tx('{store} does not take a fixed-layout EPUB; export it reflowable for this store.', { store: rules.name }), { kind: 'metadata', id: 'layout' });
+    else if (rules.fixedLayout === 'limited') warning(tx('{store} reaches fewer shelves with a fixed-layout EPUB than with a reflowable one.', { store: rules.name }), { kind: 'metadata', id: 'layout' });
     if (pkg.pages && pkg.pages.count > 0 && pkg.pages.pictured * 2 < pkg.pages.count) {
       warning(
-        `Fixed layout on a book of text: ${pkg.pages.count - pkg.pages.pictured} of ${pkg.pages.count} pages carry no picture, and a reader cannot change the type size. Reflowable is what the stores expect of a novel.`,
+        tx('Fixed layout on a book of text: {bare} of {count} pages carry no picture, and a reader cannot change the type size. Reflowable is what the stores expect of a novel.', {
+          bare: pkg.pages.count - pkg.pages.pictured,
+          count: pkg.pages.count,
+        }),
         { kind: 'metadata', id: 'layout' },
       );
     }
@@ -138,28 +142,28 @@ export const preflightEbook = (pkg: EbookPackage, rules: EbookRules = pkg.rules)
 
   // ---- the package
   if (pkg.sections.filter((section) => section.kind === 'chapter' || section.kind === 'body').length === 0) {
-    error('There is nothing in the book: no chapter and no paragraph.');
+    error(tx('There is nothing in the book: no chapter and no paragraph.'));
   }
   const ids = pkg.entries.map((entry) => entry.id).filter((id): id is string => typeof id === 'string');
   const seen = new Set<string>();
   for (const id of ids) {
-    if (seen.has(id)) error(`Two files in the package share the id "${id}".`);
+    if (seen.has(id)) error(tx('Two files in the package share the id "{id}".', { id }));
     seen.add(id);
   }
   const paths = new Set(pkg.entries.map((entry) => entry.path));
   for (const link of internalLinks(pkg)) {
-    if (!paths.has(link.target)) error(`${link.from} points at ${link.target}, which is not in the package.`);
+    if (!paths.has(link.target)) error(tx('{from} points at {target}, which is not in the package.', { from: link.from, target: link.target }));
   }
   if (rules.maxFileMB !== null && pkg.size > rules.maxFileMB * MB) {
-    error(`The book is about ${megabytes(pkg.size)} before compression; ${rules.name} allows ${rules.maxFileMB} MB.`);
+    error(tx('The book is about {size} before compression; {store} allows {limit} MB.', { size: megabytes(pkg.size), store: rules.name, limit: rules.maxFileMB }));
   } else if (pkg.size > 50 * MB) {
-    warning(`The book is about ${megabytes(pkg.size)}; a large file is slow to open and some stores charge by the megabyte.`);
+    warning(tx('The book is about {size}; a large file is slow to open and some stores charge by the megabyte.', { size: megabytes(pkg.size) }));
   }
 
   // ---- what was done
   for (const line of pkg.log) info(line);
-  info('EPUBCheck was not run here; run it on the file before uploading if the store insists.');
-  if (rules.id === 'kindle') info('KDP recommends opening the EPUB in Kindle Previewer before uploading; the panel offers to where it is installed.');
+  info(tx('EPUBCheck was not run here; run it on the file before uploading if the store insists.'));
+  if (rules.id === 'kindle') info(tx('KDP recommends opening the EPUB in Kindle Previewer before uploading; the panel offers to where it is installed.'));
 
   const errors = findings.filter((finding) => finding.severity === 'error').length;
   const warnings = findings.filter((finding) => finding.severity === 'warning').length;
@@ -216,7 +220,7 @@ export const packagedCheck = (bytes: Uint8Array, pkg: EbookPackage): PreflightFi
     }
   }
   if (eocd < 0) {
-    error('The written file is not a zip archive: its central directory could not be found.');
+    error(tx('The written file is not a zip archive: its central directory could not be found.'));
     return findings;
   }
   const count = view.getUint16(eocd + 10, true);
@@ -224,7 +228,7 @@ export const packagedCheck = (bytes: Uint8Array, pkg: EbookPackage): PreflightFi
   const seen = new Map<string, { method: number; crc: number; size: number; offset: number }>();
   for (let index = 0; index < count; index += 1) {
     if (at + 46 > bytes.length || view.getUint32(at, true) !== CENTRAL) {
-      error('The central directory is damaged.');
+      error(tx('The central directory is damaged.'));
       return findings;
     }
     const method = view.getUint16(at + 10, true);
@@ -235,43 +239,43 @@ export const packagedCheck = (bytes: Uint8Array, pkg: EbookPackage): PreflightFi
     const commentLength = view.getUint16(at + 32, true);
     const offset = view.getUint32(at + 42, true);
     const name = decoder.decode(bytes.subarray(at + 46, at + 46 + nameLength));
-    if (seen.has(name)) error(`"${name}" is in the archive twice.`);
+    if (seen.has(name)) error(tx('"{file}" is in the archive twice.', { file: name }));
     seen.set(name, { method, crc, size, offset });
     at += 46 + nameLength + extraLength + commentLength;
   }
 
   const first = seen.get('mimetype');
   const firstOffset = [...seen.values()].reduce((least, one) => Math.min(least, one.offset), Number.POSITIVE_INFINITY);
-  if (!first) error('The archive has no mimetype entry.');
+  if (!first) error(tx('The archive has no mimetype entry.'));
   else {
-    if (first.offset !== 0 || firstOffset !== 0) error('The mimetype is not the first entry in the archive.');
-    if (first.method !== 0) error('The mimetype is compressed; it must be stored.');
+    if (first.offset !== 0 || firstOffset !== 0) error(tx('The mimetype is not the first entry in the archive.'));
+    if (first.method !== 0) error(tx('The mimetype is compressed; it must be stored.'));
     if (view.getUint32(0, true) === LOCAL) {
       const extra = view.getUint16(28, true);
-      if (extra !== 0) error('The mimetype entry carries an extra field, which a reader may refuse.');
+      if (extra !== 0) error(tx('The mimetype entry carries an extra field, which a reader may refuse.'));
       const text = decoder.decode(bytes.subarray(30 + 8, 30 + 8 + 20));
-      if (text !== 'application/epub+zip') error(`The mimetype reads "${text}" rather than application/epub+zip.`);
+      if (text !== 'application/epub+zip') error(tx('The mimetype reads "{text}" rather than application/epub+zip.', { text }));
     }
   }
 
   for (const entry of pkg.entries) {
     const written = seen.get(entry.path);
     if (!written) {
-      error(`${entry.path} was not written into the archive.`);
+      error(tx('{file} was not written into the archive.', { file: entry.path }));
       continue;
     }
     const data = typeof entry.data === 'string' ? encoder.encode(entry.data) : entry.data;
-    if (written.size !== data.length) error(`${entry.path} is ${written.size} bytes in the archive and ${data.length} in the package.`);
-    else if (written.crc !== crc32(data)) error(`${entry.path}'s checksum in the archive is not the package's.`);
+    if (written.size !== data.length) error(tx('{file} is {written} bytes in the archive and {meant} in the package.', { file: entry.path, written: written.size, meant: data.length }));
+    else if (written.crc !== crc32(data)) error(tx('{file}\'s checksum in the archive is not the package\'s.', { file: entry.path }));
   }
   for (const name of seen.keys()) {
-    if (!pkg.entries.some((entry) => entry.path === name)) error(`${name} is in the archive and not in the package.`);
+    if (!pkg.entries.some((entry) => entry.path === name)) error(tx('{file} is in the archive and not in the package.', { file: name }));
   }
 
   if (findings.length === 0) {
     findings.push({
       severity: 'info',
-      text: `Checked after packaging: ${seen.size} files, the mimetype first and stored, every length and checksum as written (${megabytes(bytes.length)} on disk).`,
+      text: tx('Checked after packaging: {count} files, the mimetype first and stored, every length and checksum as written ({size} on disk).', { count: seen.size, size: megabytes(bytes.length) }),
     });
   }
   return findings;

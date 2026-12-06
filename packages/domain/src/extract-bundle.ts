@@ -12,6 +12,7 @@ import {
 import { orderKeyBetween } from './ordering.js';
 import type { ProjectFile } from './project-file.js';
 import type { ExtractCategoryId, ExtractPaletteId, WpDocumentId } from './ids.js';
+import { tx } from './say.js';
 
 /**
  * **The portable bundle** (addendum 42 §11, WP spec §7.2): extracts with the
@@ -73,14 +74,14 @@ export const readExtractBundle = (text: string): BundleReading => {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'That file is not a VC Writer extract bundle.' };
+    return { ok: false, error: tx('That file is not a VC Writer extract bundle.') };
   }
   const version = (raw as { version?: unknown })?.version;
   if (typeof version === 'number' && version > EXTRACT_BUNDLE_VERSION) {
-    return { ok: false, error: 'That bundle was made by a newer VC Writer. Update to import it.' };
+    return { ok: false, error: tx('That bundle was made by a newer VC Writer. Update to import it.') };
   }
   const parsed = extractBundleSchema.safeParse(raw);
-  return parsed.success ? { ok: true, bundle: parsed.data } : { ok: false, error: 'That file is not a VC Writer extract bundle.' };
+  return parsed.success ? { ok: true, bundle: parsed.data } : { ok: false, error: tx('That file is not a VC Writer extract bundle.') };
 };
 
 const lastKey = (rows: readonly { orderKey: string }[]): string | null =>

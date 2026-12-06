@@ -56,6 +56,7 @@ import {
 import { TRACK_COLOURS, beatSchema, trackSchema, storyMarkerSchema, structuralUnitSchema } from './entities/structure.js';
 import type { CharacterCategoryId, TrackId, ProjectId, ResearchCategoryId, StructuralUnitId, UserId, WpDocumentId } from './ids.js';
 import { isInstructional, isProseFormat, isWordProcessor } from './formats.js';
+import { tx } from './say.js';
 
 /**
  * The VC Writer project document.
@@ -317,16 +318,19 @@ const MIGRATIONS: readonly Migration[] = [
 /** Apply every migration needed to bring a raw document up to the current version. */
 export const migrateProjectFile = (raw: unknown): Record<string, unknown> => {
   if (typeof raw !== 'object' || raw === null) {
-    throw new ProjectFormatError('Project file is not an object');
+    throw new ProjectFormatError(tx('Project file is not an object'));
   }
   let doc = { ...(raw as Record<string, unknown>) };
   const declared = doc['formatVersion'];
   if (typeof declared !== 'number' || !Number.isInteger(declared) || declared < 1) {
-    throw new ProjectFormatError('Project file is missing a valid formatVersion');
+    throw new ProjectFormatError(tx('Project file is missing a valid formatVersion'));
   }
   if (declared > PROJECT_FORMAT_VERSION) {
     throw new ProjectFormatError(
-      `Project was saved by a newer version of VC Writer (format ${declared}; this build supports ${PROJECT_FORMAT_VERSION}). Update VC Writer to open it.`,
+      tx('Project was saved by a newer version of VC Writer (format {declared}; this build supports {supported}). Update VC Writer to open it.', {
+        declared,
+        supported: PROJECT_FORMAT_VERSION,
+      }),
     );
   }
   let version = declared;

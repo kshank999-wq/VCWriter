@@ -16,6 +16,7 @@ import {
 } from './character-creator.js';
 import type { ProjectFile } from './project-file.js';
 import type { ArcPointId, CharacterId, StructuralUnitId } from './ids.js';
+import { N_, tx } from './say.js';
 
 /**
  * The arc as a picture (addendum 25 §5, the handoff's *Arc* screen): a ruler
@@ -276,13 +277,13 @@ export const describeArcDisagreement = (
   // the moment the intention is worth having.
   if (read === 'unstarted') return null;
   if (read === 'flat') {
-    return `Aiming at “${ARC_INTENT_WORDS[intent]}”. Nothing written yet says which way it goes.`;
+    return tx('Aiming at “{intent}”. Nothing written yet says which way it goes.', { intent: tx(ARC_INTENT_WORDS[intent]) });
   }
   if ((read as string) === (intent as string)) return null;
-  return (
-    `Aiming at “${ARC_INTENT_WORDS[intent]}”. The points read as ` +
-    `“${ARC_SHAPE_WORDS[read]}”. Neither is wrong on its own.`
-  );
+  return tx('Aiming at “{intent}”. The points read as “{shape}”. Neither is wrong on its own.', {
+    intent: tx(ARC_INTENT_WORDS[intent]),
+    shape: tx(ARC_SHAPE_WORDS[read]),
+  });
 };
 
 export const arcGraph = (input: { characterId: string; file: ProjectFile }): ArcGraph => {
@@ -315,7 +316,7 @@ export const arcGraph = (input: { characterId: string; file: ProjectFile }): Arc
       characterId: person.id,
       name: person.name,
       shape: theirs.shape,
-      shapeWords: ARC_SHAPE_WORDS[theirs.shape],
+      shapeWords: tx(ARC_SHAPE_WORDS[theirs.shape]),
       beginning: theirs.arc.beginning,
       marks: marksOf(file, theirs.placed, positionsFor(file, person.id as string), divisions, span, false),
       joins: count,
@@ -347,8 +348,8 @@ export const arcGraph = (input: { characterId: string; file: ProjectFile }): Arc
  * to go stale the day a kind is added.
  */
 export const ARC_KEY: ReadonlyArray<{ mark: 'in' | 'deck' | ArcPointKind; words: string }> = [
-  { mark: 'in', words: 'In the story' },
-  { mark: 'deck', words: 'On deck' },
+  { mark: 'in', words: N_('In the story') },
+  { mark: 'deck', words: N_('On deck') },
   { mark: 'opportunity', words: ARC_POINT_NAMES.opportunity },
   { mark: 'refusal', words: ARC_POINT_NAMES.refusal },
   { mark: 'doubling_down', words: ARC_POINT_NAMES.doubling_down },

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { N_ } from './say.js';
 
 /**
  * **Comments and suggestions** (addendum 50; from Ken, 4 December: *in the
@@ -16,10 +17,10 @@ export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 
 /** The English names, as the program and the inbox say them. */
 export const FEEDBACK_KIND_NAMES: Record<FeedbackKind, string> = {
-  feature: 'Suggest a feature',
-  workflow: 'Improve the workflow',
-  comment: 'A comment on the program',
-  problem: 'Something is not working',
+  feature: N_('Suggest a feature'),
+  workflow: N_('Improve the workflow'),
+  comment: N_('A comment on the program'),
+  problem: N_('Something is not working'),
 };
 
 export const FEEDBACK_STATUSES = ['new', 'read', 'planned', 'done', 'declined'] as const;

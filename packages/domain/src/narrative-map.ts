@@ -6,6 +6,7 @@ import { beatsForUnit, unitsInStoryOrder } from './selectors.js';
 import type { Choice, NarrativeElement, NarrativeKind } from './entities/narrative.js';
 import type { NarrativeElementId } from './ids.js';
 import type { ProjectFile } from './project-file.js';
+import { tx } from './say.js';
 
 /**
  * Interactive Narrative: the canvas (addendum 18, stage 4 — §1, §9).
@@ -314,19 +315,21 @@ export const narrativeMap = (file: ProjectFile, filter: GraphFilter = {}): Narra
 export const describeGraph = (file: ProjectFile, map: NarrativeMap): string => {
   if (map.nodes.length === 0) {
     return elementsOf(file).length === 0
-      ? 'Nothing on the board yet. Add a node to start the graph.'
-      : 'Nothing matches that.';
+      ? tx('Nothing on the board yet. Add a node to start the graph.')
+      : tx('Nothing matches that.');
   }
   const parts = [
-    `${map.nodes.length} node${map.nodes.length === 1 ? '' : 's'}`,
-    `${map.links.length} connection${map.links.length === 1 ? '' : 's'}`,
+    map.nodes.length === 1 ? tx('{count} node', { count: map.nodes.length }) : tx('{count} nodes', { count: map.nodes.length }),
+    map.links.length === 1
+      ? tx('{count} connection', { count: map.links.length })
+      : tx('{count} connections', { count: map.links.length }),
   ];
   const spine = map.nodes.filter((one) => one.onSpine).length;
-  if (spine > 0) parts.push(`${spine} on the spine`);
+  if (spine > 0) parts.push(tx('{count} on the spine', { count: spine }));
   const converging = map.nodes.filter((one) => one.waysIn > 1).length;
-  if (converging > 0) parts.push(`${converging} converging`);
+  if (converging > 0) parts.push(tx('{count} converging', { count: converging }));
   if (map.strandedCount > 0) {
-    parts.push(`${map.strandedCount} nothing reaches`);
+    parts.push(tx('{count} nothing reaches', { count: map.strandedCount }));
   }
   return `${parts.join(' · ')}.`;
 };
@@ -342,14 +345,14 @@ export const describeNode = (node: GraphNode): string => {
   const parts: string[] = [];
   // Said in words, because the mark that carries it on the card is a stripe
   // down one edge and a stripe explains itself to nobody.
-  if (node.element.entry) parts.push('starts here');
-  if (node.scenePosition !== null) parts.push(`scene ${node.scenePosition}`);
-  if (node.stranded) parts.push('nothing leads here');
-  else if (node.waysIn > 1) parts.push(`${node.waysIn} ways in`);
-  if (node.waysOut === 0) parts.push(node.element.endsHere || node.kind === 'ending' ? 'ends here' : 'no way on');
-  else parts.push(`${node.waysOut} way${node.waysOut === 1 ? '' : 's'} on`);
-  if (node.gated) parts.push('gated');
-  if (node.changes) parts.push('changes the world');
+  if (node.element.entry) parts.push(tx('starts here'));
+  if (node.scenePosition !== null) parts.push(tx('scene {scene}', { scene: node.scenePosition }));
+  if (node.stranded) parts.push(tx('nothing leads here'));
+  else if (node.waysIn > 1) parts.push(tx('{count} ways in', { count: node.waysIn }));
+  if (node.waysOut === 0) parts.push(node.element.endsHere || node.kind === 'ending' ? tx('ends here') : tx('no way on'));
+  else parts.push(node.waysOut === 1 ? tx('{count} way on', { count: node.waysOut }) : tx('{count} ways on', { count: node.waysOut }));
+  if (node.gated) parts.push(tx('gated'));
+  if (node.changes) parts.push(tx('changes the world'));
   return parts.join(' · ');
 };
 

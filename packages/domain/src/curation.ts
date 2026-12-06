@@ -8,6 +8,7 @@ import type { Beat, StructuralUnit } from './entities/structure.js';
 import type { BeatId, StructuralUnitId } from './ids.js';
 import type { ProjectFile } from './project-file.js';
 import type { Submission } from './submission.js';
+import { N_, tx } from './say.js';
 
 /**
  * The Curation Tray, and the master merge (addendum 07 §12, stage 9).
@@ -62,8 +63,8 @@ export const trayHowSchema = z.enum(TRAY_HOWS);
 export type TrayHow = (typeof TRAY_HOWS)[number];
 
 export const HOW_NAMES: Record<TrayHow, string> = {
-  add: 'Alongside what is there',
-  replace: 'In place of it',
+  add: N_('Alongside what is there'),
+  replace: N_('In place of it'),
 };
 
 export const trayItemSchema = z.object({
@@ -164,11 +165,11 @@ export type MergeRefusal =
 export const mergeRefusalText = (refusal: MergeRefusal): string => {
   switch (refusal.reason) {
     case 'nothing_in_tray':
-      return 'There is nothing in the tray to take.';
+      return tx('There is nothing in the tray to take.');
     case 'no_such_record':
-      return `“${refusal.label}” is not in the version it was taken from any more.`;
+      return tx('“{label}” is not in the version it was taken from any more.', { label: refusal.label });
     case 'no_such_scene':
-      return `“${refusal.label}” has no scene to go into. Say which scene it joins.`;
+      return tx('“{label}” has no scene to go into. Say which scene it joins.', { label: refusal.label });
   }
 };
 

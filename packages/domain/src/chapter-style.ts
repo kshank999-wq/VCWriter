@@ -29,6 +29,7 @@ import {
   type PlacedMarker,
 } from './markers.js';
 import type { StoryMarkerId } from './ids.js';
+import { N_, tx } from './say.js';
 
 /**
  * How a book sets the type on its chapter pages (addendum 02 §12a).
@@ -500,10 +501,10 @@ export const bookFaceOf = (file: ProjectFile): string => {
 
 /** What each template is called, and what it does, for the tiles. */
 export const CHAPTER_TEMPLATE_WORDS: Record<ChapterTemplate, { name: string; says: string }> = {
-  graphic_top: { name: 'Graphic at the top', says: 'The picture first, then the heading and the summary under it.' },
-  graphic_middle: { name: 'Graphic in the middle', says: 'The heading, the picture, then the summary.' },
-  graphic_bottom: { name: 'Graphic at the bottom', says: 'The heading and the summary, the picture at the foot.' },
-  full_page: { name: 'Full-page art', says: 'The picture is the page, edge to edge; the number and the name are drawn into it.' },
+  graphic_top: { name: N_('Graphic at the top'), says: N_('The picture first, then the heading and the summary under it.') },
+  graphic_middle: { name: N_('Graphic in the middle'), says: N_('The heading, the picture, then the summary.') },
+  graphic_bottom: { name: N_('Graphic at the bottom'), says: N_('The heading and the summary, the picture at the foot.') },
+  full_page: { name: N_('Full-page art'), says: N_('The picture is the page, edge to edge; the number and the name are drawn into it.') },
 };
 
 /**
@@ -627,14 +628,19 @@ export const defaultContentsHeading = (format: ProjectFormat): string =>
  */
 export const describeChapterContents = (file: ProjectFile, markerId: StoryMarkerId | null): string => {
   const nouns = nounsFor(file.project.format);
-  const plural = nouns.unitPlural.toLowerCase();
-  if (!numbersDivisions(file)) return `This book does not number its ${plural}, so there is nothing to list.`;
+  const plural = tx(nouns.unitPlural).toLowerCase();
+  if (!numbersDivisions(file)) return tx('This book does not number its {units}, so there is nothing to list.', { units: plural });
   const lines = markerId ? chapterContents(file, markerId) : [];
   if (lines.length === 0) {
-    return `Each ${nouns.division.toLowerCase()} opening lists the ${plural} under it, with the number each one prints.`;
+    return tx('Each {division} opening lists the {units} under it, with the number each one prints.', {
+      division: tx(nouns.division).toLowerCase(),
+      units: plural,
+    });
   }
   const said = lines.map((line) => [line.number, line.title.trim()].filter(Boolean).join(' ')).join(', ');
-  return `This page would list ${lines.length} ${lines.length === 1 ? nouns.unit.toLowerCase() : plural}: ${said}.`;
+  return lines.length === 1
+    ? tx('This page would list {count} {unit}: {list}.', { count: lines.length, unit: tx(nouns.unit).toLowerCase(), list: said })
+    : tx('This page would list {count} {units}: {list}.', { count: lines.length, units: plural, list: said });
 };
 
 /**

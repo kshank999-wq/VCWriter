@@ -4,6 +4,7 @@ import { lineStyleSchema, lineStyleVars, type ChapterPageStyle, type LineStyle }
 import { faceStackOf } from './book-layout.js';
 import { sinkDrop } from './sinks.js';
 import type { BookFont } from './entities/book.js';
+import { N_ } from './say.js';
 
 /**
  * How a page of the front matter is set (addendum 20 §9, from Ken: *the
@@ -44,10 +45,10 @@ export type PartTemplate = (typeof PART_TEMPLATES)[number];
 export type PartAlign = 'left' | 'center' | 'right';
 
 export const PART_TEMPLATE_WORDS: Record<PartTemplate, { name: string; says: string; drop: number }> = {
-  upper_third: { name: 'Upper third', says: 'A third of the way down: what most books do.', drop: 33 },
-  optical: { name: 'Optical centre', says: 'A little above the middle, where the eye reads the centre to be.', drop: 42 },
-  centred: { name: 'Centred', says: 'At the true middle of the page.', drop: 50 },
-  low: { name: 'Low', says: 'Low on the page, the space above it doing the work.', drop: 62 },
+  upper_third: { name: N_('Upper third'), says: N_('A third of the way down: what most books do.'), drop: 33 },
+  optical: { name: N_('Optical centre'), says: N_('A little above the middle, where the eye reads the centre to be.'), drop: 42 },
+  centred: { name: N_('Centred'), says: N_('At the true middle of the page.'), drop: 50 },
+  low: { name: N_('Low'), says: N_('Low on the page, the space above it doing the work.'), drop: 62 },
 };
 
 /** The book's own face, or one of the book faces chosen for this page alone. */

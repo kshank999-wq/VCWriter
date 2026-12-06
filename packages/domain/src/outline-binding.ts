@@ -14,6 +14,7 @@ import type { Outline, OutlineItem } from './entities/outline.js';
 import type { Beat, StoryMarker, StructuralUnit } from './entities/structure.js';
 import type { ProjectFile } from './project-file.js';
 import type { BeatId, OutlineId, OutlineItemId, StoryMarkerId, StructuralUnitId } from './ids.js';
+import { N_, tx } from './say.js';
 
 /**
  * Promotion: the outline into the script (addendum 06 §6), stage 5.
@@ -434,15 +435,16 @@ export const refusedRows = (
   const outline = findOutline(file, outlineId);
   if (!outline) return [];
   const PLAIN: Record<string, string> = {
-    'a chapter starts on a section, and this one has none yet': 'a chapter needs a section inside it first',
-    'its scene is still a plan': 'it needs a section above it — drag it onto one',
-    'there is no track to put a scene in': 'there is no track to put it on',
+    'a chapter starts on a section, and this one has none yet': N_('a chapter needs a section inside it first'),
+    'its scene is still a plan': N_('it needs a section above it — drag it onto one'),
+    'there is no track to put a scene in': N_('there is no track to put it on'),
   };
   return outlineRowsInOrder(outline)
     .filter((item) => promoteKindIn(outline, item) !== null && !isPromoted(item))
     .map((item) => {
-      const why = canPromote(file, outline, item) ?? 'it could not be placed';
-      return { item, why: PLAIN[why] ?? why };
+      const why = canPromote(file, outline, item) ?? N_('it could not be placed');
+      // The refusal itself is a key the panel compares; what is said is its plain words.
+      return { item, why: tx(PLAIN[why] ?? why) };
     });
 };
 
@@ -571,18 +573,24 @@ export interface DivisionRemoval {
  */
 export const divisionRemoval = (file: ProjectFile, markerId: StoryMarkerId): DivisionRemoval => {
   const nouns = nounsFor(file.project.format);
-  const noun = nouns.division.toLowerCase();
+  const noun = tx(nouns.division).toLowerCase();
   const sections = divisionSpan(file, markerId);
   if (emptyDivision(file, markerId)) {
     return {
-      comfort: `Nothing is written in it, so the ${noun} and its empty ${sections.length === 1 ? 'section' : 'sections'} go.`,
+      comfort:
+        sections.length === 1
+          ? tx('Nothing is written in it, so the {division} and its empty section go.', { division: noun })
+          : tx('Nothing is written in it, so the {division} and its empty sections go.', { division: noun }),
       refusal: null,
     };
   }
   if (holdsWholeWorks(file.project.format)) {
     return {
       comfort: '',
-      refusal: `This ${noun} has writing in it, and a ${noun} is never run together with the one before it. Cut the writing on the Write page if the ${noun} is to go.`,
+      refusal: tx(
+        'This {division} has writing in it, and a {division} is never run together with the one before it. Cut the writing on the Write page if the {division} is to go.',
+        { division: noun },
+      ),
     };
   }
   const one = sections.length === 1;
@@ -593,12 +601,16 @@ export const divisionRemoval = (file: ProjectFile, markerId: StoryMarkerId): Div
   // is true.
   if (isFirstDivision(file, markerId)) {
     return {
-      comfort: `The ${noun} break goes. ${one ? 'Its section stays' : 'Its sections stay'} where ${one ? 'it is' : 'they are'}, ahead of the first ${noun}; not a word is cut.`,
+      comfort: one
+        ? tx('The {division} break goes. Its section stays where it is, ahead of the first {division}; not a word is cut.', { division: noun })
+        : tx('The {division} break goes. Its sections stay where they are, ahead of the first {division}; not a word is cut.', { division: noun }),
       refusal: null,
     };
   }
   return {
-    comfort: `The ${noun} break goes. ${one ? 'Its section joins' : 'Its sections join'} the one before; not a word is cut.`,
+    comfort: one
+      ? tx('The {division} break goes. Its section joins the one before; not a word is cut.', { division: noun })
+      : tx('The {division} break goes. Its sections join the one before; not a word is cut.', { division: noun }),
     refusal: null,
   };
 };
@@ -669,17 +681,17 @@ export interface DivisionStart {
  * says so rather than quietly starting it a page early.
  */
 export const divisionStart = (file: ProjectFile, unitId: StructuralUnitId | null): DivisionStart => {
-  const noun = nounsFor(file.project.format).division.toLowerCase();
+  const noun = tx(nounsFor(file.project.format).division).toLowerCase();
   const none = (refusal: string): DivisionStart => ({ unitId: null, act: null, comfort: '', refusal });
   if (unitId === null) {
-    return none(`A ${noun} begins where a section begins. Choose a page that opens one.`);
+    return none(tx('A {division} begins where a section begins. Choose a page that opens one.', { division: noun }));
   }
   const unit = file.units.find((one) => one.id === unitId);
-  if (!unit) return none('The book is still being set.');
+  if (!unit) return none(tx('The book is still being set.'));
   const kind = defaultMarkerKind(file.project.format);
   const standing = file.markers.find((one) => one.unitId === unitId);
   if (standing && standing.kind === kind) {
-    return none(`A ${noun} already begins on this page.`);
+    return none(tx('A {division} already begins on this page.', { division: noun }));
   }
   // How much writing it would gather: from here to the next break of its own
   // kind, which is `divisionSpan`'s rule asked before the marker exists.
@@ -693,10 +705,11 @@ export const divisionStart = (file: ProjectFile, unitId: StructuralUnitId | null
   }
   return {
     unitId,
-    act: `Start a ${noun} here…`,
-    comfort: `The ${held === 1 ? 'section' : `${held} sections`} from here to the next ${noun} ${
-      held === 1 ? 'becomes' : 'become'
-    } one ${noun}. Not a word is cut.`,
+    act: tx('Start a {division} here…', { division: noun }),
+    comfort:
+      held === 1
+        ? tx('The section from here to the next {division} becomes one {division}. Not a word is cut.', { division: noun })
+        : tx('The {count} sections from here to the next {division} become one {division}. Not a word is cut.', { count: held, division: noun }),
     refusal: null,
   };
 };
@@ -873,7 +886,7 @@ export const rowOutOfStep = (file: ProjectFile, outline: Outline, itemId: Outlin
       const outlineFirst = step === 1;
       const scriptFirst = mine < theirs;
       if (outlineFirst !== scriptFirst) {
-        return { itemId, otherTitle: other.title.trim() || 'the one beside it', outlineFirst };
+        return { itemId, otherTitle: other.title.trim() || tx('the one beside it'), outlineFirst };
       }
       break;
     }

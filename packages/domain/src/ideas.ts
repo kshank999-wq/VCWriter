@@ -10,6 +10,7 @@ import type { ResearchItem } from './entities/research.js';
 import type { ResearchCategory } from './entities/research.js';
 import type { ResearchCategoryId, ResearchItemId } from './ids.js';
 import type { Submission } from './submission.js';
+import { tx } from './say.js';
 
 /**
  * The brainstorming room (addendum 07 §11, stage 7).
@@ -62,7 +63,7 @@ export const ideaAuthorId = (item: ResearchItem, submission: Submission): string
 
 /** What to call the person whose box this is. */
 export const boxName = (box: IdeaBox): string =>
-  box.seat ? seatName(box.seat) : 'Somebody no longer in the room';
+  box.seat ? seatName(box.seat) : tx('Somebody no longer in the room');
 
 /** The colour a box wears, or a quiet grey where the room does not know them. */
 export const boxColour = (box: IdeaBox): string => box.seat?.colour || '#666666';
@@ -94,8 +95,8 @@ export type FileRefusal = { reason: 'no_such_category' } | { reason: 'nothing_ch
 
 export const fileRefusalText = (refusal: FileRefusal): string =>
   refusal.reason === 'no_such_category'
-    ? 'That heading is not in this project’s research.'
-    : 'Nothing was chosen to file.';
+    ? tx('That heading is not in this project’s research.')
+    : tx('Nothing was chosen to file.');
 
 /**
  * Take ideas into the project's own research (§11).
@@ -170,5 +171,5 @@ export const filingChoices = (file: ProjectFile): ResearchCategory[] =>
  */
 export const filedNote = (box: IdeaBox): string =>
   box.filed
-    ? 'Taken into the project’s research. Still here, still theirs.'
-    : 'Not filed yet. Reading it changes nothing.';
+    ? tx('Taken into the project’s research. Still here, still theirs.')
+    : tx('Not filed yet. Reading it changes nothing.');
