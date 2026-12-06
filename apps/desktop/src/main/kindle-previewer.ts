@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { access } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { t } from './i18n';
 
 /**
  * Kindle Previewer (addendum 23 §9): Amazon's own reader for checking a
@@ -47,7 +48,7 @@ export const kindlePreviewerStatus = async (): Promise<PreviewerStatus> => {
 /** Open an EPUB in Kindle Previewer. Resolves to what stopped it, or null. */
 export const openInKindlePreviewer = async (epubPath: string): Promise<string | null> => {
   const status = await kindlePreviewerStatus();
-  if (!status.installed || !status.path) return 'Kindle Previewer is not installed on this computer.';
+  if (!status.installed || !status.path) return t('Kindle Previewer is not installed on this computer.');
   try {
     const child =
       process.platform === 'darwin'
@@ -56,6 +57,6 @@ export const openInKindlePreviewer = async (epubPath: string): Promise<string | 
     child.unref();
     return null;
   } catch (cause) {
-    return cause instanceof Error ? cause.message : 'Kindle Previewer could not be started.';
+    return cause instanceof Error ? cause.message : t('Kindle Previewer could not be started.');
   }
 };

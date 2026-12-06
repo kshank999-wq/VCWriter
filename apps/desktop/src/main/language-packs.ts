@@ -11,6 +11,7 @@ import {
   type PackCatalog,
 } from '@vcwriter/domain';
 import { SITE_URL } from './cloud';
+import { t } from './i18n';
 
 /**
  * Language packs on this computer (addendum 49 §13). Each is one JSON file
@@ -68,9 +69,9 @@ export const packCatalog = async (): Promise<PackCatalog> => {
   try {
     response = await fetch(`${SITE_URL}/language-packs/index.json`, { headers: { 'cache-control': 'no-cache' } });
   } catch {
-    throw new Error('vc-writer.com could not be reached. The languages already here still work.');
+    throw new Error(t('vc-writer.com could not be reached. The languages already here still work.'));
   }
-  if (!response.ok) throw new Error(`The list of languages could not be read (${response.status}).`);
+  if (!response.ok) throw new Error(t('The list of languages could not be read ({status}).', { status: response.status }));
   return packCatalogSchema.parse(await response.json());
 };
 
@@ -79,11 +80,11 @@ export const downloadPack = async (id: string): Promise<LanguagePackInfo> => {
   try {
     response = await fetch(`${SITE_URL}/language-packs/${languagePackIdSchema.parse(id)}.json`, { headers: { 'cache-control': 'no-cache' } });
   } catch {
-    throw new Error('vc-writer.com could not be reached. Try again when the connection is back.');
+    throw new Error(t('vc-writer.com could not be reached. Try again when the connection is back.'));
   }
-  if (!response.ok) throw new Error(`That language could not be downloaded (${response.status}).`);
+  if (!response.ok) throw new Error(t('That language could not be downloaded ({status}).', { status: response.status }));
   const read = readLanguagePack(await response.json());
-  if (!read.ok) throw new Error(`The downloaded pack could not be used: ${read.why}`);
+  if (!read.ok) throw new Error(t('The downloaded pack could not be used: {why}', { why: read.why }));
   return keep(read.pack);
 };
 
@@ -93,7 +94,7 @@ export const installPackFile = async (path: string): Promise<{ info: LanguagePac
   try {
     raw = JSON.parse(await readFile(path, 'utf8'));
   } catch {
-    throw new Error('That file is not a language pack: it is not JSON.');
+    throw new Error(t('That file is not a language pack: it is not JSON.'));
   }
   const read = readLanguagePack(raw);
   if (!read.ok) throw new Error(read.why);

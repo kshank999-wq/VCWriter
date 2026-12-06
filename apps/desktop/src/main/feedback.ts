@@ -2,6 +2,7 @@ import { app, net } from 'electron';
 import { feedbackSubmissionSchema, type FeedbackSubmission } from '@vcwriter/domain';
 import { accessToken } from './cloud';
 import { devicePlatform } from './device';
+import { t } from './i18n';
 
 /**
  * Help → Comments and suggestions (addendum 50): the writer's message, with
@@ -31,14 +32,14 @@ export const sendFeedback = async (
       body: JSON.stringify(body),
     });
   } catch {
-    throw new Error('vc-writer.com could not be reached. Check the connection and send it again — your message is still here.');
+    throw new Error(t('vc-writer.com could not be reached. Check the connection and send it again — your message is still here.'));
   }
   if (!response.ok) {
     const payload = (await response.json().catch(() => null)) as { error?: string } | null;
     throw new Error(
       response.status === 429
-        ? 'That is a lot of messages in an hour. Please send this one a little later.'
-        : (payload?.error ?? `Your message could not be sent (${response.status}).`),
+        ? t('That is a lot of messages in an hour. Please send this one a little later.')
+        : (payload?.error ?? t('Your message could not be sent ({status}).', { status: response.status })),
     );
   }
 };

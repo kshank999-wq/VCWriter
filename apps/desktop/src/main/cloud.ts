@@ -37,6 +37,7 @@ import {
   type Standing,
   type SyncCollection,
 } from '@vcwriter/domain';
+import { t } from './i18n';
 
 /**
  * The desktop's connection to Supabase: sign-in, project sync and the capture
@@ -161,7 +162,7 @@ export const requestSignInCode = async (email: string): Promise<void> => {
   // With sign-ups switched off in Supabase (addendum 09 §14d), a new account
   // is made on the website, behind its CAPTCHA, and never from here.
   if (error && /signups? not allowed|signup.*disabled/i.test(error.message)) {
-    throw new CloudError('There is no VC Writer account for that address yet. Make one at vc-writer.com/signin, then sign in here.');
+    throw new CloudError(t('There is no VC Writer account for that address yet. Make one at vc-writer.com/signin, then sign in here.'));
   }
   if (error) throw new CloudError(error.message);
 };
@@ -170,7 +171,7 @@ export const requestSignInCode = async (email: string): Promise<void> => {
 export const verifySignInCode = async (email: string, token: string): Promise<AccountStatus> => {
   const { data, error } = await supabase().auth.verifyOtp({ email, token, type: 'email' });
   if (error) throw new CloudError(error.message);
-  if (!data.session) throw new CloudError('That code was accepted but no session came back. Try again.');
+  if (!data.session) throw new CloudError(t('That code was accepted but no session came back. Try again.'));
   await storeSession(data.session);
   return { configured: true, signedIn: true, email: data.session.user.email ?? null };
 };
@@ -206,7 +207,7 @@ const writeSyncState = async (projectId: string, lastSyncedAt: string): Promise<
 
 const requireUserId = async (): Promise<string> => {
   const { data, error } = await supabase().auth.getUser();
-  if (error || !data.user) throw new CloudError('Sign in to sync this project.');
+  if (error || !data.user) throw new CloudError(t('Sign in to sync this project.'));
   return data.user.id;
 };
 
@@ -337,7 +338,7 @@ export const requestSceneReview = async (input: {
   language?: 'en' | 'es';
 }): Promise<SceneVerdict> => {
   const { data, error } = await supabase().auth.getSession();
-  if (error || !data.session) throw new CloudError('Sign in to use the Final Editor.');
+  if (error || !data.session) throw new CloudError(t('Sign in to use the Final Editor.'));
 
   const response = await fetch(`${SITE_URL}/api/ai/scene-review`, {
     method: 'POST',
@@ -347,7 +348,7 @@ export const requestSceneReview = async (input: {
     },
     body: JSON.stringify(input),
   }).catch(() => {
-    throw new CloudError('vc-writer.com could not be reached. Check your connection and try again.');
+    throw new CloudError(t('vc-writer.com could not be reached. Check your connection and try again.'));
   });
 
   const payload = (await response.json().catch(() => null)) as
@@ -355,7 +356,7 @@ export const requestSceneReview = async (input: {
     | null;
 
   if (!response.ok || !payload?.verdict) {
-    throw new CloudError(payload?.error ?? `The structural read failed (${response.status})`);
+    throw new CloudError(payload?.error ?? t('The structural read failed ({status})', { status: response.status }));
   }
   return payload.verdict;
 };
@@ -369,12 +370,12 @@ export const requestSceneReview = async (input: {
  */
 export const sceneReviewStatus = async (): Promise<SceneReviewAvailability> => {
   if (!isCloudConfigured()) {
-    return { available: false, reason: 'This build has no connection to vc-writer.com.' };
+    return { available: false, reason: t('This build has no connection to vc-writer.com.') };
   }
 
   const { data, error } = await supabase().auth.getSession();
   if (error || !data.session) {
-    return { available: false, reason: 'Sign in to use the Final Editor.' };
+    return { available: false, reason: t('Sign in to use the Final Editor.') };
   }
 
   try {
@@ -385,7 +386,7 @@ export const sceneReviewStatus = async (): Promise<SceneReviewAvailability> => {
       | { configured?: boolean; signedIn?: boolean; entitled?: boolean; reason?: string | null }
       | null;
     if (!response.ok || !payload) {
-      return { available: false, reason: 'AI review could not be reached just now.' };
+      return { available: false, reason: t('AI review could not be reached just now.') };
     }
     return {
       available: payload.configured === true && payload.entitled === true,
@@ -393,7 +394,7 @@ export const sceneReviewStatus = async (): Promise<SceneReviewAvailability> => {
     };
   } catch {
     // Offline is not an error worth a dialog; the button simply says so.
-    return { available: false, reason: 'vc-writer.com could not be reached.' };
+    return { available: false, reason: t('vc-writer.com could not be reached.') };
   }
 };
 
@@ -404,16 +405,16 @@ export const sceneReviewStatus = async (): Promise<SceneReviewAvailability> => {
  */
 export const requestDeepCheck = async (input: DeepCheckInput): Promise<DeepCheckAnswer> => {
   const { data, error } = await supabase().auth.getSession();
-  if (error || !data.session) throw new CloudError('Sign in to use the AI check.');
+  if (error || !data.session) throw new CloudError(t('Sign in to use the AI check.'));
   const response = await fetch(`${SITE_URL}/api/ai/deep-check`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${data.session.access_token}` },
     body: JSON.stringify(input),
   }).catch(() => {
-    throw new CloudError('vc-writer.com could not be reached. Check your connection and try again.');
+    throw new CloudError(t('vc-writer.com could not be reached. Check your connection and try again.'));
   });
   const payload = (await response.json().catch(() => null)) as (Partial<DeepCheckAnswer> & { error?: string }) | null;
-  if (!response.ok || !payload?.findings) throw new CloudError(payload?.error ?? `The AI check failed (${response.status})`);
+  if (!response.ok || !payload?.findings) throw new CloudError(payload?.error ?? t('The AI check failed ({status})', { status: response.status }));
   return payload as DeepCheckAnswer;
 };
 
@@ -423,10 +424,10 @@ export const editCreditStanding = async (): Promise<EditCreditStanding> => {
   const { data, error } = await supabase().auth.getSession();
   if (error || !data.session) return { signedIn: false, configured: true, balance: 0 };
   const response = await fetch(`${SITE_URL}/api/edit-credits`, { headers: { authorization: `Bearer ${data.session.access_token}` } }).catch(() => {
-    throw new CloudError('vc-writer.com could not be reached.');
+    throw new CloudError(t('vc-writer.com could not be reached.'));
   });
   const payload = (await response.json().catch(() => null)) as (EditCreditStanding & { error?: string }) | null;
-  if (!response.ok || !payload) throw new CloudError(payload?.error ?? 'Your edit credits could not be read.');
+  if (!response.ok || !payload) throw new CloudError(payload?.error ?? t('Your edit credits could not be read.'));
   return { signedIn: payload.signedIn, configured: payload.configured, balance: payload.balance };
 };
 
@@ -453,7 +454,7 @@ export const requestLearningAid = async (input: {
   sectionTitle: string;
 }): Promise<LearningSuggestion> => {
   const { data, error } = await supabase().auth.getSession();
-  if (error || !data.session) throw new CloudError('Sign in to have a suggestion written.');
+  if (error || !data.session) throw new CloudError(t('Sign in to have a suggestion written.'));
 
   const response = await fetch(`${SITE_URL}/api/ai/learning-aid`, {
     method: 'POST',
@@ -463,7 +464,7 @@ export const requestLearningAid = async (input: {
     },
     body: JSON.stringify(input),
   }).catch(() => {
-    throw new CloudError('vc-writer.com could not be reached. Check your connection and try again.');
+    throw new CloudError(t('vc-writer.com could not be reached. Check your connection and try again.'));
   });
 
   const payload = (await response.json().catch(() => null)) as
@@ -471,7 +472,7 @@ export const requestLearningAid = async (input: {
     | null;
 
   if (!response.ok || !payload?.suggestion) {
-    throw new CloudError(payload?.error ?? `The suggestion could not be written (${response.status})`);
+    throw new CloudError(payload?.error ?? t('The suggestion could not be written ({status})', { status: response.status }));
   }
   return payload.suggestion;
 };
@@ -489,7 +490,7 @@ export const requestNoteCategories = async (input: {
   categories: string[];
 }): Promise<Array<{ name: string; because: string }>> => {
   const { data, error } = await supabase().auth.getSession();
-  if (error || !data.session) throw new CloudError('Sign in to have groupings named.');
+  if (error || !data.session) throw new CloudError(t('Sign in to have groupings named.'));
 
   const response = await fetch(`${SITE_URL}/api/ai/note-categories`, {
     method: 'POST',
@@ -499,7 +500,7 @@ export const requestNoteCategories = async (input: {
     },
     body: JSON.stringify(input),
   }).catch(() => {
-    throw new CloudError('vc-writer.com could not be reached. Check your connection and try again.');
+    throw new CloudError(t('vc-writer.com could not be reached. Check your connection and try again.'));
   });
 
   const payload = (await response.json().catch(() => null)) as
@@ -507,7 +508,7 @@ export const requestNoteCategories = async (input: {
     | null;
 
   if (!response.ok || !payload?.ideas) {
-    throw new CloudError(payload?.error ?? `The groupings could not be named (${response.status})`);
+    throw new CloudError(payload?.error ?? t('The groupings could not be named ({status})', { status: response.status }));
   }
   return payload.ideas;
 };
@@ -515,11 +516,11 @@ export const requestNoteCategories = async (input: {
 /** Whether they can be asked for, so the button is absent rather than broken. */
 export const noteCategoriesStatus = async (): Promise<SceneReviewAvailability> => {
   if (!isCloudConfigured()) {
-    return { available: false, reason: 'This build has no connection to vc-writer.com.' };
+    return { available: false, reason: t('This build has no connection to vc-writer.com.') };
   }
   const { data, error } = await supabase().auth.getSession();
   if (error || !data.session) {
-    return { available: false, reason: 'Sign in to have groupings named.' };
+    return { available: false, reason: t('Sign in to have groupings named.') };
   }
   try {
     const response = await fetch(`${SITE_URL}/api/ai/note-categories`, {
@@ -529,7 +530,7 @@ export const noteCategoriesStatus = async (): Promise<SceneReviewAvailability> =
       | { configured?: boolean; entitled?: boolean; reason?: string | null }
       | null;
     if (!response.ok || !payload) {
-      return { available: false, reason: 'Naming groupings could not be reached just now.' };
+      return { available: false, reason: t('Naming groupings could not be reached just now.') };
     }
     return {
       available: payload.configured === true && payload.entitled === true,
@@ -538,7 +539,7 @@ export const noteCategoriesStatus = async (): Promise<SceneReviewAvailability> =
   } catch {
     // Offline is not an error worth a dialog; the button simply is not there,
     // and the read ideas go on working.
-    return { available: false, reason: 'vc-writer.com could not be reached.' };
+    return { available: false, reason: t('vc-writer.com could not be reached.') };
   }
 };
 
@@ -556,7 +557,7 @@ export const sendOneSheet = async (input: {
   sheet: Record<string, string>;
 }): Promise<true> => {
   const { data, error } = await supabase().auth.getSession();
-  if (error || !data.session) throw new CloudError('Sign in to send a one-sheet.');
+  if (error || !data.session) throw new CloudError(t('Sign in to send a one-sheet.'));
 
   const response = await fetch(`${SITE_URL}/api/one-sheet`, {
     method: 'POST',
@@ -566,12 +567,12 @@ export const sendOneSheet = async (input: {
     },
     body: JSON.stringify(input),
   }).catch(() => {
-    throw new CloudError('vc-writer.com could not be reached. Check your connection and try again.');
+    throw new CloudError(t('vc-writer.com could not be reached. Check your connection and try again.'));
   });
 
   const payload = (await response.json().catch(() => null)) as { sent?: boolean; error?: string } | null;
   if (!response.ok || payload?.sent !== true) {
-    throw new CloudError(payload?.error ?? `The one-sheet could not be sent (${response.status})`);
+    throw new CloudError(payload?.error ?? t('The one-sheet could not be sent ({status})', { status: response.status }));
   }
   return true;
 };
@@ -579,12 +580,12 @@ export const sendOneSheet = async (input: {
 /** Whether one can be asked for, before the writer clicks and finds out. */
 export const learningAidStatus = async (): Promise<SceneReviewAvailability> => {
   if (!isCloudConfigured()) {
-    return { available: false, reason: 'This build has no connection to vc-writer.com.' };
+    return { available: false, reason: t('This build has no connection to vc-writer.com.') };
   }
 
   const { data, error } = await supabase().auth.getSession();
   if (error || !data.session) {
-    return { available: false, reason: 'Sign in to have a suggestion written.' };
+    return { available: false, reason: t('Sign in to have a suggestion written.') };
   }
 
   try {
@@ -595,7 +596,7 @@ export const learningAidStatus = async (): Promise<SceneReviewAvailability> => {
       | { configured?: boolean; entitled?: boolean; reason?: string | null }
       | null;
     if (!response.ok || !payload) {
-      return { available: false, reason: 'Suggestions could not be reached just now.' };
+      return { available: false, reason: t('Suggestions could not be reached just now.') };
     }
     return {
       available: payload.configured === true && payload.entitled === true,
@@ -603,7 +604,7 @@ export const learningAidStatus = async (): Promise<SceneReviewAvailability> => {
     };
   } catch {
     // Offline is not an error worth a dialog; the button simply is not there.
-    return { available: false, reason: 'vc-writer.com could not be reached.' };
+    return { available: false, reason: t('vc-writer.com could not be reached.') };
   }
 };
 
@@ -614,7 +615,7 @@ export const learningAidStatus = async (): Promise<SceneReviewAvailability> => {
 /** The signed-in session's access token, for the endpoints that need one. */
 export const accessToken = async (): Promise<string> => {
   const { data, error } = await supabase().auth.getSession();
-  if (error || !data.session) throw new CloudError('Sign in first.');
+  if (error || !data.session) throw new CloudError(t('Sign in first.'));
   return data.session.access_token;
 };
 
@@ -654,13 +655,13 @@ export const activateLicense = async (input: {
     | null;
 
   if (response.status === 409) {
-    return { activated: false, message: payload?.error ?? 'No seat is free on this license.' };
+    return { activated: false, message: payload?.error ?? t('No seat is free on this license.') };
   }
   if (response.status === 404 || response.status === 401) {
-    return { activated: false, message: payload?.error ?? 'Enter your serial number to activate VC Writer.' };
+    return { activated: false, message: payload?.error ?? t('Enter your serial number to activate VC Writer.') };
   }
   if (!response.ok) {
-    throw new CloudError(payload?.error ?? `Activation failed (${response.status})`);
+    throw new CloudError(payload?.error ?? t('Activation failed ({status})', { status: response.status }));
   }
   return { activated: true, ...(payload?.reason ? { reason: payload.reason } : {}) };
 };
@@ -852,7 +853,7 @@ export const roomStanding = async (input: {
   const response = await fetch(`${SITE_URL}/api/rooms/${input.roomId}/master`, {
     headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
   });
-  if (!response.ok) throw new CloudError('The room did not answer.');
+  if (!response.ok) throw new CloudError(t('The room did not answer.'));
 
   const said = (await response.json()) as { versionId: string | null; contentHash: string; label?: string };
   const master: RoomMaster = {
@@ -906,7 +907,7 @@ export const contributeToRoom = async (input: {
     version?: { label: string; createdAt: string };
   };
   if (!response.ok || !body.version) {
-    throw new CloudError(body.error ?? 'The room would not take it.');
+    throw new CloudError(body.error ?? t('The room would not take it.'));
   }
 
   return { label: body.version.label, at: body.version.createdAt };
@@ -927,7 +928,7 @@ export const fetchRoomMaster = async (input: {
   const response = await fetch(`${SITE_URL}/api/rooms/${input.roomId}/master?with=document`, {
     headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
   });
-  if (!response.ok) throw new CloudError('The room did not answer.');
+  if (!response.ok) throw new CloudError(t('The room did not answer.'));
 
   const said = (await response.json()) as {
     versionId: string | null;

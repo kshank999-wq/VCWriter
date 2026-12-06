@@ -494,6 +494,8 @@ export interface VcWriterApi {
     screen: string;
     format: string;
   }): Promise<DesktopApiResult<true>>;
+  /** The language the main process says its messages in (addendum 49 §14). */
+  setLanguage?(id: string): Promise<DesktopApiResult<true>>;
   /** Language packs kept on this computer, and what vc-writer.com offers (addendum 49 §13). */
   languagePacks?: {
     list(): Promise<DesktopApiResult<LanguagePackInfo[]>>;
@@ -697,6 +699,7 @@ const api: VcWriterApi = {
   installUpdate: () => ipcRenderer.invoke('update:install'),
   sendFeedback: (input) => ipcRenderer.invoke('feedback:send', input),
   feedbackContext: () => ipcRenderer.invoke('feedback:context'),
+  setLanguage: (id) => ipcRenderer.invoke('i18n:setLanguage', id),
   languagePacks: {
     list: () => ipcRenderer.invoke('packs:list'),
     read: (id) => ipcRenderer.invoke('packs:read', id),

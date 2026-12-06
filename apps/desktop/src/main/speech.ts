@@ -5,6 +5,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { app, ipcMain, net, systemPreferences, utilityProcess, type UtilityProcess, type WebContents } from 'electron';
 import { SPEECH_MODEL, speechModelFiles } from '@vcwriter/domain';
+import { t } from './i18n';
 
 /**
  * Dictation heard on this computer (addendum 05, from Ken: *select a box…
@@ -49,7 +50,7 @@ const install = async (report: (progress: { fraction: number; file: string }) =>
     const target = join(folder(), file);
     await mkdir(dirname(target), { recursive: true });
     const response = await net.fetch(`${SPEECH_MODEL.repository}/${file}`);
-    if (!response.ok || !response.body) throw new Error(`Could not fetch ${file} (${response.status})`);
+    if (!response.ok || !response.body) throw new Error(t('Could not fetch {file} ({status})', { file, status: response.status }));
     const length = Number(response.headers.get('content-length') ?? 0);
     let received = 0;
     const body = Readable.fromWeb(response.body as never);
@@ -68,7 +69,7 @@ const install = async (report: (progress: { fraction: number; file: string }) =>
 const stopWorker = (): void => {
   worker?.kill();
   worker = null;
-  for (const pending of waiting.values()) pending.reject(new Error('Dictation was stopped'));
+  for (const pending of waiting.values()) pending.reject(new Error(t('Dictation was stopped')));
   waiting.clear();
 };
 
@@ -80,7 +81,7 @@ const ensureWorker = (): UtilityProcess => {
     if (!pending) return;
     waiting.delete(message.id);
     if (typeof message.text === 'string') pending.resolve(message.text);
-    else pending.reject(new Error(message.error ?? 'The speech could not be heard'));
+    else pending.reject(new Error(message.error ?? t('The speech could not be heard')));
   });
   child.on('exit', () => {
     if (worker === child) stopWorker();
@@ -90,7 +91,7 @@ const ensureWorker = (): UtilityProcess => {
 };
 
 const transcribe = (samples: Float32Array, fresh: boolean): Promise<string> => {
-  if (!speechStatus().installed) return Promise.reject(new Error('Dictation is not installed'));
+  if (!speechStatus().installed) return Promise.reject(new Error(t('Dictation is not installed')));
   const id = nextId++;
   return new Promise((resolve, reject) => {
     waiting.set(id, { resolve, reject });

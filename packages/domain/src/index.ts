@@ -234,3 +234,4 @@ export * from './natural-voices.js';
 export * from './speech-recognition.js';
 export * from './writing-type.js';
 export * from './timeline-view.js';
+export * from './say.js';

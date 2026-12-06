@@ -21,7 +21,7 @@ const renderer = join(here, '..');
 /** Every phrase the code marks for translation: `t('…')`, `tr('…')` and `N_('…')`. */
 const marked = (): string[] => {
   const found = new Set<string>();
-  const pattern = /\b(?:t|tr|N_)\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
+  const pattern = /\b(?:t|tr|N_|tx)\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
       const path = join(dir, name);
@@ -35,6 +35,9 @@ const marked = (): string[] => {
     }
   };
   walk(renderer);
+  // The main process and the domain say sentences to the writer too (§14).
+  walk(join(renderer, '../main'));
+  walk(join(renderer, '../../../../packages/domain/src'));
   return [...found];
 };
 

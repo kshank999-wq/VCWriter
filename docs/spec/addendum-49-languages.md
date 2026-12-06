@@ -181,6 +181,33 @@ for those things?* Yes: a language other than English and Spanish is a
   not spaces). Every pack needs a native speaker's review before it is
   published.
 
+## §14 The messages: main process and domain (6 December 2026)
+
+From Ken: *translate those messages too* — the sentences that were still
+English after §12 because the renderer does not write them.
+
+- **The domain** says a sentence to the writer through `tx('… {name} …',
+  {name})` (`packages/domain/src/say.ts`), with named blanks instead of
+  spliced strings, one whole sentence per plural form. `tx()` is English
+  until a host plugs in a translator with `setTranslator()`; the renderer and
+  the main process do, so the server and the tests stay English and pure.
+  Module tables are marked `N_()` and said with `tx()`.
+- **Left English on purpose:** what is stored in a project (default names),
+  what prints or exports in the book (it follows the book's language, §9),
+  identifiers, text sent to the AI or a server, and developer messages.
+- **The main process** has its own `t()` (`main/i18n.ts`) over the same
+  tables: the built-in Spanish, or an installed pack. The renderer tells it
+  the language at start and on every change, and again after a pack is
+  added or removed. Every error crossing the bridge goes through `fail()`,
+  which translates it, and turns the system's codes (`ENOENT`, `EACCES`,
+  `ENOSPC`, `EBUSY`, `EROFS`) into sentences a writer can act on. The
+  right-click spelling menu and the save and open dialogs' titles follow too.
+- The completeness test now reads the main process and the domain as well
+  as the renderer, so a new `tx()` or `t()` without Spanish fails it.
+- **Still English:** messages that come from Supabase or the website's API as
+  they are (the website is English), and the voice and dictation workers'
+  internal faults.
+
 ## Still English
 
 - Every screen of the renderer is now in `es.ts`, and the test holds it

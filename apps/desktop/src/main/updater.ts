@@ -14,6 +14,7 @@ import {
 } from '@vcwriter/domain';
 import { devicePlatform } from './device';
 import { macBundleOf, macInstallScript, WINDOWS_INSTALL_ARGS } from './update-install';
+import { t } from './i18n';
 
 /**
  * **Updates, as VC Composer does them** (spec §3.3, addendum 48).
@@ -105,19 +106,19 @@ export const networkReason = (cause: unknown): string => {
   const code = error?.cause?.code ?? error?.code ?? '';
   const detail = error?.cause?.message ?? error?.message ?? String(cause);
   const plain: Record<string, string> = {
-    ENOTFOUND: 'the address could not be found — is this computer online?',
-    ECONNRESET: 'the connection was cut off',
-    ECONNREFUSED: 'the connection was refused',
-    ETIMEDOUT: 'the connection timed out',
-    UND_ERR_CONNECT_TIMEOUT: 'the connection timed out',
-    UND_ERR_SOCKET: 'the connection was cut off',
+    ENOTFOUND: t('the address could not be found — is this computer online?'),
+    ECONNRESET: t('the connection was cut off'),
+    ECONNREFUSED: t('the connection was refused'),
+    ETIMEDOUT: t('the connection timed out'),
+    UND_ERR_CONNECT_TIMEOUT: t('the connection timed out'),
+    UND_ERR_SOCKET: t('the connection was cut off'),
   };
   if (plain[code]) return plain[code]!;
-  if (/ERR_INTERNET_DISCONNECTED/.test(detail)) return 'this computer is offline';
-  if (/ERR_NAME_NOT_RESOLVED/.test(detail)) return 'the address could not be found — is this computer online?';
-  if (/ERR_CONNECTION_(RESET|CLOSED|ABORTED)|terminated/i.test(detail)) return 'the connection was cut off';
-  if (/ERR_TIMED_OUT|timed out/i.test(detail)) return 'the connection timed out';
-  if (/CERT|certificate/i.test(detail)) return 'the secure connection could not be checked';
+  if (/ERR_INTERNET_DISCONNECTED/.test(detail)) return t('this computer is offline');
+  if (/ERR_NAME_NOT_RESOLVED/.test(detail)) return t('the address could not be found — is this computer online?');
+  if (/ERR_CONNECTION_(RESET|CLOSED|ABORTED)|terminated/i.test(detail)) return t('the connection was cut off');
+  if (/ERR_TIMED_OUT|timed out/i.test(detail)) return t('the connection timed out');
+  if (/CERT|certificate/i.test(detail)) return t('the secure connection could not be checked');
   return code ? `${detail} (${code})` : detail;
 };
 
@@ -153,7 +154,7 @@ export const checkForUpdate = async (): Promise<UpdateStatus> => {
       return (await response.json()) as { builds?: PublishedBuild[] };
     });
   } catch (cause) {
-    throw new Error(`vc-writer.com could not be asked about updates: ${networkReason(cause)}.`);
+    throw new Error(t('vc-writer.com could not be asked about updates: {reason}.', { reason: networkReason(cause) }));
   }
   return {
     decision: decideUpdate({ currentVersion, platform, osVersion: osVersion(), builds: payload.builds ?? [] }),
@@ -185,7 +186,7 @@ export const downloadUpdate = async (input: {
   onProgress?: (fraction: number) => void;
 }): Promise<DownloadedUpdate> => {
   const platform = devicePlatform();
-  if (!platform) throw new Error('This platform has no published builds.');
+  if (!platform) throw new Error(t('This platform has no published builds.'));
 
   // Already here and checked: nothing to fetch again.
   const state = await readState();
@@ -230,7 +231,7 @@ export const downloadUpdate = async (input: {
               body: JSON.stringify({ deviceFingerprint: input.deviceFingerprint }),
             });
       } catch (cause) {
-        throw new Error(`vc-writer.com could not be reached for the download: ${networkReason(cause)}`);
+        throw new Error(t('vc-writer.com could not be reached for the download: {reason}', { reason: networkReason(cause) }));
       }
     };
     let authorised = input.accessToken ? await ask('account') : null;
@@ -239,10 +240,10 @@ export const downloadUpdate = async (input: {
       // The account's refusal stands only where the computer has nothing better to say.
       if (!authorised || byComputer.ok || byComputer.status !== 401) authorised = byComputer;
     }
-    if (!authorised) throw refusal(`${NEEDS_SIGN_IN} Sign in to download the update.`);
+    if (!authorised) throw refusal(`${NEEDS_SIGN_IN} ${t('Sign in to download the update.')}`);
     const payload = (await authorised.json().catch(() => null)) as { url?: string; error?: string } | null;
     if (!authorised.ok || !payload?.url) {
-      const why = (authorised.status === 401 ? `${NEEDS_SIGN_IN} ` : '') + (payload?.error ?? `The download could not be authorised (${authorised.status})`);
+      const why = (authorised.status === 401 ? `${NEEDS_SIGN_IN} ` : '') + (payload?.error ?? t('The download could not be authorised ({status})', { status: authorised.status }));
       // Signed out or not licensed is an answer; a server hiccup is worth another try.
       if (authorised.status >= 400 && authorised.status < 500) throw refusal(why);
       throw new Error(why);
@@ -252,9 +253,9 @@ export const downloadUpdate = async (input: {
     try {
       installer = await request(payload.url);
     } catch (cause) {
-      throw new Error(`The update could not be downloaded: ${networkReason(cause)}`);
+      throw new Error(t('The update could not be downloaded: {reason}', { reason: networkReason(cause) }));
     }
-    if (!installer.ok || !installer.body) throw new Error(`The update could not be downloaded (${installer.status})`);
+    if (!installer.ok || !installer.body) throw new Error(t('The update could not be downloaded ({status})', { status: installer.status }));
     const total = Number(installer.headers.get('content-length') ?? 0);
     const hash = createHash('sha256');
     const out = createWriteStream(partial);
@@ -278,17 +279,17 @@ export const downloadUpdate = async (input: {
     } catch (cause) {
       out.destroy();
       await rm(partial, { force: true });
-      throw new Error(`The download stopped part way: ${networkReason(cause)}`);
+      throw new Error(t('The download stopped part way: {reason}', { reason: networkReason(cause) }));
     }
     if (total > 0 && received < total) {
       await rm(partial, { force: true });
-      throw new Error('The download stopped part way: the connection was cut off');
+      throw new Error(t('The download stopped part way: the connection was cut off'));
     }
     if (!checksumMatches(input.expectedSha256, hash.digest('hex'))) {
       // What arrived is not what was published; an installer that failed its check left lying about invites running it.
       await rm(partial, { force: true });
       throw new Error(
-        'The downloaded update did not match its published checksum, so it was thrown away. Try again; if it keeps happening, download VC Writer from your account page.',
+        t('The downloaded update did not match its published checksum, so it was thrown away. Try again; if it keeps happening, download VC Writer from your account page.'),
       );
     }
     await rename(partial, path);
@@ -344,8 +345,8 @@ export const setAutomaticUpdates = async (on: boolean): Promise<void> => {
 export const installUpdate = async (): Promise<string> => {
   const state = await readState();
   const ready = state.ready;
-  if (!ready || !(await exists(ready.path))) return 'There is no downloaded update to install. Check for updates first.';
-  if (!app.isPackaged) return 'This copy of VC Writer was not installed by an installer, so it cannot update itself.';
+  if (!ready || !(await exists(ready.path))) return t('There is no downloaded update to install. Check for updates first.');
+  if (!app.isPackaged) return t('This copy of VC Writer was not installed by an installer, so it cannot update itself.');
   const platform = devicePlatform();
 
   if (platform === 'windows') {
@@ -353,20 +354,20 @@ export const installUpdate = async (): Promise<string> => {
     child.unref();
   } else if (platform === 'macos') {
     const bundle = macBundleOf(app.getPath('exe'));
-    if (!bundle) return 'VC Writer could not find its own app to replace.';
+    if (!bundle) return t('VC Writer could not find its own app to replace.');
     try {
       await access(dirname(bundle), constants.W_OK);
       await access(bundle, constants.W_OK);
     } catch {
       await shell.openPath(ready.path);
-      return `VC Writer's folder cannot be written from here, so the disk image is open instead: drag VC Writer to ${basename(dirname(bundle))}, replacing the old one.`;
+      return t('VC Writer’s folder cannot be written from here, so the disk image is open instead: drag VC Writer to {folder}, replacing the old one.', { folder: basename(dirname(bundle)) });
     }
     const script = join(folder(), 'install.sh');
     await writeFile(script, macInstallScript({ pid: process.pid, dmg: ready.path, app: bundle, log: logFile() }));
     await chmod(script, 0o755);
     spawn('/bin/bash', [script], { detached: true, stdio: 'ignore' }).unref();
   } else {
-    return 'VC Writer updates itself on Windows and macOS.';
+    return t('VC Writer updates itself on Windows and macOS.');
   }
 
   await writeState({ ...state, ready: null, tried: { path: ready.path, version: ready.version } });

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { WRITING_LANGUAGES, type WritingLanguage } from '@vcwriter/domain';
+import { WRITING_LANGUAGES, setTranslator, type WritingLanguage } from '@vcwriter/domain';
+import { BUNDLED_SPANISH_VERSION } from './bundled';
 import { ES } from './es';
 
 /**
@@ -45,7 +46,7 @@ export const BUNDLED_SPANISH: Language & { phrases: Readonly<Record<string, stri
   englishName: 'Spanish',
   locale: 'es-ES',
   direction: 'ltr',
-  version: '2026.12.06',
+  version: BUNDLED_SPANISH_VERSION,
   source: 'built-in',
   phrases: ES,
 };
@@ -149,8 +150,18 @@ const mark = (): void => {
   }
 };
 
+/** The main process speaks the same language: its messages cross the bridge as sentences. */
+const tellMain = (): void => {
+  try {
+    void window.vcwriter?.setLanguage?.(currentLanguage());
+  } catch {
+    // No bridge (a test).
+  }
+};
+
 const announce = (): void => {
   mark();
+  tellMain();
   try {
     window.dispatchEvent(new Event(CHANGED));
   } catch {
@@ -174,7 +185,10 @@ export const setLanguageChoice = (choice: LanguageChoice): void => {
  */
 export const loadInstalledPacks = async (): Promise<void> => {
   const bridge = typeof window !== 'undefined' ? window.vcwriter?.languagePacks : undefined;
-  if (!bridge) return mark();
+  if (!bridge) {
+    tellMain();
+    return mark();
+  }
   try {
     const listed = await bridge.list();
     if (listed.ok && listed.data) {
@@ -186,6 +200,7 @@ export const loadInstalledPacks = async (): Promise<void> => {
   } catch {
     // The packs are a nicety: the program speaks English and Spanish without them.
   }
+  tellMain();
   mark();
 };
 
@@ -249,3 +264,9 @@ export const td = (english: string, language: LanguageId = currentLanguage()): s
 
 /** Which phrases a pack has: for the completeness test. */
 export const packFor = (language: LanguageId): Readonly<Record<string, string>> => PACKS.get(language)?.phrases ?? {};
+
+/**
+ * The domain's sentences (`tx()`, addendum 49 §14) are said through the
+ * same tables, so a refusal or a report reads in the writer's language too.
+ */
+setTranslator((phrase, vars) => t(phrase, vars));

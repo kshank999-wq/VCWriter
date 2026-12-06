@@ -11,6 +11,7 @@ import {
   type ProjectFile,
   type RecoveryReason,
 } from '@vcwriter/domain';
+import { t } from './i18n';
 
 /**
  * Project persistence on disk.
@@ -71,7 +72,7 @@ export const loadProject = async (path: string): Promise<LoadedProject> => {
   try {
     raw = JSON.parse(contents);
   } catch (cause) {
-    throw new ProjectFormatError(`${basename(path)} is not a valid VC Writer project file`, cause);
+    throw new ProjectFormatError(t('{file} is not a valid VC Writer project file', { file: basename(path) }), cause);
   }
 
   const declaredVersion = (raw as { formatVersion?: number })?.formatVersion;

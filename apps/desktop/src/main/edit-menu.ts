@@ -1,4 +1,5 @@
 import { app, ipcMain, Menu, session, type BrowserWindow, type MenuItemConstructorOptions } from 'electron';
+import { t } from './i18n';
 
 /**
  * The right-click menu over writing, as in any word processor (from Ken: *the
@@ -18,14 +19,14 @@ export const attachEditMenu = (window: BrowserWindow): void => {
     const items: MenuItemConstructorOptions[] = [];
     if (params.misspelledWord) {
       const suggestions = params.dictionarySuggestions.slice(0, 6);
-      if (suggestions.length === 0) items.push({ label: 'No spelling suggestions', enabled: false });
+      if (suggestions.length === 0) items.push({ label: t('No spelling suggestions'), enabled: false });
       for (const word of suggestions) {
         items.push({ label: word, click: () => window.webContents.replaceMisspelling(word) });
       }
       items.push(
         { type: 'separator' },
         {
-          label: 'Add to Dictionary',
+          label: t('Add to Dictionary'),
           click: () => window.webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord),
         },
         { type: 'separator' },

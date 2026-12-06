@@ -5,6 +5,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { app, BrowserWindow, ipcMain, net, utilityProcess, type UtilityProcess } from 'electron';
 import { NATURAL_MODEL, isDamagedModel, naturalModelFiles, whyNotTheModel } from '@vcwriter/domain';
+import { t } from './i18n';
 
 /**
  * Natural voices in the main process (addendum 45): fetching the model on
@@ -108,7 +109,7 @@ const install = async (report: (progress: NaturalVoicesProgress) => void): Promi
       const target = join(folder(), file);
       await mkdir(dirname(target), { recursive: true });
       const response = await net.fetch(`${NATURAL_MODEL.repository}/${file}`);
-      if (!response.ok || !response.body) throw new Error(`Could not fetch ${file} (${response.status})`);
+      if (!response.ok || !response.body) throw new Error(t('Could not fetch {file} ({status})', { file, status: response.status }));
       const length = Number(response.headers.get('content-length') ?? 0);
       let received = 0;
       const body = Readable.fromWeb(response.body as never);
@@ -150,7 +151,7 @@ const discard = async (): Promise<void> => {
 const stopWorker = (): void => {
   worker?.kill();
   worker = null;
-  for (const pending of waiting.values()) pending.reject(new Error('Natural voices were stopped'));
+  for (const pending of waiting.values()) pending.reject(new Error(t('Natural voices were stopped')));
   waiting.clear();
 };
 
@@ -167,14 +168,14 @@ const ensureWorker = (): UtilityProcess => {
       pending.resolve(message.samples);
       return;
     }
-    const reason = message.error ?? 'The voice could not be generated';
+    const reason = message.error ?? t('The voice could not be generated');
     // A model that will not parse will not parse the next time either. Saying
     // "protobuf parsing failed" to a writer who asked for George is no use to
     // them: the files are damaged, the only cure is to fetch them again, and
     // the app can do that without being asked to.
     if (isDamagedModel(reason)) {
       pending.reject(
-        new Error('The voice files on this computer were damaged, so they are being downloaded again. Press Read aloud once they are back.'),
+        new Error(t('The voice files on this computer were damaged, so they are being downloaded again. Press Read aloud once they are back.')),
       );
       // Thrown away and fetched again at once (from Ken, 4 December: *the
       // voices aren't working for read aloud*): nobody should have to delete a
@@ -199,7 +200,7 @@ const ensureWorker = (): UtilityProcess => {
 };
 
 export const speakNatural = (text: string, voice: string, speed: number): Promise<Float32Array> => {
-  if (!naturalVoicesStatus().installed) return Promise.reject(new Error('Natural voices are not installed'));
+  if (!naturalVoicesStatus().installed) return Promise.reject(new Error(t('Natural voices are not installed')));
   const id = nextId++;
   return new Promise((resolve, reject) => {
     waiting.set(id, { resolve, reject });

@@ -75,6 +75,7 @@ import {
   type UpdateStatus,
 } from './updater';
 import { feedbackContext, sendFeedback } from './feedback';
+import { mainLanguage, setMainLanguage } from './i18n';
 import { downloadPack, installedPack, installedPacks, installPackFile, packCatalog, removePack } from './language-packs';
 import { reportError, reportingSettings, setReportingEnabled } from './reporting';
 import { kindlePreviewerStatus, openInKindlePreviewer } from './kindle-previewer';
@@ -89,6 +90,7 @@ import {
   type LoadedProject,
   type SnapshotSummary,
 } from './project-store';
+import { t } from './i18n';
 
 /**
  * The main-process half of the desktop API.
@@ -336,9 +338,32 @@ const listProjects = async (): Promise<ProjectEntry[]> => {
 };
 
 const ok = <T>(data: T): DesktopApiResult<T> => ({ ok: true, data });
+/**
+ * What the system says when a file cannot be had, in words a writer can act
+ * on and in their language (addendum 49 §14), rather than `ENOENT: no such
+ * file or directory, open '…'`.
+ */
+const systemReason = (cause: unknown): string | null => {
+  switch ((cause as { code?: unknown } | null)?.code) {
+    case 'ENOENT':
+      return t('That file or folder is no longer there. It may have been moved, renamed or deleted.');
+    case 'EACCES':
+    case 'EPERM':
+      return t('This computer did not allow VC Writer to use that file or folder. Check its permissions, or choose another place.');
+    case 'ENOSPC':
+      return t('The disk is full. Make some room and try again.');
+    case 'EBUSY':
+      return t('Another program is using that file. Close it there and try again.');
+    case 'EROFS':
+      return t('That place cannot be written to. Choose another folder.');
+    default:
+      return null;
+  }
+};
+
 const fail = (cause: unknown): DesktopApiResult<never> => ({
   ok: false,
-  error: cause instanceof Error ? cause.message : String(cause),
+  error: systemReason(cause) ?? t(cause instanceof Error ? cause.message : String(cause)),
 });
 
 const FILE_FILTERS = [{ name: 'VC Writer project', extensions: [PROJECT_EXTENSION] }];
@@ -442,7 +467,7 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
       const options = {
         properties: ['openDirectory' as const, 'createDirectory' as const],
         defaultPath: await readHome(),
-        title: 'Where new projects go',
+        title: t('Where new projects go'),
       };
       const choice = window
         ? await dialog.showOpenDialog(window, options)
@@ -664,7 +689,7 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
         const file = parseProjectFile(input.file);
         const before = await readFile(input.path, 'utf8');
         if (hashOfContents(before) !== input.expectedHash) {
-          return fail(new Error(`${file.project.title || 'That project'} changed while you were choosing. Nothing was sent; try again.`));
+          return fail(new Error(file.project.title ? t('{title} changed while you were choosing. Nothing was sent; try again.', { title: file.project.title }) : t('That project changed while you were choosing. Nothing was sent; try again.')));
         }
         await writeSnapshot(input.path, before, 'pre_transfer');
         const result = await saveProject(input.path, file);
@@ -748,7 +773,7 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
       try {
         const window = getWindow();
         const options = {
-          title: 'Where to put the export',
+          title: t('Where to put the export'),
           // Beside the project (from Ken).
           defaultPath: await projectFolder(event.sender.id),
           properties: ['openDirectory', 'createDirectory'] as ('openDirectory' | 'createDirectory')[],
@@ -782,7 +807,7 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
       try {
         const window = getWindow();
         const options = {
-          title: `Export ${input.kind.name}`,
+          title: t('Export {kind}', { kind: input.kind.name }),
           // Beside the project (from Ken).
           defaultPath: join(await projectFolder(event.sender.id), input.name.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-')),
           filters: [{ name: input.kind.name, extensions: [input.kind.extension] }],
@@ -1095,7 +1120,7 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
   ipcMain.handle('license:activate', async (_event, serial?: string): Promise<DesktopApiResult<ActivationResult>> => {
     try {
       const platform = devicePlatform();
-      if (!platform) return fail(new Error('VC Writer is licensed for Windows and macOS.'));
+      if (!platform) return fail(new Error(t('VC Writer is licensed for Windows and macOS.')));
       const result = await activateLicense({
         serial: typeof serial === 'string' ? serial : '',
         deviceFingerprint: await deviceFingerprint(),
@@ -1259,11 +1284,21 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
       }
     };
 
+  ipcMain.handle('i18n:setLanguage', guarded(async (id: string) => {
+    await setMainLanguage(typeof id === 'string' ? id : 'en');
+    return true as const;
+  }));
+  /** A pack added or removed may be the one in use: read the table again. */
+  const relearn = <A extends unknown[], R>(run: (...args: A) => Promise<R>) => async (...args: A): Promise<R> => {
+    const out = await run(...args);
+    await setMainLanguage(mainLanguage());
+    return out;
+  };
   ipcMain.handle('packs:list', guarded(installedPacks));
   ipcMain.handle('packs:read', guarded((id: string) => installedPack(id)));
   ipcMain.handle('packs:catalog', guarded(packCatalog));
-  ipcMain.handle('packs:download', guarded((id: string) => downloadPack(id)));
-  ipcMain.handle('packs:remove', guarded((id: string) => removePack(id)));
+  ipcMain.handle('packs:download', guarded(relearn((id: string) => downloadPack(id))));
+  ipcMain.handle('packs:remove', guarded(relearn((id: string) => removePack(id))));
 
   ipcMain.handle('packs:importFile', async (event) => {
     try {
@@ -1271,7 +1306,9 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
       const options = { properties: ['openFile' as const], filters: [{ name: 'Language pack', extensions: ['json'] }] };
       const choice = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options);
       if (choice.canceled || !choice.filePaths[0]) return fail(new Error('Cancelled'));
-      return ok(await installPackFile(choice.filePaths[0]));
+      const installed = await installPackFile(choice.filePaths[0]);
+      await setMainLanguage(mainLanguage());
+      return ok(installed);
     } catch (cause) {
       return fail(cause);
     }
