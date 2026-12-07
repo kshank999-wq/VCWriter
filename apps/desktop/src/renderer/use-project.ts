@@ -11,6 +11,7 @@ import {
   type SaveKind,
   type SavedTo,
   keepLinked,
+  mendStrandedSections,
 } from '@vcwriter/domain';
 import { writingDefault } from './i18n';
 
@@ -132,14 +133,18 @@ export const useProject = (writable = true): UseProjectResult => {
 
   const adopt = useCallback((next: { path: string; file: ProjectFile; contentHash: string }) => {
     forget();
+    // A section box whose outline row now sits under a subsection becomes
+    // what its row is, a subsection or a passage (from Ken, 6 December), and
+    // is saved so; anything else opens exactly as it was saved.
+    const mended = mendStrandedSections(next.file);
     pathRef.current = next.path;
-    fileRef.current = next.file;
+    fileRef.current = mended;
     hashRef.current = next.contentHash;
-    dirtyRef.current = false;
+    dirtyRef.current = mended !== next.file;
     savesSinceSnapshotRef.current = 0;
     setPath(next.path);
-    setFile(next.file);
-    setSaveState('saved');
+    setFile(mended);
+    setSaveState(mended !== next.file ? 'dirty' : 'saved');
     setError(null);
   }, [forget]);
 

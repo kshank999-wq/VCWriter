@@ -1023,3 +1023,16 @@ without a number*.
 - **A subsection's writing screen shows its passages under it**, each under
   its bold heading and written in right there, so the screen reads as the
   manuscript does; *Open …* above each opens it alone.
+
+## A passage that went onto the track as a section (December 2026)
+
+Ken asked what the "Agents" section box was. It was a Section-kind row one
+level under a subsection (The Big Boys), so a passage by depth, that had
+been bound to a box of its own and showed on the track as a section.
+
+`subsectionsOutOfSections` now repairs rows at passage depth as well as at
+subsection depth: the box's writing moves into the section, the row is
+bound to a beat, and the empty box goes, so the row is a passage of its
+subsection. `mendStrandedSections` runs this, then aligns the script to the
+outline, whenever a project opens; a project it changes opens unsaved, so
+the repair is kept the next time it is saved.

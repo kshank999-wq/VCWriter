@@ -8,6 +8,7 @@ import {
   createOutline,
   createProjectFile,
   findOutline,
+  mendStrandedSections,
   passagesOf,
   promoteAll,
   trackBeatsForUnit,
@@ -68,5 +69,45 @@ describe('a subsection that went onto the track as a section', () => {
     // The box's own writing is the subsection now, kept rather than lost.
     expect(sub.id).toBe(written.beat.id);
     expect(beatsForUnit(fixed, truth.id).some((beat) => beat.id === written.beat.id)).toBe(true);
+  });
+});
+
+/**
+ * From Ken, 6 December: *what is the agents section box?* A Section-kind row
+ * one level under a subsection (a passage's depth), bound to a box of its own.
+ */
+describe('a passage that went onto the track as a section', () => {
+  it('is mended on opening: its box goes, its writing kept, and it is a passage of its subsection', () => {
+    let file: ProjectFile = createProjectFile({ title: 'Villains', format: 'instructional' });
+    const made = createOutline(file, { name: 'Outline' });
+    file = made.file;
+    const id = made.outline.id;
+    const rows: Record<string, OutlineItemId> = {};
+    const add = (key: string, kind: string, title: string, parent?: string) => {
+      const r = addItem(file, id, { kind, title, ...(parent ? { parentId: rows[parent]! } : {}) });
+      file = r.file;
+      rows[key] = r.itemId!;
+    };
+    add('s', 'scene', 'The truth');
+    add('b', 'beat', 'The big boys', 's');
+    add('p', 'beat', 'Major houses', 'b');
+    file = promoteAll(file, id).file;
+    expect(mendStrandedSections(file)).toBe(file);
+
+    add('agents', 'scene', 'Agents', 'b');
+    const box = addUnit(file, { trackId: file.tracks[0]!.id, title: 'Agents' });
+    file = box.file;
+    const written = addBeat(file, { unitId: box.unit.id, title: 'Agents' });
+    file = written.file;
+    file = {
+      ...file,
+      outlines: file.outlines!.map((o) => ({ ...o, items: o.items.map((item) => (item.id === rows['agents'] ? { ...item, boundUnitId: box.unit.id } : item)) })),
+    };
+
+    const fixed = mendStrandedSections(file);
+    expect(unitsInStoryOrder(fixed).map((unit) => unit.title)).not.toContain('Agents');
+    const bigBoys = fixed.beats.find((beat) => beat.title === 'The big boys')!;
+    expect(passagesOf(fixed, bigBoys.id).map((beat) => beat.title)).toEqual(['Major houses', 'Agents']);
+    expect(passagesOf(fixed, bigBoys.id).some((beat) => beat.id === written.beat.id)).toBe(true);
   });
 });

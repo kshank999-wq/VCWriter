@@ -71,7 +71,9 @@ const subsectionsOutOfSections = (file: ProjectFile): ProjectFile => {
   let current = file;
   for (const outline of file.outlines ?? []) {
     for (const row of outline.items) {
-      if (!row.boundUnitId || trackLevelOf(outline, row) !== 'beat') continue;
+      const level = trackLevelOf(outline, row);
+      // At subsection depth, or deeper — a passage (from Ken, 6 December: Agents, under The Big Boys).
+      if (!row.boundUnitId || (level !== 'beat' && level !== 'beneath')) continue;
       const box = current.units.find((unit) => unit.id === row.boundUnitId);
       const sectionUnitId = sectionRowOf(outline, row)?.boundUnitId ?? null;
       if (!box || !sectionUnitId || sectionUnitId === box.id || !current.units.some((unit) => unit.id === sectionUnitId)) continue;
@@ -432,3 +434,16 @@ export const keepLinked = (before: ProjectFile, after: ProjectFile): ProjectFile
   return after;
 };
 
+
+/**
+ * **Put right on opening** what `subsectionsOutOfSections` puts right when the
+ * outline moves (from Ken, 6 December: *what is the agents section box?* — a
+ * Section-kind row under The Big Boys, bound to a box of its own on the
+ * track). A project that already has such a box is mended when it is opened,
+ * and nothing else about it is touched: the same file back where there is
+ * nothing to mend.
+ */
+export const mendStrandedSections = (file: ProjectFile): ProjectFile => {
+  const mended = subsectionsOutOfSections(file);
+  return mended === file ? file : alignScriptToOutline(mended);
+};
