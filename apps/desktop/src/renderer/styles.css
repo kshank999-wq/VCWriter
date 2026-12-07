@@ -1323,6 +1323,23 @@ select:focus {
   border-left: 3px solid var(--danger);
 }
 
+/**
+ * Open on another computer (addendum 29 §12). Over everything, the beat's
+ * writer included — it is put inside an open modal for that — because it can
+ * arrive mid-sentence and is the reason the sentence stopped taking keys.
+ * Opaque, so it reads on top of a page.
+ */
+.elsewhere-notice {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1100;
+  background: var(--panel-2);
+  border-top: 1px solid var(--danger);
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.35);
+}
+
 /* The two lists on the home screen's Open panel (addendum 34 §9). */
 .welcome-subhead {
   font-size: 11px;

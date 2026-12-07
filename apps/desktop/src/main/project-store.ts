@@ -92,15 +92,34 @@ export interface SaveResult {
   written: boolean;
 }
 
+/**
+ * The file on disk is not the one this window read or last wrote (addendum 29
+ * §12): another computer saved it, through a cloud drive, while this one had
+ * it open. Writing now would put this window's copy over that later work.
+ */
+export class ProjectChangedError extends Error {
+  readonly code = 'changed' as const;
+  constructor(path: string) {
+    super(t('{file} was changed somewhere else since it was opened here', { file: basename(path) }));
+  }
+}
+
 export const saveProject = async (
   path: string,
   file: ProjectFile,
-  options: { previousHash?: string; snapshot?: boolean } = {},
+  options: { previousHash?: string; snapshot?: boolean; guard?: boolean } = {},
 ): Promise<SaveResult> => {
   const contents = serializeProjectFile(file);
   const contentHash = hash(contents);
   if (options.previousHash === contentHash) {
     return { path, contentHash, written: false };
+  }
+
+  // Never over somebody else's later work. A file that has gone is not
+  // guarded: writing it back is how work survives a folder being tidied.
+  if (options.guard && options.previousHash) {
+    const onDisk = await readFile(path, 'utf8').catch(() => null);
+    if (onDisk !== null && hash(onDisk) !== options.previousHash) throw new ProjectChangedError(path);
   }
 
   await mkdir(dirname(path), { recursive: true });

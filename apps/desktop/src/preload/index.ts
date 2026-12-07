@@ -50,6 +50,17 @@ export interface DesktopApiResult<T> {
   ok: boolean;
   data?: T;
   error?: string;
+  /** Why a save was refused (addendum 29 §12): open elsewhere, or changed since. */
+  code?: 'held' | 'changed';
+  heldBy?: ProjectHolder;
+}
+
+/** Whoever else has a project open (addendum 29 §12). */
+export interface ProjectHolder {
+  computer: string;
+  sameComputer: boolean;
+  openedAt: string;
+  beatAt: string;
 }
 
 /**
@@ -67,6 +78,8 @@ export interface OpenResult {
   path: string;
   file: ProjectFile;
   contentHash: string;
+  /** Open somewhere else already: this window has it read-only (addendum 29 §12). */
+  heldBy?: ProjectHolder;
 }
 
 export interface SnapshotSummary {
@@ -157,6 +170,17 @@ export interface VcWriterApi {
     previousHash?: string;
     snapshot?: boolean;
   }): Promise<DesktopApiResult<{ contentHash: string; written: boolean }>>;
+  /**
+   * **One project, open in one place** (addendum 29 §12). Ask again for a
+   * project this window has read-only — `force` takes it from a computer the
+   * writer knows is closed — and get the file as it is now. Absent where a
+   * project is not a file on a shared drive.
+   */
+  claimProject?(input: { path: string; force?: boolean }): Promise<DesktopApiResult<OpenResult>>;
+  /** The project is closed here; other computers may have it. */
+  releaseProject?(): Promise<DesktopApiResult<true>>;
+  /** Another computer took the project over while it was open here. */
+  onProjectLost?(handler: (lost: { path: string; heldBy: ProjectHolder }) => void): () => void;
   /**
    * Write the whole document somewhere else (addendum 29 §1).
    *
@@ -655,6 +679,13 @@ const api: VcWriterApi = {
   openProject: () => ipcRenderer.invoke('project:open'),
   openProjectAtPath: (path) => ipcRenderer.invoke('project:openPath', path),
   saveProject: (input) => ipcRenderer.invoke('project:save', input),
+  claimProject: (input) => ipcRenderer.invoke('project:claim', input),
+  releaseProject: () => ipcRenderer.invoke('project:release'),
+  onProjectLost(handler) {
+    const listener = (_event: unknown, lost: { path: string; heldBy: ProjectHolder }) => handler(lost);
+    ipcRenderer.on('project:lost', listener);
+    return () => ipcRenderer.off('project:lost', listener);
+  },
   saveProjectAs: (input) => ipcRenderer.invoke('project:saveAs', input),
   projectsFolder: () => ipcRenderer.invoke('project:home'),
   chooseProjectsFolder: () => ipcRenderer.invoke('project:chooseHome'),

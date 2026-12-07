@@ -306,3 +306,43 @@ stood in for:
 - open writes back to the file it came from;
 - both export paths ask where;
 - the download fallback says where it went.
+
+## 12. One project, open in one place
+
+From Ken, 7 December: *I want a function to know if the same file is opened
+in two places, that the second one will be read-only and give a warning.
+Because if you're working off of a Google Drive and you have multiple copies
+on different computers … I want to make sure I'm not overwriting on one
+computer or another the latest version.*
+
+**Two guards, because a cloud drive is slow.**
+
+1. **A record beside the project.** A window that opens `Book.vcw` writes
+   `.Book.vcw.open` in the same folder: the computer's name, when it opened
+   it, and when it last said it was still there, refreshed once a minute.
+   The drive carries it to the other computers with the project. A window
+   that finds somebody else's record opens the project **read-only**, with a
+   bar that says where it is open. Closing the project, or VC Writer, removes
+   the record. A record not refreshed for ten minutes is a computer that slept
+   or crashed and is no longer honoured; on the same computer, a record whose
+   program has gone is stale at once, and a second window on the same
+   computer is refused exactly as a second computer is
+   (`main/project-lock.ts`).
+2. **Never over a later save.** Every save first reads the file on disk and
+   compares it with what this window read or last wrote. If somebody else has
+   saved it since — the record had not reached this computer yet, or this
+   computer woke from sleep after the other took it over — nothing is
+   written and the window turns read-only (`saveProject`'s `guard`).
+
+**The bar's ways out.** Open elsewhere: *Check again* once it is closed there
+(it then opens the latest file here), and *Edit here anyway* for a computer
+the writer knows is closed, after saying that the other one will stop
+saving. Saved elsewhere since: *Open the latest*, after saying that what was
+written here since the last save is not kept, and *Save a copy*, which keeps
+it. *Save As* also leaves the bar behind, into a file nobody else has.
+
+Every save asks whether the record is still this window's, so a project taken
+over on the other computer stops saving here at its next autosave rather
+than at the next minute. A project sent extracts from another project (addendum
+42 §11) is refused while it is open somewhere. The preview and the Writers
+Room have no files on a shared drive, and have none of this.

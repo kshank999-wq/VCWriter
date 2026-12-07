@@ -14,6 +14,7 @@ import {
   mendStrandedSections,
 } from '@vcwriter/domain';
 import { writingDefault } from './i18n';
+import type { ProjectHolder } from '../preload/index';
 
 /**
  * Open project state plus autosave.
@@ -26,6 +27,16 @@ import { writingDefault } from './i18n';
  */
 
 export type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
+
+/**
+ * **Why this window may not write its project** (addendum 29 §12): it is open
+ * on another computer or in another window (`held`), or it was saved
+ * somewhere else since this window read it (`changed`).
+ */
+export interface ProjectElsewhere {
+  why: 'held' | 'changed';
+  heldBy?: ProjectHolder;
+}
 
 export interface UseProjectResult {
   path: string | null;
@@ -86,6 +97,15 @@ export interface UseProjectResult {
    */
   saveAs(kind: SaveKind): Promise<SavedTo | null>;
   closeProject(): void;
+  /** Set while the project is read-only here because of somewhere else (§12). */
+  elsewhere: ProjectElsewhere | null;
+  /** Whether this window has writing the file has not got. */
+  unsaved: boolean;
+  /**
+   * Ask again, and start from the file as it is now. `force` takes the
+   * project from a computer the writer knows is closed.
+   */
+  claim(force?: boolean): Promise<void>;
 }
 
 /**
@@ -105,6 +125,15 @@ export const useProject = (writable = true): UseProjectResult => {
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [error, setError] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [elsewhere, setElsewhereState] = useState<ProjectElsewhere | null>(null);
+  const elsewhereRef = useRef<ProjectElsewhere | null>(null);
+  const setElsewhere = useCallback((next: ProjectElsewhere | null) => {
+    elsewhereRef.current = next;
+    setElsewhereState(next);
+  }, []);
+  // The lapse (§8 of addendum 32) and somebody else having the file (§12 of
+  // addendum 29) are both *no*; either is enough.
+  const canWrite = writable && !elsewhere;
 
   // Refs, not state: the autosave timer must read the newest values without
   // being torn down and recreated on every keystroke.
@@ -131,27 +160,33 @@ export const useProject = (writable = true): UseProjectResult => {
     setSteps({ past: 0, future: 0 });
   }, []);
 
-  const adopt = useCallback((next: { path: string; file: ProjectFile; contentHash: string }) => {
+  const adopt = useCallback((next: { path: string; file: ProjectFile; contentHash: string; heldBy?: ProjectHolder }) => {
     forget();
     // A section box whose outline row now sits under a subsection becomes
     // what its row is, a subsection or a passage (from Ken, 6 December), and
-    // is saved so; anything else opens exactly as it was saved.
+    // is saved so; anything else opens exactly as it was saved. Not by a
+    // window that has the project read-only (§12): the one writing it will.
     const mended = mendStrandedSections(next.file);
+    const mending = !next.heldBy && mended !== next.file;
     pathRef.current = next.path;
     fileRef.current = mended;
     hashRef.current = next.contentHash;
-    dirtyRef.current = mended !== next.file;
+    dirtyRef.current = mending;
     savesSinceSnapshotRef.current = 0;
+    setElsewhere(next.heldBy ? { why: 'held', heldBy: next.heldBy } : null);
     setPath(next.path);
     setFile(mended);
-    setSaveState(mended !== next.file ? 'dirty' : 'saved');
+    setSaveState(mending ? 'dirty' : 'saved');
     setError(null);
-  }, [forget]);
+  }, [forget, setElsewhere]);
 
   const flush = useCallback(async (): Promise<void> => {
     const currentPath = pathRef.current;
     const currentFile = fileRef.current;
     if (!currentPath || !currentFile || !dirtyRef.current) return;
+    // Never over the copy somebody else is writing (§12). What is here stays
+    // in hand, for *Save a copy*.
+    if (elsewhereRef.current) return;
 
     const snapshotEvery = currentFile.settings.snapshotEveryNSaves;
     dirtyRef.current = false;
@@ -168,6 +203,13 @@ export const useProject = (writable = true): UseProjectResult => {
       // Keep the edit pending so the next tick tries again rather than
       // discarding work because one write failed.
       dirtyRef.current = true;
+      // Open somewhere else, or saved there since (§12): read-only from here
+      // until the writer says otherwise, and nothing is written.
+      if (result.code === 'held' || result.code === 'changed') {
+        setElsewhere({ why: result.code, ...(result.heldBy ? { heldBy: result.heldBy } : {}) });
+        setSaveState('error');
+        return;
+      }
       setSaveState('error');
       setError(result.error ?? 'Could not save the project');
       return;
@@ -227,6 +269,8 @@ export const useProject = (writable = true): UseProjectResult => {
       pathRef.current = result.data.path;
       hashRef.current = result.data.contentHash;
       dirtyRef.current = false;
+      // A file of its own, which nobody else has open (§12).
+      setElsewhere(null);
       setPath(result.data.path);
       setSaveState('saved');
       setLastSavedAt(new Date().toISOString());
@@ -234,7 +278,7 @@ export const useProject = (writable = true): UseProjectResult => {
 
     setError(null);
     return { kind, path: result.data.path, working: kind === 'as', ...(result.data.where ? { where: result.data.where } : {}) };
-  }, []);
+  }, [setElsewhere]);
 
   useEffect(() => {
     const interval = file?.settings.autosaveIntervalMs ?? 5000;
@@ -315,7 +359,7 @@ export const useProject = (writable = true): UseProjectResult => {
     // pending**: the flush above is deliberately not guarded, because losing
     // the last few seconds of somebody's writing to a webhook that arrived
     // mid-sentence is the one thing this feature must never do.
-    if (!writable) return;
+    if (!canWrite) return;
     // In a Writers Room the bridge puts this writer's name on whatever they
     // have just made (addendum 07 §6). Everywhere else there is no such method
     // and this line does nothing, which is the right answer for a script with
@@ -336,7 +380,7 @@ export const useProject = (writable = true): UseProjectResult => {
     dirtyRef.current = true;
     setFile(next);
     setSaveState('dirty');
-  }, [saySteps, writable]);
+  }, [saySteps, canWrite]);
 
   /**
    * Back one step, and forward again (§6c).
@@ -352,7 +396,7 @@ export const useProject = (writable = true): UseProjectResult => {
       const current = fileRef.current;
       if (!current) return;
       // Nothing can be changed, so there is nothing to take back (§8).
-      if (!writable) return;
+      if (!canWrite) return;
       if (from === 'past') {
         const last = pastRef.current[pastRef.current.length - 1];
         if (!last) return;
@@ -372,7 +416,7 @@ export const useProject = (writable = true): UseProjectResult => {
       setSaveState('dirty');
       saySteps();
     },
-    [saySteps, writable],
+    [saySteps, canWrite],
   );
   const undo = useCallback(() => step('past'), [step]);
   const redo = useCallback(() => step('future'), [step]);
@@ -403,8 +447,39 @@ export const useProject = (writable = true): UseProjectResult => {
     [adopt],
   );
 
+  /** Another computer took the project over while it was open here (§12). */
+  useEffect(
+    () =>
+      window.vcwriter.onProjectLost?.((lost) => {
+        if (lost.path === pathRef.current) setElsewhere({ why: 'held', heldBy: lost.heldBy });
+      }),
+    [setElsewhere],
+  );
+
+  const claim = useCallback(
+    async (force = false) => {
+      const target = pathRef.current;
+      if (!target || !window.vcwriter.claimProject) return;
+      const result = await window.vcwriter.claimProject({ path: target, force });
+      if (!result.ok || !result.data) {
+        setError(result.error ?? 'Could not open the project');
+        return;
+      }
+      // Still open elsewhere: the latest is shown read-only, unless this
+      // window has writing of its own to keep for *Save a copy*.
+      if (result.data.heldBy && dirtyRef.current) {
+        setElsewhere({ why: 'held', heldBy: result.data.heldBy });
+        return;
+      }
+      adopt(result.data);
+    },
+    [adopt, setElsewhere],
+  );
+
   const closeProject = useCallback(() => {
     void flush().then(() => {
+      void window.vcwriter.releaseProject?.();
+      setElsewhere(null);
       forget();
       pathRef.current = null;
       fileRef.current = null;
@@ -413,7 +488,7 @@ export const useProject = (writable = true): UseProjectResult => {
       setFile(null);
       setSaveState('idle');
     });
-  }, [flush, forget]);
+  }, [flush, forget, setElsewhere]);
 
   return {
     path,
@@ -427,13 +502,16 @@ export const useProject = (writable = true): UseProjectResult => {
     update,
     undo,
     redo,
-    canUndo: writable && steps.past > 0,
-    canRedo: writable && steps.future > 0,
+    canUndo: canWrite && steps.past > 0,
+    canRedo: canWrite && steps.future > 0,
     createFrom,
     replace,
     adoptLoaded,
     saveNow: flush,
     saveAs,
     closeProject,
+    elsewhere,
+    unsaved: saveState === 'dirty' || saveState === 'error',
+    claim,
   };
 };

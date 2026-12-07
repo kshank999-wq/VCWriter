@@ -1,4 +1,5 @@
-import { app, BrowserWindow as Windows, dialog, ipcMain, shell, type BrowserWindow } from 'electron';
+import { app, BrowserWindow as Windows, dialog, ipcMain, shell, webContents as allWebContents, type BrowserWindow, type WebContents } from 'electron';
+import { randomUUID } from 'node:crypto';
 import { basename, dirname, extname, join } from 'node:path';
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import {
@@ -87,9 +88,20 @@ import {
   loadProject,
   restoreSnapshot,
   saveProject,
+  ProjectChangedError,
   type LoadedProject,
   type SnapshotSummary,
 } from './project-store';
+import {
+  LOCK_BEAT_MS,
+  beatLock,
+  claimLock,
+  heldElsewhere,
+  releaseLock,
+  releaseLockNow,
+  type LockOwner,
+  type ProjectHolder,
+} from './project-lock';
 import { t } from './i18n';
 
 /**
@@ -105,12 +117,17 @@ export interface OpenResult {
   path: string;
   file: ProjectFile;
   contentHash: string;
+  /** Open somewhere else already: this window has it read-only (addendum 29 §12). */
+  heldBy?: ProjectHolder;
 }
 
 export interface DesktopApiResult<T> {
   ok: boolean;
   data?: T;
   error?: string;
+  /** Why a save was refused (addendum 29 §12): open elsewhere, or changed since. */
+  code?: 'held' | 'changed';
+  heldBy?: ProjectHolder;
 }
 
 const RECENTS_LIMIT = 10;
@@ -179,6 +196,72 @@ const holdProject = (senderId: number, path: string): void => {
   projectOf.set(senderId, path);
   lastProject = path;
 };
+/**
+ * **Which window has which project open for writing** (addendum 29 §12). One
+ * hold per window, on the project it has open; opening another lets the first
+ * go. A window that found the project open elsewhere holds nothing.
+ */
+const holds = new Map<number, { path: string; me: LockOwner }>();
+const watched = new Set<number>();
+const ownerFor = async (senderId: number): Promise<LockOwner> => ({
+  device: await deviceFingerprint(),
+  computer: deviceName(),
+  holder: `${senderId}-${randomUUID()}`,
+  pid: process.pid,
+});
+const letGo = async (senderId: number): Promise<void> => {
+  const hold = holds.get(senderId);
+  holds.delete(senderId);
+  if (hold) await releaseLock(hold.path, hold.me);
+};
+/** Take the project for this window; who has it instead, when somebody does. */
+const takeProject = async (sender: WebContents, path: string, force = false): Promise<ProjectHolder | null> => {
+  const current = holds.get(sender.id);
+  if (current && current.path !== path) await letGo(sender.id);
+  const me = current?.path === path ? current.me : await ownerFor(sender.id);
+  const claim = await claimLock(path, me, { force });
+  if (!claim.held) {
+    holds.delete(sender.id);
+    return claim.by;
+  }
+  holds.set(sender.id, { path, me });
+  if (!watched.has(sender.id)) {
+    watched.add(sender.id);
+    const id = sender.id;
+    sender.once('destroyed', () => {
+      watched.delete(id);
+      void letGo(id);
+    });
+  }
+  return null;
+};
+let beating: ReturnType<typeof setInterval> | null = null;
+/**
+ * The minute's *still here* for every project open here, and the word to a
+ * window whose project another computer has since taken: it stops writing.
+ */
+const keepHolds = (): void => {
+  if (beating) return;
+  beating = setInterval(() => {
+    for (const [id, hold] of [...holds]) {
+      void beatLock(hold.path, hold.me).then((claim) => {
+        if (claim.held || holds.get(id) !== hold) return;
+        holds.delete(id);
+        allWebContents.fromId(id)?.send('project:lost', { path: hold.path, heldBy: claim.by });
+      });
+    }
+  }, LOCK_BEAT_MS);
+  beating.unref?.();
+  app.on('will-quit', () => {
+    for (const hold of holds.values()) releaseLockNow(hold.path, hold.me);
+    holds.clear();
+  });
+};
+const heldMessage = (by: ProjectHolder): string =>
+  by.sameComputer
+    ? t('This project is open in another VC Writer window on this computer.')
+    : t('This project is open on {computer}.', { computer: by.computer || t('another computer') });
+
 const projectFolder = async (senderId: number): Promise<string> => {
   const path = projectOf.get(senderId) ?? lastProject;
   return path ? dirname(path) : readHome();
@@ -382,6 +465,7 @@ export interface PaneWindows {
 }
 
 export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes?: PaneWindows): void => {
+  keepHolds();
   /**
    * The renderer hands over its menu description and which items are ticked;
    * this builds the real menu from it (addendum 02 §13). It is re-installed
@@ -514,6 +598,7 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
         await rememberHome(folder);
         await rememberRecent(saved.path, file.project.title);
         holdProject(event.sender.id, saved.path);
+        await takeProject(event.sender, saved.path);
         return ok({ path: saved.path, file, contentHash: saved.contentHash });
       } catch (cause) {
         return fail(cause);
@@ -535,7 +620,8 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
       const loaded = await loadProject(path);
       await rememberRecent(loaded.path, loaded.file.project.title);
       holdProject(event.sender.id, loaded.path);
-      return ok(toOpenResult(loaded));
+      const heldBy = await takeProject(event.sender, loaded.path);
+      return ok({ ...toOpenResult(loaded), ...(heldBy ? { heldBy } : {}) });
     } catch (cause) {
       return fail(cause);
     }
@@ -546,7 +632,8 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
       const loaded = await loadProject(path);
       await rememberRecent(loaded.path, loaded.file.project.title);
       holdProject(event.sender.id, loaded.path);
-      return ok(toOpenResult(loaded));
+      const heldBy = await takeProject(event.sender, loaded.path);
+      return ok({ ...toOpenResult(loaded), ...(heldBy ? { heldBy } : {}) });
     } catch (cause) {
       return fail(cause);
     }
@@ -562,13 +649,26 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
         // Validate on the way in: the renderer is the least trusted half of the
         // app, and a malformed document must never reach the file.
         const file = parseProjectFile(input.file);
+        // Only the window that has the project open may write it (§12), and
+        // never over a later save from somewhere else.
+        // A window that holds it still asks, as the minute's beat would: the
+        // writer may have taken it over on another computer since.
+        const hold = holds.get(event.sender.id);
+        const mine = hold?.path === input.path ? hold : null;
+        const heldBy = mine ? await heldElsewhere(input.path, mine.me) : await takeProject(event.sender, input.path);
+        if (heldBy) {
+          if (mine) holds.delete(event.sender.id);
+          return { ok: false, error: heldMessage(heldBy), code: 'held', heldBy };
+        }
         const result = await saveProject(input.path, file, {
           ...(input.previousHash ? { previousHash: input.previousHash } : {}),
           snapshot: input.snapshot ?? false,
+          guard: true,
         });
         holdProject(event.sender.id, input.path);
         return ok({ contentHash: result.contentHash, written: result.written });
       } catch (cause) {
+        if (cause instanceof ProjectChangedError) return { ok: false, error: cause.message, code: 'changed' };
         return fail(cause);
       }
     },
@@ -631,7 +731,10 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
         await rememberHome(dirname(saved.path));
         await rememberRecent(saved.path, named.project.title);
         // Save As moves the writer to the new file; a copy leaves them in this one.
-        if (input.kind !== 'copy') holdProject(event.sender.id, saved.path);
+        if (input.kind !== 'copy') {
+          holdProject(event.sender.id, saved.path);
+          await takeProject(event.sender, saved.path);
+        }
         return ok({ path: saved.path, file: named, contentHash: saved.contentHash });
       } catch (cause) {
         return fail(cause);
@@ -649,6 +752,31 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
       }
     },
   );
+
+  /**
+   * Ask again for a project this window has read-only (§12): **Check again**,
+   * or **Edit here anyway** (`force`), the writer's word that the other
+   * computer is closed. Answers the file as it is now, so the window starts
+   * from the latest work rather than from what it read before.
+   */
+  ipcMain.handle(
+    'project:claim',
+    async (event, input: { path: string; force?: boolean }): Promise<DesktopApiResult<OpenResult>> => {
+      try {
+        const heldBy = await takeProject(event.sender, input.path, input.force ?? false);
+        const loaded = await loadProject(input.path);
+        return ok({ ...toOpenResult(loaded), ...(heldBy ? { heldBy } : {}) });
+      } catch (cause) {
+        return fail(cause);
+      }
+    },
+  );
+
+  /** The window closed its project: let it go for the other computers. */
+  ipcMain.handle('project:release', async (event): Promise<DesktopApiResult<true>> => {
+    await letGo(event.sender.id);
+    return ok(true);
+  });
 
   ipcMain.handle('project:recents', async (): Promise<DesktopApiResult<string[]>> => {
     try {
@@ -684,8 +812,15 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
 
   ipcMain.handle(
     'project:sendInto',
-    async (_event, input: { path: string; file: unknown; expectedHash: string }): Promise<DesktopApiResult<{ contentHash: string }>> => {
+    async (event, input: { path: string; file: unknown; expectedHash: string }): Promise<DesktopApiResult<{ contentHash: string }>> => {
       try {
+        // Not into a project somebody has open (§12): their next save would
+        // either lose what was sent or be refused.
+        const mine = holds.get(event.sender.id);
+        if (mine?.path !== input.path) {
+          const by = await heldElsewhere(input.path, mine?.me ?? (await ownerFor(event.sender.id)));
+          if (by) return { ok: false, error: heldMessage(by), code: 'held', heldBy: by };
+        }
         const file = parseProjectFile(input.file);
         const before = await readFile(input.path, 'utf8');
         if (hashOfContents(before) !== input.expectedHash) {
@@ -752,8 +887,10 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
 
   ipcMain.handle(
     'project:restoreSnapshot',
-    async (_event, input: { path: string; snapshotId: string }): Promise<DesktopApiResult<OpenResult>> => {
+    async (event, input: { path: string; snapshotId: string }): Promise<DesktopApiResult<OpenResult>> => {
       try {
+        const heldBy = holds.get(event.sender.id)?.path === input.path ? null : await takeProject(event.sender, input.path);
+        if (heldBy) return { ok: false, error: heldMessage(heldBy), code: 'held', heldBy };
         return ok(toOpenResult(await restoreSnapshot(input.path, input.snapshotId)));
       } catch (cause) {
         return fail(cause);

@@ -54,6 +54,7 @@ import { guideFor, openCredits, openEditCredits, openGuide } from './help-links'
 import { useProject } from './use-project';
 import { useBuildStanding } from './use-build-standing';
 import { useWritingAccess } from './use-writing-access';
+import { ElsewhereNotice } from './components/ElsewhereNotice';
 import { useRoom } from './room';
 import { usePreference, useSplit } from './use-split';
 import { createHub, createTransport, everyFew, type DocumentHub, type GoTarget } from './link';
@@ -1221,8 +1222,8 @@ export default function App() {
    */
   const missingDocument = file !== null && isWordProcessor(file.project.format) && file.documents.length === 0;
   useEffect(() => {
-    if (missingDocument && access.writable) project.update(withMainDocument);
-  }, [missingDocument, access.writable, project.update]);
+    if (missingDocument && access.writable && !project.elsewhere) project.update(withMainDocument);
+  }, [missingDocument, access.writable, project.elsewhere, project.update]);
 
   const activation = (
     <ActivationDialog
@@ -1842,6 +1843,13 @@ export default function App() {
       {/* An update downloading, waiting, or just installed (addendum 48). */}
       <UpdateNotice />
       <WritingNotice access={access} onActivate={() => setActivationOpen(true)} />
+      {/* Open on another computer, or saved there since (addendum 29 §12). */}
+      <ElsewhereNotice
+        elsewhere={project.elsewhere}
+        unsaved={project.unsaved}
+        onClaim={(force) => void project.claim(force)}
+        onSaveCopy={() => void saveSomewhere('copy')}
+      />
       {/* And a page older than the deployment it is talking to (§9a). */}
       <StaleBuildNotice movedOn={buildMovedOn} />
 
@@ -1908,7 +1916,7 @@ export default function App() {
           saveState={project.saveState}
           onSave={() => void project.saveNow()}
           onSaveAs={() => void saveSomewhere('as')}
-          readOnly={!access.writable}
+          readOnly={!access.writable || project.elsewhere !== null}
           projectPath={project.path}
           onOpenResearch={() => (away.has('research') ? openPane('research') : setResearchOpen(true))}
         />
