@@ -1,4 +1,4 @@
-import { BARE_LABEL, CHAPTER_HEAD, pageNumberParagraphs, summarise, type ImportedElement, type ImportedScript } from './importing.js';
+import { BARE_LABEL, isChapterLine, pageNumberParagraphs, summarise, type ImportedElement, type ImportedScript } from './importing.js';
 import { ALL_CHAPTER_MARKS, type ChapterMarks } from './import-plan.js';
 import { scenesFrom, ImportError } from './import-fdx.js';
 import { readLaidOutLines, type LaidOutLine } from './import-lines.js';
@@ -757,7 +757,7 @@ export const opensChapter = (
   if (paragraph.pictures.length > 0) return false;
   if (marks.heading && paragraph.outline === 0) return true;
   const short = paragraph.plain.length > 0 && paragraph.plain.length <= 60;
-  if (marks.chapterLine && short && CHAPTER_HEAD.test(paragraph.plain)) return true;
+  if (marks.chapterLine && short && isChapterLine(paragraph.plain)) return true;
   if (marks.numeral && BARE_LABEL.test(paragraph.plain.trim())) return true;
   if (marks.pageBreak && paragraph.pageBreakBefore && short && (paragraph.caps || paragraph.align === 'center')) {
     return true;

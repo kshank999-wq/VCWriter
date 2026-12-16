@@ -1,6 +1,6 @@
 import {
   BARE_LABEL,
-  CHAPTER_HEAD,
+  isChapterLine,
   pageNumberParagraphs,
   summarise,
   type ImportedElement,
@@ -43,7 +43,7 @@ export const opensDivision = (text: string, marks: ChapterMarks = ALL_CHAPTER_MA
   // Plain text carries no styles and no page breaks, so two of the four
   // marks (addendum 33) are not things it can say. The other two are asked
   // exactly as the Word reader asks them.
-  if (marks.chapterLine && CHAPTER_HEAD.test(line)) return true;
+  if (marks.chapterLine && isChapterLine(line)) return true;
   return marks.numeral && BARE_LABEL.test(line);
 };
 

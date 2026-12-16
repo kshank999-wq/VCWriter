@@ -100,6 +100,22 @@ export const CHAPTER_HEAD =
   /^(chapter|part|book)\s+([0-9]+|[ivxlcdm]+|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?)\b/i;
 
 
+/**
+ * **A chapter that has a name instead of a number** (from Ken, 16 December:
+ * the Fictionary importer). Fictionary asks for *the word "Prologue" on its
+ * own line*, and books open and close on these as often as on a Chapter One:
+ * a line that is only *Prologue*, *Epilogue* or *Interlude* starts a chapter,
+ * and that chapter prints under its own name, taking no number
+ * (`isNamedChapter`, markers.ts), so the Chapter One after it is still one.
+ */
+export const NAMED_CHAPTER_HEAD = /^(prologue|epilogue|interlude)$/i;
+
+/** Either kind of chapter line: *Chapter 7: The Road*, or *Prologue*. */
+export const isChapterLine = (line: string): boolean => {
+  const trimmed = line.trim();
+  return CHAPTER_HEAD.test(trimmed) || NAMED_CHAPTER_HEAD.test(trimmed);
+};
+
 // ------------------------------------------------- how a document divides
 
 /**

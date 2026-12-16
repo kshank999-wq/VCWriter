@@ -3,6 +3,7 @@ import type { ProjectFile } from './project-file.js';
 import type { ProjectFormat } from './entities/project.js';
 import type { ChapterLayoutId, ChapterTemplate, StoryMarker, StoryMarkerKind } from './entities/structure.js';
 import { isCollection, isProseFormat } from './formats.js';
+import { NAMED_CHAPTER_HEAD } from './importing.js';
 
 /**
  * Markers: the points a writer puts in the story, and what they are called
@@ -206,6 +207,15 @@ export interface PlacedMarker {
   number: string;
 }
 
+/**
+ * **A chapter called Prologue, Epilogue or Interlude** (from Ken, 16
+ * December, with the Fictionary importer): it prints under that name with no
+ * number, and the chapters after it are numbered as though it were not there
+ * — *Prologue*, then *Chapter One*.
+ */
+export const isNamedChapter = (marker: Pick<StoryMarker, 'kind' | 'title'>): boolean =>
+  marker.kind === 'chapter' && NAMED_CHAPTER_HEAD.test(marker.title.trim());
+
 export const placedMarkers = (file: ProjectFile): PlacedMarker[] => {
   const order = unitsInStoryOrder(file);
   const indexOf = new Map(order.map((unit, index) => [unit.id as string, index]));
@@ -216,15 +226,27 @@ export const placedMarkers = (file: ProjectFile): PlacedMarker[] => {
     .sort((a, b) => (indexOf.get(a.unitId as string) ?? 0) - (indexOf.get(b.unitId as string) ?? 0));
 
   const counts = new Map<StoryMarkerKind, number>();
+  const numbered = new Map<StoryMarkerKind, number>();
   return inOrder.map((marker) => {
     const position = (counts.get(marker.kind) ?? 0) + 1;
     counts.set(marker.kind, position);
     // "Just a note" is a labelled point rather than a division of the work:
     // it has no noun, so it takes no number either, and what it says is what
     // the writer typed. That is what a milestone of one's own is made of on
-    // the Sculptor's canvas (addendum 03 §2).
-    const counted = marker.kind !== 'note';
-    const number = counted ? markerNumber(position, numbering, symbol) : '';
+    // the Sculptor's canvas (addendum 03 §2). A prologue is a chapter with a
+    // name for a number, and neither takes one nor uses one up.
+    if (marker.kind === 'note' || isNamedChapter(marker)) {
+      return {
+        marker,
+        position,
+        unitIndex: indexOf.get(marker.unitId as string) ?? 0,
+        number: '',
+        label: marker.kind === 'note' ? marker.title : '',
+      };
+    }
+    const count = (numbered.get(marker.kind) ?? 0) + 1;
+    numbered.set(marker.kind, count);
+    const number = markerNumber(count, numbering, symbol);
     const noun = markerNoun(marker.kind, file.project.format);
     // A script prints ACT TWO and EPISODE 2 in capitals; a book prints
     // Chapter Two.
@@ -235,10 +257,9 @@ export const placedMarkers = (file: ProjectFile): PlacedMarker[] => {
       position,
       unitIndex: indexOf.get(marker.unitId as string) ?? 0,
       number,
-      // A note's label is what the writer typed, having no noun and no
-      // number; a division with neither (a story in an unnumbered
+      // A division with neither noun nor number (a story in an unnumbered
       // collection) has no label at all, its title being drawn beside it.
-      label: head.length > 0 ? head : marker.kind === 'note' ? marker.title : '',
+      label: head,
     };
   });
 };

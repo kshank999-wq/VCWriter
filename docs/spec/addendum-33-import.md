@@ -773,3 +773,39 @@ does not need the menu, which is what makes this survivable rather than
 blocking, and the menu bar under a room is still that section's open
 decision about what a room is.
 
+
+## 14. From Fictionary
+
+From Ken, 16 December: *I need another importer from a software called
+Fictionary.* And then: *I want the importer to be able to divide everything up
+into chapters, and then the person can divide up the beats themselves … I
+wanted to map onto what we're already working with in VC Writer.*
+
+**What Fictionary gives.** Its only manuscript export is a Word file (the
+profile menu ▸ Export Manuscript). Its help pages document no structured
+export of scenes or of the Story Map. A manuscript goes into Fictionary
+divided by three rules, and its export is that manuscript again:
+
+- a chapter starts on the word *Chapter* in plain text, or on a Heading 1;
+- *Prologue* goes on its own line;
+- scenes within a chapter are parted by a break line, such as `* * *`.
+
+The Notes panel's notes export separately; those come in through
+Import ▸ Notes like any other document.
+
+**What it becomes.** *From Fictionary* is a row of its own in the chooser,
+making a novel. It is the novel import with Fictionary's marks: a heading and
+the word Chapter divide, and a numeral on its own and a new page do not,
+because Fictionary never divides at either. Both can be turned back on in the
+dialog. Each chapter arrives as one passage, as every novel import does
+(§4), with its scene breaks kept in the words where the writer divides.
+*A passage for every scene break* is offered beside it, for every prose
+import, splitting after each break and leaving the break where it is.
+
+**Named chapters.** A line that is only *Prologue*, *Epilogue* or *Interlude*
+now starts a chapter under the word Chapter's mark, in every import. Such a
+chapter prints under its name with no number, and does not use one up, so
+*Prologue* is followed by *Chapter One* (`isNamedChapter`, markers.ts). This
+also applies to a chapter a writer has titled exactly Prologue, Epilogue or
+Interlude in an existing project: it used to print as *Chapter 1 Prologue*
+and push every later chapter one number higher.

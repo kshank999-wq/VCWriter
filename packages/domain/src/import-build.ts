@@ -222,6 +222,37 @@ export const beatsFrom = (elements: readonly ManuscriptElement[]): { elements: M
 };
 
 /**
+ * A chapter's elements as beats, **one scene each** (16 December, with the
+ * Fictionary importer). Fictionary divides a chapter into scenes at a break
+ * line of the writer's choosing — `* * *` — so this is offered beside the
+ * chapter in one piece, which is where every import starts. The break stays
+ * at the end of the scene before it, as `beatsFrom` keeps it, so the book
+ * prints exactly as it did.
+ */
+export const sceneBeatsFrom = (elements: readonly ManuscriptElement[]): { elements: ManuscriptElement[]; title: string }[] => {
+  const out: { elements: ManuscriptElement[]; title: string }[] = [];
+  let open: ManuscriptElement[] = [];
+  const close = () => {
+    const words = open.some((element) => element.type !== 'scene_break' && element.text.trim().length > 0);
+    // A break with no words of its own: one closing the chapter belongs to
+    // the scene before it, and one opening it rides into the first scene.
+    if (!words && out.length === 0) return;
+    if (!words) out[out.length - 1]!.elements.push(...open);
+    else {
+      const first = open.find((element) => element.type === 'paragraph' || element.type === 'blockquote' || element.type === 'heading');
+      out.push({ elements: open, title: openingWords(first?.text ?? '') });
+    }
+    open = [];
+  };
+  for (const element of elements) {
+    open.push(element);
+    if (element.type === 'scene_break') close();
+  }
+  close();
+  return out.length > 0 ? out : [{ elements: [], title: '' }];
+};
+
+/**
  * The scenes of a read script as records: a unit per scene, a beat per unit
  * holding the elements, the pictures as assets, and on a prose format a
  * chapter marker per heading. Shared by building a project (below) and by
@@ -385,16 +416,16 @@ export const materialiseScenes = (script: ImportedScript, options: MaterialiseOp
       );
     }
 
-    // **A chapter is one beat, or a beat per paragraph** (addendum 33).
+    // **A chapter is one beat, a beat per scene, or a beat per paragraph**
+    // (addendum 33; the scene, Fictionary's unit, from Ken, 16 December).
     // §10 made every paragraph a beat at Ken's ask, which is right for a
     // short story worked over scene by scene and unreadable on a novel —
     // four hundred pages arriving as four hundred beats. So the format
     // answers unless the writer said otherwise, and a script's scene stays
     // one beat as it always has.
+    const split = prose ? (options.passages ?? defaultSplit(format)) : 'chapter';
     const passages =
-      prose && (options.passages ?? defaultSplit(format)) === 'paragraph'
-        ? beatsFrom(elements)
-        : [{ elements, title: '' }];
+      split === 'paragraph' ? beatsFrom(elements) : split === 'scene' ? sceneBeatsFrom(elements) : [{ elements, title: '' }];
     const keys = initialOrderKeys(Math.max(1, passages.length));
     passages.forEach((passage, at) => {
       beats.push(

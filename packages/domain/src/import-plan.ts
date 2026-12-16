@@ -31,6 +31,8 @@ export const IMPORT_KINDS = [
   'script',
   /** A novel: read by its chapter divisions. */
   'novel',
+  /** A manuscript exported from Fictionary: a novel, divided into its chapters. */
+  'fictionary',
   /** An instructional book or textbook: sections, subsections and figures. */
   'instructional',
   /** A collection of short stories, one document each. */
@@ -90,6 +92,15 @@ export const importChoices = (format: ProjectFormat | null): ImportChoice[] => {
       kind: 'novel',
       label: tx('A novel'),
       note: tx('One manuscript. You say where the chapters are before anything is made.'),
+      landing: 'project',
+    },
+    {
+      // From Ken, 16 December: *I need another importer from a software
+      // called Fictionary.* Fictionary's export is a Word manuscript, divided
+      // the way its import asks a manuscript to be (§14).
+      kind: 'fictionary',
+      label: tx('From Fictionary'),
+      note: tx('A manuscript exported from Fictionary, a Word file. It comes in divided into its prologue and chapters, with the scene breaks kept, for you to divide further.'),
       landing: 'project',
     },
     {
@@ -158,6 +169,7 @@ export const importChoices = (format: ProjectFormat | null): ImportChoice[] => {
 export const formatForKind = (kind: ImportKind): ProjectFormat | null => {
   switch (kind) {
     case 'novel':
+    case 'fictionary':
       return 'novel';
     case 'instructional':
       return 'instructional';
@@ -205,7 +217,7 @@ export const CHAPTER_MARKS = [
       return tx('The word Chapter');
     },
     get note() {
-      return tx('A short line reading Chapter One, Chapter 7, or Chapter 7: The Road.');
+      return tx('A short line reading Chapter One, Chapter 7, Chapter 7: The Road, or Prologue.');
     },
   },
   {
@@ -308,7 +320,7 @@ export const describeMarks = (
  * Neither is a reading of the document — it is a decision about the timeline,
  * which is why it is stored nowhere and merely decides what is made.
  */
-export type PassageSplit = 'chapter' | 'paragraph';
+export type PassageSplit = 'chapter' | 'scene' | 'paragraph';
 
 /**
  * Whether the import lands in the Layout room rather than the manuscript.
@@ -326,6 +338,30 @@ export type PassageSplit = 'chapter' | 'paragraph';
  * stays put is worse than no sentence at all.
  */
 export const landsInLayout = (format: ProjectFormat): boolean => isCollection(format);
+
+/**
+ * **Fictionary's own divisions, and no others** (§14). Its import asks for
+ * chapters that open on *Chapter*, a Heading 1 or *Prologue*, and scenes
+ * parted by a break line; its export is that manuscript again. A numeral on
+ * its own or a new page is not one of its marks, so neither divides here —
+ * either can be turned back on in the dialog.
+ */
+export const FICTIONARY_MARKS: ChapterMarks = {
+  heading: true,
+  chapterLine: true,
+  numeral: false,
+  pageBreak: false,
+};
+
+/** Where a kind's marks and split start, before the writer changes either. */
+export const marksForKind = (kind: ImportKind): ChapterMarks => (kind === 'fictionary' ? FICTIONARY_MARKS : ALL_CHAPTER_MARKS);
+/**
+ * Fictionary's too comes in a chapter at a time (from Ken, 16 December: *I
+ * want the importer to be able to divide everything up into chapters, and
+ * then the person can divide up the beats themselves*). Its scene breaks stay
+ * in the words, where the writer divides; a beat per scene is offered beside.
+ */
+export const splitForKind = (_kind: ImportKind, format: ProjectFormat): PassageSplit => defaultSplit(format);
 
 export const defaultSplit = (format: ProjectFormat): PassageSplit =>
   // Only a prose format asks: a script's scene has been one beat since the

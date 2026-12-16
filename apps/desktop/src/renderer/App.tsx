@@ -1280,7 +1280,7 @@ export default function App() {
           error={project.error}
         />
         {/* Importing is most useful from here: it is how a manuscript
-            arrives. With nothing open the chooser offers the four kinds that
+            arrives. With nothing open the chooser offers the five kinds that
             make a project and says why the other four are not there. */}
         <ImportChooser open={chooserOpen} file={null} onClose={() => setChooserOpen(false)} onChoose={chooseImport} />
         {importKind ? (

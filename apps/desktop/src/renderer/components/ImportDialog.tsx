@@ -9,6 +9,8 @@ import {
   CHAPTER_MARKS,
   defaultMarkerKind,
   defaultSplit,
+  marksForKind,
+  splitForKind,
   describeMarks,
   docxToImport,
   ensureFirstEpisode,
@@ -226,6 +228,16 @@ const WORDS: Record<string, { title: string; picker: string; accept: string; exp
     explain:
       N_('A Word document (.docx) or plain text, as one manuscript. A Word document keeps its formatting — the face and size each paragraph was set in. Once it is read you say where the chapters fall, before anything is made.'),
   },
+  fictionary: {
+    picker: N_('Fictionary manuscript'),
+    title: N_('Import from Fictionary'),
+    accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    explain:
+      // From Ken, 16 December. Fictionary exports a Word file (profile menu ▸
+      // Export Manuscript) divided as its own import asks: chapters opening on
+      // *Chapter*, a Heading 1 or *Prologue*, scenes parted by a break line.
+      N_('The Word file Fictionary exports (your profile menu ▸ Export Manuscript). It comes in as a novel divided into chapters where Fictionary divided it — at Chapter, a Heading 1 or Prologue — each chapter in one piece, with its scene breaks kept in the words for you to divide at. The notes Fictionary exports come in separately, through Import ▸ Notes.'),
+  },
   instructional: {
     picker: N_('Book file'),
     title: N_('Import an instructional book'),
@@ -282,9 +294,9 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
 
   // Which of the four signals divides the document (addendum 33), and how
   // much of a chapter goes in a beat. Both start where the format says.
-  const [marks, setMarks] = useState<ChapterMarks>(ALL_CHAPTER_MARKS);
+  const [marks, setMarks] = useState<ChapterMarks>(() => marksForKind(kind));
   const [split, setSplit] = useState<PassageSplit>(() =>
-    defaultSplit(addsToProject(kind) ? (file?.project.format ?? 'short_story') : (formatForKind(kind) ?? 'screenplay')),
+    splitForKind(kind, addsToProject(kind) ? (file?.project.format ?? 'short_story') : (formatForKind(kind) ?? 'screenplay')),
   );
   const [fileCast, setFileCast] = useState(true);
   const [keepLocations, setKeepLocations] = useState(true);
@@ -662,13 +674,16 @@ export function ImportDialog({ open, kind, file, landed, onClose, onImported, on
                         onChange={(event) => setSplit(event.target.value as PassageSplit)}
                       >
                         <option value="chapter">One {nouns.sub.toLowerCase()}, to divide by hand</option>
+                        <option value="scene">A {nouns.sub.toLowerCase()} for every scene break</option>
                         <option value="paragraph">A {nouns.sub.toLowerCase()} for every paragraph</option>
                       </select>
                     </label>
                     <p className="muted small">
                       {split === 'chapter'
                         ? t('The {unit} comes in whole. The {unit2} and {sub} tools on the manuscript bar divide it where you want.', { unit: nouns.unit.toLowerCase(), unit2: nouns.unit, sub: nouns.sub })
-                        : t('Every paragraph is its own {sub} on the timeline. Right for a short story; a long book arrives as hundreds of them.', { sub: nouns.sub.toLowerCase() })}
+                        : split === 'scene'
+                          ? t('A new {sub} starts after every scene break (* * * and the like), the break staying where it is.', { sub: nouns.sub.toLowerCase() })
+                          : t('Every paragraph is its own {sub} on the timeline. Right for a short story; a long book arrives as hundreds of them.', { sub: nouns.sub.toLowerCase() })}
                     </p>
                   </>
                 ) : null}

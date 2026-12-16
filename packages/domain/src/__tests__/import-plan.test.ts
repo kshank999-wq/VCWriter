@@ -65,8 +65,8 @@ describe('what the chooser offers', () => {
   const kinds = (format: Parameters<typeof importChoices>[0]) =>
     importChoices(format).map((choice) => choice.kind);
 
-  it('offers the four that make a project with nothing open', () => {
-    expect(kinds(null)).toEqual(['script', 'novel', 'instructional', 'collection']);
+  it('offers the five that make a project with nothing open', () => {
+    expect(kinds(null)).toEqual(['script', 'novel', 'fictionary', 'instructional', 'collection']);
   });
 
   it('offers notes only once there is a project to put them in', () => {
