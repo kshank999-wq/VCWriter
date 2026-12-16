@@ -6387,4 +6387,7 @@ export const ES: Readonly<Record<string, string>> = {
   '{unit} {scene} · {sub} {beat}': '{unit} {scene} · {sub} {beat}',
   'A {sub} in “{title}”': 'En “{title}” ({sub})',
   'A {sub} in “{unit} {number}”': 'En “{unit} {number}” ({sub})',
+  'Start somewhere else': 'Empezar en otro sitio',
+  'A {sub} cannot cross from one {unit} into the next; make that stretch a {unit} first.': 'Un {sub} no puede pasar de un {unit} al siguiente; convierte primero ese tramo en un {unit}.',
+  'A {sub} cannot cross from one {unit} into the next; end it inside the {unit} it starts in.': 'Un {sub} no puede pasar de un {unit} al siguiente; termínalo dentro del {unit} donde empieza.',
 };

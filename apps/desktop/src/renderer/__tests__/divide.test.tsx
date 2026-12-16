@@ -46,15 +46,17 @@ const novel = (): ProjectFile => {
 };
 
 const row = (id: string) => document.querySelector(`[data-element-id="${id}"]`) as HTMLElement;
+/** The row lit as the start, by the rule the view writes for it. */
+const startId = () => /data-element-id="([^"]+)"/.exec(document.querySelector('.script-view > style')?.textContent ?? '')?.[1] ?? null;
 
 describe('dividing from the bar', () => {
-  it('makes a chapter from a start and an end, says so, and resets', () => {
+  it('makes a chapter from a start and an end, says so, and starts the next one after it', () => {
     render(<Book start={novel()} />);
     const chapter = screen.getByRole('button', { name: 'Chapter' });
     fireEvent.click(chapter);
     expect(screen.getByRole('status').textContent).toMatch(/Click the paragraph where the chapter starts/);
     fireEvent.click(row('c'));
-    expect(row('c').classList.contains('divide-start')).toBe(true);
+    expect(startId()).toBe('c');
     expect(screen.getByRole('status').textContent).toMatch(/where the chapter ends/);
     fireEvent.click(row('f'));
 
@@ -63,11 +65,25 @@ describe('dividing from the bar', () => {
     expect(order).toHaveLength(3);
     expect(contentsDivisions(file)).toHaveLength(2);
     expect(beatsForUnit(file, order[1]!.id).flatMap((beat) => beat.manuscript.elements.map((element) => element.id))).toEqual(['c', 'd', 'e', 'f']);
-    // The tool put itself down and said what it did.
+    // The tool stays in hand, says what it did, and the next chapter starts
+    // on the paragraph after this one, so the next is one click.
+    expect((chapter as HTMLButtonElement).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('status').textContent).toMatch(/where the chapter ends.*Chapter made from 4 paragraphs\./);
+    expect(startId()).toBe('g');
+    fireEvent.click(row('g'));
+    const again = latest as ProjectFile;
+    expect(unitsInStoryOrder(again)).toHaveLength(4);
+    expect(beatsForUnit(again, unitsInStoryOrder(again)[2]!.id).flatMap((beat) => beat.manuscript.elements.map((element) => element.id))).toEqual(['g']);
+    expect(startId()).toBe('h');
+
+    // Somewhere else: the start is let go and the next click chooses it.
+    fireEvent.click(screen.getByRole('button', { name: 'Start somewhere else' }));
+    expect(startId()).toBeNull();
+    expect(screen.getByRole('status').textContent).toMatch(/where the chapter starts/);
+
+    // Escape puts it down, and a click on the page is a click on the page again.
+    fireEvent.keyDown(window, { key: 'Escape' });
     expect((chapter as HTMLButtonElement).getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByRole('status').textContent).toBe('Chapter made from 4 paragraphs.');
-    expect(document.querySelector('.divide-start')).toBeNull();
-    // A click on the page is a click on the page again.
     expect(document.querySelector('.script-view.dividing')).toBeNull();
   });
 
@@ -79,12 +95,11 @@ describe('dividing from the bar', () => {
     const file = latest as ProjectFile;
     expect(unitsInStoryOrder(file)).toHaveLength(1);
     expect(beatsForUnit(file, file.units[0]!.id).map((beat) => beat.manuscript.elements.map((element) => element.id))).toEqual([['a'], ['b', 'c'], ['d'], ['e', 'f', 'g', 'h']]);
-    expect(screen.getByRole('status').textContent).toBe('Passage made from 2 paragraphs.');
+    expect(screen.getByRole('status').textContent).toMatch(/Passage made from 2 paragraphs\./);
+    expect(startId()).toBe('d');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Passage' }));
-    fireEvent.click(row('a'));
     fireEvent.keyDown(window, { key: 'Escape' });
-    expect(document.querySelector('.divide-start')).toBeNull();
+    expect(startId()).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
   });
 
@@ -115,9 +130,25 @@ describe('dividing from the bar', () => {
     expect(beatsForUnit(file, order[1]!.id).flatMap((beat) => beat.manuscript.elements.map((element) => element.id))).toEqual(['f', 'g', 'h']);
   });
 
-  it('is absent on a screenplay', () => {
+  it('offers a screenplay the beat alone, its scenes being its sluglines', () => {
     render(<Book start={createProjectFile({ title: 'S', format: 'screenplay' })} />);
     expect(screen.queryByRole('button', { name: 'Scene' })).toBeNull();
-    expect(screen.queryByRole('group', { name: 'Divide the manuscript' })).toBeNull();
+    expect(screen.getByRole('group', { name: 'Divide the manuscript' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Beat' })).toBeDefined();
+  });
+
+  it('divides a scene into beats in order, one click a beat after the first', () => {
+    let file = createProjectFile({ title: 'S', format: 'screenplay' });
+    const unit = file.units[0]!;
+    const first = file.beats.find((beat) => beat.unitId === unit.id)!;
+    const action = (id: string) => ({ id: id as never, type: 'action' as const, text: `Action ${id}.`, characterId: null, attributes: {} });
+    file = updateBeat(file, first.id, { manuscript: { elements: ['a', 'b', 'c', 'd', 'e'].map(action) } });
+    render(<Book start={file} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Beat' }));
+    fireEvent.click(row('a'));
+    fireEvent.click(row('b'));
+    fireEvent.click(row('d'));
+    const made = latest as ProjectFile;
+    expect(beatsForUnit(made, unit.id).map((beat) => beat.manuscript.elements.map((element) => element.id))).toEqual([['a', 'b'], ['c', 'd'], ['e']]);
   });
 });

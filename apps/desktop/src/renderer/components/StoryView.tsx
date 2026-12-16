@@ -5,6 +5,7 @@ import {
   layoutForFile,
   beatsForUnit,
   carveBeat,
+  elementAfter,
   carveUnit,
   isProseFormat,
   nounsFor,
@@ -202,14 +203,13 @@ export function StoryView({
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
   }, [divide]);
-  // The chosen start is lit on the page; imperative, because the rows are
-  // drawn by the beat bodies and one class on one node is all this needs.
-  useEffect(() => {
-    if (!divide?.from) return undefined;
-    const node = document.querySelector(`[data-element-id="${divide.from}"]`);
-    node?.classList.add('divide-start');
-    return () => node?.classList.remove('divide-start');
-  }, [divide]);
+  // The chosen start is lit on the page with a line drawn above it. A rule
+  // naming the row rather than a class on the node, because the cut that
+  // sets the next start also redraws the beat bodies that hold the row.
+  const divideStartRule =
+    divide?.from && /^[\w-]+$/.test(divide.from)
+      ? `.script-view [data-element-id="${divide.from}"] { outline: 2px solid var(--gold); outline-offset: 2px; background: rgba(214, 178, 94, 0.12); box-shadow: 0 -6px 0 -3px var(--gold); }`
+      : null;
   const pickForDivide = (event: React.MouseEvent) => {
     if (!divide) return;
     const row = (event.target as HTMLElement).closest('[data-element-id]');
@@ -223,11 +223,11 @@ export function StoryView({
     }
     const kind = divide.kind;
     const from = divide.from;
-    setDivide(null);
     onUpdate((current) => {
       const made = kind === 'unit' ? carveUnit(current, from, elementId) : carveBeat(current, from, elementId);
       if (typeof made === 'string') {
         setDivideNote(made);
+        setDivide({ kind, from: null });
         return current;
       }
       const noun = kind === 'unit' ? nouns.unit : nouns.sub;
@@ -236,6 +236,10 @@ export function StoryView({
           ? t('{thing} made from 1 paragraph.', { thing: t(noun) })
           : t('{thing} made from {count} paragraphs.', { thing: t(noun), count: made.elements }),
       );
+      // The tool stays in hand and the next piece starts on the paragraph
+      // after this one, so a chapter or a scene is divided in order with one
+      // click a piece (from Ken: *in order, it'll just keep dividing it up*).
+      setDivide({ kind, from: elementAfter(made.file, from, elementId) });
       return made.file;
     });
   };
@@ -549,6 +553,7 @@ export function StoryView({
         focusMode ? 'focus' : '',
         paged ? 'paged' : '',
         divide ? 'dividing' : '',
+        divide?.from ? 'divide-has-start' : '',
         style.on ? 'own-paper' : '',
         // Each imported paragraph in its own face and size (addendum 21 §3).
         style.face === IMPORTED_FACE ? 'as-imported' : '',
@@ -569,6 +574,7 @@ export function StoryView({
       }
     >
       <ManuscriptDataLists file={file} />
+      {divideStartRule ? <style>{divideStartRule}</style> : null}
 
       {focusMode ? null : (
         <div className="script-options" role="group" aria-label={t('{thing} display', { thing: t(nouns.manuscript) })}>
@@ -589,23 +595,24 @@ export function StoryView({
           {/* Read aloud from the page itself (from Ken, 22 November): a book's
               read back is a play button here, not a window of its own. */}
           {prose ? <ReadAloud lines={readLines} scope={readScope} autoStart={readAloudAsk} /> : null}
-          {/* Dividing where the writer points (addendum 21 §10), on prose,
-              where an imported book needs its chapters and passages put
-              where they belong. A script's scenes are its sluglines. */}
-          {prose ? (
+          {/* Dividing where the writer points (addendum 21 §10): an imported
+              book's chapters and passages, and a script's beats. A script's
+              scenes are its sluglines, so a script is offered the beat alone. */}
             <span className="divide-tools" role="group" aria-label={t('Divide the manuscript')}>
-              <button
-                type="button"
-                className={divide?.kind === 'unit' ? 'chip on' : 'chip'}
-                aria-pressed={divide?.kind === 'unit'}
-                title={t('Make a {thing} from a stretch of the manuscript: click where it starts, then where it ends', { thing: t(nouns.unit).toLowerCase() })}
-                onClick={() => {
-                  setDivideNote(null);
-                  setDivide(divide?.kind === 'unit' ? null : { kind: 'unit', from: null });
-                }}
-              >
-                {nouns.unit}
-              </button>
+              {prose ? (
+                <button
+                  type="button"
+                  className={divide?.kind === 'unit' ? 'chip on' : 'chip'}
+                  aria-pressed={divide?.kind === 'unit'}
+                  title={t('Make a {thing} from a stretch of the manuscript: click where it starts, then where it ends', { thing: t(nouns.unit).toLowerCase() })}
+                  onClick={() => {
+                    setDivideNote(null);
+                    setDivide(divide?.kind === 'unit' ? null : { kind: 'unit', from: null });
+                  }}
+                >
+                  {nouns.unit}
+                </button>
+              ) : null}
               <button
                 type="button"
                 className={divide?.kind === 'beat' ? 'chip on' : 'chip'}
@@ -623,6 +630,12 @@ export function StoryView({
                   {divide.from
                     ? t('Now click the paragraph where the {thing} ends. Esc to stop.', { thing: t(divide.kind === 'unit' ? nouns.unit : nouns.sub).toLowerCase() })
                     : t('Click the paragraph where the {thing} starts.', { thing: t(divide.kind === 'unit' ? nouns.unit : nouns.sub).toLowerCase() })}
+                  {divideNote ? <span className="muted"> {divideNote}</span> : null}
+                  {divide.from ? (
+                    <button type="button" className="link" onClick={() => setDivide({ kind: divide.kind, from: null })}>
+                      {t('Start somewhere else')}
+                    </button>
+                  ) : null}
                 </span>
               ) : divideNote ? (
                 <span className="divide-note muted" role="status">
@@ -630,7 +643,6 @@ export function StoryView({
                 </span>
               ) : null}
             </span>
-          ) : null}
           {paged ? (
             <label className="script-zoom">
               <span className="muted">{t('Page')}</span>

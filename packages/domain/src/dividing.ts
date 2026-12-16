@@ -7,6 +7,7 @@ import type { Beat, StructuralUnit } from './entities/structure.js';
 import type { ManuscriptElement } from './entities/manuscript.js';
 import type { BeatId, StoryMarkerId, StructuralUnitId, TrackId } from './ids.js';
 import { tx } from './say.js';
+import { isProseFormat, nounsFor } from './formats.js';
 
 /**
  * Dividing a manuscript where the writer points (addendum 21 §10).
@@ -201,7 +202,15 @@ export const carveBeat = (file: ProjectFile, oneId: string, otherId: string, opt
   const places = ordered(file, oneId, otherId);
   if (typeof places === 'string') return places;
   const { from, to, fromId, toId } = places;
-  if (from.unit.id !== to.unit.id) return tx('A passage cannot cross from one chapter into the next; make that stretch a chapter first.');
+  if (from.unit.id !== to.unit.id) {
+    // Named in the format's own words: passages and chapters in prose, beats
+    // and scenes in a script, where a scene comes from its slugline.
+    const nouns = nounsFor(file.project.format);
+    const words = { sub: tx(nouns.sub).toLowerCase(), unit: tx(nouns.unit).toLowerCase() };
+    return isProseFormat(file.project.format)
+      ? tx('A {sub} cannot cross from one {unit} into the next; make that stretch a {unit} first.', words)
+      : tx('A {sub} cannot cross from one {unit} into the next; end it inside the {unit} it starts in.', words);
+  }
   const count = to.order - from.order + 1;
 
   let next = splitBeatBefore(file, fromId);
@@ -374,4 +383,19 @@ export const joinUnits = (file: ProjectFile, unitIds: readonly StructuralUnitId[
    * for somebody to retype down the rest of the book.
    */
   return renumberSections(working);
+};
+
+/**
+ * The paragraph after a stretch, whichever way round its two ends were
+ * given: where the next piece starts when the writer divides a chapter or a
+ * scene in order (addendum 21 §10), so each further piece is one click, its
+ * end. Null at the end of the manuscript.
+ */
+export const elementAfter = (file: ProjectFile, oneId: string, otherId: string): string | null => {
+  const sequence = manuscriptSequence(file);
+  const orderOf = (id: string) => sequence.find((place) => (place.beat.manuscript.elements[place.index]?.id as string) === id)?.order ?? -1;
+  const last = Math.max(orderOf(oneId), orderOf(otherId));
+  if (last < 0) return null;
+  const next = sequence[last + 1];
+  return next ? ((next.beat.manuscript.elements[next.index]?.id as string) ?? null) : null;
 };

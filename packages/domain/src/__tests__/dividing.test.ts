@@ -11,6 +11,7 @@ import {
   beatsForUnit,
   carveBeat,
   carveUnit,
+  elementAfter,
   contentsDivisions,
   createProjectFile,
   manuscriptElementsOf,
@@ -139,7 +140,15 @@ describe('a passage from a start and an end', () => {
 
   it('will not cross a chapter', () => {
     const cut = splitUnitBefore(novel(), 'e').file;
-    expect(carveBeat(cut, 'c', 'f')).toMatch(/cannot cross/);
+    expect(carveBeat(cut, 'c', 'f')).toBe('A passage cannot cross from one chapter into the next; make that stretch a chapter first.');
+  });
+
+  it('names the paragraph after a stretch, so the next piece starts there', () => {
+    const file = novel();
+    expect(elementAfter(file, 'b', 'f')).toBe('g');
+    expect(elementAfter(file, 'f', 'b')).toBe('g');
+    expect(elementAfter(file, 'a', 'h')).toBeNull();
+    expect(elementAfter(file, 'zz', 'zz')).toBeNull();
   });
 });
 

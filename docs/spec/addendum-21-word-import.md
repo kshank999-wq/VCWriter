@@ -262,3 +262,23 @@ either way round; a passage will not cross a chapter and says so. Nothing
 about the words changes — no element edited, reordered or lost — and the
 tests read the manuscript back in order before and after every cut.
 
+
+### 10a. Dividing in order, and on a script (December 2026)
+
+From Ken: *you click one above a line, and then you click below somewhere
+down the screen, and that'll divide it up … and then in order, it'll just keep
+dividing it up. And then you can label those later.*
+
+- **The tool stays in hand.** After a cut the chip stays on, and the next
+  piece's start is already set on the paragraph after the one just ended
+  (`elementAfter`), so going down a chapter or a scene is one click a piece.
+  *Start somewhere else* lets the start go; Escape, or the chip, puts the
+  tool down. A refused stretch says why and lets its start go.
+- **Lines where it divides.** The start is outlined with a line drawn above
+  it; while choosing, the row under the pointer shows a line above it (a
+  start) or below it (an end), so the writer sees where the cut lands.
+- **A script divides into beats.** The bar offers a script the beat alone,
+  since a script's scenes are its sluglines. A beat cannot cross a scene, and
+  the refusal is in the format's words.
+- The pieces come in untitled, to be named later from the outline or the
+  timeline.

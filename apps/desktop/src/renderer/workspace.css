@@ -3088,7 +3088,11 @@ button.page.selected {
 .script-view.dividing .element { cursor: crosshair; }
 .script-view.dividing .element:hover { outline: 1px dashed var(--gold); outline-offset: 2px; }
 .script-view.dividing .element .field, .script-view.dividing .element textarea, .script-view.dividing .element [contenteditable] { pointer-events: none; }
-.script-view .element.divide-start { outline: 2px solid var(--gold); outline-offset: 2px; background: rgba(214, 178, 94, 0.12); }
+/* Where the cut will land, drawn as a line: above the row for a start, below
+   it for an end (from Ken: *click one above a line, and then you click below*). */
+.script-view.dividing .element:hover { box-shadow: 0 -6px 0 -3px var(--gold); }
+.script-view.dividing.divide-has-start .element:hover { box-shadow: 0 6px 0 -3px var(--gold); }
+.divide-note .link { margin-left: 8px; background: none; border: 0; padding: 0; color: var(--gold); text-decoration: underline; cursor: pointer; font: inherit; }
 
 .workspace.focus-mode .titlebar {
   opacity: 0.25;
