@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { subWords } from '../nouns';
 import { useMemo, useState } from 'react';
 import {
   ARC_LINK_VERB_NAMES,
@@ -45,6 +46,7 @@ interface CharacterWorkPanelProps {
 }
 
 export function CharacterWorkPanel({ file, beatId, onUpdate }: CharacterWorkPanelProps) {
+  const words = subWords(file.project.format);
   const [open, setOpen] = useState(true);
   const [offering, setOffering] = useState(false);
 
@@ -146,7 +148,7 @@ export function CharacterWorkPanel({ file, beatId, onUpdate }: CharacterWorkPane
                         queue.here.includes(work) ? 'in-beat draggable-work' : 'draggable-work'
                       }
                       draggable
-                      title={t('Drag it onto any beat in the script, or press + Here for this one.')}
+                      title={t('Drag it onto any {sub} in the script, or press + Here for this one.', { sub: words.sub })}
                       onDragStart={(event) =>
                         carryWork(event.dataTransfer, {
                           ownerKind: work.kind,
@@ -163,7 +165,7 @@ export function CharacterWorkPanel({ file, beatId, onUpdate }: CharacterWorkPane
                         type="button"
                         className="ghost small"
                         aria-label={t('Pin {text} here', { text: work.text })}
-                        title={t('It lands in this beat, and turns green.')}
+                        title={t('It lands in this {sub}, and turns green.', { sub: words.sub })}
                         onClick={() => pin(work)}
                       >
                         {t('+ Here')}

@@ -14,6 +14,7 @@
  */
 
 import { t } from './i18n';
+import { subWords } from './nouns';
 import { exportsDocx, hasBookIndex, hasCastPage, hasChapterPages, isCollection, isInteractive, isProseFormat, isWordProcessor, type ProjectFormat } from '@vcwriter/domain';
 import { paneNamesFor } from './panes';
 
@@ -283,7 +284,7 @@ export const menusFor = (format: ProjectFormat | null): readonly Menu[] => {
         : format !== null && isCollection(format)
           ? [{ command: 'window.episodes' as CommandId, label: t('Stories'), checkable: true }]
           : []),
-      { command: 'window.beat', label: t('This beat in its own window') },
+      { command: 'window.beat', label: t('This {sub} in its own window', { sub: subWords(format).sub }) },
       null,
       { command: 'window.bringAllBack', label: t('Bring everything back') },
       // When the sections have been shuffled about and nothing is where it

@@ -1,6 +1,7 @@
 import { tr } from '../i18n/rich';
 import { ContextMenu } from './ContextMenu';
 import { N_, t, useLanguage } from '../i18n';
+import { subWords } from '../nouns';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { RoomSave } from './RoomSave';
 import { RoomFormat } from './RoomFormat';
@@ -2433,7 +2434,7 @@ function Detail({
               )
             }
           >
-            {t('Used in the beat I am writing')}
+            {t('Used in the {sub} I am writing', { sub: subWords(file.project.format).sub })}
           </button>
         ) : null}
         <button
@@ -2452,7 +2453,7 @@ function Detail({
       {where.length > 0 ? (
         <dl className="inspector-facts">
           <dt>{t('Used in')}</dt>
-          <dd>{where.map((beat) => beat.title || t('Untitled beat')).join(', ')}</dd>
+          <dd>{where.map((beat) => beat.title || t('Untitled {sub}', { sub: subWords(file.project.format).sub })).join(', ')}</dd>
         </dl>
       ) : null}
 

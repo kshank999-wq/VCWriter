@@ -35,6 +35,7 @@ import {
 import { grammarHits, type GrammarProgress } from '../grammar-check';
 import { AiCheckPanel } from './AiCheckPanel';
 import { N_, t, useLanguage } from '../i18n';
+import { subWords } from '../nouns';
 
 /**
  * **The Edit Check** — the Editors' first tab, refined to the VC Writer Editor
@@ -78,6 +79,7 @@ const CATEGORY_ORDER: EditCategory[] = ['spelling', 'grammar', 'punctuation', 'f
 const remembered = new Map<string, string>();
 
 export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, onGoTo, onReturnToWriting, aiCheckAsked = 0 }: Props) {
+  const words = subWords(file.project.format);
   useLanguage();
   const review = useMemo(() => editReviewOf(file), [file]);
   const profile = useMemo(() => editorProfileOf(file), [file]);
@@ -311,7 +313,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
               {t('Current section')}
             </option>
             <option value="beat" disabled={!currentBeatId}>
-              {t('Current beat')}
+              {t('Current {sub}', { sub: words.sub })}
             </option>
           </select>
           {running ? (
@@ -350,7 +352,7 @@ export function EditCheckPanel({ file, onUpdate, currentUnitId, currentBeatId, o
         <AiCheckPanel
           file={file}
           scope={scope}
-          scopeName={scope.kind === 'all' ? t('The whole project') : scope.kind === 'unit' ? t('The current section') : t('The current beat')}
+          scopeName={scope.kind === 'all' ? t('The whole project') : scope.kind === 'unit' ? t('The current section') : t('The current {sub}', { sub: words.sub })}
           onUpdate={onUpdate}
           onClose={() => setAiOpen(false)}
           onDone={(message) => {

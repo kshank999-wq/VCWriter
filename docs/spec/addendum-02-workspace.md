@@ -3353,3 +3353,17 @@ that began there is under way no scroll anywhere closes it; the menu also
 keeps its scroll to itself (`overscroll-behavior: contain`), so running the
 wheel past its end no longer scrolls the page under it. Its listeners are set
 once, whatever the opener passes, so a re-render mid-drag cannot reset them.
+
+## Passages in prose, beats in scripts (December 2026)
+
+A novel's chapter and a short story's section are divided into **passages**,
+not beats: a script has scenes and then beats, prose has chapters and then
+passages. The noun table (`nounsFor`) already said so; the labels that still
+said "beat" outright now read it too. The renderer's `subWords(format)` gives
+the translated sub and unit nouns, and the domain's `placeName` names a place
+as *Scene 12 · Beat 3* or *Chapter 12 · Passage 3*. Threads, motifs, setups and
+transfers use it, as do the character, research, outline, edit-check, setups
+and preview labels, the satellite window, the timeline's zoom and the split
+error. Strings that only ever appear in a script (the slugline, A/V, speech
+counts) keep "beat". The Spanish puts the noun in parentheses where a gendered
+article would otherwise have to agree with it (*Sin título ({sub})*).

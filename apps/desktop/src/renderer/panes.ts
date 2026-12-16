@@ -183,7 +183,8 @@ export const ROOM_NAMES: Record<RoomPane, string> = {
 /** What a window of this section calls itself, before the project is known. */
 export const paneTitle = (pane: string, format: ProjectFormat | null = null): string => {
   if (isRoomPane(pane)) return ROOM_NAMES[pane];
-  if (beatIdOf(pane)) return N_('Beat');
+  // A novel's window of one is a Passage, a script's a Beat (16 December).
+  if (beatIdOf(pane)) return nounsFor(format ?? 'screenplay').sub;
   if (pane.startsWith('folder:')) return N_('Research folder');
   return paneNamesFor(format)[pane as PaneId] ?? 'VC Writer';
 };

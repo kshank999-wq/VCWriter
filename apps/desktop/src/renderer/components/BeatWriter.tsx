@@ -1,5 +1,6 @@
 import { tr } from '../i18n/rich';
 import { t, useLanguage } from '../i18n';
+import { subWords } from '../nouns';
 import { BookHeadingLine } from './BookHeadingLine';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ReadAloud } from '../read-aloud';
@@ -578,7 +579,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
             </button>
           ) : null}
           {readMaster ? (
-            <label className="check" title={t('Read the room’s master of this beat beside your draft. The master cannot be changed from here.')}>
+            <label className="check" title={t('Read the room’s master of this {sub} beside your draft. The master cannot be changed from here.', { sub: subWords(file.project.format).sub })}>
               <input
                 type="checkbox"
                 aria-label={t('View master')}
@@ -596,7 +597,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               the page unless you want them to… that's the title to turn on
               and off*). Never the section's heading. */}
           {headed && !ownerSubsection ? (
-            <label className="check" title={t('This beat\'s name as a heading on the page and in the book; off, its words run on under the section with no heading')}>
+            <label className="check" title={t('The {sub}’s name as a heading on the page and in the book; off, its words run on under the {unit} with no heading', { sub: subWords(file.project.format).sub, unit: subWords(file.project.format).unit })}>
               <input
                 type="checkbox"
                 aria-label={t('Heading')}

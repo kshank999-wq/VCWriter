@@ -1,5 +1,6 @@
 import { tr } from '../i18n/rich';
 import { t } from '../i18n';
+import { subWords } from '../nouns';
 import { useMemo, useState } from 'react';
 import { Paper } from './Paper';
 import {
@@ -162,7 +163,7 @@ export function PagePreview({
             disabled={scope === 'unit'}
             onChange={(event) => onToggleBeatTitles(event.target.checked)}
           />
-          {t('Show beat titles')}
+          {t('Show {sub} titles', { sub: subWords(file.project.format).sub })}
         </label>
 
         {/* A book's leaves between chapters. A script has none, so the

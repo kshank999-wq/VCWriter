@@ -1,5 +1,6 @@
 import { newId } from './ids.js';
 import { tx } from './say.js';
+import { nounsFor } from './formats.js';
 import { sendToGraveyard } from './graveyard.js';
 import { initialOrderKeys, keysInOrder, orderKeyForIndex } from './ordering.js';
 // Where the plan and the script meet: a scene bound to a node on a board, or
@@ -1377,7 +1378,13 @@ export const splitUnit = (
   const beats = beatsForUnit(file, unitId);
   const at = beats.findIndex((beat) => beat.id === atBeatId);
   if (at === -1) throw new DomainError(`Beat ${atBeatId} is not in ${unitId}`);
-  if (at === 0) throw new DomainError(tx('A scene cannot be split at its first beat'));
+  if (at === 0) {
+    // In the format's own words: a chapter and its first passage in a novel.
+    const nouns = nounsFor(file.project.format);
+    throw new DomainError(
+      tx('A {unit} cannot be split at its first {sub}', { unit: tx(nouns.unit).toLowerCase(), sub: tx(nouns.sub).toLowerCase() }),
+    );
+  }
 
   const order = unitsInStoryOrder(file);
   const position = order.findIndex((candidate) => candidate.id === unitId);

@@ -4,7 +4,7 @@ import { nowIso } from './entities/common.js';
 import { addBeat, addResearchCategory, addResearchItem, addUnit, updateBeat, updateResearchItem } from './mutations.js';
 import { deleteExtract } from './extracts.js';
 import { defaultElementType } from './editing.js';
-import { isInstructional, isProseFormat, isWordProcessor } from './formats.js';
+import { isInstructional, isProseFormat, isWordProcessor, nounsFor } from './formats.js';
 import { researchCategoriesInOrder, unitsInStoryOrder } from './selectors.js';
 import type { Extract, ExtractKind, ExtractReceipt, TransferArea } from './entities/extract.js';
 import type { SystemCategoryKey } from './entities/research.js';
@@ -89,11 +89,14 @@ export const destinationOptions = (target: ProjectFile): DestinationOption[] => 
     { key: 'scene', label: isProseTarget(target) ? tx('A new chapter') : tx('A new scene') },
     ...unitsInStoryOrder(target).map((unit, index) => ({
       key: `beat:${unit.id}`,
+      // A passage in a novel, a beat in a script (16 December).
       label: unit.title
-        ? tx('A beat in “{title}”', { title: unit.title })
-        : isProseTarget(target)
-          ? tx('A beat in “Chapter {number}”', { number: index + 1 })
-          : tx('A beat in “Scene {number}”', { number: index + 1 }),
+        ? tx('A {sub} in “{title}”', { sub: tx(nounsFor(target.project.format).sub).toLowerCase(), title: unit.title })
+        : tx('A {sub} in “{unit} {number}”', {
+            sub: tx(nounsFor(target.project.format).sub).toLowerCase(),
+            unit: tx(nounsFor(target.project.format).unit),
+            number: index + 1,
+          }),
     })),
   ];
 };

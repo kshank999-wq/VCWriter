@@ -1,5 +1,6 @@
 import { tr } from '../i18n/rich';
 import { t, N_ } from '../i18n';
+import { subWords } from '../nouns';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { CharacterMap } from './CharacterMap.js';
 import {
@@ -1846,6 +1847,8 @@ function Where({
   const writingNow = currentBeatId
     ? (file.beats.find((beat) => beat.id === currentBeatId) ?? null)
     : null;
+  // A novel's are passages, a script's beats (from Ken, 16 December).
+  const words = subWords(file.project.format);
 
   return (
     <div className="creator-where">
@@ -1882,12 +1885,12 @@ function Where({
             className="ghost small"
             onClick={() => pin(writingNow.id, null)}
           >
-            {t('+ Pin to the beat I am writing')}
+            {t('+ Pin to the {sub} I am writing', { sub: words.sub })}
           </button>
         ) : null}
 
         <select
-          aria-label={t('Scene and beat')}
+          aria-label={t('{Unit} and {sub}', { Unit: words.Unit, sub: words.sub })}
           value={beatId as string}
           onChange={(event) => {
             setBeatId(event.target.value as BeatId | '');
@@ -1902,7 +1905,7 @@ function Where({
             >
               {place.beats.map((beat) => (
                 <option key={beat.id} value={beat.id}>
-                  {beat.title || t('Untitled beat')}
+                  {beat.title || t('Untitled {sub}', { sub: words.sub })}
                 </option>
               ))}
             </optgroup>
@@ -1913,8 +1916,8 @@ function Where({
             a perfectly good answer, and the line is for when somebody wants the
             row to read without opening the scene (§3.2). */}
         {lines.length > 0 ? (
-          <select aria-label={t('A line, or the whole beat')} value={lineId} onChange={(event) => setLineId(event.target.value)}>
-            <option value="">{t('The whole beat')}</option>
+          <select aria-label={t('A line, or the whole {sub}', { sub: words.sub })} value={lineId} onChange={(event) => setLineId(event.target.value)}>
+            <option value="">{t('The whole {sub}', { sub: words.sub })}</option>
             {lines.map((one) => (
               <option key={one.id} value={one.id}>
                 {one.text.length > 70 ? `${one.text.slice(0, 70)}…` : one.text}

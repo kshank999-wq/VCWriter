@@ -1,5 +1,6 @@
 import { tr } from '../i18n/rich';
 import { N_, currentLanguage, t, useLanguage } from '../i18n';
+import { subWords } from '../nouns';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RoomSave } from './RoomSave';
 import { RoomFormat } from './RoomFormat';
@@ -1538,7 +1539,7 @@ function SceneCardPanel({
           {open ? '▾' : '▸'} {t('The scene')}
         </button>
         <span className="muted">
-          {card.beats === 1 ? t('1 beat') : t('{count} beats', { count: card.beats })}
+          {card.beats === 1 ? t('1 {sub}', { sub: subWords(file.project.format).sub }) : t('{count} {subs}', { count: card.beats, subs: subWords(file.project.format).subs })}
           {card.number ? ` · ${card.number}` : ''}
         </span>
       </h4>

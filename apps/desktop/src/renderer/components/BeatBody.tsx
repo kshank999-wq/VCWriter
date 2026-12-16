@@ -1,5 +1,6 @@
 import { tr } from '../i18n/rich';
 import { t } from '../i18n';
+import { subWords } from '../nouns';
 import { offsetAtPoint, replaceRange, wordAt } from '../writing-edit';
 import { isMisspelled, wordEntries } from './TextMenu';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -358,7 +359,7 @@ export function BeatBody({
   onActivate,
   breaks = null,
   detectShots = false,
-  emptyLabel = t('Start writing this beat'),
+  emptyLabel = t('Start writing this {sub}', { sub: subWords(file.project.format).sub }),
   only = null,
   readOnly = false,
   dictation = false,
@@ -2442,7 +2443,7 @@ function FileAsCharacterization({
           {cast.map((person) => (
             <option key={person.id} value={person.id}>
               {person.name}
-              {here.has(person.id as string) ? ' — in this beat' : ''}
+              {here.has(person.id as string) ? ` — ${t('in this {sub}', { sub: subWords(file.project.format).sub })}` : ''}
             </option>
           ))}
         </select>

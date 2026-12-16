@@ -11,6 +11,7 @@ import type { UsageLink } from './character-creator.js';
 import type { ProjectFile } from './project-file.js';
 import type { BeatId, ManuscriptElementId, StoryLinkId, StoryThreadId, UsageLinkId } from './ids.js';
 import { tx } from './say.js';
+import { placeName } from './place-name.js';
 
 /**
  * Narrative threads (addendum 15, from Ken's Research Links spec).
@@ -288,9 +289,7 @@ export const momentsOf = (file: ProjectFile, threadId: StoryThreadId): ThreadMom
         unitIndex,
         beatIndex,
         where: resolved
-          ? unit?.title
-            ? tx('Scene {scene} · Beat {beat} — {title}', { scene: unitIndex + 1, beat: beatIndex + 1, title: unit.title })
-            : tx('Scene {scene} · Beat {beat}', { scene: unitIndex + 1, beat: beatIndex + 1 })
+          ? placeName(file.project.format, unitIndex, beatIndex, unit?.title || undefined)
           : tx('The writing it was on has gone'),
         text: element?.text ?? node.quote,
         resolved,

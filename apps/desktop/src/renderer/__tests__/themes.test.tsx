@@ -180,7 +180,7 @@ describe('the screen', () => {
     render(<Panel start={tagged().file} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Motifs (1)' }));
 
-    const places = screen.getAllByText(/Scene \d+ · Beat 1/);
+    const places = screen.getAllByText(/Chapter \d+ · Passage 1/);
     expect(places).toHaveLength(2);
     expect(screen.getByText(/Where it appears \(2\)/i)).toBeTruthy();
     // No target, no grade — §12 forbids prescriptive scoring.

@@ -1,4 +1,5 @@
 import { N_, t, useLanguage } from '../i18n';
+import { subWords } from '../nouns';
 import {
   LANE_CEILING,
   LANE_FLOOR,
@@ -15,6 +16,7 @@ import {
   SLIDER_STEPS,
   TRACK_ZOOM_DEFAULT,
   ZOOM_SLIDER_FLOOR,
+  type ProjectFormat,
   type StorySpan,
 } from '@vcwriter/domain';
 
@@ -38,6 +40,8 @@ import {
 
 export interface TimelineZoomProps {
   zoom: number;
+  /** Whose word the lanes are drawn in: a novel's passages, a script's beats. */
+  format?: ProjectFormat;
   spans: readonly StorySpan[];
   /**
    * How much room the **blocks** have, in pixels.
@@ -68,7 +72,8 @@ export interface TimelineZoomProps {
   fitTo?(room: number): number;
 }
 
-export function TimelineZoom({ zoom, spans, across, perSecond = false, onZoom, lane, onLane, centre = TRACK_ZOOM_DEFAULT, fitTo }: TimelineZoomProps) {
+export function TimelineZoom({ zoom, spans, across, perSecond = false, onZoom, lane, onLane, centre = TRACK_ZOOM_DEFAULT, fitTo, format }: TimelineZoomProps) {
+  const words = subWords(format);
   useLanguage();
   const room = Math.max(120, across);
   const fitted = fitTo ? fitTo(room) : fitZoom(spans, room);
@@ -114,9 +119,9 @@ export function TimelineZoom({ zoom, spans, across, perSecond = false, onZoom, l
             max={SLIDER_STEPS}
             step={1}
             value={sliderAt(clampLane(lane), LANE_SLIDER_FLOOR, LANE_DEFAULT, LANE_CEILING)}
-            aria-label={t('Lane zoom, how tall a beat is drawn')}
+            aria-label={t('Lane zoom, how tall a {sub} is drawn', { sub: words.sub })}
             aria-valuetext={`${clampLane(lane)} pixels`}
-            title={t('How tall a beat is drawn; the middle is the usual view. Double-click to go back to it.')}
+            title={t('How tall a {sub} is drawn; the middle is the usual view. Double-click to go back to it.', { sub: words.sub })}
             onDoubleClick={() => onLane(LANE_DEFAULT)}
             onChange={(event) => onLane(clampLane(valueAt(Number(event.target.value), LANE_SLIDER_FLOOR, LANE_DEFAULT, LANE_CEILING)))}
           />

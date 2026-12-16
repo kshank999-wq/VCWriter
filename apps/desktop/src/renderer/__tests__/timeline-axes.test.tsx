@@ -34,7 +34,7 @@ describe('the board has two axes', () => {
 
   it('offers a vertical zoom beside the horizontal one', () => {
     const zoom = read('components/TimelineZoom.tsx');
-    expect(zoom).toContain('Lane zoom, how tall a beat is drawn');
+    expect(zoom).toContain('Lane zoom, how tall a {sub} is drawn');
     // Absent rather than greyed where a host hands nothing down.
     expect(zoom).toContain('lane !== undefined && onLane');
   });

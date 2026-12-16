@@ -5,6 +5,7 @@ import type { SetupPayoff, SetupPoint } from './entities/setups.js';
 import type { StoryEntityRef } from './entities/links.js';
 import type { ProjectFile } from './project-file.js';
 import { tx } from './say.js';
+import { placeName } from './place-name.js';
 
 /**
  * Whether a payoff has been prepared (the Setups & Payoffs spec, §7).
@@ -72,14 +73,12 @@ export const storyPositionOf = (file: ProjectFile, ref: StoryEntityRef | null): 
   return null;
 };
 
-/** "Scene 12 · Beat 3", or what is true instead. */
+/** "Scene 12 · Beat 3" — "Chapter 12 · Passage 3" in a novel — or what is true instead. */
 export const describePlace = (file: ProjectFile, ref: StoryEntityRef | null): string => {
   if (!ref) return tx('Not placed yet');
   const at = storyPositionOf(file, ref);
   if (!at) return tx('The writing it was on has gone');
-  return at.beatIndex < 0
-    ? tx('Scene {scene}', { scene: at.unitIndex + 1 })
-    : tx('Scene {scene} · Beat {beat}', { scene: at.unitIndex + 1, beat: at.beatIndex + 1 });
+  return placeName(file.project.format, at.unitIndex, at.beatIndex);
 };
 
 /** One setup point, read against the payoff. */

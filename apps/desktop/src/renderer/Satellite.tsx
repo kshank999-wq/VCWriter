@@ -1,5 +1,6 @@
 import { tr } from './i18n/rich';
 import { t } from './i18n';
+import { subWords } from './nouns';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BeatPeekLayer } from './components/BeatPeekLayer';
 import {
@@ -324,7 +325,7 @@ function Section({
   const beatId = beatIdOf(pane);
   if (beatId) {
     const beat = findBeat(file, beatId as BeatId);
-    if (!beat) return <p className="muted empty-state">{t('This beat is no longer in the project.')}</p>;
+    if (!beat) return <p className="muted empty-state">{t('This {sub} is no longer in the project.', { sub: subWords(file.project.format).sub })}</p>;
     // A short-form shot in a window of its own is the shot's fields, as everywhere else.
     if (shortForm) {
       const row = shotRow(file, beat.id);

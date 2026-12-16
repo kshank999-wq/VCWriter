@@ -885,6 +885,7 @@ export function MasterTimeline({
           </>
         )}
         <TimelineZoom
+          format={file.project.format}
           zoom={pixelsPerPage}
           spans={spans}
           across={across}

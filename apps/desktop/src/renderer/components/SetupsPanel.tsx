@@ -1,5 +1,6 @@
 import { tr } from '../i18n/rich';
 import { t } from '../i18n';
+import { subWords } from '../nouns';
 import { useState } from 'react';
 import {
   MINIMUM_VALID_SETUPS,
@@ -71,8 +72,9 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
 
   const currentBeat = currentBeatId ? file.beats.find((beat) => beat.id === currentBeatId) ?? null : null;
   const currentUnit = currentBeat ? findUnit(file, currentBeat.unitId) ?? null : null;
+  const words = subWords(file.project.format);
   const locationLabel = currentBeat
-    ? `${currentUnit?.title || currentUnit?.kind || t('scene')} · ${currentBeat.title || t('untitled beat')}`
+    ? `${currentUnit?.title || words.unit} · ${currentBeat.title || t('untitled {sub}', { sub: words.sub })}`
     : null;
 
   return (
@@ -237,7 +239,7 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
                       type="button"
                       className="ghost"
                       disabled={!currentBeatId}
-                      title={locationLabel ? t('Place in {locationLabel}', { locationLabel }) : t('Open a beat to place it')}
+                      title={locationLabel ? t('Place in {locationLabel}', { locationLabel }) : t('Open a {sub} to place it', { sub: words.sub })}
                       onClick={() => {
                         if (!currentBeatId) return;
                         onUpdate((current) =>
@@ -346,7 +348,7 @@ export function SetupsPanel({ file, currentBeatId, onUpdate, onGoTo }: SetupsPan
               >
                 {selected.archived ? t('Restore to active') : t('Archive')}
               </button>
-              {locationLabel ? <span className="muted">{tr('Current beat: {locationLabel}', { locationLabel: locationLabel })}</span> : null}
+              {locationLabel ? <span className="muted">{tr('Current {sub}: {locationLabel}', { sub: words.sub, locationLabel: locationLabel })}</span> : null}
             </div>
           </>
         ) : (

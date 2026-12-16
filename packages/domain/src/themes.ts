@@ -15,6 +15,7 @@ import {
 } from './entities/themes.js';
 import type { ProjectFile } from './project-file.js';
 import { tx } from './say.js';
+import { placeName } from './place-name.js';
 import type {
   BeatId,
   ManuscriptElementId,
@@ -352,9 +353,7 @@ export const occurrencesOf = (file: ProjectFile, kind: ThematicKind, ownerId: st
       const resolved = unitIndex >= 0 && (!link.elementId || element !== undefined);
       const unit = findUnit(file, beat.unitId);
       const where = resolved
-        ? unit?.title
-          ? tx('Scene {scene} · Beat {beat} — {title}', { scene: unitIndex + 1, beat: beatIndex + 1, title: unit.title })
-          : tx('Scene {scene} · Beat {beat}', { scene: unitIndex + 1, beat: beatIndex + 1 })
+        ? placeName(file.project.format, unitIndex, beatIndex, unit?.title || undefined)
         : tx('The writing it was on has gone');
       return {
         link,
