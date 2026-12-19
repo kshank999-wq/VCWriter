@@ -3367,3 +3367,13 @@ and preview labels, the satellite window, the timeline's zoom and the split
 error. Strings that only ever appear in a script (the slugline, A/V, speech
 counts) keep "beat". The Spanish puts the noun in parentheses where a gendered
 article would otherwise have to agree with it (*Sin título ({sub})*).
+
+## The page keeps its scrollbar's room (December 2026)
+
+From Ken: on one computer the manuscript flickered, its text blurred, and it
+would not take a click. The continuous sheet and the page view are scaled to
+the column's width, so on a Mac that shows its scrollbars a page whose height
+sat at the column's edge looped every frame: the scrollbar appeared, the
+column narrowed, the sheet shrank to fit, the scrollbar went, the column
+widened. Both scrollers keep the gutter (`scrollbar-gutter: stable`), so the
+width the sheet is scaled to never depends on whether it scrolls.
