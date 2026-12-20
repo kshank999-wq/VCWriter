@@ -3116,22 +3116,28 @@ button.page.selected {
 /* The writing screen: one beat, the full window, the page on a desk. */
 /* Comparing, the screen expands: two pages need the room (§19). */
 dialog.writer-dialog:has(.writer-body.comparing) {
-  width: calc(100vw - 24px);
+  width: calc(100vw - 80px);
 }
 
 dialog.writer-dialog {
-  /* Nearly the whole window by default (from Ken, 21 November); the corner
-     grip sizes it otherwise, and that size is remembered. */
-  width: calc(100vw - 32px);
-  height: calc(100vh - 32px);
-  max-width: none;
-  max-height: none;
+  /* **A window over the program, not the program** (from Ken, December 2026:
+     *the red, yellow, and green dots look like they're part of the beat
+     screen … it should be a pop-up window on top of the main screen*). Smaller
+     than the window by a clear margin all round, clear of the title bar and
+     its window buttons, with a window's shadow and corners. The corner grip
+     still sizes it, within the same margin, and the size is remembered. */
+  width: min(1180px, calc(100vw - 120px));
+  height: calc(100vh - 120px);
+  max-width: calc(100vw - 80px);
+  max-height: calc(100vh - 96px);
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 2px;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: 10px;
+  overflow: hidden;
   background: var(--panel);
   color: var(--text);
   font-size: 12.5px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 dialog.writer-dialog[open] {
@@ -3140,7 +3146,16 @@ dialog.writer-dialog[open] {
 }
 
 dialog.writer-dialog::backdrop {
-  background: color-mix(in srgb, var(--ink) 80%, transparent);
+  /* The program shows through, so the writer reads as a window over it. */
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+/* **No pop-up is part of the title bar** (from Ken, December 2026: names that
+   would not take a keystroke in the scene and beat screens, on a Mac). The
+   title bar is a window-drag region, and on macOS a drag region can take the
+   events of whatever is drawn over it; every open dialog says it is not one. */
+dialog[open] {
+  -webkit-app-region: no-drag;
 }
 
 .writer-bar {
@@ -25650,3 +25665,22 @@ dialog.preferences .pack-actions {
 .element-notes-badge.none-waiting { background: #3fae6a; }
 .element-notes-badge { background: #f2c94c; color: #3a2c00; font-weight: 700; }
 .element-note[draggable='true'] { cursor: grab; }
+
+/* **Every room is a window over the program** (from Ken, December 2026: *the
+   research screen is now taking up the entire program screen. All these need
+   to be pop-up windows … you should be able to have the main screen
+   underneath*). Clear of the title bar, whose Mac window buttons read as the
+   room's own when the room runs under them; inset on every side so the story
+   shows around it; above the page bar, which stays reachable. In a room popped
+   out to a window of its own it fills that window as before. */
+:root:not([data-window='pane']) :is(.sculptor, .outliner:not(.as-page), .layout-room, .narrmap, .ns-room, .research-room) {
+  top: 50px;
+  left: 40px;
+  right: 40px;
+  bottom: 50px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25), 0 0 0 100vmax color-mix(in srgb, var(--ink) 35%, transparent);
+  -webkit-app-region: no-drag;
+}

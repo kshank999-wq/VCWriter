@@ -3406,3 +3406,35 @@ program. Are you sure?* The workspace window's close (its button, Cmd+Q,
 Alt+F4) asks *Close VC Writer?* with Cancel the default, and on yes closes the
 program, on a Mac too. An update that is installing closes it without asking
 (`main/close-guard.ts`).
+
+## Rooms and the beat's writer are windows over the program (December 2026)
+
+From Ken: *the red, yellow, and green dots look like they're part of the beat
+screen … The beat screen should be smaller than the overall program screen …
+All these need to be pop-up windows … you should be able to have the main
+screen underneath.* On a Mac the window's own buttons sat over the beat
+writer's top row and over every room, so reaching to close the screen closed
+VC Writer.
+
+- **The beat writer** opens at `min(1180px, 100vw − 120px)` by `100vh − 120px`,
+  centred, with a window's corners and shadow over a lighter backdrop; the
+  corner grip sizes it within the same margin, and a moved screen stops below
+  the title bar.
+- **Every room** (Research, Sculptor, Outliner, Layout, the narrative map, the
+  Note Sorter) is inset 50px from the top and bottom and 40px from the sides,
+  with corners and a shadow, the story dimmed around it. A room popped out to a
+  window of its own fills that window as before.
+- **No open dialog is part of the drag region.** The title bar is
+  `-webkit-app-region: drag`; on a Mac a drag region can take the events of
+  what is drawn over it. Ken found names in the scene dialog and the beat's
+  writer would not take a keystroke on his Mac while the Outliner's would; the
+  same file renames in Chromium and in Electron on Linux. `dialog[open]` is
+  `no-drag`, offered as the likely cause rather than a proven one.
+- **A link on the Links row opens it**: a setup or payoff opens Research's
+  Links & threads at Setups & payoffs, a story link at Links (`openAt`
+  `wiring-setups` / `wiring-links`), and the landing scene is still chosen.
+- **Save As opens beside the project in hand**: the window sends its project's
+  path (`fromPath`), so a popped-out window or a project taken over by *Check
+  again* no longer opens the dialog in the last project's folder.
+- Research's outline names untitled folders with the format's nouns: a
+  screenplay's are Scene and Beat, not Section and Subsection.

@@ -86,7 +86,7 @@ export function BeatDialog({ file, beatId, onClose, onUpdate, onSelect, onPopOut
       aria-label={nounsFor(file.project.format).sub}
       // Moved, it is placed rather than centred; untouched, the browser
       // centres it and no style of ours says otherwise.
-      style={{ ...placed, ...(size ? { width: `min(${size.width}px, calc(100vw - 8px))`, height: `min(${size.height}px, calc(100vh - 8px))` } : {}) }}
+      style={{ ...placed, ...(size ? { width: `min(${size.width}px, calc(100vw - 80px))`, height: `min(${size.height}px, calc(100vh - 96px))` } : {}) }}
       onClose={onClose}
     >
       {beat ? (

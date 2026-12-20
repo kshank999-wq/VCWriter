@@ -200,6 +200,8 @@ export interface VcWriterApi {
     kind: SaveKind;
     file: ProjectFile;
     suggestedName?: string;
+    /** Where the project being saved lives now: the dialog opens in its folder. */
+    fromPath?: string;
   }): Promise<DesktopApiResult<OpenResult & { where?: SavedPlace }>>;
   /**
    * Where new projects go, and whether this host can be asked for somewhere

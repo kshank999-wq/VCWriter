@@ -252,6 +252,9 @@ export const useProject = (writable = true): UseProjectResult => {
     const result = await window.vcwriter.saveProjectAs({
       kind,
       file: currentFile,
+      // Its own folder, whichever window asks (from Ken: Save As opened in
+      // another book's folder).
+      ...(pathRef.current ? { fromPath: pathRef.current } : {}),
       suggestedName: suggestedFileName(currentFile.project.title, kind),
     });
 

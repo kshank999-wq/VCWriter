@@ -86,7 +86,7 @@ import { TimelineViewer } from './components/TimelineViewer';
 import { DEFAULT_SCRIPT_DISPLAY, type ScriptDisplay, type ScriptLayout } from './components/StoryView';
 import { TrackDialog } from './components/TrackDialog';
 import { SceneDialog } from './components/SceneDialog';
-import { ResearchWindow } from './components/ResearchWindow';
+import { ResearchWindow, type ResearchAt } from './components/ResearchWindow';
 import { ProjectHomePanel } from './components/ProjectHomePanel';
 import { SculptorWindow } from './components/SculptorWindow';
 import { TextMenu } from './components/TextMenu';
@@ -288,7 +288,7 @@ export default function App() {
   /** Set when something sent the writer to research to look at one thing. */
   const [researchView, setResearchView] = useState<ResearchView | undefined>(undefined);
   /** Which of Research's own screens to land on, where something sent us there. */
-  const [researchAt, setResearchAt] = useState<'importer' | 'graphics' | 'wiring' | undefined>(undefined);
+  const [researchAt, setResearchAt] = useState<ResearchAt | undefined>(undefined);
   // Where the four sections sit, and which of them are in windows of their
   // own right now (addendum 02 §8).
   /**
@@ -1478,6 +1478,11 @@ export default function App() {
         onSelectBeat={setSelectedBeatId}
         onGoToOutline={goToOutline}
         onGoToSculptor={goToSculptor}
+        onOpenArc={(kind) => {
+          setResearchAt(kind === 'link' ? 'wiring-links' : 'wiring-setups');
+          if (detached.includes('research')) openPane('research');
+          else setResearchOpen(true);
+        }}
         selectedUnitId={selectedUnitId}
         onSelectUnit={(unitId, trackId) => {
           setSelectedUnitId(unitId);

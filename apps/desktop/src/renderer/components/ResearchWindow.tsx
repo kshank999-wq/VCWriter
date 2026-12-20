@@ -117,7 +117,7 @@ interface ResearchWindowProps {
    * routes notes and pictures here rather than building a second importer on
    * a menu: this room already has the one that works.
    */
-  openAt?: 'importer' | 'graphics' | 'wiring';
+  openAt?: ResearchAt;
   /** The beat being written, so material can be marked used where it landed. */
   currentBeatId: BeatId | null;
   onClose(): void;
@@ -225,6 +225,9 @@ const viewsFor = (format: ProjectFormat): ReadonlyArray<{ view: ResearchView; la
  * Everything that is not the script lives here, so the plot tracks and the
  * setups and payoffs are the last two entries in the same menu.
  */
+/** Which of the room's own screens to land on; the wiring ones name a tab of Links & threads. */
+export type ResearchAt = 'importer' | 'graphics' | 'wiring' | 'wiring-links' | 'wiring-setups';
+
 export function ResearchWindow({
   file,
   open,
@@ -285,7 +288,7 @@ export function ResearchBody({
   /** Which view to land on. The report's "research not used" arrives here. */
   openOn?: ResearchView;
   /** Which of this room's own screens to land on — File ▸ Import arrives here. */
-  openAt?: 'importer' | 'graphics' | 'wiring';
+  openAt?: ResearchAt;
   onGoToBeat?(beatId: BeatId): void;
   onClose(): void;
   onUpdate: ResearchWindowProps['onUpdate'];
@@ -310,7 +313,14 @@ export function ResearchBody({
   // on the value, so closing the importer and staying in the room does not
   // put it back in front — addendum 20 §16b's `openOnKind` rule.
   useEffect(() => {
-    if (openAt) setSelection({ kind: openAt });
+    if (!openAt) return;
+    // A link clicked on the track opens Links & threads at its own tab.
+    if (openAt === 'wiring-links' || openAt === 'wiring-setups') {
+      setSelection({ kind: 'wiring' });
+      setWiringTab(openAt === 'wiring-links' ? 'links' : 'setups');
+      return;
+    }
+    setSelection({ kind: openAt });
   }, [openAt]);
   const [selectedItemId, setSelectedItemId] = useState<ResearchItemId | null>(null);
   /** Which tab of Links & threads is open. */

@@ -68,7 +68,9 @@ export function useMovedDialog(
       if (!start || !box) return;
       setAt({
         left: onDesk(start.left + event.clientX - start.x, box.width, window.innerWidth),
-        top: Math.min(Math.max(start.top + event.clientY - start.y, 0), window.innerHeight - 40),
+        // Never up under the title bar (38px), whose window buttons and drag
+        // region would sit over the screen's own top row.
+        top: Math.min(Math.max(start.top + event.clientY - start.y, 40), window.innerHeight - 40),
       });
     };
     const drop = () => {

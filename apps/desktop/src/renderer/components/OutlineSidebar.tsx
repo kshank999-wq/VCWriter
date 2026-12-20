@@ -1,7 +1,7 @@
 import { N_, t, useLanguage } from '../i18n';
 import { useEffect, useMemo, useState, type DragEvent } from 'react';
 import { NoteMark } from './NoteMark';
-import { folderFolded, noteUsed, outlineFolders, type NotePlace, type OutlineFolder, type ProjectFile, type ResearchItem, type ResearchItemId } from '@vcwriter/domain';
+import { folderFolded, nounsFor, noteUsed, outlineFolders, type NotePlace, type OutlineFolder, type ProjectFile, type ResearchItem, type ResearchItemId } from '@vcwriter/domain';
 
 /**
  * The outline beside the notes (addendum 28 §7).
@@ -69,6 +69,18 @@ const KIND_MARK: Record<OutlineFolder['kind'], string> = {
   subsection: '◈',
   idea: '✦',
   heading: '▤',
+};
+
+/**
+ * A folder's kind in the project's own words: a script's section is a Scene
+ * and its subsection a Beat, a novel's a Chapter's sections and Passages (the
+ * noun table), never a textbook's Section and Subsection in a screenplay.
+ */
+const kindLabel = (file: ProjectFile, kind: OutlineFolder['kind']): string => {
+  const nouns = nounsFor(file.project.format);
+  if (kind === 'section') return t(nouns.unit);
+  if (kind === 'subsection') return t(nouns.sub);
+  return t(KIND_LABEL[kind]);
 };
 
 export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote, onSelect, onRewrite, onHide, openKey = null, onOpenFolder, onFold, onBackToNotes, reveal = null }: OutlineSidebarProps) {
@@ -192,7 +204,7 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
               if (hiddenBy.hidden) return null;
               const open = !closed.has(folder.key);
               const hasInside = folder.notes.length > 0 || (folders[index + 1]?.depth ?? -1) > folder.depth;
-              const label = `${folder.number ? `${folder.number} ` : ''}${folder.title || t(KIND_LABEL[folder.kind])}`;
+              const label = `${folder.number ? `${folder.number} ` : ''}${folder.title || kindLabel(file, folder.kind)}`;
               return (
                 <li key={folder.key} className={`research-outline-folder kind-${folder.kind}`}>
                   {fromBook && !folder.fromOutline && folders[index - 1]?.fromOutline ? (
@@ -228,7 +240,7 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
                       title={folder.notes.length > 0 ? (folder.notes.length === 1 ? t('See the note filed here') : t('See the {count} notes filed here', { count: folder.notes.length })) : t('Nothing filed here yet — drag a note onto it')}
                       onClick={() => onOpenFolder?.(folder)}
                     >
-                      <span className="research-outline-mark" title={t(KIND_LABEL[folder.kind])}>
+                      <span className="research-outline-mark" title={kindLabel(file, folder.kind)}>
                         {KIND_MARK[folder.kind]}
                       </span>
                       <span className="research-outline-title">{label}</span>

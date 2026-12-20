@@ -147,6 +147,12 @@ interface MasterTimelineProps {
   /** *Go to the Outliner / the Sculptor* from a subsection or section's menu (from Ken, 14 November). */
   onGoToOutline?(beatId: BeatId): void;
   onGoToSculptor?(beatId: BeatId): void;
+  /**
+   * A link on the Links row was clicked (from Ken, December 2026: *you should
+   * be able to click on the link in the track view and it open up the screen
+   * for that*): a setup or payoff, or a story link.
+   */
+  onOpenArc?(kind: 'setup' | 'link'): void;
 }
 
 const HEAD_WIDTH = 168;
@@ -234,6 +240,7 @@ export function MasterTimeline({
   onOpenBeat,
   onGoToOutline,
   onGoToSculptor,
+  onOpenArc,
 }: MasterTimelineProps) {
   useLanguage();
   const drag = useDragDrop();
@@ -715,9 +722,10 @@ export function MasterTimeline({
                 arcs={arcs}
                 widths={widths}
                 spans={spans}
-                onPick={(index) => {
-                  const first = beatsForUnit(file, spans[index]!.unit.id)[0];
+                onPick={(index, kind) => {
+                  const first = index === null ? undefined : beatsForUnit(file, spans[index]!.unit.id)[0];
                   if (first) onSelectBeat(first.id);
+                  onOpenArc?.(kind);
                 }}
               />
               <div className="links-cell tail" />
@@ -1005,7 +1013,8 @@ function LinksRow({
   arcs: TimelineArc[];
   widths: number[];
   spans: StorySpan[];
-  onPick(index: number): void;
+  /** The landing scene, where there is one, and what kind of thing the arc is. */
+  onPick(index: number | null, kind: 'setup' | 'link'): void;
 }) {
   if (spans.length === 0) return null;
   const total = widths.reduce((sum, width) => sum + width, 0);
@@ -1027,7 +1036,7 @@ function LinksRow({
             // An unpaid setup reaches forward and stops in the air.
             const reach = Math.min(90, total - from - 4);
             return (
-              <g key={arc.id} className="arc open" role="listitem">
+              <g key={arc.id} className="arc open" role="listitem" onClick={() => onPick(null, 'setup')}>
                 <path d={`M ${from} ${baseline} Q ${from + reach / 2} ${baseline - 22} ${from + reach} ${baseline - 18}`} />
                 <circle cx={from} cy={baseline} r={3} />
                 <title>{arc.label}</title>
@@ -1037,7 +1046,7 @@ function LinksRow({
           const to = centre(arc.toIndex);
           const lift = Math.min(LINKS_HEIGHT - 8, 14 + Math.abs(to - from) / 12);
           return (
-            <g key={arc.id} className={`arc ${arc.kind}`} role="listitem" onClick={() => onPick(arc.toIndex as number)}>
+            <g key={arc.id} className={`arc ${arc.kind}`} role="listitem" onClick={() => onPick(arc.toIndex as number, arc.kind === 'link' ? 'link' : 'setup')}>
               <path d={`M ${from} ${baseline} C ${from} ${baseline - lift}, ${to} ${baseline - lift}, ${to} ${baseline}`} />
               <circle cx={from} cy={baseline} r={3} />
               <circle cx={to} cy={baseline} r={3} className="land" />

@@ -692,7 +692,7 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
     'project:saveAs',
     async (
       event,
-      input: { kind: SaveKind; file: unknown; suggestedName?: string },
+      input: { kind: SaveKind; file: unknown; suggestedName?: string; fromPath?: string },
     ): Promise<DesktopApiResult<{ path: string; file: ProjectFile; contentHash: string }>> => {
       try {
         const incoming = parseProjectFile(input.file);
@@ -707,7 +707,12 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
         const name = input.suggestedName || suggestedFileName(file.project.title, input.kind);
         // It opens **beside this project** (from Ken), or where this writer
         // keeps their work for one never saved anywhere (addendum 34).
-        const suggested = join(await projectFolder(event.sender.id), `${name}.${PROJECT_EXTENSION}`);
+        // The window says where its project is (from Ken, December 2026: Save
+        // As opened in another book's folder); that wins over what this
+        // process remembers, which a popped-out window or a taken-over project
+        // could leave pointing at the last project any window had.
+        const folder = typeof input.fromPath === 'string' && input.fromPath ? dirname(input.fromPath) : await projectFolder(event.sender.id);
+        const suggested = join(folder, `${name}.${PROJECT_EXTENSION}`);
         const window = getWindow();
         const options = { defaultPath: suggested, filters: FILE_FILTERS };
         const choice = window
@@ -765,6 +770,7 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
       try {
         const heldBy = await takeProject(event.sender, input.path, input.force ?? false);
         const loaded = await loadProject(input.path);
+        if (!heldBy) holdProject(event.sender.id, loaded.path);
         return ok({ ...toOpenResult(loaded), ...(heldBy ? { heldBy } : {}) });
       } catch (cause) {
         return fail(cause);
