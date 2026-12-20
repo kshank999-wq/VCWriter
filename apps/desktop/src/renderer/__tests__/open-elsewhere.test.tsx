@@ -69,9 +69,18 @@ describe('a project already open on another computer', () => {
     expect(seen.result.current.unsaved).toBe(true);
     expect(seen.result.current.error).toBeNull();
     expect(seen.result.current.file?.project.title).toBe('Written here');
+    expect(seen.result.current.refused).toBe(0);
     act(() => seen.result.current.update(retitle('Refused')));
     await act(() => seen.result.current.saveNow());
     expect(api.saveProject).toHaveBeenCalledTimes(1);
+    // Each refused edit is counted, so the bar saying why can flash (from Ken:
+    // the first rename took, and none after it did).
+    expect(seen.result.current.refused).toBe(1);
+    act(() => seen.result.current.update(retitle('Refused again')));
+    expect(seen.result.current.refused).toBe(2);
+
+    render(<ElsewhereNotice elsewhere={seen.result.current.elsewhere} unsaved refused={2} onClaim={() => undefined} onSaveCopy={() => undefined} />);
+    expect(screen.getByRole('alert').classList.contains('refused')).toBe(true);
   });
 });
 

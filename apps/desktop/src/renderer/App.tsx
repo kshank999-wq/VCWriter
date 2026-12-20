@@ -1848,6 +1848,7 @@ export default function App() {
       <ElsewhereNotice
         elsewhere={project.elsewhere}
         unsaved={project.unsaved}
+        refused={project.refused}
         onClaim={(force) => void project.claim(force)}
         onSaveCopy={() => void saveSomewhere('copy')}
       />

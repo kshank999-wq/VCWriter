@@ -102,6 +102,13 @@ export interface UseProjectResult {
   /** Whether this window has writing the file has not got. */
   unsaved: boolean;
   /**
+   * How many edits a read-only window has refused because the project is open
+   * or saved elsewhere (§12): the bar saying why flashes at each, so a keystroke
+   * that does nothing points at the reason (from Ken: *I couldn't rename any of
+   * the other scenes*).
+   */
+  refused: number;
+  /**
    * Ask again, and start from the file as it is now. `force` takes the
    * project from a computer the writer knows is closed.
    */
@@ -134,6 +141,7 @@ export const useProject = (writable = true): UseProjectResult => {
   // The lapse (§8 of addendum 32) and somebody else having the file (§12 of
   // addendum 29) are both *no*; either is enough.
   const canWrite = writable && !elsewhere;
+  const [refused, setRefused] = useState(0);
 
   // Refs, not state: the autosave timer must read the newest values without
   // being torn down and recreated on every keystroke.
@@ -359,7 +367,10 @@ export const useProject = (writable = true): UseProjectResult => {
     // pending**: the flush above is deliberately not guarded, because losing
     // the last few seconds of somebody's writing to a webhook that arrived
     // mid-sentence is the one thing this feature must never do.
-    if (!canWrite) return;
+    if (!canWrite) {
+      if (elsewhereRef.current) setRefused((count) => count + 1);
+      return;
+    }
     // In a Writers Room the bridge puts this writer's name on whatever they
     // have just made (addendum 07 §6). Everywhere else there is no such method
     // and this line does nothing, which is the right answer for a script with
@@ -512,6 +523,7 @@ export const useProject = (writable = true): UseProjectResult => {
     closeProject,
     elsewhere,
     unsaved: saveState === 'dirty' || saveState === 'error',
+    refused,
     claim,
   };
 };

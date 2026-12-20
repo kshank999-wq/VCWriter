@@ -24,9 +24,12 @@ export function ElsewhereNotice({
   unsaved,
   onClaim,
   onSaveCopy,
+  refused = 0,
 }: {
   elsewhere: ProjectElsewhere | null;
   unsaved: boolean;
+  /** Edits refused so far; each one flashes the bar (the key restarts the animation). */
+  refused?: number;
   onClaim: (force: boolean) => void;
   onSaveCopy: () => void;
 }) {
@@ -74,7 +77,7 @@ export function ElsewhereNotice({
 
   if (!host) return null;
   return createPortal(
-    <p className="notice banner writing-notice lapsed elsewhere-notice" role="alert">
+    <p key={refused} className={`notice banner writing-notice lapsed elsewhere-notice${refused > 0 ? ' refused' : ''}`} role="alert">
       <span>
         {said}
         {kept}

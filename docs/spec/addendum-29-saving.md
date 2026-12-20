@@ -346,3 +346,14 @@ over on the other computer stops saving here at its next autosave rather
 than at the next minute. A project sent extracts from another project (addendum
 42 §11) is refused while it is open somewhere. The preview and the Writers
 Room have no files on a shared drive, and have none of this.
+
+### 12a. The read-only bar at the top, flashing at a refused edit (December 2026)
+
+From Ken: in a screenplay he renamed the first scene, and then could rename no
+other scene or beat. That is this section's read-only state arriving after the
+first edit's save (the file open or saved elsewhere), with its reason in a thin
+line along the bottom edge that went unseen. The bar now sits under the title
+bar, in larger type on a red ground (at the foot of the beat's writer, whose
+top row is its name and Close), and `useProject` counts each edit it refuses
+(`refused`): the bar flashes at each, so a keystroke that does nothing points
+at why.
