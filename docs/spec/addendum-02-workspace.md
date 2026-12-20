@@ -3438,3 +3438,15 @@ VC Writer.
   again* no longer opens the dialog in the last project's folder.
 - Research's outline names untitled folders with the format's nouns: a
   screenplay's are Scene and Beat, not Section and Subsection.
+
+## Renamed where it stands (December 2026)
+
+From Ken: *you should be able to double click it and rename it. It's a simple
+function … it should be the same for all the beats and all the scenes.* On his
+Mac the names in the scene dialog and the beat's writer still refused typing
+under 1.0.85, for every scene and beat but the first, while the Outliner's took
+it. A double-click on a scene's or a beat's **name** on the track now edits it
+in place (`TrackRename` in MasterTimeline): the draft is the box's own, Return
+or leaving the box commits it as one act, Escape leaves the name as it was. A
+double-click beside the name still opens the scene or the beat, and the
+right-click menu still has Open. The rename never goes near a dialog.

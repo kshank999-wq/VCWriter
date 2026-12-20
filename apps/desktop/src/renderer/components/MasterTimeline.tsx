@@ -64,6 +64,7 @@ import {
   updateTrack,
   updateMarker,
   updateUnit,
+  updateBeat,
   formatRt,
   type AvRow,
   type Beat,
@@ -1157,6 +1158,14 @@ function TrackRow({
   unitKeys,
   beatKeys,
 }: TrackRowProps) {
+  /**
+   * **Renamed where it stands** (from Ken, December 2026: *you should be able to
+   * double click it and rename it. It's a simple function*): a double-click on
+   * a scene's or a beat's name on the track edits the name in place. A
+   * double-click beside the name still opens the scene or the beat, and the
+   * right-click menu still has Open.
+   */
+  const [renaming, setRenaming] = useState<{ kind: 'unit' | 'beat'; id: string } | null>(null);
   const units = unitsForTrack(file, track.id);
   // §14 again: the rail below is full of a format's own nouns.
   const nouns = nounsFor(file.project.format);
@@ -1635,13 +1644,30 @@ function TrackRow({
                   ? `Segment ${spans.findIndex((span) => span.unit.id === unit.id) + 1}`
                   : numbers.units.get(unit.id as string) || unit.sequenceLabel}
               </span>
-              <span className="block-title">
-                {shortForm
-                  ? unit.title
-                    ? `— ${unit.title}`
-                    : ''
-                  : unit.title || t('Untitled {thing}', { thing: t(nouns.unit).toLowerCase() })}
-              </span>
+              {renaming?.kind === 'unit' && renaming.id === (unit.id as string) ? (
+                <TrackRename
+                  value={unit.title}
+                  placeholder={t('Untitled {thing}', { thing: t(nouns.unit).toLowerCase() })}
+                  ariaLabel={t('{thing} name', { thing: t(nouns.unit) })}
+                  onCommit={(title) => onUpdate((current) => updateUnit(current, unit.id, { title }))}
+                  onDone={() => setRenaming(null)}
+                />
+              ) : (
+                <span
+                  className="block-title"
+                  title={t('Double-click to rename')}
+                  onDoubleClick={(event) => {
+                    event.stopPropagation();
+                    setRenaming({ kind: 'unit', id: unit.id as string });
+                  }}
+                >
+                  {shortForm
+                    ? unit.title
+                      ? `— ${unit.title}`
+                      : ''
+                    : unit.title || t('Untitled {thing}', { thing: t(nouns.unit).toLowerCase() })}
+                </span>
+              )}
               <button
                 type="button"
                 className="ghost danger block-remove"
@@ -1753,6 +1779,16 @@ function TrackRow({
                         <span className="passage-count">{under.length}</span>
                       </button>
                     ) : null}
+                    {renaming?.kind === 'beat' && renaming.id === (beat.id as string) ? (
+                      <TrackRename
+                        value={beat.title}
+                        placeholder={t('Untitled {thing}', { thing: t(nouns.sub).toLowerCase() })}
+                        ariaLabel={t('{thing} name', { thing: t(nouns.sub) })}
+                        className="beat-row renaming"
+                        onCommit={(title) => onUpdate((current) => updateBeat(current, beat.id, { title }))}
+                        onDone={() => setRenaming(null)}
+                      />
+                    ) : (
                     <button
                       type="button"
                       className={`beat-row${beat.id === selectedBeatId ? ' selected' : ''}${
@@ -1786,7 +1822,13 @@ function TrackRow({
                         {STATUS_GLYPH[beat.status]}
                       </span>
                       {/* The internal beat title is an authoring reference only (§5.3). */}
-                      <span className={isSectionText(file, beat) && !beat.title.trim() ? 'beat-row-title section-text' : 'beat-row-title'}>
+                      <span
+                        className={isSectionText(file, beat) && !beat.title.trim() ? 'beat-row-title section-text' : 'beat-row-title'}
+                        onDoubleClick={(event) => {
+                          event.stopPropagation();
+                          setRenaming({ kind: 'beat', id: beat.id as string });
+                        }}
+                      >
                         {/* A book's section text is the section's own words, under its heading (from Ken, 21 November). */}
                         {/* Its own name always (from Ken, 21 November), the number only where its heading prints. */}
                         {isSectionText(file, beat) && !beat.title.trim()
@@ -1800,6 +1842,7 @@ function TrackRow({
                         ))}
                       </span>
                     </button>
+                    )}
                     <button
                       type="button"
                       className="ghost danger beat-remove"
@@ -2174,3 +2217,57 @@ const MARKER_PLURALS: Record<string, string> = {
   Sequence: N_('Sequences'),
 };
 const markersWord = (noun: string): string => (MARKER_PLURALS[noun] ? t(MARKER_PLURALS[noun]) : `${noun}s`);
+
+/**
+ * A name typed in place on the track (from Ken, December 2026). The draft is
+ * the box's own until Return or leaving it commits it, as `InlineText` does,
+ * so a rename is one act in the history; Escape leaves the name as it was.
+ */
+function TrackRename({
+  value,
+  placeholder,
+  ariaLabel,
+  className,
+  onCommit,
+  onDone,
+}: {
+  value: string;
+  placeholder: string;
+  ariaLabel: string;
+  className?: string;
+  onCommit(value: string): void;
+  onDone(): void;
+}) {
+  const [draft, setDraft] = useState(value);
+  const box = useRef<HTMLInputElement>(null);
+  const finished = useRef(false);
+  useEffect(() => {
+    box.current?.focus();
+    box.current?.select();
+  }, []);
+  const finish = (keep: boolean) => {
+    if (finished.current) return;
+    finished.current = true;
+    if (keep && draft.trim() !== value.trim()) onCommit(draft.trim());
+    onDone();
+  };
+  return (
+    <input
+      ref={box}
+      className={`track-rename ${className ?? ''}`}
+      aria-label={ariaLabel}
+      placeholder={placeholder}
+      value={draft}
+      onChange={(event) => setDraft(event.target.value)}
+      onClick={(event) => event.stopPropagation()}
+      onDoubleClick={(event) => event.stopPropagation()}
+      onMouseDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        event.stopPropagation();
+        if (event.key === 'Enter') finish(true);
+        else if (event.key === 'Escape') finish(false);
+      }}
+      onBlur={() => finish(true)}
+    />
+  );
+}

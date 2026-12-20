@@ -350,10 +350,12 @@ describe('opening the pop-ups', () => {
     expect(onOpenUnit).not.toHaveBeenCalled();
     expect(document.querySelector('.block.selected')).toBeTruthy();
 
-    fireEvent.doubleClick(screen.getByText('Opening Scene'));
+    // Two clicks beside the name open it; on the name, they rename it in
+    // place (from Ken, December 2026), which track-rename.test covers.
+    fireEvent.doubleClick(screen.getByText('Opening Scene').closest('header')!);
     expect(onOpenUnit).toHaveBeenCalledWith(file.units[0]!.id);
 
-    fireEvent.doubleClick(screen.getByText('Home life'));
+    fireEvent.doubleClick(screen.getByText('Home life').closest('button')!);
     expect(onOpenBeat).toHaveBeenCalledWith(file.beats[0]!.id);
   });
 
