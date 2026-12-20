@@ -273,12 +273,11 @@ describe('Add all to track in a project built up over time (from Ken: *it is not
     const before = file;
     const after = keepLinked(before, promoteAll(before, id).file);
     expect(findOutline(after, id)!.items.every((row) => isPromoted(row))).toBe(true);
-    const bound = new Set(findOutline(after, id)!.items.map((row) => row.boundUnitId));
-    // The untouched starter scene stays where it was and is not counted.
-    const scenes = unitsInStoryOrder(after).filter((unit) => bound.has(unit.id));
-    expect(scenes.map((unit) => unit.title)).toEqual(['Warehouse', 'Rooftop']);
+    // A script's outline mirrors its track (from Ken, December 2026), the
+    // opening scene the project was born with included, in the track's order.
+    expect(unitsInStoryOrder(after).map((unit) => unit.title)).toEqual(['Opening Scene', 'Warehouse', 'Rooftop']);
+    const scenes = unitsInStoryOrder(after).slice(1);
     expect(beatsForUnit(after, scenes[0]!.id).map((beat) => beat.title)).toEqual(['Mara enters', 'She finds the case']);
-    // The outline keeps the order it was written in.
-    expect(shape(after, id)).toEqual(['Warehouse', '  Mara enters', '  She finds the case', 'Rooftop', '  The chase']);
+    expect(shape(after, id)).toEqual(['Opening Scene', '  Opening beat', 'Warehouse', '  Mara enters', '  She finds the case', 'Rooftop', '  The chase']);
   });
 });

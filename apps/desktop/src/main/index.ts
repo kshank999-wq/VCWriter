@@ -7,6 +7,7 @@ import { registerSpeechHandlers } from './speech';
 import { restoreSession } from './cloud';
 import { installCrashHandlers } from './reporting';
 import { createWindowRegistry } from './windows';
+import { guardClose } from './close-guard';
 
 /**
  * Electron main process.
@@ -65,6 +66,7 @@ const createWindow = (): void => {
 
   // Spelling suggestions and Cut, Copy, Paste on a right-click in writing.
   attachEditMenu(mainWindow);
+  guardClose(mainWindow);
   mainWindow.on('ready-to-show', () => mainWindow?.show());
   mainWindow.on('closed', () => {
     mainWindow = null;

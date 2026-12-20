@@ -1670,6 +1670,7 @@ export default function App() {
     {/* The outline over the workspace too: the rigid sibling of the
         board, and worked on whole for the same reason (addendum 06). */}
     <OutlinerWindow
+      onOpenSculptor={() => toWrite(() => (away.has('sculptor') ? openPane('sculptor') : setSculptorOpen(true)))()}
       file={file}
       open={outlinerOpen && !away.has('outliner')}
       onClose={() => setOutlinerOpen(false)}
@@ -2046,6 +2047,7 @@ export default function App() {
                same component the rooms use, mounted here with the page bar
                under it, its × going to the Book. */
             <OutlinerWindow
+      onOpenSculptor={() => toWrite(() => (away.has('sculptor') ? openPane('sculptor') : setSculptorOpen(true)))()}
               file={file}
               open
               page

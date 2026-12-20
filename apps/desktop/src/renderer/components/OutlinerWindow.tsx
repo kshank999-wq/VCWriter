@@ -40,6 +40,9 @@ import {
   dropPlacement,
   dropOutlineRow,
   alignScriptToOutline,
+  adoptScriptIntoOutline,
+  alignOutlineToScript,
+  sendRowsToSculptor,
   nudgeItem,
   numberOfSub,
   numberOfUnit,
@@ -169,6 +172,8 @@ interface OutlinerWindowProps {
    * subsection. Absent where the host has no writing screen to open.
    */
   onGoToWriting?(beatId: string): void;
+  /** Open the Sculptor, offered after rows are sent there. Absent where the host has none. */
+  onOpenSculptor?(): void;
   /**
    * The row to show, from the writing screen's own **Go** (the other way):
    * chosen, its parents unfolded, scrolled to. A new `token` asks again.
@@ -307,6 +312,7 @@ export function OutlinerWindow({
   onSendRows,
   rowDetail,
   onGoToWriting,
+  onOpenSculptor,
   focusRow = null,
 }: OutlinerWindowProps) {
   useLanguage();
@@ -412,6 +418,21 @@ export function OutlinerWindow({
     if (open && outlines.length === 0) onUpdate((current) => createOutline(current).file);
   }, [open, outlines.length, onUpdate]);
 
+  // **The outline mirrors the track** (from Ken, December 2026: *there is
+  // already a scene in the track view so the outliner should mirror the main
+  // writing screen*). What is on the track and in no row joins the outline
+  // when it opens, as it does when made on the track: a script's opening
+  // scene, or anything made before the outline was.
+  useEffect(() => {
+    if (!open || !promotion || outlines.length === 0) return;
+    if (adoptScriptIntoOutline(file) === file) return;
+    onUpdate((current) => {
+      const adopted = adoptScriptIntoOutline(current);
+      return adopted === current ? current : alignOutlineToScript(adopted);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, promotion, outlines.length, file.units.length, file.beats.length]);
+
   const found = useMemo(
     () => (outline ? filterOutline(file, outline, filter) : { shown: new Set<string>(), hits: new Set<string>() }),
     [file, outline, filter],
@@ -466,6 +487,8 @@ export function OutlinerWindow({
 
   /** What the last Add all to track did, said under the toolbar. */
   const [placedSay, setPlacedSay] = useState<string | null>(null);
+  /** The message above is the Sculptor's, so it offers to open it. */
+  const [sentToSculptor, setSentToSculptor] = useState(false);
   const write = (mutate: (current: ProjectFile, id: Outline['id']) => ProjectFile) => {
     if (!outline) return;
     onUpdate((current) => mutate(current, outline.id));
@@ -914,6 +937,7 @@ export function OutlinerWindow({
                   onUpdate(() => result.file);
                   const refused = refusedRows(result.file, outline.id);
                   const name = (item: OutlineItem) => `“${item.title.trim() || kindName(item.kind, file.project.format)}”`;
+                  setSentToSculptor(false);
                   setPlacedSay(
                     refused.length === 0
                       ? result.added > 0
@@ -940,6 +964,33 @@ export function OutlinerWindow({
                 }
               >
                 {t('Send…')}
+              </button>
+            ) : null}
+            {/* **Send to the Sculptor** (from Ken, December 2026): the chosen
+                rows, with everything under them, as cards on the board. */}
+            {promotion ? (
+              <button
+                type="button"
+                className="tool"
+                disabled={picked.length === 0}
+                title={picked.length === 0 ? t('Choose a row first') : t('Put the chosen rows, with everything under them, on the Sculptor’s board as cards')}
+                onClick={() => {
+                  if (!outline) return;
+                  const sent = sendRowsToSculptor(file, outline, picked);
+                  onUpdate(() => sent.file);
+                  setPlacedSay(
+                    sent.made === 0
+                      ? t('Those are on the Sculptor’s board already.')
+                      : sent.already > 0
+                        ? t('Sent {count} to the Sculptor; {already} were on its board already.', { count: sent.made, already: sent.already })
+                        : sent.made === 1
+                          ? t('Sent 1 card to the Sculptor.')
+                          : t('Sent {count} cards to the Sculptor.', { count: sent.made }),
+                  );
+                  setSentToSculptor(true);
+                }}
+              >
+                {t('Send to Sculptor')}
               </button>
             ) : null}
             <button
@@ -1093,7 +1144,12 @@ export function OutlinerWindow({
       {placedSay ? (
         <p className="outline-placed" role="status">
           {placedSay}
-          <button type="button" className="ghost small" aria-label={t('Dismiss')} onClick={() => setPlacedSay(null)}>
+          {sentToSculptor && onOpenSculptor ? (
+            <button type="button" className="ghost small" onClick={onOpenSculptor}>
+              {t('Open the Sculptor')}
+            </button>
+          ) : null}
+          <button type="button" className="ghost small" aria-label={t('Dismiss')} onClick={() => { setPlacedSay(null); setSentToSculptor(false); }}>
             ×
           </button>
         </p>

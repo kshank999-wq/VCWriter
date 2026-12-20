@@ -15,6 +15,7 @@ import {
 import { devicePlatform } from './device';
 import { macBundleOf, macInstallScript, WINDOWS_INSTALL_ARGS } from './update-install';
 import { t } from './i18n';
+import { allowClose } from './close-guard';
 
 /**
  * **Updates, as VC Composer does them** (spec §3.3, addendum 48).
@@ -372,6 +373,7 @@ export const installUpdate = async (): Promise<string> => {
 
   await writeState({ ...state, ready: null, tried: { path: ready.path, version: ready.version } });
   // Out of the installer's way: Windows cannot replace files the running app holds.
+  allowClose();
   setTimeout(() => app.quit(), 400);
   return '';
 };

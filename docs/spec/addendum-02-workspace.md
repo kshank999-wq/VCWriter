@@ -3377,3 +3377,32 @@ sat at the column's edge looped every frame: the scrollbar appeared, the
 column narrowed, the sheet shrank to fit, the scrollbar went, the column
 widened. Both scrollers keep the gutter (`scrollbar-gutter: stable`), so the
 width the sheet is scaled to never depends on whether it scrolls.
+
+## The outliner mirrors a script's track, and sends to the Sculptor (December 2026)
+
+From Ken: *there is already a scene in the track view so the outliner should
+mirror the main writing screen … the outliner should have the ability to send
+to sculptor.*
+
+- **Mirroring.** A script's outline now takes in what is on its track when the
+  Outliner opens, not only what is made on the track afterwards, so a project
+  whose scenes came first (every new script has its opening scene) shows them,
+  bound and green. The untouched starting chapter of a *book* is still left
+  out (the stray *Chapter One · Opening beat* Ken saw); a script's opening scene
+  is the scene the writer is looking at, so it joins.
+- **Send to Sculptor.** Beside Delete, acting on the chosen rows:
+  `sendRowsToSculptor` makes each row, with everything under it, a card on the
+  project's first board (one is made if there is none), in the outline's
+  shape. Chapters are frames; scenes, beats and characters their own cards;
+  the rest notes with their outline kind as subtype. The cards are the plan's
+  and are not bound: a scene is spoken for by its outline row, one plan item
+  per scene (`claimedInScript`). Sending again reuses a card of the same kind
+  and title under the same parent. The message offers *Open the Sculptor*.
+
+## Closing asks first (December 2026)
+
+From Ken: *I keep accidentally closing VC Writer … say this will close the
+program. Are you sure?* The workspace window's close (its button, Cmd+Q,
+Alt+F4) asks *Close VC Writer?* with Cancel the default, and on yes closes the
+program, on a Mac too. An update that is installing closes it without asking
+(`main/close-guard.ts`).

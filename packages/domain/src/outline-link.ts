@@ -1,5 +1,6 @@
 import { initialOrderKeys, sortByOrderKey } from './ordering.js';
 import { isSectionText } from './section-text.js';
+import { isProseFormat } from './formats.js';
 import { beatsForUnit, unitsInStoryOrder } from './selectors.js';
 import { divisionSpan } from './outline-binding.js';
 import { madeItem, outlineChildren, sectionRowOf, trackLevelOf } from './outline.js';
@@ -322,7 +323,13 @@ export const adoptScriptIntoOutline = (file: ProjectFile): ProjectFile => {
     beatsForUnit(file, unit.id as StructuralUnitId).every(
       (beat) => beat.createdAt === file.project.createdAt && beat.manuscript.elements.every((element) => element.text.trim().length === 0),
     );
-  const seed = new Set(story.filter((unit) => !boundUnits.has(unit.id as string) && seeded(unit)).map((unit) => unit.id as string));
+  // A book's only: a script's outline mirrors the track it has (from Ken,
+  // December 2026: *there is already a scene in the track view so the
+  // outliner should mirror the main writing screen*), and its opening scene
+  // is the scene the writer is looking at.
+  const seed = isProseFormat(file.project.format)
+    ? new Set(story.filter((unit) => !boundUnits.has(unit.id as string) && seeded(unit)).map((unit) => unit.id as string))
+    : new Set<string>();
   const missingUnits = story.filter((unit) => !boundUnits.has(unit.id as string) && !seed.has(unit.id as string));
   // A section's own text is the section row's words, not a row of its own (from Ken, 21 November).
   const missingBeats = file.beats.filter(
