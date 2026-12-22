@@ -6402,4 +6402,7 @@ export const ES: Readonly<Record<string, string>> = {
   'Your writing is saved as you go. This closes the program.': 'Lo que escribes se guarda sobre la marcha. Esto cierra el programa.',
   'OK': 'Aceptar',
   'Still open there at {time}: it last said so at {beat}. Google Drive can take a minute or two to bring the news that it closed, so this checks again by itself.': 'Sigue abierto allí a las {time}: lo dijo por última vez a las {beat}. Google Drive puede tardar un minuto o dos en traer el aviso de que se cerró, así que esto vuelve a comprobarlo por sí solo.',
+  'Open a sample project…': 'Abrir un proyecto de ejemplo…',
+  'Open a sample project': 'Abrir un proyecto de ejemplo',
+  'One for each kind of project, from public-domain classics and a few written for VC Writer. Each opens as a new project of your own to try things in; the project open now is saved and stays as it is.': 'Uno para cada tipo de proyecto, a partir de clásicos de dominio público y algunos escritos para VC Writer. Cada uno se abre como un proyecto nuevo y tuyo para probar cosas; el proyecto abierto ahora se guarda y se queda como está.',
 };

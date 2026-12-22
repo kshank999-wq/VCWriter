@@ -3457,3 +3457,12 @@ From Ken: *you should be able to open it from wherever you see things.* A setup
 row's name and its marks open Research's Setups & payoffs; a theme's or motif's
 name and marks open Themes & motifs; an arc on the Links row opens Links or
 Setups & payoffs and has a wide unseen edge to click, the curve being a hairline.
+
+## Open a sample project, from the menus (December 2026)
+
+From Ken: the sample projects *need to be available to people in the help
+menu … or maybe in the file menu, say open sample project, and so they can see
+how everything works.* File ▸ Open a sample project… and Help ▸ Open a sample
+project… open `SampleDialog`, the home screen's list with the sample for the
+open project's kind first. Each opens as a new project of the writer's own;
+the one open is saved first and stays as it is.

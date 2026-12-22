@@ -26,6 +26,8 @@ export type CommandId =
   | 'file.new.episode'
   | 'file.open'
   | 'file.import'
+  | 'file.openSample'
+  | 'help.sample'
   | 'file.importStories'
   | 'file.projects'
   | 'file.save'
@@ -143,6 +145,8 @@ export const menusFor = (format: ProjectFormat | null): readonly Menu[] => {
       // rows can say what each one does and whether it replaces what is
       // open; `importChoices` decides which are offered.
       { command: 'file.import', label: t('Import…') },
+      // From Ken: a finished project to see how everything works.
+      { command: 'file.openSample', label: t('Open a sample project…') },
       { command: 'file.projects', label: t('Delete a project…') },
       null,
       { command: 'file.save', label: t('Save'), accelerator: 'CmdOrCtrl+S' },
@@ -303,6 +307,7 @@ export const menusFor = (format: ProjectFormat | null): readonly Menu[] => {
       // The guides on vc-writer.com (addendum 35 §9).
       { command: 'help.guide', label: t('Guide for this screen'), accelerator: 'F1' },
       { command: 'help.guides', label: t('All guides') },
+      { command: 'help.sample', label: t('Open a sample project…') },
       null,
       { command: 'help.updates', label: t('Check for Updates…') },
       // From Ken: comments and suggestions straight from the program (addendum 50).
@@ -379,6 +384,7 @@ const documentMenus = (): readonly Menu[] => [
       // The guides on vc-writer.com (addendum 35 §9).
       { command: 'help.guide', label: t('Guide for this screen'), accelerator: 'F1' },
       { command: 'help.guides', label: t('All guides') },
+      { command: 'help.sample', label: t('Open a sample project…') },
       null,
       { command: 'help.updates', label: t('Check for Updates…') },
       // From Ken: comments and suggestions straight from the program (addendum 50).

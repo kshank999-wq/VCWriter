@@ -1,5 +1,6 @@
 import { loadSample } from './samples';
 import { tell } from './ask';
+import { SampleDialog } from './components/SampleDialog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   addTrack,
@@ -239,6 +240,22 @@ export default function App() {
   const [readAloudAsk, setReadAloudAsk] = useState(0);
   /** Help → Comments and suggestions (addendum 50). */
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  /** The sample projects, from File and Help (from Ken, December 2026). */
+  const [sampleOpen, setSampleOpen] = useState(false);
+  /** One dialog for the home screen and the workspace alike. */
+  const sampleDialogFor = (): React.ReactNode => (
+    <SampleDialog
+            open={sampleOpen}
+            format={project.file?.project.format ?? null}
+            onClose={() => setSampleOpen(false)}
+            onPick={(sample) => {
+              setSampleOpen(false);
+              void loadSample(sample)
+                .then((made) => project.createFrom(made))
+                .catch((cause: unknown) => void tell(cause instanceof Error ? cause.message : t('That sample could not be opened.')));
+            }}
+          />
+  );
   const [isolatedCharacter, setIsolatedCharacter] = useState('');
   // What the Script shows besides the manuscript (addendum 02 §6).
   const [scriptDisplay, setScriptDisplay] = usePreference<ScriptDisplay>('scriptDisplay', DEFAULT_SCRIPT_DISPLAY);
@@ -894,6 +911,9 @@ export default function App() {
         // chooser, and each kind routed to the screen that knows it.
         case 'file.import':
           return setChooserOpen(true);
+        case 'file.openSample':
+        case 'help.sample':
+          return setSampleOpen(true);
         case 'file.projects':
           return setProjectsOpen(true);
         case 'file.save':
@@ -1240,6 +1260,7 @@ export default function App() {
       <>
         {activation}
         <UpdateDialog />
+        {sampleDialogFor()}
         <FeedbackDialog
           open={feedbackOpen}
           onClose={() => setFeedbackOpen(false)}
@@ -1839,6 +1860,7 @@ export default function App() {
           errors, because it explains every one of them that follows. */}
       {activation}
       <UpdateDialog />
+      {sampleDialogFor()}
       <FeedbackDialog
         open={feedbackOpen}
         onClose={() => setFeedbackOpen(false)}
