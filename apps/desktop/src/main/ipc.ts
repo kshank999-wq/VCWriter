@@ -778,6 +778,44 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
     },
   );
 
+  /** Who has the project open elsewhere now, without taking it (§12). */
+  ipcMain.handle('project:heldBy', async (event, path: unknown): Promise<DesktopApiResult<ProjectHolder | null>> => {
+    try {
+      if (typeof path !== 'string' || !path) return ok(null);
+      const mine = holds.get(event.sender.id);
+      return ok(await heldElsewhere(path, mine?.path === path ? mine.me : await ownerFor(event.sender.id)));
+    } catch (cause) {
+      return fail(cause);
+    }
+  });
+
+  /**
+   * **A yes-or-no question in the system's dialog** (from Ken, December 2026:
+   * after *Edit here anyway* the scene's name froze and its caret kept
+   * vanishing). The page's own `confirm()` is a blocking dialog Electron draws
+   * for the page, and on Windows text boxes can come back from it without a
+   * caret; this one is asked here, and the page is given the keyboard back.
+   */
+  ipcMain.handle('dialog:ask', async (event, input: { message?: unknown; detail?: unknown; yes?: unknown; no?: unknown }): Promise<boolean> => {
+    const window = Windows.fromWebContents(event.sender);
+    const text = (value: unknown, fallback: string) => (typeof value === 'string' && value ? value : fallback);
+    const options = {
+      type: 'question' as const,
+      // A notice has one button; a question two, the safe one the default.
+      buttons: input?.no === '' ? [text(input?.yes, 'OK')] : [text(input?.yes, 'OK'), text(input?.no, 'Cancel')],
+      defaultId: input?.no === '' ? 0 : 1,
+      cancelId: input?.no === '' ? 0 : 1,
+      message: text(input?.message, ''),
+      ...(typeof input?.detail === 'string' && input.detail ? { detail: input.detail } : {}),
+    };
+    const answer = window ? await dialog.showMessageBox(window, options) : await dialog.showMessageBox(options);
+    if (window && !window.isDestroyed()) {
+      window.focus();
+      event.sender.focus();
+    }
+    return answer.response === 0;
+  });
+
   /** The window closed its project: let it go for the other computers. */
   ipcMain.handle('project:release', async (event): Promise<DesktopApiResult<true>> => {
     await letGo(event.sender.id);

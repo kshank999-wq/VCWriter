@@ -25701,3 +25701,20 @@ dialog.preferences .pack-actions {
   width: 100%;
   box-sizing: border-box;
 }
+
+/* A link, a setup or a theme opens from wherever the track shows it (from
+   Ken, December 2026): the rows' names and marks take a click, and an arc has
+   an unseen wide edge to click, the curve itself being a hairline. */
+.links-cell svg .arc path.arc-hit { stroke: transparent !important; stroke-width: 12px !important; stroke-dasharray: none !important; fill: none !important; pointer-events: stroke; }
+.links-cell .arc, .setup-cell g, .thematic-cell g { cursor: pointer; }
+button.row-head.setup-head, button.row-head.thematic-head {
+  /* The row head's own look (borders, face, background), as a button. */
+  text-align: left;
+  border-top: none;
+  border-left: none;
+  border-radius: 0;
+  cursor: pointer;
+  width: 100%;
+  font-family: var(--display);
+}
+button.row-head.setup-head:hover, button.row-head.thematic-head:hover { color: var(--gold-bright, var(--gold)); }

@@ -3450,3 +3450,10 @@ in place (`TrackRename` in MasterTimeline): the draft is the box's own, Return
 or leaving the box commits it as one act, Escape leaves the name as it was. A
 double-click beside the name still opens the scene or the beat, and the
 right-click menu still has Open. The rename never goes near a dialog.
+
+## Anything linked opens from the track (December 2026)
+
+From Ken: *you should be able to open it from wherever you see things.* A setup
+row's name and its marks open Research's Setups & payoffs; a theme's or motif's
+name and marks open Themes & motifs; an arc on the Links row opens Links or
+Setups & payoffs and has a wide unseen edge to click, the curve being a hairline.

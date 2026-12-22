@@ -357,3 +357,21 @@ bar, in larger type on a red ground (at the foot of the beat's writer, whose
 top row is its name and Close), and `useProject` counts each edit it refuses
 (`refused`): the bar flashes at each, so a keystroke that does nothing points
 at why.
+
+### 12b. Check again keeps checking; no page dialogs (December 2026)
+
+From Ken, on his PC: he closed the project on the Mac and pressed Check again,
+and nothing said it had closed; after *Edit here anyway* the scene's name froze
+and its caret kept vanishing.
+
+- **The Mac did let go**: its marker was gone from Drive and the PC's own was
+  there. Google Drive takes a minute or two to carry a deleted marker across,
+  so one look comes too early. *Check again* now looks first
+  (`project:heldBy`, which takes nothing); still held, the bar says *still open
+  there at …, it last said so at …* and looks again every 15 seconds, and the
+  moment the marker is gone the project opens here for writing.
+- **No `confirm()` or `alert()` in the page.** On Windows a text box can come
+  back from the page's own blocking dialog without its caret. Every question
+  goes through `ask()` (`renderer/ask.ts`): in the program, the host asks in
+  the system's dialog (`dialog:ask`) and gives the page the keyboard back; the
+  browser preview asks as a page does.

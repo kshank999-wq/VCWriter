@@ -179,6 +179,14 @@ export interface VcWriterApi {
   claimProject?(input: { path: string; force?: boolean }): Promise<DesktopApiResult<OpenResult>>;
   /** The project is closed here; other computers may have it. */
   releaseProject?(): Promise<DesktopApiResult<true>>;
+  /** Who has this project open, if anyone else does now (§12): a quiet look, taking nothing. */
+  projectHeldBy?(path: string): Promise<DesktopApiResult<{ computer: string; sameComputer: boolean; openedAt: string; beatAt: string } | null>>;
+  /**
+   * A yes-or-no question in the system's own dialog. In place of the page's
+   * `confirm()`, which on Windows can leave text boxes without a caret
+   * afterwards (from Ken, December 2026).
+   */
+  ask?(input: { message: string; detail?: string; yes: string; no: string }): Promise<boolean>;
   /** Another computer took the project over while it was open here. */
   onProjectLost?(handler: (lost: { path: string; heldBy: ProjectHolder }) => void): () => void;
   /**
@@ -683,6 +691,8 @@ const api: VcWriterApi = {
   saveProject: (input) => ipcRenderer.invoke('project:save', input),
   claimProject: (input) => ipcRenderer.invoke('project:claim', input),
   releaseProject: () => ipcRenderer.invoke('project:release'),
+  projectHeldBy: (path) => ipcRenderer.invoke('project:heldBy', path),
+  ask: (input) => ipcRenderer.invoke('dialog:ask', input),
   onProjectLost(handler) {
     const listener = (_event: unknown, lost: { path: string; heldBy: ProjectHolder }) => handler(lost);
     ipcRenderer.on('project:lost', listener);

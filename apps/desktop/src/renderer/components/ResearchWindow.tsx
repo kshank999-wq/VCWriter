@@ -226,7 +226,7 @@ const viewsFor = (format: ProjectFormat): ReadonlyArray<{ view: ResearchView; la
  * setups and payoffs are the last two entries in the same menu.
  */
 /** Which of the room's own screens to land on; the wiring ones name a tab of Links & threads. */
-export type ResearchAt = 'importer' | 'graphics' | 'wiring' | 'wiring-links' | 'wiring-setups';
+export type ResearchAt = 'importer' | 'graphics' | 'wiring' | 'wiring-links' | 'wiring-setups' | 'wiring-themes';
 
 export function ResearchWindow({
   file,
@@ -315,9 +315,9 @@ export function ResearchBody({
   useEffect(() => {
     if (!openAt) return;
     // A link clicked on the track opens Links & threads at its own tab.
-    if (openAt === 'wiring-links' || openAt === 'wiring-setups') {
+    if (openAt === 'wiring-links' || openAt === 'wiring-setups' || openAt === 'wiring-themes') {
       setSelection({ kind: 'wiring' });
-      setWiringTab(openAt === 'wiring-links' ? 'links' : 'setups');
+      setWiringTab(openAt === 'wiring-links' ? 'links' : openAt === 'wiring-themes' ? 'themes' : 'setups');
       return;
     }
     setSelection({ kind: openAt });

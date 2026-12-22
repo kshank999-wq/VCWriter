@@ -153,7 +153,7 @@ interface MasterTimelineProps {
    * be able to click on the link in the track view and it open up the screen
    * for that*): a setup or payoff, or a story link.
    */
-  onOpenArc?(kind: 'setup' | 'link'): void;
+  onOpenArc?(kind: 'setup' | 'link' | 'theme'): void;
 }
 
 const HEAD_WIDTH = 168;
@@ -751,10 +751,15 @@ export function MasterTimeline({
                       ? null
                       : thematics[group].map((row) => (
                           <Fragment key={`${row.kind}-${row.ownerId}`}>
-                            <div className={`row-head thematic-head ${row.kind}`} title={row.name}>
+                            <button
+                              type="button"
+                              className={`row-head thematic-head ${row.kind}`}
+                              title={row.name}
+                              onClick={() => onOpenArc?.('theme')}
+                            >
                               <span className="thematic-head-name">{row.name}</span>
                               {row.detail ? <span className="muted small">{row.detail}</span> : null}
-                            </div>
+                            </button>
                             <ThematicRow
                               row={row}
                               widths={widths}
@@ -762,6 +767,7 @@ export function MasterTimeline({
                               onPick={(index) => {
                                 const first = beatsForUnit(file, spans[index]!.unit.id)[0];
                                 if (first) onSelectBeat(first.id);
+                                onOpenArc?.('theme');
                               }}
                             />
                             <div className="thematic-cell tail" />
@@ -775,10 +781,15 @@ export function MasterTimeline({
                   payoff's setups are is a thing you can see (the spec's §6). */}
               {setupRows.map((row) => (
                 <Fragment key={row.recordId}>
-                  <div className="row-head setup-head" title={`${row.title} — ${row.count}`}>
+                  <button
+                    type="button"
+                    className="row-head setup-head"
+                    title={`${row.title} — ${row.count}`}
+                    onClick={() => onOpenArc?.('setup')}
+                  >
                     <span className={`setup-light ${row.light}`} aria-hidden="true" />
                     <span className="setup-head-name">{row.title}</span>
-                  </div>
+                  </button>
                   <SetupRow
                     row={row}
                     widths={widths}
@@ -786,6 +797,7 @@ export function MasterTimeline({
                     onPick={(index) => {
                       const first = beatsForUnit(file, spans[index]!.unit.id)[0];
                       if (first) onSelectBeat(first.id);
+                      onOpenArc?.('setup');
                     }}
                   />
                   <div className="setup-cell tail" />
@@ -1039,6 +1051,7 @@ function LinksRow({
             return (
               <g key={arc.id} className="arc open" role="listitem" onClick={() => onPick(null, 'setup')}>
                 <path d={`M ${from} ${baseline} Q ${from + reach / 2} ${baseline - 22} ${from + reach} ${baseline - 18}`} />
+                <path className="arc-hit" d={`M ${from} ${baseline} Q ${from + reach / 2} ${baseline - 22} ${from + reach} ${baseline - 18}`} />
                 <circle cx={from} cy={baseline} r={3} />
                 <title>{arc.label}</title>
               </g>
@@ -1049,6 +1062,8 @@ function LinksRow({
           return (
             <g key={arc.id} className={`arc ${arc.kind}`} role="listitem" onClick={() => onPick(arc.toIndex as number, arc.kind === 'link' ? 'link' : 'setup')}>
               <path d={`M ${from} ${baseline} C ${from} ${baseline - lift}, ${to} ${baseline - lift}, ${to} ${baseline}`} />
+              {/* A wide, unseen edge to click: the curve itself is a hairline. */}
+              <path className="arc-hit" d={`M ${from} ${baseline} C ${from} ${baseline - lift}, ${to} ${baseline - lift}, ${to} ${baseline}`} />
               <circle cx={from} cy={baseline} r={3} />
               <circle cx={to} cy={baseline} r={3} className="land" />
               <title>{arc.label}</title>

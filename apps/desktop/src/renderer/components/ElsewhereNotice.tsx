@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../i18n';
+import { ask } from '../ask';
 import type { ProjectElsewhere } from '../use-project';
 
 /**
@@ -25,7 +26,10 @@ export function ElsewhereNotice({
   onClaim,
   onSaveCopy,
   refused = 0,
+  path = null,
 }: {
+  /** The project's file, so the bar can look again by itself while it waits. */
+  path?: string | null;
   elsewhere: ProjectElsewhere | null;
   unsaved: boolean;
   /** Edits refused so far; each one flashes the bar (the key restarts the animation). */
@@ -48,6 +52,46 @@ export function ElsewhereNotice({
     watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
     return () => watch.disconnect();
   }, [elsewhere]);
+  /**
+   * **Check again, and keep checking** (from Ken, December 2026: he closed it
+   * on the Mac, pressed Check again on the PC, and was told nothing). Google
+   * Drive can take a minute or two to carry the other computer's *closed* to
+   * this one, so a single look comes too early. Check again looks first and
+   * says what it found; while the bar is up it looks again every 15 seconds,
+   * and the moment the other computer has let go the project opens here for
+   * writing.
+   */
+  const [stillThere, setStillThere] = useState<{ at: string; beatAt: string } | null>(null);
+  const held = elsewhere?.why === 'held';
+  const look = async (): Promise<boolean> => {
+    if (!path || !window.vcwriter?.projectHeldBy) return false;
+    const now = await window.vcwriter.projectHeldBy(path);
+    if (!now.ok) return true;
+    if (now.data) {
+      setStillThere({ at: new Date().toISOString(), beatAt: now.data.beatAt });
+      return true;
+    }
+    return false;
+  };
+  useEffect(() => {
+    if (!held || !path || !window.vcwriter?.projectHeldBy) return undefined;
+    let stopped = false;
+    const timer = window.setInterval(() => {
+      void look().then((busy) => {
+        if (!busy && !stopped) onClaim(false);
+      });
+    }, 15_000);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [held, path]);
+  const checkAgain = async () => {
+    if (await look()) return;
+    setStillThere(null);
+    onClaim(false);
+  };
   if (!elsewhere) return null;
   const by = elsewhere.heldBy;
   const computer = by?.computer || t('another computer');
@@ -62,17 +106,17 @@ export function ElsewhereNotice({
           });
   const kept = unsaved ? ` ${t('What you wrote here since the last save is still here: Save a copy to keep it.')}` : '';
 
-  const openLatest = () => {
-    if (unsaved && !window.confirm(t('Open the latest? What you wrote here since the last save will not be kept. Save a copy first to keep it.'))) return;
+  const openLatest = async () => {
+    if (unsaved && !(await ask(t('Open the latest? What you wrote here since the last save will not be kept. Save a copy first to keep it.'), { yes: t('Open the latest') }))) return;
     onClaim(false);
   };
-  const editAnyway = () => {
+  const editAnyway = async () => {
     const question = by?.sameComputer
       ? t('Edit here anyway? Only do this if the other VC Writer window is closed. If it is still open, it will stop saving.')
       : t('Edit here anyway? Only do this if VC Writer is closed on {computer}, or it crashed there. If it is still open there, it will stop saving.', {
           computer,
         });
-    if (window.confirm(question)) onClaim(true);
+    if (await ask(question, { yes: t('Edit here anyway') })) onClaim(true);
   };
 
   if (!host) return null;
@@ -81,6 +125,15 @@ export function ElsewhereNotice({
       <span>
         {said}
         {kept}
+        {held && stillThere ? (
+          <span className="elsewhere-still">
+            {' '}
+            {t('Still open there at {time}: it last said so at {beat}. Google Drive can take a minute or two to bring the news that it closed, so this checks again by itself.', {
+              time: new Date(stillThere.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+              beat: new Date(stillThere.beatAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+            })}
+          </span>
+        ) : null}
       </span>
       <span className="notice-acts">
         {elsewhere.why === 'changed' ? (
@@ -89,7 +142,7 @@ export function ElsewhereNotice({
           </button>
         ) : (
           <>
-            <button type="button" className="ghost" onClick={() => onClaim(false)}>
+            <button type="button" className="ghost" onClick={() => void checkAgain()}>
               {t('Check again')}
             </button>
             <button type="button" className="ghost" onClick={editAnyway}>

@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { ask } from '../ask';
 import { useCallback, useEffect, useState } from 'react';
 import {
   archiveFolders,
@@ -186,7 +187,7 @@ export function NoteArchive({ file, refresh = 0 }: { file: ProjectFile; refresh?
   }, [load, refresh]);
 
   const remove = async (ids: string[], question: string) => {
-    if (ids.length === 0 || !window.confirm(question)) return;
+    if (ids.length === 0 || !(await ask(question))) return;
     const said = await window.vcwriter?.deleteCaptures?.(ids);
     if (said && !said.ok) {
       setError(said.error ?? t('Those notes could not be deleted'));
@@ -336,7 +337,7 @@ export function RecentlyDeletedNotes({ refresh = 0 }: { refresh?: number }) {
   };
 
   const remove = async (ids: string[], question: string) => {
-    if (ids.length === 0 || !window.confirm(question)) return;
+    if (ids.length === 0 || !(await ask(question))) return;
     const answer = await window.vcwriter?.removeDeletedNotes?.(ids);
     if (answer && !answer.ok) {
       setError(answer.error ?? t('Those notes could not be removed'));

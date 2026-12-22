@@ -1,4 +1,5 @@
 import { loadSample } from './samples';
+import { tell } from './ask';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   addTrack,
@@ -1268,7 +1269,7 @@ export default function App() {
             setStartingNew(false);
             void loadSample(sample)
               .then((made) => project.createFrom(made))
-              .catch((cause: unknown) => window.alert(cause instanceof Error ? cause.message : t('That sample could not be opened.')));
+              .catch((cause: unknown) => void tell(cause instanceof Error ? cause.message : t('That sample could not be opened.')));
           }}
           projectsChanged={projectsChanged}
           onOpenPath={(path) => {
@@ -1479,7 +1480,7 @@ export default function App() {
         onGoToOutline={goToOutline}
         onGoToSculptor={goToSculptor}
         onOpenArc={(kind) => {
-          setResearchAt(kind === 'link' ? 'wiring-links' : 'wiring-setups');
+          setResearchAt(kind === 'link' ? 'wiring-links' : kind === 'theme' ? 'wiring-themes' : 'wiring-setups');
           if (detached.includes('research')) openPane('research');
           else setResearchOpen(true);
         }}
@@ -1854,6 +1855,7 @@ export default function App() {
         elsewhere={project.elsewhere}
         unsaved={project.unsaved}
         refused={project.refused}
+        path={project.path}
         onClaim={(force) => void project.claim(force)}
         onSaveCopy={() => void saveSomewhere('copy')}
       />
