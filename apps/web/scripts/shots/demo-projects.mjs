@@ -12,7 +12,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { NIGHT_OF_THE_LIVING_DEAD, SHERLOCK_EPISODES } from './classics/adaptations.mjs';
+import { SHERLOCK_EPISODES } from './classics/adaptations.mjs';
+import { screenplaySample } from './sample-screenplay.mjs';
 import {
   addResearchItem,
   addRow,
@@ -155,69 +156,6 @@ const withOutline = (file, rows) => {
 };
 
 /**
- * Notes dropped on a part of the outline (Research's outline column), so the
- * list of what is filed there has something in it.
- */
-const fileUnderRow = (file, rowTitle, notes) => {
-  let next = file;
-  const outline = next.outlines?.[0];
-  const row = outline?.items.find((item) => item.title === rowTitle);
-  if (!row) return next;
-  for (const [title, body] of notes) {
-    const folder = next.researchCategories[1] ?? next.researchCategories[0];
-    next = addResearchItem(next, { categoryId: folder.id, title, body });
-    const note = next.researchItems[next.researchItems.length - 1];
-    next = fileNoteUnder(next, note.id, { kind: 'plan', itemId: row.id });
-  }
-  return next;
-};
-
-/**
- * Notes filed to a scene on the track (the scene box and the writing screen
- * list them), one of them already used, so both colours show.
- */
-const fileUnderScene = (file, sceneIndex, notes, usedCount = 0) => {
-  let next = file;
-  const unit = unitsInStoryOrder(next)[sceneIndex];
-  if (!unit) return next;
-  const beat = beatsForUnit(next, unit.id)[0];
-  notes.forEach(([title, body], index) => {
-    const folder = next.researchCategories[0];
-    next = addResearchItem(next, { categoryId: folder.id, title, body });
-    const note = next.researchItems[next.researchItems.length - 1];
-    next = fileNoteUnder(next, note.id, { kind: 'section', unitId: unit.id });
-    if (index < usedCount && beat) next = markResearchUsed(next, { itemId: note.id, beatId: beat.id });
-  });
-  return next;
-};
-
-/**
- * Where each scene starts and ends, for the Polarity graph and the Story
- * Grid: what is at stake, which way it turns, and the moment it turns. The
- * first scene is left flat on purpose, which is what the graph is for.
- */
-const withPolarity = (file) => {
-  let next = file;
-  const scenes = unitsInStoryOrder(next).filter((unit) => unit.inScript);
-  const marks = [
-    ['Safety', 'neutral', 'neutral', 'flat', ''],
-    ['Safety / danger', 'positive', 'double_negative', 'down', 'The man in the cemetery attacks'],
-    ['Danger / refuge', 'negative', 'neutral', 'up', 'Barbra gets inside the farmhouse'],
-    ['Helpless / in control', 'negative', 'positive', 'up', 'Ben takes charge and boards up the house'],
-    ['Hope / despair', 'positive', 'double_negative', 'down', 'The radio: the dead are walking'],
-    ['Despair / hope', 'negative', 'positive', 'up', 'They can be stopped'],
-    ['Trust / conflict', 'positive', 'negative', 'down', 'Harry has been hiding in the cellar all along'],
-  ];
-  scenes.forEach((unit, index) => {
-    const mark = marks[index];
-    if (!mark) return;
-    const [value, polarityStart, polarityEnd, polarity, turn] = mark;
-    next = setSceneGrid(next, unit.id, { value, polarityStart, polarityEnd, polarity, turn });
-  });
-  return next;
-};
-
-/**
  * The rest of Act One, planned and not yet written: each scene titled and
  * given its beats, so the track and the Outliner show a play rather than one
  * scene of it. Only the first scene has words, which is the truth about the
@@ -308,60 +246,6 @@ const withSourcesAndAids = (file) => {
   return next;
 };
 
-/** Setups and payoffs for the screenplay, placed on its beats. */
-const withSetups = (file) => {
-  let next = file;
-  const beats = unitsInStoryOrder(next).flatMap((unit) => beatsForUnit(next, unit.id));
-  const at = (index) => (beats[index] ? { type: 'beat', id: beats[index].id } : null);
-  const plant = (title, description, points) => {
-    next = addSetupPayoff(next, { title, description });
-    const record = next.setupsPayoffs[next.setupsPayoffs.length - 1];
-    for (const [index, words, strength] of points) {
-      next = addSetupPoint(next, { setupPayoffId: record.id, description: words, location: at(index), strength });
-    }
-  };
-  plant('The cellar', 'Harry is sure the cellar is the safest place in the house.', [
-    [3, 'Ben boards up the ground floor and ignores the cellar door', 'written'],
-    [6, 'Harry Cooper climbs up from the cellar: "the safest place"', 'written'],
-  ]);
-  plant('"They\'re coming to get you, Barbra"', 'Johnny\'s joke in the cemetery, said again when it is no longer a joke.', [
-    [1, 'Johnny teases Barbra among the graves', 'written'],
-  ]);
-  return next;
-};
-
-/** A story map for the screenplay: two acts, their turning points, the cast and what causes what. */
-const withMap = (file) => {
-  const made = createBoard(file, { name: 'Night of the Living Dead' });
-  let next = made.file;
-  const board = made.board.id;
-  const node = (input) => {
-    const added = addNode(next, board, input);
-    next = added.file;
-    return added.nodeId;
-  };
-  const actOne = node({ kind: 'frame', title: 'Act One: The cemetery' });
-  const attack = node({ parentId: actOne, kind: 'plot_point', title: 'Johnny is attacked' });
-  node({ parentId: attack, kind: 'scene', title: 'The drive out' });
-  node({ parentId: attack, kind: 'scene', title: 'At their father\'s grave' });
-  const refuge = node({ parentId: actOne, kind: 'plot_point', title: 'Barbra finds the farmhouse' });
-  node({ parentId: refuge, kind: 'scene', title: 'Ben boards up the house' });
-  const actTwo = node({ kind: 'frame', title: 'Act Two: Under siege' });
-  const radio = node({ parentId: actTwo, kind: 'plot_point', title: 'The radio: the dead are walking' });
-  node({ parentId: radio, kind: 'scene', title: 'Beat \'em or burn \'em' });
-  node({ parentId: actTwo, kind: 'plot_point', title: 'The Coopers come up from the cellar' });
-  const cast = node({ kind: 'frame', title: 'Cast' });
-  for (const person of next.characters.slice(0, 4)) {
-    const placed = placeSource(next, board, { kind: 'character', id: person.id }, cast);
-    next = placed.file;
-  }
-  const theme = node({ kind: 'note', title: 'The danger is inside the house too' });
-  if (attack && refuge) next = linkNodes(next, board, attack, refuge, { type: 'causes' }).file;
-  if (refuge && radio) next = linkNodes(next, board, refuge, radio, { type: 'causes' }).file;
-  if (theme && radio) next = linkNodes(next, board, theme, radio).file;
-  return next;
-};
-
 /**
  * `frames: false` leaves the short-form spot's storyboard frames out: the
  * samples writers load in the program and the Writers Room are text, for the
@@ -370,46 +254,8 @@ const withMap = (file) => {
 export function demoProjects({ frames = true } = {}) {
   const projects = {};
 
-  projects.screenplay = withPolarity(fileUnderScene(fileUnderRow(withOutline(withSetups(withMap(withNotes(
-    titled(
-      buildProjectFromImport(readFinalDraft(fdx(NIGHT_OF_THE_LIVING_DEAD)), {
-        format: 'screenplay',
-        title: 'Night of the Living Dead',
-        author: 'George A. Romero & John A. Russo',
-        fileCast: true,
-        keepLocations: true,
-      }).file,
-      [
-        'The drive out',
-        'They\'re coming to get you, Barbra',
-        'Barbra reaches the farmhouse',
-        'Ben boards up the house',
-        'The radio reports',
-        'Beat \'em or burn \'em',
-        'The Coopers come up from the cellar',
-      ],
-    ),
-    [
-      ['The farmhouse', 'One house, one night. Everything happens inside it or at its windows.'],
-      ['Ben', 'Takes charge and boards up the house. Clashes with Harry over upstairs or the cellar.'],
-      ['Setup: the cellar', 'Harry insists the cellar is the safest place. Pays off at dawn.'],
-    ],
-  ))), [
-    ['scene', 'Country road, dusk', [['beat', 'Johnny complains about the drive']]],
-    ['scene', 'The cemetery', [['beat', '"They\'re coming to get you, Barbra."'], ['beat', 'The man among the graves attacks']]],
-    ['scene', 'The farmhouse', [['beat', 'Barbra hides inside'], ['beat', 'Ben arrives in the truck']]],
-    ['scene', 'Boarding up', [['beat', 'Ben tears up the table for the windows']]],
-    ['scene', 'The radio and the television', [['beat', 'Killings across the eastern states'], ['beat', 'The sheriff: "Beat \'em or burn \'em"']]],
-    ['note', 'Act Two: the house under siege'],
-    ['scene', 'The cellar door', [['beat', 'Harry Cooper and the others come up'], ['beat', 'Upstairs or the cellar?']]],
-  ]), 'The cemetery', [
-    ['Johnny has the car keys', 'They are in his pocket when he falls. Barbra cannot drive away.'],
-    ['The man among the graves', 'Slow, but he never stops coming. Keep him in the back of the frame first.'],
-  ]), 3, [
-    ['The radio on the mantel', 'Ben finds it while boarding up. It is how the house learns what is happening outside.'],
-    ['The table legs', 'Ben breaks up the dining table for boards. Keep one leg in reach: it becomes a club later.'],
-    ['Barbra in shock', 'She barely speaks once she is inside. Let her silence carry the scene.'],
-  ], 1));
+  // The whole film, every module filled in (from Ken, December 2026): sample-screenplay.mjs.
+  projects.screenplay = screenplaySample(fdx);
 
   projects.stage_play = withCastPage(withOutline(withPlannedScenes(withNotes(
     titled(

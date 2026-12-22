@@ -3466,3 +3466,20 @@ how everything works.* File ▸ Open a sample project… and Help ▸ Open a sam
 project… open `SampleDialog`, the home screen's list with the sample for the
 open project's kind first. Each opens as a new project of the writer's own;
 the one open is saved first and stays as it is.
+
+## The screenplay sample, complete (December 2026)
+
+From Ken: *I need a completed project to work from* for the screenplay
+tutorials, *and the themes and things that are linked within the script …
+showing it in the outliner and the sculptor.* The sample is now the whole of
+*Night of the Living Dead* (1968, public domain), written out scene by scene in
+our own words with a few of its lines (`apps/web/scripts/shots/classics/
+night-full.mjs`), built by `sample-screenplay.mjs`: 24 titled scenes in three
+acts on the track, 57 named beats; characters with roles and descriptions, arcs
+for Ben, Barbra and Harry; six setups each paid off on its beat; three themes
+and four motifs tagged on the lines that carry them; two threads and four story
+links; research notes, some filed and used; the outline mirroring the track,
+every scene and beat bound, with plan rows under them; a Sculptor map of acts,
+turning points and scenes with the cast, places and themes placed from the
+library; and each scene's polarity. Names the help screenshots look for are
+kept. Rebuild with `cd apps/web && node scripts/samples.mjs`.

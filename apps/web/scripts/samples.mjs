@@ -21,7 +21,7 @@ import { demoProjects } from './shots/demo-projects.mjs';
 
 const ORDER = ['screenplay', 'series', 'stage_play', 'short_form', 'novel', 'short_story', 'instructional', 'document'];
 const ABOUT = {
-  screenplay: 'The opening scenes of the 1968 film, with notes, a story map, setups and an outline.',
+  screenplay: 'The whole 1968 film in three acts, with every tool filled in: characters and arcs, setups and payoffs, themes and motifs, threads, the outline and a story map.',
   series: 'Three episodes after Arthur Conan Doyle, in Doyle’s own words.',
   stage_play: 'Act One, Scene One of Hamlet, with the rest of the act planned in the outline.',
   short_form: 'A 30-second spot as an audio/visual sheet, ready for your own storyboard frames.',
