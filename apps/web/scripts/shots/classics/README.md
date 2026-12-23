@@ -5,7 +5,8 @@ sample writing in VC Writer's screenshots and help guides (addendum 35 §10).
 
 | File | Work | Source |
 | --- | --- | --- |
-| `great-expectations.txt` | Charles Dickens, *Great Expectations* (1861), chapters I–III | Project Gutenberg eBook #1400 |
+| `great-expectations-first-stage.txt` | Charles Dickens, *Great Expectations* (1861), the First Stage of Pip's Expectations, chapters I–XIX (the novel sample) | Project Gutenberg eBook #1400 |
+| `great-expectations.txt` | Charles Dickens, *Great Expectations* (1861), chapters I–III (kept for reference) | Project Gutenberg eBook #1400 |
 | `poe-tales.txt` | Edgar Allan Poe, *The Tell-Tale Heart* (1843), *The Cask of Amontillado* (1846), *The Masque of the Red Death* (1842) | Project Gutenberg eBook #2148 |
 | `hamlet-act-one-scene-one.json` | William Shakespeare, *Hamlet*, Act I, Scene I | Project Gutenberg eBook #1524 |
 | `night-full.mjs` | *Night of the Living Dead* (1968; public domain, released without a copyright notice), the whole film written out scene by scene in our own words, with a few of its lines quoted; not the published shooting script | the film |

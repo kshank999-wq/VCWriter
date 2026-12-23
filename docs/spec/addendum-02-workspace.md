@@ -3483,3 +3483,19 @@ every scene and beat bound, with plan rows under them; a Sculptor map of acts,
 turning points and scenes with the cast, places and themes placed from the
 library; and each scene's polarity. Names the help screenshots look for are
 kept. Rebuild with `cd apps/web && node scripts/samples.mjs`.
+
+## The novel sample, complete (December 2026)
+
+From Ken: *do the same for the novel sample.* The novel sample is now the whole
+First Stage of *Great Expectations*, chapters I–XIX in Dickens's own text
+(Project Gutenberg #1400, header and licence stripped), built by
+`apps/web/scripts/shots/sample-novel.mjs`: 19 titled chapters divided into 64
+named passages, each found by its opening words; thirteen characters with roles
+and descriptions, arcs for Pip, Joe and Mrs. Joe; five setups, three paid off in
+the First Stage and two left open for the later ones; three themes and four
+motifs tagged on the sentences that carry them; two threads and four story
+links; research notes filed and used, the places among them; the outline bound
+to every chapter and passage, with the Second and Third Stages planned as rows
+not yet on the track; and a Sculptor map of the three stages with the cast,
+places and themes placed. The whole book is 185,000 words; the First Stage is
+its own first part, ending where Dickens ended it.

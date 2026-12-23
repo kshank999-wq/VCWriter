@@ -25,7 +25,7 @@ const ABOUT = {
   series: 'Three episodes after Arthur Conan Doyle, in Doyle’s own words.',
   stage_play: 'Act One, Scene One of Hamlet, with the rest of the act planned in the outline.',
   short_form: 'A 30-second spot as an audio/visual sheet, ready for your own storyboard frames.',
-  novel: 'The first three chapters of Dickens, with an outline of chapters and sections.',
+  novel: 'The whole First Stage of Dickens, nineteen chapters in passages, with every tool filled in and the rest of the book planned in the outline.',
   short_story: 'Three of Poe’s tales as one collection.',
   instructional: 'Two chapters of a writing guide, with sources, citations and an outline.',
   document: 'A short heritage-trust proposal in the word processor.',

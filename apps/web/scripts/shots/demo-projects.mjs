@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { SHERLOCK_EPISODES } from './classics/adaptations.mjs';
 import { screenplaySample } from './sample-screenplay.mjs';
+import { novelSample } from './sample-novel.mjs';
 import {
   addResearchItem,
   addRow,
@@ -95,7 +96,6 @@ const episode = (number, title, lines) => ({ number, title, xml: fdx(lines) });
 const HAMLET = JSON.parse(classic('hamlet-act-one-scene-one.json'));
 const SERIES = SHERLOCK_EPISODES.map((one, index) => episode(index + 1, one.title, one.lines));
 
-const NOVEL = classic('great-expectations.txt');
 
 const INSTRUCTIONAL = `Chapter 1: Writing Clear Sentences
 
@@ -306,31 +306,8 @@ export function demoProjects({ frames = true } = {}) {
     ]);
   }
 
-  projects.novel = withOutline(withNotes(
-    titled(
-      buildProjectFromImport(textToProse(NOVEL), { format: 'novel', title: 'Great Expectations', author: 'Charles Dickens' }).file,
-      ['Pip meets the convict in the churchyard', 'The file and the pork pie', 'The second convict in the mist'],
-      ['Pip meets the convict', 'Christmas Eve at the forge', 'The convict in the mist'],
-    ),
-    [
-      ['The marshes', 'Ours was the marsh country, down by the river, within, as the river wound, twenty miles of the sea.'],
-      ['Pip', 'Philip Pirrip, an orphan, brought up by hand by his sister, Mrs. Joe Gargery.'],
-      ['Setup: the file and the wittles', 'What the convict demands of Pip in the churchyard. Pays off at the forge on Christmas Day.'],
-    ],
-   ), [
-    ['chapter', 'Pip meets the convict', [
-      ['scene', 'The churchyard at dusk', [['beat', 'Pip reads his parents\' names on the stones'], ['beat', 'The convict seizes him']]],
-      ['scene', 'File and wittles', [['beat', 'The convict\'s demand, and the young man who will tear out his heart']]],
-    ]],
-    ['chapter', 'Christmas Eve at the forge', [
-      ['scene', 'Mrs. Joe and the Tickler', [['beat', 'Brought up by hand']]],
-      ['scene', 'Stealing the pie', [['beat', 'The guns from the hulks'], ['beat', 'The file from Joe\'s bench']]],
-    ]],
-    ['chapter', 'The convict in the mist', [
-      ['scene', 'Out on the marshes before dawn', [['beat', 'The second convict, and the bruised face']]],
-      ['scene', 'The pie, eaten like a dog'],
-    ]],
-  ]);
+  // The First Stage entire, every module filled in (from Ken, December 2026): sample-novel.mjs.
+  projects.novel = novelSample(classic('great-expectations-first-stage.txt'));
 
   projects.instructional = withSourcesAndAids(withOutline(withNotes(
     titled(
