@@ -94,6 +94,7 @@ import { SculptorWindow } from './components/SculptorWindow';
 import { TextMenu } from './components/TextMenu';
 import { VerbDictionary } from './components/VerbDictionary';
 import { LayoutWindow } from './components/LayoutWindow';
+import { AdaptationWindow } from './components/AdaptationWindow';
 import { NoteSorterWindow } from './components/NoteSorterWindow';
 import { NarrativeMapWindow } from './components/NarrativeMapWindow';
 import { OutlinerWindow } from './components/OutlinerWindow';
@@ -281,6 +282,8 @@ export default function App() {
   const [sculptorFocus, setSculptorFocus] = useState<{ boardId: string; nodeId: string; token: number } | null>(null);
   /** The Layout room, over the workspace (addendum 20). */
   const [layoutOpen, setLayoutOpen] = useState(false);
+  /** Novel to screenplay (the adaptation spec): the Adaptation page, a room over the novel. */
+  const [adaptOpen, setAdaptOpen] = useState(false);
   const [sorterOpen, setSorterOpen] = useState(false);
   /**
    * File → New project shows the project screen even with one already open:
@@ -1408,6 +1411,7 @@ export default function App() {
     (sculptorOpen && !away.has('sculptor')) ||
     (outlinerOpen && !away.has('outliner')) ||
     (layoutOpen && !away.has('layout')) ||
+    adaptOpen ||
     (sorterOpen && !away.has('sorter')) ||
     (narrativeOpen && !away.has('narrative'));
   const withRail = (file.project.format === 'series' || isCollection(file.project.format)) && !roomOpen;
@@ -1661,6 +1665,19 @@ export default function App() {
     {/* The book, set (addendum 20): the trim, the type, and the pages in
         front of the story and behind it, over the workspace like the
         other rooms. */}
+    {file.project.format === 'novel' ? (
+      <AdaptationWindow
+        file={file}
+        open={adaptOpen}
+        projectPath={project.path}
+        onUpdate={project.update}
+        onClose={() => setAdaptOpen(false)}
+        onOpenScreenplay={(target) => {
+          setAdaptOpen(false);
+          void project.openProjectAtPath(target);
+        }}
+      />
+    ) : null}
     {isProseFormat(file.project.format) ? (
       <LayoutWindow
         file={file}
@@ -1717,6 +1734,7 @@ export default function App() {
 
   /** Every room shut, so the next one opens alone. */
   const closeRooms = () => {
+    setAdaptOpen(false);
     setResearchOpen(false);
     setSculptorOpen(false);
     setOutlinerOpen(false);
@@ -1740,6 +1758,10 @@ export default function App() {
           : [{ id: 'outliner', label: t('Outliner'), title: t('Outliner: arrange what you have, and send it to the track'), active: outlinerOpen, onOpen: toWrite(() => (away.has('outliner') ? openPane('outliner') : setOutlinerOpen(true))) }]),
         ...(isProseFormat(file.project.format)
           ? [{ id: 'layout', label: t('Layout'), title: t('Layout: set the manuscript as a book'), active: layoutOpen, onOpen: toWrite(() => (away.has('layout') ? openPane('layout') : setLayoutOpen(true))) }]
+          : []),
+        // Novel to screenplay: the Adaptation page (the adaptation spec, Phase 1).
+        ...(file.project.format === 'novel'
+          ? [{ id: 'adapt', label: t('Adapt'), title: t('Adaptation: build a screenplay from the novel, side by side'), active: adaptOpen, onOpen: toWrite(() => setAdaptOpen(true)) }]
           : []),
         ...(isInteractive(file.project.format)
           ? [{ id: 'narrative', label: t('Narrative'), title: t('Narrative map: the branching graph'), active: narrativeOpen, onOpen: toWrite(() => (away.has('narrative') ? openPane('narrative') : setNarrativeOpen(true))) }]
@@ -1872,6 +1894,17 @@ export default function App() {
       {/* An update downloading, waiting, or just installed (addendum 48). */}
       <UpdateNotice />
       <WritingNotice access={access} onActivate={() => setActivationOpen(true)} />
+      {/* A screenplay adapted from a novel: a small mark beside each line that came
+          from it (the adaptation spec), never printed. */}
+      {file.adaptedFrom && file.adaptedFrom.linkedElementIds.length > 0 ? (
+        <style>
+          {file.adaptedFrom.linkedElementIds
+            .filter((one) => /^[\w-]+$/.test(one))
+            .map((one) => `.script-view [data-element-id="${one}"]`)
+            .join(',')}
+          {'{box-shadow:inset 3px 0 0 color-mix(in srgb, var(--gold) 70%, transparent);}'}
+        </style>
+      ) : null}
       {/* Open on another computer, or saved there since (addendum 29 §12). */}
       <ElsewhereNotice
         elsewhere={project.elsewhere}

@@ -205,8 +205,8 @@ describe('the Breakdown', () => {
     file = sendPassage(file, id, { ...range(file, 'Morning. Dell', 'Morning.'), label: 'scene_heading' }).file;
     const scenes = breakdown(file, file.adaptations[0]!);
     expect(scenes).toHaveLength(2);
-    // A line of dialogue brings its cue with it: both are the dialogue's.
-    expect(scenes[0]!.items.map((one) => one.kind).sort()).toEqual(['description', 'dialogue', 'dialogue', 'skipped']);
+    // A line of dialogue brings its cue with it, listed once.
+    expect(scenes[0]!.items.map((one) => one.kind).sort()).toEqual(['description', 'dialogue', 'skipped']);
     expect(scenes[0]!.unhandled).toBe(0);
     expect(scenes[1]!.items.map((one) => one.kind)).toEqual(['setting']);
   });

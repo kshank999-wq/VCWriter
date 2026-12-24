@@ -25721,3 +25721,44 @@ button.row-head.setup-head:hover, button.row-head.thematic-head:hover { color: v
 
 /* The sample projects, from the File and Help menus (from Ken). */
 .sample-dialog .sample-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; max-height: min(60vh, 520px); overflow: auto; }
+
+/* ------------------------------------------- the Adaptation page (the adaptation spec) */
+.adapt-room { display: flex; flex-direction: column; }
+.adapt-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--border); }
+.adapt-head h2 { margin: 0; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.adapt-head .adapt-gap { flex: 1; }
+.adapt-toggle { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; }
+.adapt-notice { margin: 0; padding: 6px 14px; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--gold) 10%, var(--panel)); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.adapt-tabs { padding: 6px 14px; }
+.adapt-body { flex: 1; min-height: 0; display: flex; }
+.adapt-pane { flex: 1 1 50%; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.adapt-pane > .story, .adapt-pane > .adapt-breakdown { flex: 1; min-height: 0; }
+.adapt-pane-head { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-bottom: 1px solid var(--border); }
+.adapt-pane-head strong { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+.adapt-pane-head .ghost.small { margin-left: auto; }
+.adapt-divider { flex: 0 0 6px; cursor: col-resize; background: var(--border); }
+.adapt-divider:hover { background: var(--gold); }
+.adapt-labels { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 14px; border-top: 1px solid var(--border); background: var(--panel); }
+.adapt-speaker { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; }
+.adapt-selection { flex: 1 1 240px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adapt-start { max-width: 620px; margin: 60px auto; display: grid; gap: 16px; justify-items: start; line-height: 1.5; }
+.adapt-flash { outline: 2px solid var(--gold); outline-offset: 2px; transition: outline-color 1s; }
+.adapt-breakdown { overflow: auto; padding: 10px 14px; }
+.adapt-scene { border-bottom: 1px solid var(--border); padding: 6px 0; }
+.adapt-scene-head { display: flex; gap: 8px; align-items: baseline; width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 4px 0; }
+.adapt-scene-body { padding: 4px 0 8px 18px; }
+.adapt-kind h4 { margin: 8px 0 4px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.adapt-kind ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.adapt-kind .link { background: none; border: 0; padding: 0; color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.adapt-dialog { position: fixed; z-index: 60; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(720px, calc(100vw - 80px)); max-height: calc(100vh - 140px); overflow: auto; padding: 18px 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5); display: grid; gap: 10px; }
+.adapt-dialog h3 { margin: 0; }
+.adapt-dialog label { display: flex; gap: 6px; align-items: center; }
+.adapt-dialog-acts { display: flex; gap: 8px; justify-content: flex-end; }
+.adapt-candidates { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.adapt-candidates li { display: grid; gap: 4px; }
+.adapt-candidates li.likeliest textarea { border-color: var(--gold); }
+.adapt-candidates textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; resize: vertical; }
+.adapt-cast { width: 100%; border-collapse: collapse; }
+.adapt-cast th, .adapt-cast td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.adapted-from { font-size: 11px; letter-spacing: 0.06em; color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+@media print { .adapted-from { display: none; } }

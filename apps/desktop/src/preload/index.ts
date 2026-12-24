@@ -264,6 +264,14 @@ export interface VcWriterApi {
    */
   sendIntoProject(input: { path: string; file: ProjectFile; expectedHash: string }): Promise<DesktopApiResult<{ contentHash: string }>>;
   /**
+   * Novel to screenplay: write the linked screenplay file, only if it is still
+   * what was last read (`expectedHash`; null for a new file the writer chose),
+   * and never into one somebody has open.
+   */
+  writeLinkedProject?(input: { path: string; file: ProjectFile; expectedHash: string | null }): Promise<DesktopApiResult<{ contentHash: string }>>;
+  /** Where to save a new project file, asked in the system's dialog. */
+  pickSavePath?(input: { suggestedName: string }): Promise<DesktopApiResult<string | null>>;
+  /**
    * Take one away. The only thing in the application that cannot be undone,
    * which is why the interface asks first and this does not.
    *
@@ -707,6 +715,8 @@ const api: VcWriterApi = {
   readProject: (path) => ipcRenderer.invoke('project:read', path),
   pickProject: () => ipcRenderer.invoke('project:pick'),
   sendIntoProject: (input) => ipcRenderer.invoke('project:sendInto', input),
+  writeLinkedProject: (input) => ipcRenderer.invoke('project:writeLinked', input),
+  pickSavePath: (input) => ipcRenderer.invoke('project:pickSavePath', input),
   deleteProject: (path: string) => ipcRenderer.invoke('project:delete', path),
   listSnapshots: (path) => ipcRenderer.invoke('project:snapshots', path),
   restoreSnapshot: (input) => ipcRenderer.invoke('project:restoreSnapshot', input),

@@ -1,0 +1,146 @@
+# Addendum 51 — Novel to screenplay: the Adaptation page
+
+Ken's spec, *VC Writer: Novel-to-Screenplay Adaptation* (24 December 2026),
+kept as text in `sources/novel-to-screenplay-adaptation-spec.txt`. This
+addendum records **Phase 1 as built** and what is left for the later phases.
+
+## Where it is
+
+A novel's bottom bar has **Adapt**, a room over the workspace like Research
+and Layout. The first time it opens, it offers *Start the screenplay*; projects
+open unchanged until then. Then:
+
+- **Novel on the left, screenplay on the right**, both live editors (the same
+  `StoryView` as Write). The divider drags (20–80%). Each pane collapses. Below
+  760 px wide the panes become two tabs.
+- **Lock scroll**: the screenplay keeps the first visible linked passage level
+  with its source.
+- **Manuscript | Breakdown** switches the novel pane.
+- **The label bar** sits along the bottom: Scene heading (Ctrl+1), Description
+  (Ctrl+2), Character (Ctrl+3), Dialogue (Ctrl+4), Parenthetical (Ctrl+5),
+  Transition (Ctrl+6), Voice-over (Ctrl+7) and Skip (Ctrl+0). The *Speaking*
+  list chooses the novel character for Character, Dialogue, Parenthetical and
+  Voice-over. The shortcuts work only while the cursor is in the novel pane.
+- **Statuses in words**: *Sent* and *Skipped* are written in the novel's
+  margin, with a gold rule for Sent and a dimmed paragraph for Skipped. Linked
+  screenplay lines carry the gold rule too. **Alt-click** either side to bring
+  its match into view.
+
+## The rules (`packages/domain/src/adaptation.ts`)
+
+- **Sending always copies.** `sendPassage` never changes the novel's text. The
+  only changes made to the words are the screenplay's conventions:
+  - capitals for a heading, transition or name;
+  - quotation marks taken off dialogue;
+  - brackets around a parenthetical;
+  - `NAME (V.O.)` above a voice-over line.
+- **Dialogue** brings its speaker's cue with it unless the line before is
+  already that character's cue.
+- **One paragraph can become several elements**: select each part in turn.
+- **Where a send lands**:
+  1. after the screenplay cursor, if there is one;
+  2. else after the last item sent from the same novel chapter;
+  3. else at the end of that chapter's screenplay scene;
+  4. else at the end of the screenplay.
+- **A scene heading** makes a new screenplay scene, titled after the novel
+  chapter. The first one reuses the empty scene a new screenplay starts with.
+- **Anchors** are the paragraph's id plus the quoted words, so typing anywhere
+  else never moves them. Inside the paragraph the words are found again
+  nearest where they were (tested with 1,000 words typed above, and words added
+  in front in the same paragraph).
+- **Status**: a link counts only while its screenplay element exists, so
+  deleting the line in the screenplay returns the passage to *Unhandled*. A
+  passage can be sent more than once.
+- **Characters**:
+  - Made on first use (`ensureCharacter`), copying every field of the novel's
+    record. Heading and research card are left behind: those records are the
+    novel's.
+  - Later sends reuse the same character.
+  - Renaming in the screenplay is the screenplay's own business.
+  - *Characters…* merges by pointing a novel character at another's screenplay
+    character.
+  - The novel's list is never touched.
+- **Introductions**:
+  - A send that makes a character opens *Introduce NAME*. It shows the paragraph
+    that first names them (whole word, any case), the one before and the two
+    after, with the likeliest ticked.
+  - The writer can tick several, or select exact words in one.
+  - The introduction lands as a Description just before the character's first
+    screenplay element, the name replaced by `NAME (age)` when the novel's
+    record has an age.
+  - *Later* leaves *Needs introduction* on the Characters list. *No
+    introduction* puts it away.
+  - When reordering puts the first appearance ahead of the introduction, the
+    page says so (`misplacedIntroductions`).
+- **Breakdown** (`breakdown`):
+  - By novel chapter, each item sorted into Setting, Characters, Dialogue,
+    Description, Transitions or Skipped, with a count of what is handled.
+  - Unhandled paragraphs can be sent as Description or skipped right there.
+  - It works the same on an imported novel, because it reads only the
+    manuscript and the links.
+- **Undo**: every send, skip, introduction and merge goes through
+  `project.update`, so Edit ▸ Undo takes it back. The sync bookkeeping
+  (`adaptationSync`) is not an undo step (`history.ts` BOOKKEEPING).
+
+## Data (`entities/adaptation.ts`, saved with the novel)
+
+The novel's file has `adaptations[]`. Each one holds:
+
+- `draft`: the whole screenplay, as a native project file;
+- `screenplayPath`, null until the first export;
+- `links[]`: anchor, label, source text, screenplay element and scene;
+- `skips[]`, `characterLinks[]` and `sceneLinks[]`.
+
+A novel can hold several adaptations; the page shows a chooser once there are
+two.
+
+The screenplay file has `adaptedFrom`: the adaptation, the novel's id, title
+and path, and the ids of its linked lines.
+
+## The linked file
+
+- **Export screenplay…**:
+  - Asks where to save, in the system dialog.
+  - Writes a native screenplay through the new `project:writeLinked`. That call
+    refuses a file someone has open, or one changed since it was last read, and
+    writes no snapshot.
+  - At the first export it carries copies of the **Outliner and Sculptor** and
+    of **Research**, each of which can be unticked.
+  - Bindings to novel chapters go to the matching screenplay scenes, or are left
+    unattached. Sculptor character entities point at the screenplay's
+    characters, or become plain titled entities.
+  - These are separate copies, so editing them in the screenplay leaves the
+    novel's.
+- **Keeping it in step, no manual sync**:
+  - While the page is open, every change to the draft is written to the file
+    1.2 s later.
+  - On opening the page, and whenever the window gets focus, the file is read.
+    If it changed in Screenwriting and the draft did not, the file's version
+    becomes the draft.
+  - If both changed, the page asks which to keep.
+  - If the file is open in Screenwriting somewhere, the page says so and waits.
+- **Open in Screenwriting** opens the linked file as its own project, with the
+  novel closed. The title bar shows **Adapted from *title***, and linked lines
+  carry a margin rule. Neither prints.
+- **Save an unlinked copy…** writes the screenplay without `adaptedFrom`.
+
+## Verified
+
+- **Domain tests**: `__tests__/adaptation.test.ts`.
+- **Browser preview** (the Great Expectations sample):
+  - heading, description, dialogue with a new character, and the introduction;
+  - undo and redo;
+  - the Breakdown.
+- **Desktop app run under Electron**:
+  - export, then a later send reaching the same file;
+  - *Open in Screenwriting* with the *Adapted from* tag;
+  - an edit in Screenwriting saved, then shown on the Adaptation page after
+    reopening the novel;
+  - the novel's file unchanged.
+
+## Later phases (not built)
+
+- **Phase 2**: the Thought label (Ctrl+8), inner-life notes and the fixed-prompt
+  dialog (no AI), the Must show list, reminders and the final check. Notes and
+  Must show items live in the screenplay file.
+- **Phase 4**: *Changed* (the novel edited after sending) and *Source removed*.

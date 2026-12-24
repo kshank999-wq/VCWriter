@@ -879,6 +879,51 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
     },
   );
 
+  /**
+   * **The linked screenplay file** (the adaptation spec): written whole, only
+   * if it is still what the Adaptation page last read, and never into a file
+   * somebody has open — their next save would lose it or be refused. No
+   * snapshot on each write: the page writes often, and the screenplay keeps
+   * its own snapshots when it is saved in Screenwriting.
+   */
+  ipcMain.handle(
+    'project:writeLinked',
+    async (event, input: { path: string; file: unknown; expectedHash: string | null }): Promise<DesktopApiResult<{ contentHash: string }>> => {
+      try {
+        const mine = holds.get(event.sender.id);
+        if (mine?.path !== input.path) {
+          const by = await heldElsewhere(input.path, mine?.me ?? (await ownerFor(event.sender.id)));
+          if (by) return { ok: false, error: heldMessage(by), code: 'held', heldBy: by };
+        }
+        const file = parseProjectFile(input.file);
+        if (input.expectedHash) {
+          const before = await readFile(input.path, 'utf8').catch(() => null);
+          if (before !== null && hashOfContents(before) !== input.expectedHash) {
+            return { ok: false, error: t('The screenplay changed in Screenwriting. It has been read again.'), code: 'changed' };
+          }
+        }
+        const result = await saveProject(input.path, file);
+        await rememberRecent(input.path, file.project.title);
+        return ok({ contentHash: result.contentHash });
+      } catch (cause) {
+        return fail(cause);
+      }
+    },
+  );
+
+  /** Where to save a new project file: the system's dialog, starting beside the project open here. */
+  ipcMain.handle('project:pickSavePath', async (event, input: { suggestedName?: unknown }): Promise<DesktopApiResult<string | null>> => {
+    try {
+      const name = typeof input?.suggestedName === 'string' && input.suggestedName ? input.suggestedName : 'Screenplay';
+      const options = { defaultPath: join(await projectFolder(event.sender.id), `${name}.${PROJECT_EXTENSION}`), filters: FILE_FILTERS };
+      const window = getWindow();
+      const choice = window ? await dialog.showSaveDialog(window, options) : await dialog.showSaveDialog(options);
+      return ok(choice.canceled || !choice.filePath ? null : choice.filePath);
+    } catch (cause) {
+      return fail(cause);
+    }
+  });
+
   ipcMain.handle('project:list', async (): Promise<DesktopApiResult<ProjectEntry[]>> => {
     try {
       return ok(await listProjects());

@@ -155,6 +155,9 @@ export const STATUS_WORDS: Record<PassageStatus, string> = { unhandled: 'Unhandl
 
 // ------------------------------------------------- the screenplay's characters
 
+/** A name as a whole word, in any case. */
+const wordPattern = (token: string): RegExp => new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+
 const nameTokens = (person: Character): string[] => {
   const words = [person.name, ...person.aliases].map((one) => one.trim()).filter(Boolean);
   const first = person.name.trim().split(/\s+/)[0];
@@ -483,7 +486,8 @@ export const introductionCandidates = (
   if (!person) return [];
   const tokens = nameTokens(person);
   const sequence = manuscriptSequence(file).map((place) => place.beat.manuscript.elements[place.index]!);
-  const named = (text: string) => tokens.some((token) => new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(text));
+  // Whole words, in any case: a book says "the convict" as often as "The convict".
+  const named = (text: string) => tokens.some((token) => wordPattern(token).test(text));
   const first = sequence.findIndex((one) => named(one.text));
   if (first < 0) return [];
   return sequence
@@ -516,8 +520,8 @@ export const placeIntroduction = (
   const source = anchors.map((one) => one.quote).join(' ');
   const shown = `${person.name.toUpperCase()}${person.background.age.trim() ? ` (${person.background.age.trim()})` : ''}`;
   let text = source.replace(/\s+/g, ' ').trim();
-  const token = nameTokens(novelPerson).find((one) => text.includes(one));
-  text = token ? text.replace(token, shown) : `${shown}. ${text}`;
+  const token = nameTokens(novelPerson).find((one) => wordPattern(one).test(text));
+  text = token ? text.replace(wordPattern(token), shown) : `${shown}. ${text}`;
 
   // Their first appearance: the first element in the screenplay that is theirs.
   let spot: Spot | null = null;
@@ -650,6 +654,14 @@ export const breakdown = (file: ProjectFile, adaptation: Adaptation): BreakdownS
         .filter((skip) => ids.has(skip.anchor.elementId))
         .map((skip) => ({ kind: 'skipped' as const, label: 'skip' as const, text: skip.anchor.quote, novelElementId: skip.anchor.elementId, screenplayElementId: null })),
     ];
+    // One item per thing sent: a line of dialogue brings its speaker's cue with it.
+    const once = new Set<string>();
+    items.splice(0, items.length, ...items.filter((item) => {
+      const key = `${item.label}|${item.novelElementId}|${item.text}`;
+      if (once.has(key)) return false;
+      once.add(key);
+      return true;
+    }));
     const handled = new Set(items.map((item) => item.novelElementId));
     return {
       unitId: unit.id as string,

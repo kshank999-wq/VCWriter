@@ -1,0 +1,882 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  adaptationOf,
+  breakdown,
+  createAdaptation,
+  dismissIntroduction,
+  draftOf,
+  draftChangedSinceSync,
+  exportScreenplay,
+  introductionCandidates,
+  linkCharacter,
+  liveLinks,
+  misplacedIntroductions,
+  passageStatus,
+  placeIntroduction,
+  recordSync,
+  screenplayToWrite,
+  sendPassage,
+  setDraft,
+  syncOf,
+  unlinkedCopy,
+  type AdaptationLabel,
+  type BeatId,
+  type ProjectFile,
+} from '@vcwriter/domain';
+import { N_, t, useLanguage } from '../i18n';
+import { StoryView } from './StoryView';
+import { tell } from '../ask';
+
+/**
+ * **The Adaptation page** (the novel-to-screenplay spec, Phase 1, from Ken,
+ * 24 December 2026). The novel on the left, its screenplay on the right, both
+ * live editors, and the label bar underneath: select words in the novel, pick
+ * what they are, and a copy lands in the screenplay, linked back. Sending
+ * always copies; nothing here changes the novel unless the writer types in it.
+ *
+ * Every send, skip and label goes through the project's own `update`, so it
+ * is undone like anything else. The screenplay is held with the novel until
+ * it is exported; after that this page keeps the linked file in step, both
+ * ways, with no manual sync.
+ */
+
+type Label = Exclude<AdaptationLabel, never>;
+
+const LABELS: ReadonlyArray<{ id: Label; name: string; key: string; speaks?: boolean }> = [
+  { id: 'scene_heading', name: N_('Scene heading'), key: '1' },
+  { id: 'description', name: N_('Description'), key: '2' },
+  { id: 'character', name: N_('Character'), key: '3', speaks: true },
+  { id: 'dialogue', name: N_('Dialogue'), key: '4', speaks: true },
+  { id: 'parenthetical', name: N_('Parenthetical'), key: '5', speaks: true },
+  { id: 'transition', name: N_('Transition'), key: '6' },
+  { id: 'voice_over', name: N_('Voice-over'), key: '7', speaks: true },
+  { id: 'skip', name: N_('Skip'), key: '0' },
+];
+
+const KIND_NAMES: Record<string, string> = {
+  setting: N_('Setting'),
+  characters: N_('Characters'),
+  dialogue: N_('Dialogue'),
+  description: N_('Description'),
+  transition: N_('Transitions'),
+  skipped: N_('Skipped'),
+};
+
+const STATUS_NAMES = { unhandled: N_('Unhandled'), sent: N_('Sent'), skipped: N_('Skipped') } as const;
+
+interface Selection {
+  elementId: string;
+  start: number;
+  end: number;
+  text: string;
+}
+
+export function AdaptationWindow({
+  file,
+  open,
+  projectPath,
+  onUpdate,
+  onClose,
+  onOpenScreenplay,
+}: {
+  file: ProjectFile;
+  open: boolean;
+  /** The novel's own file, recorded on the screenplay so it can find its way back. */
+  projectPath: string | null;
+  onUpdate(mutate: (current: ProjectFile) => ProjectFile): void;
+  onClose(): void;
+  /** Open the linked screenplay in the Screenwriting module (the novel saved first). */
+  onOpenScreenplay(path: string): void;
+}) {
+  useLanguage();
+  const adaptations = file.adaptations ?? [];
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  const adaptation = (chosenId ? adaptationOf(file, chosenId) : null) ?? adaptations[0] ?? null;
+  const id = adaptation?.id ?? null;
+  const draft = useMemo(() => (adaptation ? draftOf(adaptation) : null), [adaptation]);
+
+  const [mode, setMode] = useState<'manuscript' | 'breakdown'>('manuscript');
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [speakerId, setSpeakerId] = useState<string>('');
+  const [lockScroll, setLockScroll] = useState(false);
+  const [split, setSplit] = useState(50);
+  const [collapsed, setCollapsed] = useState<'none' | 'novel' | 'screenplay'>('none');
+  const [narrowTab, setNarrowTab] = useState<'novel' | 'screenplay'>('novel');
+  const [narrow, setNarrow] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [introFor, setIntroFor] = useState<string | null>(null);
+  const [charactersOpen, setCharactersOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [syncConflict, setSyncConflict] = useState<{ file: ProjectFile; hash: string } | null>(null);
+  const [syncSay, setSyncSay] = useState<string | null>(null);
+  const novelPane = useRef<HTMLDivElement>(null);
+  const screenplayPane = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const screenplayCursor = useRef<string | null>(null);
+
+  // ------------------------------------------------- narrow windows: tabs
+  useEffect(() => {
+    if (!open || !body.current || typeof ResizeObserver !== 'function') return undefined;
+    const watch = new ResizeObserver(() => setNarrow((body.current?.clientWidth ?? 1000) < 760));
+    watch.observe(body.current);
+    return () => watch.disconnect();
+  }, [open]);
+
+  // ------------------------------------------------- the novel selection
+  const readSelection = useCallback(() => {
+    const active = document.activeElement as HTMLTextAreaElement | null;
+    if (!active || !novelPane.current?.contains(active) || typeof active.selectionStart !== 'number') return;
+    const row = active.closest('[data-element-id]');
+    const elementId = row?.getAttribute('data-element-id');
+    if (!elementId) return;
+    const value = active.value ?? '';
+    const [from, to] = active.selectionStart === active.selectionEnd ? [0, value.length] : [active.selectionStart, active.selectionEnd ?? 0];
+    setSelection({ elementId, start: from, end: to, text: value.slice(from, to) });
+  }, []);
+  useEffect(() => {
+    if (!open) return undefined;
+    const listen = () => readSelection();
+    document.addEventListener('selectionchange', listen);
+    return () => document.removeEventListener('selectionchange', listen);
+  }, [open, readSelection]);
+  // Where the cursor sits in the screenplay: the next send lands after it.
+  useEffect(() => {
+    if (!open) return undefined;
+    const focus = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target || !screenplayPane.current?.contains(target)) return;
+      screenplayCursor.current = target.closest('[data-element-id]')?.getAttribute('data-element-id') ?? null;
+    };
+    document.addEventListener('focusin', focus);
+    return () => document.removeEventListener('focusin', focus);
+  }, [open]);
+
+  // ------------------------------------------------------------- sending
+  const send = (label: Label) => {
+    if (!id || !selection || selection.end <= selection.start) {
+      setNotice(t('Select words in the novel first, or put the cursor in a paragraph to use the whole of it.'));
+      return;
+    }
+    const entry = LABELS.find((one) => one.id === label)!;
+    if (entry.speaks && !speakerId && label !== 'character' && label !== 'parenthetical') {
+      setNotice(t('Choose who is speaking first, from the list beside the labels.'));
+      return;
+    }
+    let created: string | null = null;
+    onUpdate((current) => {
+      const result = sendPassage(current, id, {
+        elementId: selection.elementId,
+        start: selection.start,
+        end: selection.end,
+        label,
+        speakerId: entry.speaks && speakerId ? speakerId : null,
+        afterScreenplayElementId: screenplayCursor.current,
+      });
+      created = result.createdCharacterId;
+      return result.file;
+    });
+    screenplayCursor.current = null;
+    setNotice(label === 'skip' ? t('Marked Skip: handled, nothing sent.') : t('Sent as {label}.', { label: t(entry.name) }));
+    // A character made by this send: their introduction is the next step.
+    if (created && speakerId) setIntroFor(speakerId);
+  };
+
+  // Shortcuts: Ctrl+1 to Ctrl+7, Ctrl+0 for Skip, while the page is open.
+  useEffect(() => {
+    if (!open) return undefined;
+    const keys = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      const entry = LABELS.find((one) => one.key === event.key);
+      if (!entry || !novelPane.current?.contains(document.activeElement)) return;
+      event.preventDefault();
+      send(entry.id);
+    };
+    window.addEventListener('keydown', keys);
+    return () => window.removeEventListener('keydown', keys);
+  });
+
+  // ---------------------------------------------------- status in the margin
+  const statusRules = useMemo(() => {
+    if (!adaptation) return '';
+    const rules: string[] = [];
+    const live = liveLinks(adaptation);
+    const seen = new Set<string>();
+    for (const link of live) seen.add(link.anchor.elementId);
+    for (const skip of adaptation.skips) seen.add(skip.anchor.elementId);
+    for (const elementId of seen) {
+      if (!/^[\w-]+$/.test(elementId)) continue;
+      const status = passageStatus(adaptation, elementId);
+      if (status === 'unhandled') continue;
+      const word = t(STATUS_NAMES[status]);
+      rules.push(`.adapt-novel [data-element-id="${elementId}"]{position:relative;${status === 'sent' ? 'box-shadow:inset 3px 0 0 var(--gold);' : 'opacity:.55;'}}`);
+      rules.push(`.adapt-novel [data-element-id="${elementId}"]::after{content:"${word}";position:absolute;right:0;top:-11px;font:600 9px/1 var(--ui-font,system-ui);letter-spacing:.06em;text-transform:uppercase;color:${status === 'sent' ? 'var(--gold)' : 'var(--muted)'};}`);
+    }
+    for (const link of live) {
+      if (!/^[\w-]+$/.test(link.screenplayElementId)) continue;
+      rules.push(`.adapt-screenplay [data-element-id="${link.screenplayElementId}"]{box-shadow:inset 3px 0 0 var(--gold);}`);
+    }
+    return rules.join('\n');
+  }, [adaptation]);
+
+  /** Clicking a sent passage brings its match into view in the other pane. */
+  const jump = (from: 'novel' | 'screenplay', elementId: string) => {
+    if (!adaptation) return;
+    const live = liveLinks(adaptation);
+    const match =
+      from === 'novel'
+        ? live.find((link) => link.anchor.elementId === elementId)?.screenplayElementId
+        : live.find((link) => link.screenplayElementId === elementId)?.anchor.elementId;
+    if (!match) return;
+    const pane = from === 'novel' ? screenplayPane.current : novelPane.current;
+    const target = pane?.querySelector(`[data-element-id="${match}"]`);
+    if (target) {
+      target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      target.classList.add('adapt-flash');
+      window.setTimeout(() => target.classList.remove('adapt-flash'), 1200);
+    }
+  };
+  const clickIn = (from: 'novel' | 'screenplay') => (event: React.MouseEvent) => {
+    if (!event.altKey && from === 'novel') return;
+    const row = (event.target as HTMLElement).closest('[data-element-id]');
+    const elementId = row?.getAttribute('data-element-id');
+    if (elementId) jump(from, elementId);
+  };
+
+  // Lock scroll: the screenplay follows the novel, linked passage level with linked passage.
+  useEffect(() => {
+    if (!open || !lockScroll || !adaptation) return undefined;
+    const scroller = novelPane.current?.querySelector('.script-sheet, .script-pages');
+    if (!scroller) return undefined;
+    const follow = () => {
+      const top = scroller.getBoundingClientRect().top;
+      const live = liveLinks(adaptation);
+      for (const link of live) {
+        const left = novelPane.current?.querySelector(`[data-element-id="${link.anchor.elementId}"]`);
+        if (!left) continue;
+        const box = left.getBoundingClientRect();
+        if (box.bottom < top) continue;
+        const right = screenplayPane.current?.querySelector(`[data-element-id="${link.screenplayElementId}"]`);
+        const other = screenplayPane.current?.querySelector('.script-sheet, .script-pages');
+        if (right && other) other.scrollTop += right.getBoundingClientRect().top - box.top;
+        break;
+      }
+    };
+    scroller.addEventListener('scroll', follow, { passive: true });
+    return () => scroller.removeEventListener('scroll', follow);
+  }, [open, lockScroll, adaptation]);
+
+  // --------------------------------------------- keeping the linked file in step
+  const path = adaptation?.screenplayPath ?? null;
+  const readLinked = useCallback(async () => {
+    if (!id || !path || !window.vcwriter?.readProject) return;
+    const read = await window.vcwriter.readProject(path);
+    if (!read.ok || !read.data) {
+      setSyncSay(t('The screenplay file was not found at {path}. Export again to choose where it is.', { path }));
+      return;
+    }
+    const sync = syncOf(file, id);
+    if (sync && sync.hash === read.data.contentHash) return;
+    if (draftChangedSinceSync(file, id) && sync) {
+      setSyncConflict({ file: read.data.file, hash: read.data.contentHash });
+      return;
+    }
+    // Edited in Screenwriting since: that is the screenplay now.
+    onUpdate((current) => recordSync(setDraft(current, id, read.data!.file), id, read.data!.contentHash));
+    setSyncSay(t('Brought in the changes made to the screenplay in Screenwriting.'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, path]);
+  useEffect(() => {
+    if (!open) return undefined;
+    void readLinked();
+    const focus = () => void readLinked();
+    window.addEventListener('focus', focus);
+    return () => window.removeEventListener('focus', focus);
+  }, [open, readLinked]);
+  const fingerprintNow = adaptation ? adaptation.draft : null;
+  useEffect(() => {
+    if (!open || !id || !path || !window.vcwriter?.writeLinkedProject || syncConflict) return undefined;
+    if (!draftChangedSinceSync(file, id)) return undefined;
+    const timer = window.setTimeout(async () => {
+      const screenplay = screenplayToWrite(file, id);
+      if (!screenplay) return;
+      const sync = syncOf(file, id);
+      const written = await window.vcwriter!.writeLinkedProject!({ path, file: screenplay, expectedHash: sync?.hash ?? null });
+      if (written.ok && written.data) {
+        const hash = written.data.contentHash;
+        onUpdate((current) => recordSync(current, id, hash));
+        setSyncSay(null);
+      } else if (written.code === 'held') {
+        setSyncSay(t('The screenplay is open in Screenwriting elsewhere. What is sent here waits until it is closed there.'));
+      } else if (written.code === 'changed') {
+        void readLinked();
+      } else {
+        setSyncSay(written.error ?? t('The screenplay file could not be written.'));
+      }
+    }, 1200);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, id, path, fingerprintNow, syncConflict]);
+
+  // ------------------------------------------------------------- export
+  const doExport = async (include: { research: boolean; outlineAndSculptor: boolean }) => {
+    if (!id || !adaptation) return;
+    if (!window.vcwriter?.pickSavePath || !window.vcwriter?.writeLinkedProject) {
+      await tell(t('Exporting a linked screenplay works in the desktop app.'));
+      return;
+    }
+    const chosen = await window.vcwriter.pickSavePath({ suggestedName: `${file.project.title} (screenplay)` });
+    if (!chosen.ok || !chosen.data) return;
+    const target = chosen.data;
+    const made = exportScreenplay(file, id, { path: target, novelPath: projectPath, ...include });
+    const written = await window.vcwriter.writeLinkedProject({ path: target, file: made.screenplay, expectedHash: null });
+    if (!written.ok || !written.data) {
+      await tell(written.error ?? t('The screenplay file could not be written.'));
+      return;
+    }
+    const hash = written.data.contentHash;
+    onUpdate((current) => recordSync(exportScreenplay(current, id, { path: target, novelPath: projectPath, ...include }).file, id, hash));
+    setExporting(false);
+    setNotice(t('Exported. What you send from now on goes into {path}.', { path: target }));
+  };
+  const saveUnlinked = async () => {
+    if (!draft) return;
+    if (!window.vcwriter?.pickSavePath || !window.vcwriter?.writeLinkedProject) {
+      await tell(t('Saving a copy works in the desktop app.'));
+      return;
+    }
+    const chosen = await window.vcwriter.pickSavePath({ suggestedName: `${file.project.title} (screenplay, copy)` });
+    if (!chosen.ok || !chosen.data) return;
+    const written = await window.vcwriter.writeLinkedProject({ path: chosen.data, file: unlinkedCopy(draft), expectedHash: null });
+    setNotice(written.ok ? t('Saved an unlinked copy at {path}.', { path: chosen.data }) : (written.error ?? t('The copy could not be saved.')));
+  };
+  const openInScreenwriting = async () => {
+    if (!path) {
+      setExporting(true);
+      setNotice(t('Export the screenplay first, so it has a file of its own to open.'));
+      return;
+    }
+    onOpenScreenplay(path);
+  };
+
+  if (!open) return null;
+
+  // ------------------------------------------------------ before the first
+  if (!adaptation || !draft || !id) {
+    return (
+      <div className="research-room adapt-room" role="dialog" aria-label={t('Adaptation')}>
+        <header className="adapt-head">
+          <h2>{t('Adaptation')}</h2>
+          <button type="button" className="ghost" onClick={onClose}>
+            {t('Exit')}
+          </button>
+        </header>
+        <div className="adapt-start">
+          <p>{t('Build a screenplay from this novel while you go on writing it: the novel on the left, the screenplay on the right. Select words in the novel, choose what they are, and a copy lands in the screenplay, linked back. The novel is never changed.')}</p>
+          <button type="button" className="primary" onClick={() => onUpdate((current) => createAdaptation(current).file)}>
+            {t('Start the screenplay')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const novelCharacters = file.characters.filter((one) => !one.deletedAt);
+  const needing = adaptation.characterLinks.filter((link) => link.introductionStatus === 'needed');
+  const misplaced = misplacedIntroductions(adaptation);
+  const scenes = breakdown(file, adaptation);
+  const unhandled = scenes.reduce((total, scene) => total + scene.unhandled, 0);
+  const show = (pane: 'novel' | 'screenplay') => (narrow ? narrowTab === pane : collapsed !== pane);
+
+  const screenplayUpdate = (mutate: (current: ProjectFile) => ProjectFile) =>
+    onUpdate((current) => {
+      const one = adaptationOf(current, id);
+      return one ? setDraft(current, id, mutate(draftOf(one))) : current;
+    });
+
+  return (
+    <div className="research-room adapt-room" role="dialog" aria-label={t('Adaptation')}>
+      <style>{statusRules}</style>
+      <header className="adapt-head">
+        <h2>{t('Adaptation')}</h2>
+        {adaptations.length > 1 ? (
+          <select aria-label={t('Which adaptation')} value={id} onChange={(event) => setChosenId(event.target.value)}>
+            {adaptations.map((one) => (
+              <option key={one.id} value={one.id}>
+                {one.name}
+              </option>
+            ))}
+          </select>
+        ) : null}
+        <span className="chip-group" role="group" aria-label={t('Novel pane')}>
+          <button type="button" className={mode === 'manuscript' ? 'chip on' : 'chip'} aria-pressed={mode === 'manuscript'} onClick={() => setMode('manuscript')}>
+            {t('Manuscript')}
+          </button>
+          <button type="button" className={mode === 'breakdown' ? 'chip on' : 'chip'} aria-pressed={mode === 'breakdown'} onClick={() => setMode('breakdown')}>
+            {t('Breakdown')}
+          </button>
+        </span>
+        <label className="adapt-toggle">
+          <input type="checkbox" checked={lockScroll} onChange={(event) => setLockScroll(event.target.checked)} /> {t('Lock scroll')}
+        </label>
+        <button type="button" className="ghost" onClick={() => setCharactersOpen(true)}>
+          {t('Characters')}
+          {needing.length > 0 ? ` (${t('{count} need an introduction', { count: needing.length })})` : ''}
+        </button>
+        <span className="adapt-gap" />
+        <span className="muted small">{path ? t('Linked to {path}', { path }) : t('Held with the novel until it is exported')}</span>
+        <button type="button" className="ghost" onClick={() => setExporting(true)}>
+          {path ? t('Export options…') : t('Export screenplay…')}
+        </button>
+        <button type="button" className="ghost" onClick={() => void saveUnlinked()}>
+          {t('Save an unlinked copy…')}
+        </button>
+        <button type="button" className="ghost" onClick={() => void openInScreenwriting()}>
+          {t('Open in Screenwriting')}
+        </button>
+        <button type="button" className="ghost" onClick={onClose}>
+          {t('Exit')}
+        </button>
+      </header>
+
+      {syncSay || misplaced.length > 0 ? (
+        <p className="adapt-notice" role="status">
+          {syncSay}
+          {misplaced.length > 0 ? ` ${t('{count} introduction(s) are no longer at the character’s first appearance, after scenes were reordered.', { count: misplaced.length })}` : ''}
+        </p>
+      ) : null}
+      {syncConflict ? (
+        <p className="adapt-notice" role="alert">
+          {t('The screenplay was changed in Screenwriting and here since they were last in step.')}
+          <button type="button" className="ghost" onClick={() => {
+            const read = syncConflict;
+            onUpdate((current) => recordSync(setDraft(current, id, read.file), id, read.hash));
+            setSyncConflict(null);
+          }}>
+            {t('Use the file’s version')}
+          </button>
+          <button type="button" className="ghost" onClick={() => {
+            const read = syncConflict;
+            // In step with the file's hash, but not its contents: the next write puts this version there.
+            onUpdate((current) => {
+              const synced = recordSync(current, id, read.hash);
+              return { ...synced, adaptationSync: synced.adaptationSync.map((one) => (one.adaptationId === id ? { ...one, draftFingerprint: '' } : one)) };
+            });
+            setSyncConflict(null);
+          }}>
+            {t('Keep the version here')}
+          </button>
+        </p>
+      ) : null}
+
+      {narrow ? (
+        <div className="chip-group adapt-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={narrowTab === 'novel'} className={narrowTab === 'novel' ? 'chip on' : 'chip'} onClick={() => setNarrowTab('novel')}>
+            {t('Novel')}
+          </button>
+          <button type="button" role="tab" aria-selected={narrowTab === 'screenplay'} className={narrowTab === 'screenplay' ? 'chip on' : 'chip'} onClick={() => setNarrowTab('screenplay')}>
+            {t('Screenplay')}
+          </button>
+        </div>
+      ) : null}
+
+      <div className="adapt-body" ref={body}>
+        {show('novel') ? (
+          <section
+            className="adapt-pane adapt-novel"
+            ref={novelPane}
+            aria-label={t('Novel')}
+            style={!narrow && collapsed === 'none' ? { flexBasis: `${split}%` } : undefined}
+            onClickCapture={clickIn('novel')}
+          >
+            <div className="adapt-pane-head">
+              <strong>{t('Novel')}</strong>
+              <span className="muted small">{t('{count} paragraphs unhandled', { count: unhandled })}</span>
+              {!narrow ? (
+                <button type="button" className="ghost small" onClick={() => setCollapsed(collapsed === 'novel' ? 'none' : 'novel')} aria-label={t('Collapse the novel pane')}>
+                  ⇤
+                </button>
+              ) : null}
+            </div>
+            {mode === 'manuscript' ? (
+              <StoryView
+                file={file}
+                selectedBeatId={null}
+                onSelectBeat={() => undefined}
+                onUpdate={onUpdate}
+                focusMode={false}
+                focusTitleBeatId={null}
+                onTitleFocused={() => undefined}
+                dictationShortcut={null}
+              />
+            ) : (
+              <Breakdown
+                scenes={scenes}
+                file={file}
+                onShow={(elementId) => {
+                  setMode('manuscript');
+                  window.setTimeout(() => novelPane.current?.querySelector(`[data-element-id="${elementId}"]`)?.scrollIntoView({ block: 'center' }), 60);
+                }}
+                onLabel={(elementId, label) => {
+                  const element = file.beats.flatMap((beat) => beat.manuscript.elements).find((one) => one.id === elementId);
+                  if (!element) return;
+                  onUpdate((current) => sendPassage(current, id, { elementId, start: 0, end: element.text.length, label }).file);
+                }}
+                onJump={(elementId) => jump('novel', elementId)}
+              />
+            )}
+          </section>
+        ) : null}
+        {!narrow && collapsed === 'none' ? (
+          <div
+            className="adapt-divider"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={t('Drag to resize the panes')}
+            onPointerDown={(event) => {
+              const box = body.current?.getBoundingClientRect();
+              if (!box) return;
+              (event.target as HTMLElement).setPointerCapture(event.pointerId);
+              const move = (one: PointerEvent) => setSplit(Math.min(80, Math.max(20, ((one.clientX - box.left) / box.width) * 100)));
+              const up = () => {
+                window.removeEventListener('pointermove', move);
+                window.removeEventListener('pointerup', up);
+              };
+              window.addEventListener('pointermove', move);
+              window.addEventListener('pointerup', up);
+            }}
+          />
+        ) : null}
+        {show('screenplay') ? (
+          <section className="adapt-pane adapt-screenplay" ref={screenplayPane} aria-label={t('Screenplay')} onClickCapture={clickIn('screenplay')}>
+            <div className="adapt-pane-head">
+              <strong>{t('Screenplay')}</strong>
+              <span className="muted small">{t('Alt-click a passage on either side to find its match')}</span>
+              {!narrow ? (
+                <button type="button" className="ghost small" onClick={() => setCollapsed(collapsed === 'screenplay' ? 'none' : 'screenplay')} aria-label={t('Collapse the screenplay pane')}>
+                  ⇥
+                </button>
+              ) : null}
+            </div>
+            <StoryView
+              file={draft}
+              selectedBeatId={null}
+              onSelectBeat={(_beatId: BeatId) => undefined}
+              onUpdate={screenplayUpdate}
+              focusMode={false}
+              focusTitleBeatId={null}
+              onTitleFocused={() => undefined}
+              dictationShortcut={null}
+            />
+          </section>
+        ) : null}
+      </div>
+
+      <footer className="adapt-labels" role="toolbar" aria-label={t('Labels')}>
+        {LABELS.map((one) => (
+          <button key={one.id} type="button" className="chip" title={`Ctrl+${one.key}`} onMouseDown={(event) => event.preventDefault()} onClick={() => send(one.id)}>
+            {t(one.name)} <span className="muted small">Ctrl+{one.key}</span>
+          </button>
+        ))}
+        <label className="adapt-speaker">
+          <span className="muted small">{t('Speaking')}</span>
+          <select aria-label={t('Who is speaking')} value={speakerId} onChange={(event) => setSpeakerId(event.target.value)}>
+            <option value="">{t('Choose…')}</option>
+            {novelCharacters.map((one) => (
+              <option key={one.id} value={one.id}>
+                {one.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span className="adapt-selection muted small" role="status">
+          {notice ??
+            (selection && selection.end > selection.start
+              ? t('Selected: “{words}”', { words: selection.text.length > 70 ? `${selection.text.slice(0, 70)}…` : selection.text })
+              : t('Select words in the novel, then choose a label.'))}
+        </span>
+      </footer>
+
+      {introFor ? <IntroductionDialog file={file} adaptationId={id} novelCharacterId={introFor} onUpdate={onUpdate} onClose={() => setIntroFor(null)} /> : null}
+      {charactersOpen ? (
+        <CharactersDialog file={file} adaptationId={id} onUpdate={onUpdate} onIntroduce={(novelId) => { setCharactersOpen(false); setIntroFor(novelId); }} onClose={() => setCharactersOpen(false)} />
+      ) : null}
+      {exporting ? <ExportDialog exported={Boolean(path)} onExport={(include) => void doExport(include)} onClose={() => setExporting(false)} /> : null}
+    </div>
+  );
+}
+
+/** The Breakdown: each novel scene's labelled items by kind, and what is still unhandled. */
+function Breakdown({
+  scenes,
+  file,
+  onShow,
+  onLabel,
+  onJump,
+}: {
+  scenes: ReturnType<typeof breakdown>;
+  file: ProjectFile;
+  onShow(elementId: string): void;
+  onLabel(elementId: string, label: AdaptationLabel): void;
+  onJump(elementId: string): void;
+}) {
+  const [openScene, setOpenScene] = useState<string | null>(scenes[0]?.unitId ?? null);
+  return (
+    <div className="adapt-breakdown">
+      {scenes.map((scene) => {
+        const kinds = [...new Set(scene.items.map((item) => item.kind))];
+        const handled = new Set(scene.items.map((item) => item.novelElementId));
+        const rest = file.beats
+          .filter((beat) => (beat.unitId as string) === scene.unitId)
+          .flatMap((beat) => beat.manuscript.elements)
+          .filter((one) => one.text.trim().length > 0 && !handled.has(one.id as string));
+        const isOpen = openScene === scene.unitId;
+        return (
+          <section key={scene.unitId} className="adapt-scene">
+            <button type="button" className="adapt-scene-head" aria-expanded={isOpen} onClick={() => setOpenScene(isOpen ? null : scene.unitId)}>
+              <span>{isOpen ? '▾' : '▸'}</span>
+              <strong>{scene.title || t('Untitled scene')}</strong>
+              <span className="muted small">
+                {t('{handled} of {count} paragraphs handled', { handled: scene.paragraphs - scene.unhandled, count: scene.paragraphs })}
+              </span>
+            </button>
+            {isOpen ? (
+              <div className="adapt-scene-body">
+                {kinds.map((kind) => (
+                  <div key={kind} className="adapt-kind">
+                    <h4>{t(KIND_NAMES[kind] ?? kind)}</h4>
+                    <ul>
+                      {scene.items
+                        .filter((item) => item.kind === kind)
+                        .map((item, index) => (
+                          <li key={`${item.novelElementId}-${index}`}>
+                            <button type="button" className="link" onClick={() => onShow(item.novelElementId)}>
+                              {item.text.length > 120 ? `${item.text.slice(0, 120)}…` : item.text}
+                            </button>
+                            <span className="muted small"> · {kind === 'skipped' ? t('Skipped') : t('Sent')}</span>
+                            {item.screenplayElementId ? (
+                              <button type="button" className="ghost small" onClick={() => onJump(item.novelElementId)}>
+                                {t('In the screenplay')}
+                              </button>
+                            ) : null}
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                ))}
+                {rest.length > 0 ? (
+                  <div className="adapt-kind">
+                    <h4>{t('Unhandled ({count})', { count: rest.length })}</h4>
+                    <ul>
+                      {rest.map((one) => (
+                        <li key={one.id}>
+                          <button type="button" className="link" onClick={() => onShow(one.id as string)}>
+                            {one.text.length > 120 ? `${one.text.slice(0, 120)}…` : one.text}
+                          </button>{' '}
+                          <button type="button" className="ghost small" onClick={() => onLabel(one.id as string, 'description')}>
+                            {t('Send as Description')}
+                          </button>
+                          <button type="button" className="ghost small" onClick={() => onLabel(one.id as string, 'skip')}>
+                            {t('Skip')}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * **A character's introduction** (the spec's own step): the passages around
+ * their first appearance in the novel, the likeliest marked; the writer
+ * confirms it, picks others, or selects the exact words, and it lands at
+ * their first appearance in the screenplay as NAME (age).
+ */
+function IntroductionDialog({
+  file,
+  adaptationId,
+  novelCharacterId,
+  onUpdate,
+  onClose,
+}: {
+  file: ProjectFile;
+  adaptationId: string;
+  novelCharacterId: string;
+  onUpdate(mutate: (current: ProjectFile) => ProjectFile): void;
+  onClose(): void;
+}) {
+  const candidates = useMemo(() => introductionCandidates(file, novelCharacterId), [file, novelCharacterId]);
+  const [chosen, setChosen] = useState<Set<string>>(() => new Set(candidates.filter((one) => one.likeliest).map((one) => one.elementId)));
+  const ranges = useRef(new Map<string, { start: number; end: number }>());
+  const person = file.characters.find((one) => (one.id as string) === novelCharacterId);
+  const place = () => {
+    const pieces = candidates
+      .filter((one) => chosen.has(one.elementId))
+      .map((one) => {
+        const range = ranges.current.get(one.elementId);
+        return { elementId: one.elementId, ...(range && range.end > range.start ? range : { start: 0, end: one.text.length }) };
+      });
+    if (pieces.length > 0) onUpdate((current) => placeIntroduction(current, adaptationId, novelCharacterId, pieces));
+    onClose();
+  };
+  return (
+    <div className="adapt-dialog" role="dialog" aria-label={t('Introduce {name}', { name: person?.name ?? '' })}>
+      <h3>{t('Introduce {name}', { name: person?.name ?? '' })}</h3>
+      <p className="muted small">
+        {t('The passage that introduces them in the novel is the most important description to bring across. Tick the passages to use, or select the exact words in one; it lands at their first appearance, with their name in capitals.')}
+      </p>
+      {candidates.length === 0 ? <p>{t('They are not named in the novel’s text.')}</p> : null}
+      <ul className="adapt-candidates">
+        {candidates.map((one) => (
+          <li key={one.elementId} className={one.likeliest ? 'likeliest' : ''}>
+            <label>
+              <input
+                type="checkbox"
+                checked={chosen.has(one.elementId)}
+                onChange={(event) => {
+                  const next = new Set(chosen);
+                  if (event.target.checked) next.add(one.elementId);
+                  else next.delete(one.elementId);
+                  setChosen(next);
+                }}
+              />
+              {one.likeliest ? <span className="small"> {t('Likeliest introduction')}</span> : null}
+            </label>
+            <textarea
+              readOnly
+              value={one.text}
+              rows={Math.min(8, Math.ceil(one.text.length / 90))}
+              onSelect={(event) => {
+                const box = event.currentTarget;
+                ranges.current.set(one.elementId, { start: box.selectionStart, end: box.selectionEnd });
+                if (box.selectionEnd > box.selectionStart) setChosen((current) => new Set(current).add(one.elementId));
+              }}
+            />
+          </li>
+        ))}
+      </ul>
+      <div className="adapt-dialog-acts">
+        <button type="button" className="primary" disabled={chosen.size === 0} onClick={place}>
+          {t('Place the introduction')}
+        </button>
+        <button type="button" className="ghost" onClick={onClose}>
+          {t('Later')}
+        </button>
+        <button type="button" className="ghost" onClick={() => { onUpdate((current) => dismissIntroduction(current, adaptationId, novelCharacterId)); onClose(); }}>
+          {t('No introduction')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The screenplay's characters and the novel's they come from: who needs an
+ * introduction, and which novel character is played as which. Pointing two
+ * novel characters at one screenplay character merges them; the novel's list
+ * is never changed.
+ */
+function CharactersDialog({
+  file,
+  adaptationId,
+  onUpdate,
+  onIntroduce,
+  onClose,
+}: {
+  file: ProjectFile;
+  adaptationId: string;
+  onUpdate(mutate: (current: ProjectFile) => ProjectFile): void;
+  onIntroduce(novelCharacterId: string): void;
+  onClose(): void;
+}) {
+  const adaptation = adaptationOf(file, adaptationId)!;
+  const draft = draftOf(adaptation);
+  return (
+    <div className="adapt-dialog" role="dialog" aria-label={t('Characters')}>
+      <h3>{t('Characters')}</h3>
+      <p className="muted small">{t('The screenplay keeps its own list, made from the novel’s as characters are used. Rename them in the screenplay as you like; to merge, play one novel character as another’s screenplay character.')}</p>
+      <table className="adapt-cast">
+        <thead>
+          <tr>
+            <th>{t('In the novel')}</th>
+            <th>{t('In the screenplay')}</th>
+            <th>{t('Introduction')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {adaptation.characterLinks.map((link) => {
+            const novelPerson = file.characters.find((one) => (one.id as string) === link.novelCharacterId);
+            return (
+              <tr key={link.id}>
+                <td>{novelPerson?.name ?? t('(gone)')}</td>
+                <td>
+                  <select
+                    aria-label={t('Played as')}
+                    value={link.screenplayCharacterId}
+                    onChange={(event) => onUpdate((current) => linkCharacter(current, adaptationId, link.novelCharacterId, event.target.value))}
+                  >
+                    {draft.characters.map((one) => (
+                      <option key={one.id} value={one.id}>
+                        {one.name}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td>
+                  {link.introductionStatus === 'done' ? t('Introduced') : link.introductionStatus === 'dismissed' ? t('None') : t('Needs introduction')}
+                  {link.introductionStatus !== 'done' ? (
+                    <button type="button" className="ghost small" onClick={() => onIntroduce(link.novelCharacterId)}>
+                      {t('Introduce…')}
+                    </button>
+                  ) : null}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {adaptation.characterLinks.length === 0 ? <p>{t('No one has been sent to the screenplay yet.')}</p> : null}
+      <div className="adapt-dialog-acts">
+        <button type="button" className="ghost" onClick={onClose}>
+          {t('Close')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Export to a linked screenplay file, with the Outliner and Sculptor, and Research, ticked by default. */
+function ExportDialog({ exported, onExport, onClose }: { exported: boolean; onExport(include: { research: boolean; outlineAndSculptor: boolean }): void; onClose(): void }) {
+  const [research, setResearch] = useState(true);
+  const [outlineAndSculptor, setOutlineAndSculptor] = useState(true);
+  return (
+    <div className="adapt-dialog" role="dialog" aria-label={t('Export screenplay')}>
+      <h3>{t('Export screenplay')}</h3>
+      <p className="muted small">
+        {exported
+          ? t('The screenplay already has its file, and everything sent goes into it. Export again to put it somewhere else.')
+          : t('Saves the screenplay as a file of its own that opens in Screenwriting, linked to this novel. Everything you send afterwards goes into the same file.')}
+      </p>
+      <label>
+        <input type="checkbox" checked={outlineAndSculptor} onChange={(event) => setOutlineAndSculptor(event.target.checked)} /> {t('The Outliner and the Sculptor')}
+      </label>
+      <label>
+        <input type="checkbox" checked={research} onChange={(event) => setResearch(event.target.checked)} /> {t('Research')}
+      </label>
+      <div className="adapt-dialog-acts">
+        <button type="button" className="primary" onClick={() => onExport({ research, outlineAndSculptor })}>
+          {t('Choose where to save…')}
+        </button>
+        <button type="button" className="ghost" onClick={onClose}>
+          {t('Cancel')}
+        </button>
+      </div>
+    </div>
+  );
+}

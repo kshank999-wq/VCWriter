@@ -112,6 +112,12 @@ export function TitleBar({
         </strong>
       </div>
       <RoomFormat format={file.project.format} />
+      {/* A screenplay made by an adaptation says what it is adapted from (the adaptation spec). */}
+      {file.adaptedFrom ? (
+        <span className="adapted-from" title={file.adaptedFrom.novelPath ?? undefined}>
+          {t('Adapted from {title}', { title: file.adaptedFrom.novelTitle })}
+        </span>
+      ) : null}
       <div className="titlebar-right">
         <span className="muted">
           {/* A commercial has no pages. It has a running time, and shots
