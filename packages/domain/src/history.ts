@@ -46,7 +46,7 @@ export interface HistoryStep {
  * into the middle of a paragraph and throw away the redo stack while somebody
  * typed.
  */
-const BOOKKEEPING = new Set(['sessions', 'snapshots']);
+const BOOKKEEPING = new Set(['sessions', 'snapshots', 'adaptationSync']);
 
 /**
  * Whether the writer did this.

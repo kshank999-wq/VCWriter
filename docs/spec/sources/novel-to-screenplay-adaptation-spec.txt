@@ -1,0 +1,489 @@
+VC Writer: Novel-to-screenplay adaptation spec
+
+Dec 24, 2026 · @ken shank
+
+The Adaptation page lets a writer build a screenplay from a novel while still writing the novel. The novel and the screenplay sit side by side; the writer sends passages across, labels them, and opens the result in the Screenwriting module.
+
+Scope
+
+One story lives in two linked documents. The novel stays the source; the screenplay is a separate document linked to it passage by passage.
+
+In scope
+
+-   An Adaptation page inside the Novel section, with both documents visible and editable
+
+-   Selecting prose, labelling it as a screenplay element, and sending it across
+
+-   Automatic detection of dialogue and speakers, with the writer approving the result
+
+-   A record of what has been sent, skipped, or changed since
+
+-   Opening the same screenplay in the Screenwriting module
+
+-   Breaking each novel scene down into characters, dialogue, description, action and thoughts
+
+-   Creating the screenplay’s own characters from the novel’s
+
+-   Tracking the inner life the screenplay still has to show
+
+-   Exporting a linked screenplay file that includes the Outliner, Sculptor and Research
+
+Out of scope for this feature
+
+-   One-click conversion of a whole novel
+
+-   Turning a screenplay back into prose
+
+-   Changing how the novel is formatted, exported or published
+
+Rule that governs everything else: sending always copies. Nothing on the Adaptation page removes or rewrites novel text unless the writer types in the novel pane.
+
+The Adaptation page
+
+The novel is on the left, the screenplay on the right, and the label bar runs underneath.
+
+[Adaptation page layout: novel left, screenplay right, labels below]
+
+-   Both panes are live editors with their own scroll. Lock scroll keeps linked passages level with each other.
+
+-   The divider drags, and either pane can be collapsed. On a narrow window the panes become tabs.
+
+-   The novel pane shows the manuscript in its usual styling. The screenplay pane uses standard screenplay layout.
+
+-   Suggestions are outlined, sent passages have a solid margin mark, and skipped ones are dimmed. Status is always written in words too, never colour alone.
+
+Breakdown view
+
+The novel pane can switch from Manuscript to Breakdown, which sorts each scene into its parts while the screenplay stays open beside it.
+
+-   By scene. Each novel scene lists its characters, dialogue, description, action, thoughts, setting and backstory.
+
+-   Filled by labels. Items appear as the writer labels them. Detected dialogue and optional AI labels appear as suggestions until approved.
+
+-   Works from here. Items are sent, assigned to a character, or skipped directly from the list. Selecting one highlights it in the manuscript.
+
+-   New or imported novels. The view works on a novel being written in VC Writer and on a finished one that has been imported. An imported novel opens at its first scene with everything unhandled.
+
+End-of-day workflow
+
+The page is built around a short pass over the day’s writing, though it can be opened at any time.
+
+1.  The writer opens Adaptation. It lands on Today’s writing: passages added or changed since the last pass, in story order. A switch shows the whole chapter instead.
+
+2.  The app has already marked the dialogue it recognises and guessed each speaker. Nothing is in the screenplay yet.
+
+3.  The writer sets a scene heading. If the scene has a place on file, the heading is pre-filled for approval.
+
+4.  The writer accepts dialogue one line at a time, or accepts every confident line in the scene at once.
+
+5.  For description, the writer selects any amount of text, from a phrase to several paragraphs, and picks a label. The copy lands after the last item sent from that scene, or wherever the cursor sits in the screenplay pane.
+
+6.  The writer trims the copy in the screenplay pane. The novel is unaffected.
+
+7.  Thoughts are labelled Thought and wait as notes to solve. Anything else that does not belong on screen is marked Skip, so it stops appearing as unhandled.
+
+8.  The writer closes the page, or chooses Open in Screenwriting to carry on there.
+
+Every send, label change and skip can be undone, including a bulk accept as a single step.
+
+Element labels
+
+The writer labels a passage with one click, a right-click menu, or a shortcut. Shortcuts are proposals and should match any the Screenwriting module already uses.
+
+  -----------------------------------------------------------------------------------------------------------------
+  Label           What lands in the screenplay                                                           Shortcut
+  --------------- -------------------------------------------------------------------------------------- ----------
+  Scene heading   INT./EXT., place and time of day, in capitals                                          Ctrl+1
+
+  Description     An action paragraph, full width                                                        Ctrl+2
+
+  Character       The speaker’s name in capitals above the dialogue                                      Ctrl+3
+
+  Dialogue        The spoken words, without quotation marks or “he said”                                 Ctrl+4
+
+  Parenthetical   A short delivery note under the name                                                   Ctrl+5
+
+  Transition      CUT TO: and similar                                                                    Ctrl+6
+
+  Voice-over      Dialogue with (V.O.) after the name, for narration or thought the writer wants heard   Ctrl+7
+
+  Thought         An inner-life note at that point in the scene; never printed or exported               Ctrl+8
+
+  Skip            Nothing; the passage is marked as handled                                              Ctrl+0
+  -----------------------------------------------------------------------------------------------------------------
+
+“Description” is the label writers see. It maps to the standard screenplay element called Action.
+
+Mixed paragraphs. Prose often puts action and speech together, so one paragraph can produce several elements:
+
+  ------------------------------------------------------------------------------------------------------------------------------------------------------
+  Novel text                                                  Becomes
+  ----------------------------------------------------------- ------------------------------------------------------------------------------------------
+  Mara set the letter on the counter.                         Description: Mara set the letter on the counter. The writer changes it to present tense.
+
+  “You opened it,” Dell said quietly from the doorway.        Character: DELL. Parenthetical: (quietly). Dialogue: You opened it.
+
+  She thought of her mother, who had never once apologised.   Thought: an inner-life note, or Voice-over if the writer wants it heard
+  ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Characters
+
+The novel and the screenplay keep separate character lists. The adaptation fills the screenplay’s list as the writer works.
+
+-   Created on first use. The first time a character’s line or a description naming them is sent, the app creates that character in the screenplay. Later lines attach to the same one.
+
+-   Only who is used. Novel characters who never reach the screenplay never appear in its list.
+
+-   Linked, not shared. Each created character remembers its novel counterpart, so speaker detection keeps working. Editing one never edits the other.
+
+-   Free to differ. The writer can rename a character for the screen, merge two novel characters into one, or add screenplay-only characters. Lines sent afterwards follow those choices.
+
+-   One direction. Nothing in the screenplay’s list is ever copied back to the novel.
+
+Everything carries over. Creating a character copies the full novel record: name, nicknames, age, description, notes and any other filled-in field. It is a starting copy, and the writer can edit or clear any of it in the screenplay.
+
+Character introductions
+
+The passage that introduces a character in the novel is the most important description to bring across, so it gets its own step.
+
+1.  When a character is about to be created, the app shows the passages around their first appearance in the novel and highlights the likeliest introduction.
+
+2.  The writer confirms it, picks a different passage, or selects the exact words. Introductions spread over several paragraphs can be combined.
+
+3.  The text lands as a Description at the character’s first appearance in the screenplay, with the name in capitals and the age after it if known: MARA (30s).
+
+4.  The writer trims it to what the camera can see. The full novel passage stays on the character’s record for reference.
+
+5.  If the writer skips this step, the character is marked Needs introduction until one is added or the mark is dismissed.
+
+If screenplay scenes are reordered so another scene comes first, the app points out that the introduction is no longer at the first appearance.
+
+Inner life on screen
+
+A camera cannot film a thought. Passages labelled Thought go into the screenplay as notes, each asking one question: how do we see this on screen?
+
+-   Where it sits. The note appears at the matching point in the scene, holding the novel passage word for word. It does not count toward page length and never prints or exports.
+
+-   One place to work through them. An Inner life list gathers every thought note, filtered by character, scene or status: Open, Solved or Left out.
+
+-   Solving a note. The writer works out ideas in the Inner life dialog, then writes the chosen one into the scene as a normal screenplay element. The note links to that element and is marked Solved.
+
+Built-in prompts. The dialog asks a fixed set of questions to help the writer form an idea. No AI is involved:
+
+  ---------------------------------------------------------------------------------------------------
+  Approach             Question
+  -------------------- ------------------------------------------------------------------------------
+  Behaviour            What does the character do, or avoid doing, because of this thought?
+
+  Object               Is there something they could hold, hide, keep or destroy that carries it?
+
+  Dialogue             Could they say something that means this without saying it, or lie about it?
+
+  Another character    Who could notice it, provoke it or misread it?
+
+  Setting              What in the place, light, weather or sound could echo it?
+
+  Contrast             What if they act the opposite of what they feel, and we can tell?
+
+  Earlier scene        Could we show the event behind the thought instead?
+
+  Voice-over           Does it need to be heard in their own words?
+
+  Cut                  Does the scene already make this clear without it?
+  ---------------------------------------------------------------------------------------------------
+
+The Inner life dialog
+
+Opening a note brings up a dialog where the writer works out how to show the thought. The app asks; the writer answers. It never proposes an idea.
+
+-   The thought. The novel passage is at the top, with the character, the scene and a link back to the novel.
+
+-   The questions. The prompts above, each with its own text box. The writer answers any, all or none, and can add an idea that fits no prompt.
+
+-   Choosing. The writer stars the idea to use. The others stay saved with the note.
+
+-   Writing it. Write in scene closes the dialog and puts the cursor at that point in the script, with the starred idea visible beside it. The writer writes the screenplay text.
+
+-   Moving through. Next and Previous step through the open notes, so a scene or a whole draft can be worked in one sitting. Closing at any time saves what was typed.
+
+The Must show list
+
+Each screenplay character has a list of what the audience needs to see about them, and the app tracks whether each item has made it into the script.
+
+-   What goes on it. Traits, fears, habits, backstory, relationships and changes over the story. Every inner-life note is added automatically, and solving the note marks its item Used. Other items come from any novel passage or character detail the writer tags Must show, or is typed in directly.
+
+-   Marking it used. The writer selects the script text that shows the item and tags it. One item can be tagged in several scenes, and one passage can cover several items. The app does not guess whether something has been shown.
+
+-   Status. Not used, Planned for a chosen scene, or Used, with links to every place it appears.
+
+-   It stays honest. If the tagged script text is deleted, the item goes back to Not used and the app says so. If the text is rewritten, the item is marked Check.
+
+-   Reminders. The character’s page and the script sidebar show how many items are unused, by scene and by character. Opening a scene shows the items planned for it. A final check before exporting or printing lists everything still unused, by character, and never blocks the export.
+
+-   Letting go. An item can be marked Left out, so it stops appearing in reminders but stays on record.
+
+Tags and the list never print or export.
+
+What can be automated
+
+Dialogue can be detected by rules. Description cannot be sorted reliably, because prose mixes what is seen with what is thought, so the writer decides and the app only suggests.
+
+The app never writes. Automation, with or without AI, only identifies and labels the writer’s own words. It does not generate, rewrite, shorten or change the tense of any story text. It does not offer story ideas. Every word in the screenplay comes from the novel or from the writer’s keyboard.
+
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  Task                                                                                                        Approach                                                                     Writer’s part
+  ----------------------------------------------------------------------------------------------------------- ---------------------------------------------------------------------------- ----------------
+  Find spoken words                                                                                           Rules: quotation marks, including curly, single and multi-paragraph quotes   Accept in bulk
+
+  Name the speaker when tagged (“Dell said”)                                                                  Rules: match the tag to the novel’s character list and nicknames             Accept in bulk
+
+  Name the speaker when tagged with “he” or “she”                                                             Suggest from who is in the scene                                             Confirm each
+
+  Name the speaker when untagged                                                                              Suggest by alternating turns in a two-person exchange                        Confirm each
+
+  Strip quotation marks and speech tags                                                                       Rules, on the copy only                                                      None
+
+  Turn an adverb or manner into a parenthetical                                                               Suggest; off by default, as overuse reads badly                              Confirm each
+
+  Build a scene heading                                                                                       Suggest from the scene’s place and time, where filled in                     Confirm
+
+  Identify the parts of the prose: description, action, thought, backstory, setting, character introduction   Optional AI suggestion                                                       Decide
+
+  Shift past tense to present, tighten to what is visible                                                     Not automated                                                                Writes it
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Confidence. Each detected line is either Confident or Check. Bulk accept only takes Confident lines. With three or more speakers in a scene, untagged lines are always Check.
+
+Learning from corrections. When the writer corrects a speaker, the app re-evaluates the untagged lines after it in that exchange. It never changes a line already accepted.
+
+Known hard cases. Dialogue without quotation marks, quoted titles and scare quotes, letters and texts read aloud, and dialogue reported indirectly. These fall back to manual labelling. The project setting Dialogue style covers double quotes, single quotes and opening dashes.
+
+AI is optional. The page must be fully usable with AI off and with no internet connection. Unpublished manuscript text is sent to an outside service only after the writer turns the setting on for that project.
+
+Keeping the two in step
+
+The screenplay never updates itself. When linked novel text changes, the app flags it and the writer chooses what to do.
+
+  -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+  Event                                                      What the app does
+  ---------------------------------------------------------- ------------------------------------------------------------------------------------------------------
+  Linked novel text is edited                                Marks the link Changed; shows old and new text with Update, Keep mine and Unlink
+
+  Update is chosen but the screenplay copy was also edited   Shows both versions; never overwrites the writer’s edit silently
+
+  Linked novel text is deleted                               Keeps the screenplay element and marks it Source removed
+
+  A novel scene is moved                                     Keeps links; offers to move the matching screenplay scene, off by default
+
+  A screenplay element is edited or moved                    Novel unchanged; link kept
+
+  A screenplay element is deleted                            The novel passage returns to unhandled
+
+  A character is renamed in the novel                        Offers to rename the linked screenplay character; a rename in the screenplay never touches the novel
+  -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Every novel passage shows one status in the margin: Unhandled, Sent, Skipped or Changed. Clicking a sent passage scrolls the other pane to its match, in either direction.
+
+A passage can be sent more than once, for example as description in one scene and voice-over in another.
+
+Data model
+
+The screenplay must be a native Screenwriting document, not a special adaptation format. The adaptation adds only links, notes and Must show items. Names below are illustrative; the developer should map them to the existing code.
+
+  ----------------------------------------------------------------------------------------------------------------------------------------------------
+  Record               Key fields
+  -------------------- -------------------------------------------------------------------------------------------------------------------------------
+  Adaptation           id, project, novel document, screenplay document, dialogue style, AI on/off, last pass time
+
+  Link                 id, adaptation, novel scene, start and end anchors, source text as sent, screenplay element id, status
+
+  Skip                 id, adaptation, novel scene, start and end anchors
+
+  Suggestion           id, novel anchors, proposed label, proposed speaker, confidence, state (open, accepted, rejected)
+
+  Character link       id, adaptation, novel character, screenplay character, introduction passage, introduction status
+
+  Inner-life note      id, screenplay scene, position, screenplay character, novel passage text, answers, starred answer, status, solving element id
+
+  Must show item       id, screenplay character, text, inner-life note (if any), planned scene, tagged element ids, status
+  ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+-   Anchors must survive editing. Attach them to the text itself, not to character counts, so typing earlier in the chapter does not shift them.
+
+-   Source text as sent is stored on the link, because it is what the Changed comparison needs.
+
+-   Characters and places are separate records in each document. The adaptation stores a link from each novel character or place to its screenplay counterpart, and several can point to one.
+
+-   Existing projects open unchanged. Adaptation records are created the first time the page is used.
+
+-   Separate files. The Novel and Screenwriting sections do not share a project file today. The adaptation record is saved with the novel and points to the screenplay. If the screenplay is moved or missing, the app asks for it and keeps the links.
+
+-   Notes and Must show items are stored in the screenplay file, so they work with the novel closed.
+
+In the Screenwriting module
+
+The adaptation appears in the Screenwriting module as a normal screenplay, with every existing tool and export available.
+
+-   The project’s screenplay list shows it with an Adapted from tag naming the novel.
+
+-   Once exported, the Adaptation page and the Screenwriting module both work on the same linked file, so an edit in one shows in the other.
+
+-   Linked elements carry a small margin mark. Show source opens the novel passage in a side panel.
+
+-   New scenes written directly in Screenwriting are allowed and simply have no link.
+
+-   Links and statuses never appear in print, PDF or any other script export.
+
+-   A novel can have more than one adaptation, for example a feature and a pilot, each with its own links.
+
+Export to a linked screenplay file
+
+The writer exports from the Adaptation page to create a screenplay file that stays linked to the novel.
+
+-   First export asks for a name and location, then saves a normal screenplay file. Until then, the screenplay draft is stored with the novel.
+
+-   Opens by itself. The file opens in the Screenwriting module without the novel being open. If the novel file is unavailable, everything works except Show source and change flags.
+
+-   Exported once. Later passages sent from the novel go into the same file. The writer does not export again to refresh it.
+
+-   Unlinked copy. A separate command saves a copy with no link, for sending out or for trying a different version.
+
+-   Working file, not a finished script. The linked file keeps inner-life notes, Must show items and tags. Only printing and script exports such as PDF leave them out.
+
+Outliner, Research and Sculptor
+
+The exported screenplay opens with the novel’s Outliner, Research and Sculptor material already in it, in the same sections and the same order.
+
+-   Included by default. The first export copies all three, with attachments and images. The writer can untick Research, or the Outliner and Sculptor pair.
+
+-   Stored in the file. Everything is available with the novel closed.
+
+-   Separate copies. The writer can reshape the outline or Sculptor work for the film without changing the novel’s version.
+
+-   Sending more later. The Adaptation page shows how many items are new or changed since the last send. The writer picks which to bring over. An item edited on both sides shows both versions and is never overwritten silently.
+
+-   Connections follow. Material attached to a novel scene or character attaches to its screenplay counterpart. If there is none yet, it is kept and marked unattached, then attached when the counterpart is created.
+
+Outliner and Sculptor travel together. Sculptor is the mind-map version of the Outliner, for thinking the story through. The two are tied, so they are exported, updated and left out as a pair.
+
+-   The map arrives as it was: positions, branches, connections, colours and notes.
+
+-   The ties between Sculptor and the Outliner are rebuilt inside the screenplay file, pointing to the screenplay’s copies. A change in one reaches the other just as it does in the novel.
+
+-   Chapter groupings come across as plain groups. The writer can regroup them into acts or sequences for the film.
+
+When the screenplay goes its own way
+
+The screenplay can tell the story differently, for example from another character’s point of view, and still stay linked.
+
+-   The writer can rewrite, reorder, add or cut anything in the screenplay. The novel never changes as a result.
+
+-   A scene can be marked Screenplay version. It keeps its link to the novel scene, so Show source still works, but the app stops flagging novel changes for it.
+
+-   Removing that mark turns the change flags back on and lists what changed in the novel meanwhile.
+
+-   Passages can still be sent into a scene marked this way. They are added, and nothing already there is altered.
+
+Build phases
+
+Phase 1 is useful without any automation, and each later phase can ship on its own.
+
+  -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  Phase                 Delivers
+  --------------------- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  1. Core               Side-by-side page, labels, send, skip, Breakdown view, character creation, links, statuses, undo, export to a linked file with Outliner, Research and Sculptor, Open in Screenwriting
+
+  2. Inner life         Thought label, inner-life notes and dialog, Must show list, reminders, final check
+
+  3. Dialogue           Dialogue and speaker detection, Confident and Check, bulk accept, Today’s writing
+
+  4. Change tracking    Changed comparison, Source removed, sending later Outliner, Research and Sculptor changes, Screenplay version, scene moves, character renames
+
+  5. AI assist          Optional identification of the parts of the prose, as labels to approve; no writing, rewriting or story ideas
+  -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+VC Writer’s planned launch is the end of January 2027. This feature should not hold it up; it suits a release after launch.
+
+Acceptance tests
+
+Phase 1
+
+-   ☐ Sending a passage leaves the novel text identical, character for character
+
+-   ☐ A sent passage appears with correct screenplay formatting for its label
+
+-   ☐ One paragraph can be split into description, character and dialogue
+
+-   ☐ Links still point to the right text after 1,000 words are typed above them
+
+-   ☐ Editing in Adaptation shows in Screenwriting, and the reverse, without a manual sync
+
+-   ☐ Undo reverses a send, a skip and a label change
+
+-   ☐ Sending a character’s first line creates them once in the screenplay; later lines reuse them
+
+-   ☐ Renaming or merging characters in the screenplay leaves the novel’s list unchanged
+
+-   ☐ A created character carries every filled-in field from the novel record
+
+-   ☐ A confirmed introduction lands at the character’s first appearance, with the name in capitals
+
+-   ☐ The exported file opens and saves in Screenwriting with the novel closed
+
+-   ☐ Passages sent after export appear in the same file, and earlier screenplay edits are kept
+
+-   ☐ The exported file contains all Outliner, Research and Sculptor items, readable with the novel closed
+
+-   ☐ Editing any of them in the screenplay leaves the novel’s copy unchanged
+
+-   ☐ In the exported file, Sculptor keeps its layout and stays tied to the screenplay’s Outliner, not the novel’s
+
+-   ☐ Breakdown lists every labelled item under the right novel scene, in new and imported novels
+
+Phase 2
+
+-   ☐ A passage labelled Thought becomes a note at the right point and is absent from print, PDF and every export
+
+-   ☐ The Inner life list shows every thought note, and solving one links it to the element that replaced it
+
+-   ☐ Answers typed in the Inner life dialog are saved on close, and unstarred ideas are kept
+
+-   ☐ Write in scene places the cursor at the note and inserts no text
+
+-   ☐ Tagging script text marks a Must show item Used; deleting that text returns it to Not used with a notice
+
+-   ☐ The final check lists every unused item by character and still allows export
+
+-   ☐ Every new inner-life note appears on its character’s Must show list without being added by hand
+
+-   ☐ Notes and Must show items are kept in the linked file and absent from PDF and other script exports
+
+Phase 3
+
+-   ☐ Tagged dialogue in double quotes gets the right speaker for every character on the list
+
+-   ☐ Untagged lines in a scene of three or more speakers are never bulk accepted
+
+-   ☐ A bulk accept is undone in one step
+
+-   ☐ Detection works offline
+
+Phase 4
+
+-   ☐ Editing linked prose flags the link and leaves the screenplay untouched
+
+-   ☐ An edited screenplay element is never overwritten without a choice
+
+-   ☐ A scene marked Screenplay version raises no change flags and still opens its source
+
+Phase 5
+
+-   ☐ With AI off, no manuscript text leaves the computer
+
+-   ☐ AI output is limited to labels on existing text; sent text matches the novel word for word
+
+Open questions
+
+-   ☐ Is AI identification covered by the $19.99 a month, given that each use has a running cost?
+
+-   ☐ Should the companion app, VC Writer Notes, allow labelling passages on a phone, or stay capture-only?

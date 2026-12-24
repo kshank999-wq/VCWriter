@@ -1,3 +1,4 @@
+import { adaptationSchema, adaptationSyncSchema, adaptedFromSchema } from './entities/adaptation.js';
 import { upgradeBoards } from './sculptor-upgrade.js';
 import { z } from 'zod';
 import { newId } from './ids.js';
@@ -213,6 +214,13 @@ export const projectFileSchema = z.object({
    * document so the record follows the work to another machine.
    */
   sessions: z.array(writingSessionSchema).default([]),
+  /**
+   * Novel to screenplay (the adaptation spec): on a novel, its adaptations;
+   * on a screenplay made by one, where it came from.
+   */
+  adaptations: z.array(adaptationSchema).default([]),
+  adaptationSync: z.array(adaptationSyncSchema).default([]),
+  adaptedFrom: adaptedFromSchema.nullable().default(null),
 });
 export type ProjectFile = z.infer<typeof projectFileSchema>;
 

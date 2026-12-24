@@ -63,7 +63,7 @@ describe('what counts as a step', () => {
     const file = project();
     const shape = shapeOf(file);
     for (const [key, value] of Object.entries(file as unknown as Record<string, unknown>)) {
-      if (!Array.isArray(value) || key === 'sessions' || key === 'snapshots') continue;
+      if (!Array.isArray(value) || key === 'sessions' || key === 'snapshots' || key === 'adaptationSync') continue;
       expect(shape).toContain(`${key}:${value.length}`);
     }
     // And the manuscript's own length, so a new line is an act.
