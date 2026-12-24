@@ -3499,3 +3499,19 @@ to every chapter and passage, with the Second and Third Stages planned as rows
 not yet on the track; and a Sculptor map of the three stages with the cast,
 places and themes placed. The whole book is 185,000 words; the First Stage is
 its own first part, ending where Dickens ended it.
+
+## The short-story sample, complete (December 2026)
+
+From Ken: *do the same for the short story sample.* *Tales of Mystery* keeps
+Poe's three tales whole (Project Gutenberg #2148), built by
+`apps/web/scripts/shots/sample-short-story.mjs`. The import made every
+paragraph a passage; they are gathered into 41 named passages at the turns of
+each tale, and each tale divided into three sections, so the track reads story ▸
+section ▸ passage. On that: seven characters with roles and descriptions; six
+setups each paid off within its tale; three themes and four motifs running
+across all three tales, tagged on the sentences that carry them; two threads
+and four story links, one of them between tales; research notes and the three
+places, filed and used; the outline in the collection's shape, each tale's row
+tied to its story marker so the sections nest under it, and a fourth tale (*The
+Fall of the House of Usher*) planned as rows not yet on the track; and a
+Sculptor map of the three tales with the cast, places and themes placed.
