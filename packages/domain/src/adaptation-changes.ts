@@ -54,7 +54,11 @@ const screenplayEnd = (draft: ProjectFile, id: string): Placed | null => {
 const carriesWords = (link: AdaptationLink, end: Placed) =>
   end.isNote || !(end.type === 'character' && link.label !== 'character');
 
-const same = (a: string, b: string) => a.replace(/\s+/g, ' ').trim() === b.replace(/\s+/g, ' ').trim();
+// Spacing, and the comma or stop a line ends on (lines sent before Phase 3 kept the comma), are no edit.
+const same = (a: string, b: string) => {
+  const plain = (text: string) => text.replace(/\s+/g, ' ').trim().replace(/[,.]$/, '');
+  return plain(a) === plain(b);
+};
 
 /** The words the passage has become: the old range, widened by whatever was edited across it. */
 export const newRangeFor = (link: AdaptationLink, paragraph: string): { start: number; end: number } => {

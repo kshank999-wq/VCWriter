@@ -106,7 +106,7 @@ describe('sending a passage', () => {
     expect(lines.slice(0, 4)).toEqual([
       ['action', 'from the doorway'],
       ['character', 'DELL'],
-      ['dialogue', 'You opened it,'],
+      ['dialogue', 'You opened it.'],
       ['parenthetical', '(quietly)'],
     ]);
     expect(passageStatus(file.adaptations[0]!, para(file, 'You opened it').id as string)).toBe('sent');

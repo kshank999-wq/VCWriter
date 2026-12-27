@@ -101,15 +101,15 @@ describe('linked novel text is edited', () => {
     const [change] = passageChanges(file, file.adaptations[0]!);
     expect(change!.newText).toBe('“You read it,”');
     const updated = updateFromNovel(file, id, change!.key);
-    expect(screenplayLines(updated)).toContain('You read it,');
+    expect(screenplayLines(updated)).toContain('You read it.');
     expect(screenplayLines(updated)).toContain('DELL');
     expect(passageChanges(updated, updated.adaptations[0]!)).toEqual([]);
     const kept = keepScreenplayVersion(file, id, change!.key);
-    expect(screenplayLines(kept)).toContain('You opened it,');
+    expect(screenplayLines(kept)).toContain('You opened it.');
     expect(passageChanges(kept, kept.adaptations[0]!)).toEqual([]);
     const unlinked = unlinkChange(file, id, change!.key);
     expect(passageChanges(unlinked, unlinked.adaptations[0]!)).toEqual([]);
-    expect(screenplayLines(unlinked)).toContain('You opened it,');
+    expect(screenplayLines(unlinked)).toContain('You opened it.');
   });
 
   it('never overwrites a screenplay edit without a choice', () => {
@@ -133,7 +133,7 @@ describe('linked novel text is deleted', () => {
     const file = edit(before, 'You opened', () => null);
     const changes = passageChanges(file, file.adaptations[0]!);
     expect(changes.map((one) => one.kind)).toEqual(['source_removed']);
-    expect(screenplayLines(file)).toContain('You opened it,');
+    expect(screenplayLines(file)).toContain('You opened it.');
   });
 });
 

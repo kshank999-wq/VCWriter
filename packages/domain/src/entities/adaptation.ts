@@ -96,6 +96,7 @@ export const adaptationSceneLinkSchema = z.object({
 });
 
 export const DIALOGUE_STYLES = ['double', 'single', 'dash'] as const;
+export type DialogueStyle = (typeof DIALOGUE_STYLES)[number];
 
 export const adaptationSchema = z.object({
   id: z.string(),
@@ -124,6 +125,15 @@ export const adaptationSchema = z.object({
    * changed items from those in step, and an edit on both sides.
    */
   materialBaseline: z.record(z.object({ novel: z.string(), screenplay: z.string() })).default({}),
+  // Phase 3, dialogue.
+  /** Speakers the writer chose or accepted, by detected line: they win, and teach the lines after. */
+  speakerCorrections: z.record(z.string()).default({}),
+  /** Detected lines the writer said are not dialogue. */
+  rejectedLines: z.array(z.string()).default([]),
+  /** Each paragraph's fingerprint at the last pass: Today's writing is what differs. */
+  passPrints: z.record(z.string()).default({}),
+  /** Turn an adverb after the speech verb into a parenthetical. Off by default: overuse reads badly. */
+  suggestParentheticals: z.boolean().default(false),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

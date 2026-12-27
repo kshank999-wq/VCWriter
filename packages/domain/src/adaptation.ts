@@ -95,6 +95,10 @@ export const createAdaptation = (file: ProjectFile, input: { name?: string } = {
     screenplayVersionUnits: [],
     novelSceneOrder: [],
     materialBaseline: {},
+    speakerCorrections: {},
+    rejectedLines: [],
+    passPrints: {},
+    suggestParentheticals: false,
     createdAt: at,
     updatedAt: at,
   };
@@ -347,7 +351,8 @@ export const copyFor = (label: AdaptationLabel, text: string): string => {
       return words.toUpperCase();
     case 'dialogue':
     case 'voice_over':
-      return stripQuotes(words);
+      // The speech tag is left behind, so a line that ran on into it ends: “You opened it,” → You opened it.
+      return stripQuotes(words).replace(/,$/, '.');
     case 'parenthetical': {
       const bare = words.replace(/^\(+|\)+$/g, '').trim();
       return `(${bare})`;
@@ -402,7 +407,7 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
   let next = file;
   let speaker: Character | null = null;
   let createdCharacterId: string | null = null;
-  if (input.speakerId && (input.label === 'character' || input.label === 'dialogue' || input.label === 'voice_over' || input.label === 'thought')) {
+  if (input.speakerId && (input.label === 'character' || input.label === 'dialogue' || input.label === 'voice_over' || input.label === 'thought' || input.label === 'parenthetical')) {
     const ensured = ensureCharacter(next, adaptationId, input.speakerId);
     next = ensured.file;
     if (ensured.created) createdCharacterId = ensured.screenplayCharacterId;
@@ -474,7 +479,7 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
       // Their name above the words, unless the line before is already their cue.
       const beat = draft.beats.find((one) => (one.id as string) === landing.spot.beatId)!;
       const before = beat.manuscript.elements[landing.spot.index - 1];
-      const cued = before && (before.type === 'character' || before.type === 'parenthetical') && speaker && before.characterId === speaker.id;
+      const cued = before && (before.type === 'character' || before.type === 'parenthetical' || before.type === 'dialogue') && speaker && before.characterId === speaker.id;
       if (speaker && !cued) pieces.push(element('character', name, speaker.id as string));
       pieces.push(element('dialogue', text, speaker?.id ?? null));
     }
@@ -506,6 +511,37 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
     novelSceneOrder: sceneLink ? linkedNovelOrder(file, [...one.sceneLinks, sceneLink]) : one.novelSceneOrder,
   }));
   return { file: next, elementIds: madeIds, createdCharacterId };
+};
+
+/**
+ * A scene heading the writer confirmed or typed (Phase 3: *build a scene
+ * heading from the scene's place and time*), opening a screenplay scene for a
+ * novel chapter. Not novel text, so it carries no link; the chapter's scene
+ * link is made as a sent heading makes one.
+ */
+export const addSceneHeading = (file: ProjectFile, adaptationId: string, novelUnitId: string, text: string): ProjectFile => {
+  const adaptation = adaptationOf(file, adaptationId);
+  const words = text.replace(/\s+/g, ' ').trim().toUpperCase();
+  if (!adaptation || !words) return file;
+  let draft = draftOf(adaptation);
+  const units = unitsInStoryOrder(draft);
+  const reuse = units.length === 1 && emptyUnit(draft, units[0]!.id as string) && adaptation.links.length === 0 ? units[0] : null;
+  let unitId: string;
+  if (reuse) unitId = reuse.id as string;
+  else {
+    const after = landingSpot(draft, adaptation, novelUnitId, null);
+    draft = after.file;
+    const position = unitsInStoryOrder(draft).findIndex((unit) => (unit.id as string) === after.spot.unitId);
+    const added = addUnit(draft, { trackId: draft.tracks[0]!.id, index: position + 1 });
+    draft = added.file;
+    unitId = added.unit.id as string;
+  }
+  draft = updateUnit(draft, unitId as StructuralUnitId, { title: file.units.find((unit) => (unit.id as string) === novelUnitId)?.title ?? '' });
+  const end = endOfUnit(draft, unitId);
+  draft = insertAt(end.file, { ...end.spot, index: 0 }, [element('scene_heading', words)]);
+  parsed.set(draft, draft);
+  const sceneLinks = [...adaptation.sceneLinks, { novelUnitId, screenplayUnitId: unitId }];
+  return withAdaptation(file, adaptationId, (one) => ({ ...one, draft, sceneLinks, novelSceneOrder: linkedNovelOrder(file, sceneLinks) }));
 };
 
 // ------------------------------------------------------ introductions
