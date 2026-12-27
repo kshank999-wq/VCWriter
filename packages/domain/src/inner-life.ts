@@ -2,7 +2,7 @@ import type { ProjectFile } from './project-file.js';
 import { beatsForUnit, unitsInStoryOrder } from './selectors.js';
 import { newId } from './ids.js';
 import type { StructuralUnitId } from './ids.js';
-import type { InnerLifeAnswer, InnerLifeNote, InnerLifePrompt, MustShowItem } from './entities/inner-life.js';
+import type { InnerLifeAnswer, InnerLifeNote, MustShowItem } from './entities/inner-life.js';
 
 /**
  * **Inner life on screen and the Must show list** (the adaptation spec,
@@ -14,19 +14,6 @@ import type { InnerLifeAnswer, InnerLifeNote, InnerLifePrompt, MustShowItem } fr
  */
 
 const now = () => new Date().toISOString();
-
-/** The questions the dialog asks, in words. */
-export const PROMPT_WORDS: Record<InnerLifePrompt, { approach: string; question: string }> = {
-  behaviour: { approach: 'Behaviour', question: 'What does the character do, or avoid doing, because of this thought?' },
-  object: { approach: 'Object', question: 'Is there something they could hold, hide, keep or destroy that carries it?' },
-  dialogue: { approach: 'Dialogue', question: 'Could they say something that means this without saying it, or lie about it?' },
-  another_character: { approach: 'Another character', question: 'Who could notice it, provoke it or misread it?' },
-  setting: { approach: 'Setting', question: 'What in the place, light, weather or sound could echo it?' },
-  contrast: { approach: 'Contrast', question: 'What if they act the opposite of what they feel, and we can tell?' },
-  earlier_scene: { approach: 'Earlier scene', question: 'Could we show the event behind the thought instead?' },
-  voice_over: { approach: 'Voice-over', question: 'Does it need to be heard in their own words?' },
-  cut: { approach: 'Cut', question: 'Does the scene already make this clear without it?' },
-};
 
 const elementIds = (file: ProjectFile): Set<string> =>
   new Set(file.beats.flatMap((beat) => beat.manuscript.elements.map((element) => element.id as string)));
@@ -225,14 +212,6 @@ export const mustShowStatus = (file: ProjectFile, item: MustShowItem): MustShowS
   if (note && noteStatus(file, note) === 'solved') return 'used';
   if (note && noteStatus(file, note) === 'left_out') return 'left_out';
   return item.plannedUnitId ? 'planned' : 'not_used';
-};
-
-export const MUST_SHOW_WORDS: Record<MustShowStatus, string> = {
-  not_used: 'Not used',
-  planned: 'Planned',
-  used: 'Used',
-  check: 'Check',
-  left_out: 'Left out',
 };
 
 /** Items whose tagged text was deleted: the app says so (the spec: *it stays honest*). */

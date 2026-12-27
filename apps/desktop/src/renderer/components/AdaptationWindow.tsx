@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   adaptationOf,
+  addMustShowItem,
+  ensureCharacter,
   breakdown,
   createAdaptation,
   dismissIntroduction,
@@ -25,6 +27,7 @@ import {
 } from '@vcwriter/domain';
 import { N_, t, useLanguage } from '../i18n';
 import { StoryView } from './StoryView';
+import { InnerLifeProvider, innerLifeCount } from './InnerLife';
 import { tell } from '../ask';
 
 /**
@@ -50,6 +53,7 @@ const LABELS: ReadonlyArray<{ id: Label; name: string; key: string; speaks?: boo
   { id: 'parenthetical', name: N_('Parenthetical'), key: '5', speaks: true },
   { id: 'transition', name: N_('Transition'), key: '6' },
   { id: 'voice_over', name: N_('Voice-over'), key: '7', speaks: true },
+  { id: 'thought', name: N_('Thought'), key: '8', speaks: true },
   { id: 'skip', name: N_('Skip'), key: '0' },
 ];
 
@@ -58,6 +62,7 @@ const KIND_NAMES: Record<string, string> = {
   characters: N_('Characters'),
   dialogue: N_('Dialogue'),
   description: N_('Description'),
+  thoughts: N_('Thoughts'),
   transition: N_('Transitions'),
   skipped: N_('Skipped'),
 };
@@ -107,6 +112,7 @@ export function AdaptationWindow({
   const [introFor, setIntroFor] = useState<string | null>(null);
   const [charactersOpen, setCharactersOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [innerOpen, setInnerOpen] = useState(false);
   const [syncConflict, setSyncConflict] = useState<{ file: ProjectFile; hash: string } | null>(null);
   const [syncSay, setSyncSay] = useState<string | null>(null);
   const novelPane = useRef<HTMLDivElement>(null);
@@ -158,7 +164,7 @@ export function AdaptationWindow({
       return;
     }
     const entry = LABELS.find((one) => one.id === label)!;
-    if (entry.speaks && !speakerId && label !== 'character' && label !== 'parenthetical') {
+    if (entry.speaks && !speakerId && label !== 'character' && label !== 'parenthetical' && label !== 'thought') {
       setNotice(t('Choose who is speaking first, from the list beside the labels.'));
       return;
     }
@@ -176,12 +182,38 @@ export function AdaptationWindow({
       return result.file;
     });
     screenplayCursor.current = null;
-    setNotice(label === 'skip' ? t('Marked Skip: handled, nothing sent.') : t('Sent as {label}.', { label: t(entry.name) }));
+    setNotice(
+      label === 'skip'
+        ? t('Marked Skip: handled, nothing sent.')
+        : label === 'thought'
+          ? t('Left as an inner-life note in the screenplay, and added to the Must show list.')
+          : t('Sent as {label}.', { label: t(entry.name) }),
+    );
     // A character made by this send: their introduction is the next step.
     if (created && speakerId) setIntroFor(speakerId);
   };
 
-  // Shortcuts: Ctrl+1 to Ctrl+7, Ctrl+0 for Skip, while the page is open.
+  /** Tag the selected novel passage Must show: an item on the speaker's screenplay list. */
+  const mustShow = () => {
+    if (!id || !selection || selection.end <= selection.start) {
+      setNotice(t('Select words in the novel first, or put the cursor in a paragraph to use the whole of it.'));
+      return;
+    }
+    onUpdate((current) => {
+      let next = current;
+      let characterId: string | null = null;
+      if (speakerId) {
+        const ensured = ensureCharacter(next, id, speakerId);
+        next = ensured.file;
+        characterId = ensured.screenplayCharacterId;
+      }
+      const one = adaptationOf(next, id);
+      return one ? setDraft(next, id, addMustShowItem(draftOf(one), { characterId, text: selection.text }).file) : next;
+    });
+    setNotice(t('Added to the Must show list.'));
+  };
+
+  // Shortcuts: Ctrl+1 to Ctrl+8, Ctrl+0 for Skip, while the page is open.
   useEffect(() => {
     if (!open) return undefined;
     const keys = (event: KeyboardEvent) => {
@@ -418,6 +450,10 @@ export function AdaptationWindow({
         <label className="adapt-toggle">
           <input type="checkbox" checked={lockScroll} onChange={(event) => setLockScroll(event.target.checked)} /> {t('Lock scroll')}
         </label>
+        <button type="button" className={innerOpen ? 'ghost on' : 'ghost'} aria-pressed={innerOpen} onClick={() => setInnerOpen((was) => !was)}>
+          {t('Inner life')}
+          {innerLifeCount(draft) > 0 ? ` (${innerLifeCount(draft)})` : ''}
+        </button>
         <button type="button" className="ghost" onClick={() => setCharactersOpen(true)}>
           {t('Characters')}
           {needing.length > 0 ? ` (${t('{count} need an introduction', { count: needing.length })})` : ''}
@@ -557,6 +593,7 @@ export function AdaptationWindow({
                 </button>
               ) : null}
             </div>
+            <InnerLifeProvider file={draft} onUpdate={screenplayUpdate} open={innerOpen} onClose={() => setInnerOpen(false)}>
             <StoryView
               file={draft}
               selectedBeatId={null}
@@ -567,6 +604,7 @@ export function AdaptationWindow({
               onTitleFocused={() => undefined}
               dictationShortcut={null}
             />
+            </InnerLifeProvider>
           </section>
         ) : null}
       </div>
@@ -577,6 +615,9 @@ export function AdaptationWindow({
             {t(one.name)} <span className="muted small">Ctrl+{one.key}</span>
           </button>
         ))}
+        <button type="button" className="chip" title={t('Add the selected passage to the Must show list')} onMouseDown={(event) => event.preventDefault()} onClick={mustShow}>
+          {t('Must show')}
+        </button>
         <label className="adapt-speaker">
           <span className="muted small">{t('Speaking')}</span>
           <select aria-label={t('Who is speaking')} value={speakerId} onChange={(event) => setSpeakerId(event.target.value)}>

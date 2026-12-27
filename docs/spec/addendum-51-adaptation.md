@@ -138,9 +138,73 @@ and path, and the ids of its linked lines.
     reopening the novel;
   - the novel's file unchanged.
 
+## Phase 2 as built: inner life on screen and the Must show list
+
+The rules are in `packages/domain/src/inner-life.ts` and the records in
+`entities/inner-life.ts`. Both are kept in the **screenplay** file
+(`innerLifeNotes`, `mustShowItems`), so they work with the novel closed. They
+are never among the script's lines, so no print, PDF or document export
+carries them. In a run under Electron, an exported PDF had no trace of the
+note.
+
+- **Thought (Ctrl+8)**, on the Adaptation page's label bar:
+  - Leaves an inner-life note at the landing point in the screenplay scene,
+    holding the passage word for word, for the speaker if one is chosen.
+  - The novel paragraph reads Sent, and the Breakdown lists it under Thoughts.
+  - Every note also puts an item on its character's Must show list (planned
+    for that scene) without being added by hand.
+- **In the script**:
+  - Each note is drawn after the line it follows (or at the top of its scene)
+    as a dashed violet box: *Inner life · Open · NAME* and the passage.
+  - A scene's planned items show at its top as *Must show here*.
+  - These are drawn through `ScriptAsidesContext`, which only the editor's
+    `BeatBody` reads, so Preview and print never see them. They are hidden
+    under `@media print` as well.
+- **The Inner life panel**, down the right:
+  - **Notes** can be filtered by character, scene and status (Open, Solved,
+    Left out).
+  - **Must show** is grouped by character, each with how many are not yet
+    shown. Items can be added, planned for a scene, tagged, untagged, left out,
+    brought back and removed.
+  - It is on the Adaptation page's header and, for a screenplay that uses it,
+    on the bar as *Inner life (n)*.
+- **The dialog**:
+  - The passage at the top, then its character, scene and status.
+  - The nine fixed questions (Behaviour to Cut), each with a box, plus *Your
+    own idea*, and a star for the idea to use.
+  - **No AI; the app never proposes an idea.** Closing, Next and Previous
+    save, keeping unstarred ideas; empty boxes are not kept.
+  - Next and Previous step through the open notes in script order.
+  - *Leave out* and *Reopen*.
+- **Write in scene**:
+  - Closes the dialog, focuses the note's line with the cursor at the note's
+    side, and **types nothing**.
+  - A strip shows the starred idea, with *Mark solved by the line I am on*,
+    which links the note to the line the writer wrote.
+  - If that line is deleted, the note is Open again.
+- **Must show status**, worked out from the script as it is now:
+  - *Used*: a tagged line exists, or the item's note was solved by a line that
+    exists.
+  - *Check*: a tagged line was rewritten so the tagged words are gone.
+  - *Not used*: the tagged line was deleted. The app says so in a notice
+    until *OK*.
+  - *Planned*: planned for a scene, nothing tagged yet.
+  - *Left out*: the writer let it go.
+  - Tagging uses the script text last selected (the whole line when nothing
+    is selected). One item can be tagged in several places, and one line can
+    show several items.
+- **Must show** on the label bar adds the selected novel passage as an item for
+  the speaker.
+- **Reminders**: a screenplay character's page opens with their Must show list
+  and how many are not yet shown. The panel counts by character, and the
+  scenes show their planned items.
+- **The final check**: before a screenplay's script is printed or exported
+  (PDF or document), the unused items are listed by character. *Continue*
+  goes ahead and *Go back* cancels; it never blocks. Board, outline and other
+  reports are not checked.
+
 ## Later phases (not built)
 
-- **Phase 2**: the Thought label (Ctrl+8), inner-life notes and the fixed-prompt
-  dialog (no AI), the Must show list, reminders and the final check. Notes and
-  Must show items live in the screenplay file.
 - **Phase 4**: *Changed* (the novel edited after sending) and *Source removed*.
+- The tags do not yet draw a mark on the tagged line in the script; the panel
+  lists where each item is shown.

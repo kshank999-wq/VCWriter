@@ -95,6 +95,7 @@ import { TextMenu } from './components/TextMenu';
 import { VerbDictionary } from './components/VerbDictionary';
 import { LayoutWindow } from './components/LayoutWindow';
 import { AdaptationWindow } from './components/AdaptationWindow';
+import { FinalCheckDialog, InnerLifeProvider, finalCheckOwed, innerLifeCount, usesInnerLife } from './components/InnerLife';
 import { NoteSorterWindow } from './components/NoteSorterWindow';
 import { NarrativeMapWindow } from './components/NarrativeMapWindow';
 import { OutlinerWindow } from './components/OutlinerWindow';
@@ -284,6 +285,10 @@ export default function App() {
   const [layoutOpen, setLayoutOpen] = useState(false);
   /** Novel to screenplay (the adaptation spec): the Adaptation page, a room over the novel. */
   const [adaptOpen, setAdaptOpen] = useState(false);
+  /** A screenplay's Inner life panel (the adaptation spec, Phase 2). */
+  const [innerLifeOpen, setInnerLifeOpen] = useState(false);
+  /** The final check, waiting to let a print or export go ahead. */
+  const [finalCheck, setFinalCheck] = useState<null | (() => void)>(null);
   const [sorterOpen, setSorterOpen] = useState(false);
   /**
    * File → New project shows the project screen even with one already open:
@@ -717,7 +722,23 @@ export default function App() {
    * a window of its own uses the same module without one.
    */
   const printing = usePrinting({ file, setup, stamp: room.stamp, flush: () => project.saveNow() });
-  const { print, exportPdf, exportDocx } = printing;
+  /**
+   * **The final check** (the adaptation spec, Phase 2): before a screenplay's
+   * script is printed or exported, the Must show items still unused, by
+   * character. It never blocks — *Continue* goes ahead.
+   */
+  const checkFirst =
+    <A extends unknown[], R>(run: (...args: A) => Promise<R>) =>
+    (...args: A): Promise<R | void> => {
+      if (args[0] === undefined && file && finalCheckOwed(file)) {
+        setFinalCheck(() => () => void run(...args));
+        return Promise.resolve();
+      }
+      return run(...args);
+    };
+  const print = checkFirst(printing.print);
+  const exportPdf = checkFirst(printing.exportPdf);
+  const exportDocx = checkFirst(printing.exportDocx);
   const exporting = printing.busy;
   const exportMessage = printing.message;
   const printOptions = useMemo(() => printOptionsFrom(setup, room.stamp), [setup, room.stamp]);
@@ -1759,6 +1780,10 @@ export default function App() {
         ...(isProseFormat(file.project.format)
           ? [{ id: 'layout', label: t('Layout'), title: t('Layout: set the manuscript as a book'), active: layoutOpen, onOpen: toWrite(() => (away.has('layout') ? openPane('layout') : setLayoutOpen(true))) }]
           : []),
+        // A screenplay's inner-life notes and Must show list (the adaptation spec, Phase 2).
+        ...(file.project.format === 'screenplay' && usesInnerLife(file)
+          ? [{ id: 'innerlife', label: innerLifeCount(file) > 0 ? `${t('Inner life')} (${innerLifeCount(file)})` : t('Inner life'), title: t('Inner life: the notes to show on screen, and each character’s Must show list'), active: innerLifeOpen, onOpen: () => setInnerLifeOpen((was) => !was) }]
+          : []),
         // Novel to screenplay: the Adaptation page (the adaptation spec, Phase 1).
         ...(file.project.format === 'novel'
           ? [{ id: 'adapt', label: t('Adapt'), title: t('Adaptation: build a screenplay from the novel, side by side'), active: adaptOpen, onOpen: toWrite(() => setAdaptOpen(true)) }]
@@ -1780,7 +1805,7 @@ export default function App() {
       ]
     : [];
 
-  return (
+  const workspaceView = (
     <div
       className={[
         'workspace',
@@ -2457,5 +2482,29 @@ export default function App() {
         />
       )}
     </div>
+  );
+  // A screenplay's inner-life notes drawn in its script, with their panel
+  // and the final check (the adaptation spec, Phase 2).
+  return (
+    <>
+      {file.project.format === 'screenplay' ? (
+        <InnerLifeProvider file={file} onUpdate={project.update} open={innerLifeOpen} onClose={() => setInnerLifeOpen(false)}>
+          {workspaceView}
+        </InnerLifeProvider>
+      ) : (
+        workspaceView
+      )}
+      {finalCheck ? (
+        <FinalCheckDialog
+          file={file}
+          onCancel={() => setFinalCheck(null)}
+          onContinue={() => {
+            const go = finalCheck;
+            setFinalCheck(null);
+            go();
+          }}
+        />
+      ) : null}
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { MustShowForCharacter, usesInnerLife } from './InnerLife';
 import { tr } from '../i18n/rich';
 import { t, N_ } from '../i18n';
 import { subWords } from '../nouns';
@@ -661,6 +662,10 @@ function Overview({
 
   return (
     <div className="creator-overview">
+      {/* A screenplay's Must show list for this character, with what is still unused (the adaptation spec, Phase 2). */}
+      {file.project.format === 'screenplay' && usesInnerLife(file) ? (
+        <MustShowForCharacter file={file} characterId={person.id as string} onUpdate={onUpdate} />
+      ) : null}
       <div className="creator-record">
       <div className="creator-pair">
         {/* The same field the header edits (§16d: one value, two doors). A

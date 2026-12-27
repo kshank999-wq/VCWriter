@@ -3,7 +3,8 @@ import { t } from '../i18n';
 import { subWords } from '../nouns';
 import { offsetAtPoint, replaceRange, wordAt } from '../writing-edit';
 import { isMisspelled, wordEntries } from './TextMenu';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { ScriptAsidesContext } from './script-asides';
 import { readPreference } from '../use-split';
 import { createPortal } from 'react-dom';
 import { WritingToolbar } from './WritingToolbar';
@@ -371,6 +372,7 @@ export function BeatBody({
   markupPlaces = NO_PLACES,
   menuExtra,
 }: BeatBodyProps) {
+  const asides = useContext(ScriptAsidesContext);
   const format = file.project.format;
   const layout = layoutForFile(file);
   const elementTypes = elementTypesFor(format);
@@ -1496,8 +1498,11 @@ export function BeatBody({
      */
     const line = lineTypeOf(element);
     const own = { ...line, size: setByWriter(element) ? line.size : null };
+    // Inner-life notes and planned Must show items: beside the line, never one.
+    const aside = asides?.(element.id as string) ?? null;
     return (
       <Fragment key={element.id}>
+        {aside?.before ?? null}
         {page ? (
           <div className="page-break" aria-label={`Page ${page} starts here`}>
             <span>{page}.</span>
@@ -1756,6 +1761,7 @@ export function BeatBody({
             />
           ) : null}
         </div>
+        {aside?.after ?? null}
       </Fragment>
     );
   };
