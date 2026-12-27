@@ -4,6 +4,7 @@ import { beatsForUnit, unitsInStoryOrder } from './selectors.js';
 import { manuscriptSequence } from './dividing.js';
 import { characterSchema, type Character } from './entities/character.js';
 import { newId } from './ids.js';
+import { addInnerLifeNote } from './inner-life.js';
 import type { ManuscriptElement } from './entities/manuscript.js';
 import type {
   Adaptation,
@@ -141,6 +142,8 @@ export type PassageStatus = 'unhandled' | 'sent' | 'skipped';
 export const liveLinks = (adaptation: Adaptation): AdaptationLink[] => {
   const draft = draftOf(adaptation);
   const present = new Set(draft.beats.flatMap((beat) => beat.manuscript.elements.map((element) => element.id as string)));
+  // A Thought's link points at its inner-life note.
+  for (const note of draft.innerLifeNotes ?? []) present.add(note.id);
   return adaptation.links.filter((link) => present.has(link.screenplayElementId));
 };
 
@@ -388,7 +391,7 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
   let next = file;
   let speaker: Character | null = null;
   let createdCharacterId: string | null = null;
-  if (input.speakerId && (input.label === 'character' || input.label === 'dialogue' || input.label === 'voice_over')) {
+  if (input.speakerId && (input.label === 'character' || input.label === 'dialogue' || input.label === 'voice_over' || input.label === 'thought')) {
     const ensured = ensureCharacter(next, adaptationId, input.speakerId);
     next = ensured.file;
     if (ensured.created) createdCharacterId = ensured.screenplayCharacterId;
@@ -399,6 +402,8 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
   let draft = draftOf(current);
   const text = copyFor(input.label, anchor.quote);
   const made: ManuscriptElement[] = [];
+  // A Thought makes a note, not a line: its link points at the note.
+  let noteId: string | null = null;
   let unitId: string;
   let sceneLink: { novelUnitId: string; screenplayUnitId: string } | null = null;
 
@@ -424,6 +429,23 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
     made.push(heading);
     draft = insertAt(draft, { ...end.spot, index: 0 }, [heading]);
     sceneLink = { novelUnitId: where.unitId, screenplayUnitId: unitId };
+  } else if (input.label === 'thought') {
+    // **Thought** (Phase 2): a note at that point in the scene, the passage word
+    // for word, asking how we see it on screen. Never printed.
+    const landing = landingSpot(draft, current, where.unitId, input.afterScreenplayElementId);
+    draft = landing.file;
+    unitId = landing.spot.unitId;
+    const beat = draft.beats.find((one) => (one.id as string) === landing.spot.beatId)!;
+    const before = beat.manuscript.elements[landing.spot.index - 1] ?? null;
+    const added = addInnerLifeNote(draft, {
+      unitId,
+      afterElementId: before ? (before.id as string) : null,
+      characterId: speaker ? (speaker.id as string) : null,
+      passage: anchor.quote,
+      novelElementId: anchor.elementId,
+    });
+    draft = added.file;
+    noteId = added.note.id;
   } else {
     const landing = landingSpot(draft, current, where.unitId, input.afterScreenplayElementId);
     draft = landing.file;
@@ -451,14 +473,15 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
 
   parsed.set(draft, draft);
   const at = now();
-  const links: AdaptationLink[] = made.map((one) => ({
+  const madeIds = noteId ? [noteId] : made.map((one) => one.id as string);
+  const links: AdaptationLink[] = madeIds.map((one) => ({
     id: newId(),
     novelUnitId: where.unitId,
     novelBeatId: where.beatId,
     anchor,
     label: input.label,
     sourceText: anchor.quote,
-    screenplayElementId: one.id as string,
+    screenplayElementId: one,
     screenplayUnitId: unitId,
     sentAt: at,
   }));
@@ -468,7 +491,7 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
     links: [...one.links, ...links],
     sceneLinks: sceneLink ? [...one.sceneLinks, sceneLink] : one.sceneLinks,
   }));
-  return { file: next, elementIds: made.map((one) => one.id as string), createdCharacterId };
+  return { file: next, elementIds: madeIds, createdCharacterId };
 };
 
 // ------------------------------------------------------ introductions
@@ -601,7 +624,7 @@ export const misplacedIntroductions = (adaptation: Adaptation): string[] => {
 
 // ------------------------------------------------------------- breakdown
 
-export type BreakdownKind = 'setting' | 'characters' | 'dialogue' | 'description' | 'transition' | 'skipped';
+export type BreakdownKind = 'setting' | 'characters' | 'dialogue' | 'description' | 'thoughts' | 'transition' | 'skipped';
 
 const KIND_OF: Record<Exclude<AdaptationLabel, 'skip'>, BreakdownKind> = {
   scene_heading: 'setting',
@@ -611,6 +634,7 @@ const KIND_OF: Record<Exclude<AdaptationLabel, 'skip'>, BreakdownKind> = {
   parenthetical: 'dialogue',
   voice_over: 'dialogue',
   transition: 'transition',
+  thought: 'thoughts',
 };
 
 export interface BreakdownItem {

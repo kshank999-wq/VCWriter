@@ -23,6 +23,8 @@ export const ADAPTATION_LABELS = [
   'parenthetical',
   'transition',
   'voice_over',
+  // Phase 2: an inner-life note in the screenplay, never printed.
+  'thought',
   'skip',
 ] as const;
 export const adaptationLabelSchema = z.enum(ADAPTATION_LABELS);

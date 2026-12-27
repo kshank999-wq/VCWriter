@@ -1,3 +1,4 @@
+import { innerLifeNoteSchema, mustShowItemSchema } from './entities/inner-life.js';
 import { adaptationSchema, adaptationSyncSchema, adaptedFromSchema } from './entities/adaptation.js';
 import { upgradeBoards } from './sculptor-upgrade.js';
 import { z } from 'zod';
@@ -221,6 +222,9 @@ export const projectFileSchema = z.object({
   adaptations: z.array(adaptationSchema).default([]),
   adaptationSync: z.array(adaptationSyncSchema).default([]),
   adaptedFrom: adaptedFromSchema.nullable().default(null),
+  // Inner life on screen (the adaptation spec, Phase 2): kept in the screenplay, never printed.
+  innerLifeNotes: z.array(innerLifeNoteSchema).default([]),
+  mustShowItems: z.array(mustShowItemSchema).default([]),
 });
 export type ProjectFile = z.infer<typeof projectFileSchema>;
 
