@@ -25808,3 +25808,17 @@ button.row-head.setup-head:hover, button.row-head.thematic-head:hover { color: v
 .il-final h4 { margin: 8px 0 0; }
 .il-character { margin-bottom: 12px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
 .il-character summary { cursor: pointer; font-weight: 600; }
+
+/* ------------------------------------------- change tracking (the adaptation spec, Phase 4) */
+.ch-section { display: grid; gap: 6px; border-top: 1px solid var(--border); padding-top: 8px; }
+.ch-section h4 { margin: 0; font-size: 12px; }
+.ch-item { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel-2); }
+.ch-item p { margin: 0; }
+.ch-compare { display: grid; gap: 6px; }
+.ch-tag { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.ch-tag.ch-warn { color: #e0a040; }
+.ch-old { text-decoration: line-through; opacity: 0.7; }
+.ch-new { color: var(--text); }
+.ch-acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.ch-ask { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 0; color: #e0a040; }
+.ch-pick { display: flex; gap: 6px; align-items: center; }

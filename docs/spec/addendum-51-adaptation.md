@@ -203,8 +203,69 @@ note.
   goes ahead and *Go back* cancels; it never blocks. Board, outline and other
   reports are not checked.
 
+## Phase 4 as built: keeping the two in step
+
+The rules are in `packages/domain/src/adaptation-changes.ts`, with the material
+fingerprints in `adaptation-material.ts`. The page has **Changes (n)** in its
+header (`AdaptationChanges.tsx`). The screenplay never updates itself, and
+**every flag is worked out from the two files as they are now**. A flag goes
+when its cause does, and nothing has to be kept in sync.
+
+- **Changed**:
+  - A live link whose words are no longer in their novel paragraph.
+  - The new words are worked out from the paragraph as it was when sent (now
+    kept on each link as `sourceParagraph`): the old range, widened by
+    whatever was edited across it. Links made before Phase 4 fall back to the
+    whole paragraph.
+  - Typing elsewhere in the paragraph flags nothing.
+  - The novel margin reads *Changed* (amber), and the screenplay line *Novel
+    changed*.
+  - A line sent with its speaker's cue counts once, and Update leaves the cue
+    alone.
+- **The choices**:
+  - **Update** brings the new words over in the screenplay's conventions.
+  - **Keep mine** re-anchors the link to the new words and leaves the line.
+  - **Unlink** drops the link.
+  - **Show** brings both into view.
+  - When the screenplay's copy was edited there (it no longer matches what was
+    sent), the panel shows all three versions. Update asks first, and the
+    domain refuses without `overwrite`. *An edited screenplay element is never
+    overwritten without a choice.*
+- **Source removed**: the novel paragraph is gone. The screenplay line is kept
+  and marked, until it is unlinked.
+- **Screenplay version**:
+  - A screenplay scene marked so (`screenplayVersionUnits`) raises no flags,
+    and keeps its links, so Alt-click still finds the source.
+  - Sends still go into it.
+  - Taking the mark off shows at once what changed meanwhile.
+- **Scene moves**:
+  - When the novel's linked scenes change order (against `novelSceneOrder`,
+    kept as scene headings are sent), the panel offers *Move them to match*.
+    Scenes only in the screenplay keep their places. This is off by default
+    and asked once per move: *Keep the screenplay's order* answers it.
+- **Character renames in the novel**:
+  - The panel offers *Rename to NEW*, which renames the screenplay character
+    and their cues (keeping an extension such as (V.O.)), or *Keep OLD*.
+  - A rename in the screenplay never asks and never touches the novel
+    (`novelNameAtLink`).
+- **Sending Outliner, Research and Sculptor later**:
+  - The first export keeps a fingerprint baseline of what it copied, on both
+    sides (`materialBaseline`): one key per research item, and one for the
+    Outliner and Sculptor together, since they travel as a pair. Exports made
+    before Phase 4 start the baseline the first time the page is opened.
+  - New and changed items are listed with checkboxes. *Bring over the ticked
+    ones* copies them in, with the Outliner and Sculptor bindings mapped
+    again. *Not these* stops them showing until they change again.
+  - An item edited on both sides shows both versions and comes over only when
+    *Replace the screenplay's version* is ticked.
+- Every choice is one undoable step. Verified in the preview: typing in the
+  novel flagged two links, Update rewrote one, the edited line asked first,
+  and Undo restored it.
+
 ## Later phases (not built)
 
-- **Phase 4**: *Changed* (the novel edited after sending) and *Source removed*.
+- **Phase 3**: dialogue and speaker detection, Confident and Check, bulk accept,
+  Today's writing. Skipped for now at Ken's direction.
+- **Phase 5**: optional AI labelling.
 - The tags do not yet draw a mark on the tagged line in the script; the panel
   lists where each item is shown.

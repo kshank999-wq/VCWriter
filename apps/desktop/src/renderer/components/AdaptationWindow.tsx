@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   adaptationOf,
+  changeCount,
+  passageChanges,
+  startMaterialBaseline,
   addMustShowItem,
   ensureCharacter,
   breakdown,
@@ -28,6 +31,7 @@ import {
 import { N_, t, useLanguage } from '../i18n';
 import { StoryView } from './StoryView';
 import { InnerLifeProvider, innerLifeCount } from './InnerLife';
+import { ChangesPanel } from './AdaptationChanges';
 import { tell } from '../ask';
 
 /**
@@ -67,7 +71,7 @@ const KIND_NAMES: Record<string, string> = {
   skipped: N_('Skipped'),
 };
 
-const STATUS_NAMES = { unhandled: N_('Unhandled'), sent: N_('Sent'), skipped: N_('Skipped') } as const;
+const STATUS_NAMES = { unhandled: N_('Unhandled'), sent: N_('Sent'), skipped: N_('Skipped'), changed: N_('Changed') } as const;
 
 interface Selection {
   elementId: string;
@@ -113,6 +117,7 @@ export function AdaptationWindow({
   const [charactersOpen, setCharactersOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [innerOpen, setInnerOpen] = useState(false);
+  const [changesOpen, setChangesOpen] = useState(false);
   const [syncConflict, setSyncConflict] = useState<{ file: ProjectFile; hash: string } | null>(null);
   const [syncSay, setSyncSay] = useState<string | null>(null);
   const novelPane = useRef<HTMLDivElement>(null);
@@ -228,27 +233,41 @@ export function AdaptationWindow({
   });
 
   // ---------------------------------------------------- status in the margin
+  // Phase 4: what changed in the novel since it was sent, worked out from both as they are.
+  const changes = useMemo(() => (adaptation ? passageChanges(file, adaptation) : []), [file, adaptation]);
   const statusRules = useMemo(() => {
     if (!adaptation) return '';
     const rules: string[] = [];
+    const changedHere = new Set(changes.filter((one) => one.kind === 'changed').map((one) => one.novelElementId));
     const live = liveLinks(adaptation);
     const seen = new Set<string>();
     for (const link of live) seen.add(link.anchor.elementId);
     for (const skip of adaptation.skips) seen.add(skip.anchor.elementId);
     for (const elementId of seen) {
       if (!/^[\w-]+$/.test(elementId)) continue;
-      const status = passageStatus(adaptation, elementId);
+      const plain = passageStatus(adaptation, elementId);
+      const status = changedHere.has(elementId) ? 'changed' : plain;
       if (status === 'unhandled') continue;
       const word = t(STATUS_NAMES[status]);
-      rules.push(`.adapt-novel [data-element-id="${elementId}"]{position:relative;${status === 'sent' ? 'box-shadow:inset 3px 0 0 var(--gold);' : 'opacity:.55;'}}`);
-      rules.push(`.adapt-novel [data-element-id="${elementId}"]::after{content:"${word}";position:absolute;right:0;top:-11px;font:600 9px/1 var(--ui-font,system-ui);letter-spacing:.06em;text-transform:uppercase;color:${status === 'sent' ? 'var(--gold)' : 'var(--muted)'};}`);
+      const colour = status === 'changed' ? '#e0a040' : status === 'sent' ? 'var(--gold)' : 'var(--muted)';
+      rules.push(`.adapt-novel [data-element-id="${elementId}"]{position:relative;${status === 'skipped' ? 'opacity:.55;' : `box-shadow:inset 3px 0 0 ${colour};`}}`);
+      rules.push(`.adapt-novel [data-element-id="${elementId}"]::after{content:"${word}";position:absolute;right:0;top:-11px;font:600 9px/1 var(--ui-font,system-ui);letter-spacing:.06em;text-transform:uppercase;color:${colour};}`);
     }
     for (const link of live) {
       if (!/^[\w-]+$/.test(link.screenplayElementId)) continue;
       rules.push(`.adapt-screenplay [data-element-id="${link.screenplayElementId}"]{box-shadow:inset 3px 0 0 var(--gold);}`);
     }
+    // The screenplay's side of a flag: Novel changed, or Source removed.
+    for (const change of changes) {
+      const word = change.kind === 'changed' ? t('Novel changed') : t('Source removed');
+      for (const link of change.links) {
+        if (!/^[\w-]+$/.test(link.screenplayElementId)) continue;
+        rules.push(`.adapt-screenplay [data-element-id="${link.screenplayElementId}"]{position:relative;box-shadow:inset 3px 0 0 #e0a040;}`);
+        rules.push(`.adapt-screenplay [data-element-id="${link.screenplayElementId}"]::after{content:"${word}";position:absolute;right:0;top:-11px;font:600 9px/1 var(--ui-font,system-ui);letter-spacing:.06em;text-transform:uppercase;color:#e0a040;}`);
+      }
+    }
     return rules.join('\n');
-  }, [adaptation]);
+  }, [adaptation, changes]);
 
   /** Clicking a sent passage brings its match into view in the other pane. */
   const jump = (from: 'novel' | 'screenplay', elementId: string) => {
@@ -348,6 +367,14 @@ export function AdaptationWindow({
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, id, path, fingerprintNow, syncConflict]);
+
+  // An export made before the baseline was kept: start it from what is there now.
+  useEffect(() => {
+    if (open && id && adaptation?.screenplayPath && Object.keys(adaptation.materialBaseline ?? {}).length === 0) {
+      onUpdate((current) => startMaterialBaseline(current, id));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, id, adaptation?.screenplayPath]);
 
   // ------------------------------------------------------------- export
   const doExport = async (include: { research: boolean; outlineAndSculptor: boolean }) => {
@@ -453,6 +480,10 @@ export function AdaptationWindow({
         <button type="button" className={innerOpen ? 'ghost on' : 'ghost'} aria-pressed={innerOpen} onClick={() => setInnerOpen((was) => !was)}>
           {t('Inner life')}
           {innerLifeCount(draft) > 0 ? ` (${innerLifeCount(draft)})` : ''}
+        </button>
+        <button type="button" className={changesOpen ? 'ghost on' : 'ghost'} aria-pressed={changesOpen} onClick={() => setChangesOpen((was) => !was)}>
+          {t('Changes')}
+          {changeCount(file, adaptation) > 0 ? ` (${changeCount(file, adaptation)})` : ''}
         </button>
         <button type="button" className="ghost" onClick={() => setCharactersOpen(true)}>
           {t('Characters')}
@@ -640,6 +671,19 @@ export function AdaptationWindow({
       {introFor ? <IntroductionDialog file={file} adaptationId={id} novelCharacterId={introFor} onUpdate={onUpdate} onClose={() => setIntroFor(null)} /> : null}
       {charactersOpen ? (
         <CharactersDialog file={file} adaptationId={id} onUpdate={onUpdate} onIntroduce={(novelId) => { setCharactersOpen(false); setIntroFor(novelId); }} onClose={() => setCharactersOpen(false)} />
+      ) : null}
+      {changesOpen ? (
+        <ChangesPanel
+          file={file}
+          adaptationId={id}
+          changes={changes}
+          onUpdate={onUpdate}
+          onShow={(novelElementId, screenplayElementId) => {
+            novelPane.current?.querySelector(`[data-element-id="${novelElementId}"]`)?.scrollIntoView({ block: 'center' });
+            if (screenplayElementId) screenplayPane.current?.querySelector(`[data-element-id="${screenplayElementId}"]`)?.scrollIntoView({ block: 'center' });
+          }}
+          onClose={() => setChangesOpen(false)}
+        />
       ) : null}
       {exporting ? <ExportDialog exported={Boolean(path)} onExport={(include) => void doExport(include)} onClose={() => setExporting(false)} /> : null}
     </div>
