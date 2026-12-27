@@ -5,6 +5,13 @@ import { manuscriptSequence } from './dividing.js';
 import { characterSchema, type Character } from './entities/character.js';
 import { newId } from './ids.js';
 import { addInnerLifeNote } from './inner-life.js';
+import { baselineAfterCopy } from './adaptation-material.js';
+
+/** The novel's scenes that have a screenplay scene, in the novel's order. */
+export const linkedNovelOrder = (file: ProjectFile, sceneLinks: readonly { novelUnitId: string }[]): string[] => {
+  const linked = new Set(sceneLinks.map((one) => one.novelUnitId));
+  return unitsInStoryOrder(file).map((unit) => unit.id as string).filter((id) => linked.has(id));
+};
 import type { ManuscriptElement } from './entities/manuscript.js';
 import type {
   Adaptation,
@@ -85,6 +92,9 @@ export const createAdaptation = (file: ProjectFile, input: { name?: string } = {
     skips: [],
     characterLinks: [],
     sceneLinks: [],
+    screenplayVersionUnits: [],
+    novelSceneOrder: [],
+    materialBaseline: {},
     createdAt: at,
     updatedAt: at,
   };
@@ -206,7 +216,7 @@ export const ensureCharacter = (
     ...one,
     characterLinks: [
       ...one.characterLinks.filter((link) => link.novelCharacterId !== novelCharacterId),
-      { id: newId(), novelCharacterId, screenplayCharacterId: copy.id as string, introductionSource: '', introductionElementId: null, introductionStatus: 'needed' },
+      { id: newId(), novelCharacterId, screenplayCharacterId: copy.id as string, introductionSource: '', introductionElementId: null, introductionStatus: 'needed', novelNameAtLink: novelPerson.name },
     ],
   }));
   return { file: next, screenplayCharacterId: copy.id as string, created: true };
@@ -233,6 +243,7 @@ export const linkCharacter = (file: ProjectFile, adaptationId: string, novelChar
           introductionSource: merged?.introductionSource ?? '',
           introductionElementId: merged?.introductionElementId ?? null,
           introductionStatus: merged?.introductionStatus ?? 'needed',
+          novelNameAtLink: existing?.novelNameAtLink ?? file.characters.find((one) => (one.id as string) === novelCharacterId)?.name ?? null,
         },
       ],
     };
@@ -484,12 +495,15 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
     screenplayElementId: one,
     screenplayUnitId: unitId,
     sentAt: at,
+    sourceParagraph: where.element.text,
   }));
   next = withAdaptation(next, adaptationId, (one) => ({
     ...one,
     draft,
     links: [...one.links, ...links],
     sceneLinks: sceneLink ? [...one.sceneLinks, sceneLink] : one.sceneLinks,
+    // A new scene: the novel's order of linked scenes as it stands now (Phase 4, scene moves).
+    novelSceneOrder: sceneLink ? linkedNovelOrder(file, [...one.sceneLinks, sceneLink]) : one.novelSceneOrder,
   }));
   return { file: next, elementIds: madeIds, createdCharacterId };
 };
@@ -584,6 +598,7 @@ export const placeIntroduction = (
         screenplayElementId: intro.id as string,
         screenplayUnitId: spot!.unitId,
         sentAt: at,
+        sourceParagraph: locate(file, anchor.elementId)?.element.text ?? null,
       })),
     ],
     characterLinks: one.characterLinks.map((one2) =>
@@ -796,7 +811,9 @@ export const exportScreenplay = (
     },
   };
   parsed.set(draft, draft);
-  const next = withAdaptation(file, adaptationId, (one) => ({ ...one, draft, screenplayPath: input.path }));
+  // The first export: what was copied, on both sides, for telling later changes (Phase 4).
+  const baseline = adaptation.screenplayPath ? adaptation.materialBaseline : baselineAfterCopy(file, draft);
+  const next = withAdaptation(file, adaptationId, (one) => ({ ...one, draft, screenplayPath: input.path, materialBaseline: baseline }));
   return { file: next, screenplay: draft };
 };
 

@@ -57,6 +57,11 @@ export const adaptationLinkSchema = z.object({
   screenplayElementId: z.string(),
   screenplayUnitId: z.string(),
   sentAt: z.string(),
+  /**
+   * The whole novel paragraph as it was when sent (Phase 4): what the Changed
+   * comparison works out the new words from. Null on links made before.
+   */
+  sourceParagraph: z.string().nullable().default(null),
 });
 export type AdaptationLink = z.infer<typeof adaptationLinkSchema>;
 
@@ -79,6 +84,8 @@ export const adaptationCharacterLinkSchema = z.object({
   /** The screenplay element the introduction became. */
   introductionElementId: z.string().nullable().default(null),
   introductionStatus: z.enum(INTRODUCTION_STATUSES).default('needed'),
+  /** The novel character's name when linked, or when a rename was last answered (Phase 4). */
+  novelNameAtLink: z.string().nullable().default(null),
 });
 export type AdaptationCharacterLink = z.infer<typeof adaptationCharacterLinkSchema>;
 
@@ -106,6 +113,17 @@ export const adaptationSchema = z.object({
   skips: z.array(adaptationSkipSchema).default([]),
   characterLinks: z.array(adaptationCharacterLinkSchema).default([]),
   sceneLinks: z.array(adaptationSceneLinkSchema).default([]),
+  // Phase 4, change tracking.
+  /** Screenplay scenes the writer marked Screenplay version: no change flags for them. */
+  screenplayVersionUnits: z.array(z.string()).default([]),
+  /** The novel's order of its linked scenes when last answered: a move offers to reorder. */
+  novelSceneOrder: z.array(z.string()).default([]),
+  /**
+   * Fingerprints of the Outliner, Research and Sculptor material as copied, on
+   * both sides, by key (`research:<id>`, `outliner`): what tells new and
+   * changed items from those in step, and an edit on both sides.
+   */
+  materialBaseline: z.record(z.object({ novel: z.string(), screenplay: z.string() })).default({}),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

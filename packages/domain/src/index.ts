@@ -241,3 +241,5 @@ export * from './timeline-view.js';
 export * from './say.js';
 export * from './adaptation.js';
 export * from './inner-life.js';
+export * from './adaptation-material.js';
+export * from './adaptation-changes.js';
