@@ -16,6 +16,7 @@ import {
   quotedSpans,
   rejectLine,
   setDialogueStyle,
+  setNarrator,
   setSuggestParentheticals,
   suggestedHeading,
   textToProse,
@@ -85,6 +86,26 @@ Mr. Jaggers bit his forefinger and said, “Then we begin.”
       ['Come here,', id('Ahab'), 'confident', 'tagged'],
       ['Now.', id('Ahab'), 'confident', 'continued'],
     ]);
+  });
+});
+
+describe('names that could be two people', () => {
+  it('gives a bare “Joe” to Joe Gargery, not Mrs. Joe, and “I said” to the narrator once named', () => {
+    const { file, adaptationId, id } = setUp(
+      `Chapter One
+
+“Where have you been?” said Mrs. Joe.
+
+“Out,” said Joe.
+
+“Nowhere,” I said.`,
+      ['Pip', 'Joe Gargery', 'Mrs. Joe'],
+    );
+    const found = lines(file);
+    expect(found.slice(0, 2).map((one) => one.speakerId)).toEqual([id('Mrs. Joe'), id('Joe Gargery')]);
+    expect(found[2]).toMatchObject({ confidence: 'check' });
+    const narrated = setNarrator(file, adaptationId, id('Pip'));
+    expect(lines(narrated)[2]).toMatchObject({ speakerId: id('Pip'), confidence: 'confident', reason: 'tagged' });
   });
 });
 

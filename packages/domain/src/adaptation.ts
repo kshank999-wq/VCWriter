@@ -99,6 +99,7 @@ export const createAdaptation = (file: ProjectFile, input: { name?: string } = {
     rejectedLines: [],
     passPrints: {},
     suggestParentheticals: false,
+    narratorId: null,
     createdAt: at,
     updatedAt: at,
   };

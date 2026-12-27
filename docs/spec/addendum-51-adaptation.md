@@ -262,10 +262,68 @@ when its cause does, and nothing has to be kept in sync.
   novel flagged two links, Update rewrote one, the edited line asked first,
   and Undo restored it.
 
+## Phase 3 as built: dialogue and speakers
+
+The rules are in `packages/domain/src/dialogue-detect.ts`, and the page has a
+**Dialogue** tab in the novel pane (`DialoguePass.tsx`). It runs on the
+computer, by rules: no AI and no network (a test stubs `fetch` and sees it
+never called).
+
+- **Finding spoken words**:
+  - By quotation marks in the adaptation's **Dialogue style**: double (“ ” " «
+    »), single (‘ ’ ', where an apostrophe between letters is not a close), or
+    opening dashes (segments alternate speech and tag).
+  - A quote left open carries on into the next paragraph.
+  - A title or scare quote (three words or fewer, no speech punctuation,
+    inside a sentence) is left alone. Anything else that fools the rules is a
+    Check line the writer marks *Not dialogue*.
+- **Speakers**:
+  - A name on the novel's list near a speech verb (*Dell said*, *said Mara*,
+    *Mr. Jaggers bit his forefinger and said*) is **Confident**. The names are
+    the full name, aliases, and a first or last name. A short name never
+    borrows another character's own name. A short name left by dropping a
+    title (Joe, from Mrs. Joe) gives way to a real first name, and a short
+    name two characters share names neither.
+  - The rest of that speaker's words in the paragraph, or carried into the
+    next, are Confident too (*carried on*).
+  - **Narrator**: in a first-person book the writer names who "I" is, and *I
+    said* then counts as a tag.
+  - These are always **Check**: *He said* (suggested from who is in the scene),
+    a name beside the line with no speech verb, and an untagged line suggested
+    by alternating turns (or the narrator when only one person has spoken).
+    So with three or more speakers, untagged lines are never bulk accepted.
+- **The writer's choices**:
+  - Choosing a speaker (`speakerCorrections`) wins and reworks the untagged
+    lines after it. Accepted lines have been sent and are not listed, so
+    nothing accepted changes.
+  - *Not dialogue* (`rejectedLines`) stops a line being suggested.
+- **Accepting**:
+  - Sends the words as Dialogue with the speaker's cue. The quotation marks
+    and tag are left behind, and a trailing comma becomes a full stop (*You
+    opened it.*).
+  - A second line from the same speaker gets no second cue.
+  - *Parenthetical from the tag* (*said quietly* → (quietly)) is off by
+    default.
+  - **Accept all Confident** for a chapter is one onUpdate: one step to undo.
+- **Today's writing**:
+  - The paragraphs added or changed since the last pass, measured against each
+    paragraph's fingerprint at *Finish this pass* (`passPrints`,
+    `lastPassAt`).
+  - Before the first pass, the tab shows a chapter, and a switch shows a
+    chapter at any time.
+- **Scene headings**: a chapter with no screenplay scene yet offers a heading.
+  It is pre-filled from a place on file (a Places or Locations research card
+  linked to the chapter, else the first such card or Location record its text
+  names, with the record's INT./EXT. and time), for the writer to confirm or
+  retype. *Add heading* opens the scene (`addSceneHeading`).
+- Tried on the Great Expectations sample:
+  - Chapter one, first person with an unnamed convict, has 47 lines, all
+    Check.
+  - Chapter two, with Pip as narrator, has 70 lines, 37 of them Confident.
+    *Accept all* sent them, and one Undo took them all back.
+
 ## Later phases (not built)
 
-- **Phase 3**: dialogue and speaker detection, Confident and Check, bulk accept,
-  Today's writing. Skipped for now at Ken's direction.
-- **Phase 5**: optional AI labelling.
+- **Phase 5**: optional AI labelling (the spec's open question on its cost).
 - The tags do not yet draw a mark on the tagged line in the script; the panel
   lists where each item is shown.

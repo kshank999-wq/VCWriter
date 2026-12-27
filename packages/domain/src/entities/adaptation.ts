@@ -134,6 +134,8 @@ export const adaptationSchema = z.object({
   passPrints: z.record(z.string()).default({}),
   /** Turn an adverb after the speech verb into a parenthetical. Off by default: overuse reads badly. */
   suggestParentheticals: z.boolean().default(false),
+  /** Who “I” is in a first-person novel: “I said” then names them. */
+  narratorId: z.string().nullable().default(null),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

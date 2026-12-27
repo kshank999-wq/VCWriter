@@ -57,28 +57,33 @@ const SPEECH_VERBS = [
   'wondered', 'wonders', 'shrieked', 'shrieks', 'gasped', 'gasps', 'declared', 'declares', 'announced', 'announces',
 ];
 const VERBS = SPEECH_VERBS.map((one) => one.replace(' ', '\\s+')).join('|');
-const PRONOUNS = 'he|she|they|i|we';
+const PRONOUNS = 'he|she|they|we';
 const TITLES = /^(mr|mrs|ms|miss|dr|the|uncle|aunt|sir|lady|lord|captain|old|young|little)\.?$/i;
 const NOT_MANNER = new Set(['only', 'early', 'likely', 'family', 'reply', 'ugly', 'holy', 'belly', 'rally', 'lily', 'july', 'italy', 'silly', 'jolly', 'fly', 'apply', 'supply']);
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** The names a character goes by in the prose: full name, aliases, a first or last name. */
-const namesOf = (person: Character): string[] => {
-  const out = new Set<string>();
+/**
+ * The names a character goes by in the prose: full name and aliases, and a
+ * first or last name. A short name left by dropping a title (Joe, from Mrs.
+ * Joe) is *weak*: it gives way to anyone whose first or last name it is.
+ */
+const namesOf = (person: Character): { name: string; kind: 'own' | 'short' | 'weak' }[] => {
+  const out = new Map<string, 'own' | 'short' | 'weak'>();
   for (const name of [person.name, ...person.aliases]) {
     const trimmed = name.trim();
     if (!trimmed) continue;
-    out.add(trimmed);
+    out.set(trimmed, 'own');
     const words = trimmed.split(/\s+/);
     if (words.length > 1) {
+      const titled = words.some((word) => TITLES.test(word));
       const rest = words.filter((word) => !TITLES.test(word));
-      if (rest[0] && rest[0].length > 2) out.add(rest[0]);
-      const last = rest[rest.length - 1];
-      if (last && last.length > 2) out.add(last);
+      for (const word of [rest[0], rest[rest.length - 1]]) {
+        if (word && word.length > 2 && !out.has(word)) out.set(word, titled && rest.length === 1 ? 'weak' : 'short');
+      }
     }
   }
-  return [...out].sort((a, b) => b.length - a.length);
+  return [...out.entries()].map(([name, kind]) => ({ name, kind })).sort((a, b) => b.name.length - a.name.length);
 };
 
 interface Span {
@@ -162,7 +167,7 @@ interface Tag {
 }
 
 /** The speaker a paragraph's narration names, by its speech tag. */
-const tagOf = (narration: string, people: { id: string; names: string[] }[]): Tag => {
+const tagOf = (narration: string, people: { id: string; names: string[] }[], narratorId: string | null): Tag => {
   const found: { id: string; at: number; length: number; verb: boolean }[] = [];
   for (const person of people) {
     for (const name of person.names) {
@@ -193,6 +198,10 @@ const tagOf = (narration: string, people: { id: string; names: string[] }[]): Ta
   })();
   const tagged = kept.filter((one) => one.verb);
   if (tagged.length > 0) return { speakerId: tagged.sort((a, b) => a.at - b.at)[0]!.id, reason: 'tagged', manner };
+  // “I said” in a first-person novel names the narrator, once the writer has said who that is.
+  if (narratorId && new RegExp(`\\bI\\b(?:\\s+[\\p{L}’']+){0,2}?\\s+(?:${VERBS})\\b|\\b(?:${VERBS})\\b\\s+I\\b`, 'u').test(narration)) {
+    return { speakerId: narratorId, reason: 'tagged', manner };
+  }
   if (new RegExp(`\\b(?:${PRONOUNS})\\b\\s+(?:${VERBS})\\b|\\b(?:${VERBS})\\b\\s+(?:${PRONOUNS})\\b`, 'iu').test(narration)) {
     return { speakerId: null, reason: 'pronoun', manner };
   }
@@ -202,13 +211,21 @@ const tagOf = (narration: string, people: { id: string; names: string[] }[]): Ta
 };
 
 const peopleOf = (novel: ProjectFile) => {
-  const living = novel.characters.filter((one) => !one.deletedAt);
-  // A first or last name never borrows another character's own name: Joe is Joe, not Mrs. Joe.
-  const own = new Map<string, string>();
-  for (const person of living) for (const name of [person.name, ...person.aliases]) if (name.trim()) own.set(name.trim().toLowerCase(), person.id as string);
-  return living.map((one) => ({
-    id: one.id as string,
-    names: namesOf(one).filter((name) => (own.get(name.toLowerCase()) ?? one.id) === one.id),
+  const living = novel.characters.filter((one) => !one.deletedAt).map((one) => ({ id: one.id as string, names: namesOf(one) }));
+  const holders = (name: string, kinds: readonly string[]) =>
+    living.filter((person) => person.names.some((one) => one.name.toLowerCase() === name.toLowerCase() && kinds.includes(one.kind))).map((person) => person.id);
+  return living.map((person) => ({
+    id: person.id,
+    names: person.names
+      .filter(({ name, kind }) => {
+        if (kind === 'own') return true;
+        // Never another character's own name; a weak one gives way to a real first or last name;
+        // and a short name two characters share names neither.
+        if (holders(name, ['own']).some((id) => id !== person.id)) return false;
+        if (kind === 'weak') return !holders(name, ['short']).some((id) => id !== person.id) && holders(name, ['weak']).length === 1;
+        return holders(name, ['short']).length === 1;
+      })
+      .map(({ name }) => name),
   }));
 };
 
@@ -247,7 +264,7 @@ export const detectDialogue = (
         // The paragraph with its quotes blanked out, same length, so positions in it are positions in the paragraph.
         let narration = text;
         for (const span of spans) narration = `${narration.slice(0, span.start)}${'|'.padEnd(span.end - span.start, ' ')}${narration.slice(span.end)}`;
-        const tag = tagOf(narration, people);
+        const tag = tagOf(narration, people, adaptation.narratorId ?? null);
         let speakerId: string | null = null;
         let confidence: Confidence = 'check';
         let reason: SpeakerReason = tag.reason;
@@ -272,6 +289,10 @@ export const detectDialogue = (
           const b = [...recent].reverse().find((id) => id !== a);
           if (a && b) {
             speakerId = b;
+            reason = 'alternating';
+          } else if (a && adaptation.narratorId && a !== adaptation.narratorId) {
+            // One speaker so far, in a first-person book: the reply is likeliest the narrator's.
+            speakerId = adaptation.narratorId;
             reason = 'alternating';
           }
         }
@@ -353,6 +374,10 @@ export const acceptConfident = (file: ProjectFile, adaptationId: string, lines: 
 
 export const setSuggestParentheticals = (file: ProjectFile, adaptationId: string, on: boolean): ProjectFile =>
   withAdaptation(file, adaptationId, (one) => ({ ...one, suggestParentheticals: on }));
+
+/** Who “I” is, in a first-person novel. */
+export const setNarrator = (file: ProjectFile, adaptationId: string, narratorId: string | null): ProjectFile =>
+  withAdaptation(file, adaptationId, (one) => ({ ...one, narratorId }));
 
 export const setDialogueStyle = (file: ProjectFile, adaptationId: string, style: DialogueStyle): ProjectFile =>
   withAdaptation(file, adaptationId, (one) => ({ ...one, dialogueStyle: style }));

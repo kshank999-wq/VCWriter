@@ -32,6 +32,7 @@ import { N_, t, useLanguage } from '../i18n';
 import { StoryView } from './StoryView';
 import { InnerLifeProvider, innerLifeCount } from './InnerLife';
 import { ChangesPanel } from './AdaptationChanges';
+import { DialoguePass } from './DialoguePass';
 import { tell } from '../ask';
 
 /**
@@ -104,7 +105,7 @@ export function AdaptationWindow({
   const id = adaptation?.id ?? null;
   const draft = useMemo(() => (adaptation ? draftOf(adaptation) : null), [adaptation]);
 
-  const [mode, setMode] = useState<'manuscript' | 'breakdown'>('manuscript');
+  const [mode, setMode] = useState<'manuscript' | 'breakdown' | 'dialogue'>('manuscript');
   const [selection, setSelection] = useState<Selection | null>(null);
   const [speakerId, setSpeakerId] = useState<string>('');
   const [lockScroll, setLockScroll] = useState(false);
@@ -473,6 +474,9 @@ export function AdaptationWindow({
           <button type="button" className={mode === 'breakdown' ? 'chip on' : 'chip'} aria-pressed={mode === 'breakdown'} onClick={() => setMode('breakdown')}>
             {t('Breakdown')}
           </button>
+          <button type="button" className={mode === 'dialogue' ? 'chip on' : 'chip'} aria-pressed={mode === 'dialogue'} onClick={() => setMode('dialogue')} title={t('The dialogue the app found, with each speaker guessed')}>
+            {t('Dialogue')}
+          </button>
         </span>
         <label className="adapt-toggle">
           <input type="checkbox" checked={lockScroll} onChange={(event) => setLockScroll(event.target.checked)} /> {t('Lock scroll')}
@@ -574,6 +578,16 @@ export function AdaptationWindow({
                 focusTitleBeatId={null}
                 onTitleFocused={() => undefined}
                 dictationShortcut={null}
+              />
+            ) : mode === 'dialogue' ? (
+              <DialoguePass
+                file={file}
+                adaptationId={id}
+                onUpdate={onUpdate}
+                onShow={(elementId) => {
+                  setMode('manuscript');
+                  window.setTimeout(() => novelPane.current?.querySelector(`[data-element-id="${elementId}"]`)?.scrollIntoView({ block: 'center' }), 60);
+                }}
               />
             ) : (
               <Breakdown
