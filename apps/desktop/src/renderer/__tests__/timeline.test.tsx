@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   addTrack,
   addSetupPayoff,
@@ -186,7 +186,7 @@ describe('master timeline', () => {
    * The right-click on a beat and on a scene (addendum 02 §6a, from Ken):
    * the tools to edit what was pointed at, at the pointer.
    */
-  it('splits a scene before a beat from the beat’s right-click, refusing on the first', () => {
+  it('splits a scene before a beat from the beat’s right-click, refusing on the first', async () => {
     let initial = twoTracks();
     const opening = unitsInStoryOrder(initial)[0]!;
     initial = addBeat(initial, { unitId: opening.id, title: 'Second beat' }).file;
@@ -217,8 +217,13 @@ describe('master timeline', () => {
     // The scene's own menu, and its remove.
     fireEvent.contextMenu(screen.getAllByText(/Opening Scene/)[0]!.closest('header') as HTMLElement, { clientX: 40, clientY: 40 });
     expect(screen.getByRole('menuitem', { name: 'Add a beat' })).toBeDefined();
+    // Its beats have names, so it asks first (from Ken), and what goes is kept in the Archive.
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Remove the scene and its beats' }));
-    expect(unitsInStoryOrder(latest)).toHaveLength(1);
+    await waitFor(() => expect(unitsInStoryOrder(latest)).toHaveLength(1));
+    expect(confirm).toHaveBeenCalled();
+    expect(latest.removedWriting).toHaveLength(1);
+    confirm.mockRestore();
   });
 
   /**

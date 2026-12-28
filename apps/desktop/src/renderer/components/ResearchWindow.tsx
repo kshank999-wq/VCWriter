@@ -11,6 +11,7 @@ import {
   graveyardCount,
   removeCharacter,
   removeTrack,
+  archiveTrack,
   dissolveTrack,
   folderRemoval,
   trackRemoval,
@@ -490,7 +491,8 @@ export function ResearchBody({
   );
 
   // How many are waiting in the graveyard, for the menu's count.
-  const buried = graveyardCount(file);
+  // The Archive's count takes in removed writing too (from Ken).
+  const buried = graveyardCount(file) + (file.removedWriting ?? []).length;
   const tree = useMemo(() => researchTree(file), [file]);
   const folders = useMemo(() => flatten(tree), [tree]);
 
@@ -2662,7 +2664,8 @@ function PlotRow({
                       type="button"
                       className="ghost small danger"
                       onClick={() => {
-                        onUpdate((current) => removeTrack(current, track.id));
+                        // Its writing is kept in the Archive, to be put back (from Ken).
+                        onUpdate((current) => archiveTrack(current, track.id));
                         setAsking(false);
                       }}
                     >

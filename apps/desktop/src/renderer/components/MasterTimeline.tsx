@@ -82,7 +82,12 @@ import {
   numberedTitle,
   structureNumbers,
   isCollection,
+  archiveBeat,
+  archiveTrack,
+  archiveUnit,
+  hasWriting,
 } from '@vcwriter/domain';
+import { ask } from '../ask';
 import { InlineText } from './InlineText';
 import { usePreference } from '../use-split';
 import { TimelineZoom } from './TimelineZoom';
@@ -1174,6 +1179,26 @@ function TrackRow({
   beatKeys,
 }: TrackRowProps) {
   /**
+   * **Removing asks first, and keeps the writing** (from Ken: *you can't just
+   * simply erase it … it goes in the research section under archive … if you
+   * accidentally hit the X button, it'll ask you, are you sure*). Nothing
+   * written: it simply goes.
+   */
+  const removeWithAsk = (what: { unitId?: StructuralUnitId; beatId?: BeatId }, name: string) => {
+    const remove = () => onUpdate((current) => (what.unitId ? archiveUnit(current, what.unitId) : what.beatId ? archiveBeat(current, what.beatId) : current));
+    if (!hasWriting(file, what)) {
+      remove();
+      return;
+    }
+    void ask(t('Remove “{name}” and everything written in it?', { name }), {
+      detail: t('It goes to Research ▸ Archive, where you can put it back.'),
+      yes: t('Remove'),
+      no: t('Cancel'),
+    }).then((sure) => {
+      if (sure) remove();
+    });
+  };
+  /**
    * **Renamed where it stands** (from Ken, December 2026: *you should be able to
    * double click it and rename it. It's a simple function*): a double-click on
    * a scene's or a beat's name on the track edits the name in place. A
@@ -1336,7 +1361,7 @@ function TrackRow({
           }),
       },
       'rule',
-      { label: t('Remove the {thing}', { thing: subWord }), danger: true, onPick: () => onUpdate((current) => removeBeat(current, beat.id)) },
+      { label: t('Remove the {thing}', { thing: subWord }), danger: true, onPick: () => void removeWithAsk({ beatId: beat.id }, beat.title || subWord) },
     ];
   };
   const unitMenu = (unitId: StructuralUnitId, collapsed: boolean): MenuEntry[] => {
@@ -1370,7 +1395,7 @@ function TrackRow({
           }),
       },
       'rule',
-      { label: t('Remove the {unit} and its {subs}', { unit: unitWord, subs: subsWord }), danger: true, onPick: () => onUpdate((current) => removeUnit(current, unitId)) },
+      { label: t('Remove the {unit} and its {subs}', { unit: unitWord, subs: subsWord }), danger: true, onPick: () => void removeWithAsk({ unitId }, file.units.find((one) => one.id === unitId)?.title || unitWord) },
     ];
   };
   const openMenu = (event: React.MouseEvent, label: string, entries: MenuEntry[]) => {
@@ -1499,7 +1524,8 @@ function TrackRow({
                     type="button"
                     className="ghost small danger"
                     onClick={() => {
-                      onUpdate((current) => removeTrack(current, track.id));
+                      // The writing is kept in Research's Archive, to be put back (from Ken).
+                      onUpdate((current) => archiveTrack(current, track.id));
                       setAskingRemove(false);
                     }}
                   >
@@ -1689,7 +1715,7 @@ function TrackRow({
                 title={t('Remove this {unit} and its {subs}', { unit: t(nouns.unit).toLowerCase(), subs: t(nouns.subPlural).toLowerCase() })}
                 onClick={(event) => {
                   event.stopPropagation();
-                  onUpdate((current) => removeUnit(current, unit.id));
+                  void removeWithAsk({ unitId: unit.id }, unit.title || t(nouns.unit).toLowerCase());
                 }}
               >
                 ×
@@ -1862,7 +1888,7 @@ function TrackRow({
                       type="button"
                       className="ghost danger beat-remove"
                       title={t('Remove {thing}', { thing: t(nouns.sub).toLowerCase() })}
-                      onClick={() => onUpdate((current) => removeBeat(current, beat.id))}
+                      onClick={() => void removeWithAsk({ beatId: beat.id }, beat.title || t(nouns.sub).toLowerCase())}
                     >
                       ×
                     </button>

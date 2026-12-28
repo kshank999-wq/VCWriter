@@ -245,3 +245,5 @@ export * from './adaptation-material.js';
 export * from './adaptation-changes.js';
 export * from './dialogue-detect.js';
 export * from './place-in-scene.js';
+export * from './removed-writing.js';
+export * from './entities/removed-writing.js';

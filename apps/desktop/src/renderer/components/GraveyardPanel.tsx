@@ -7,6 +7,8 @@ import {
   forgetOne,
   graveyard,
   restoreFromGraveyard,
+  restoreRemoved,
+  removedWords,
   type BuriedRow,
   type ProjectFile,
 } from '@vcwriter/domain';
@@ -58,7 +60,33 @@ export function GraveyardPanel({
         </p>
       </header>
 
-      {rows.length === 0 ? (
+      {/* **Removed writing** (from Ken): scenes, chapters and passages taken off
+          the track, kept whole, each with Put it back. */}
+      {(file.removedWriting ?? []).length > 0 ? (
+        <section className="graveyard-writing">
+          <h4>{t('Removed writing')}</h4>
+          <ul className="graveyard-list">
+            {(file.removedWriting ?? []).map((entry) => (
+              <li key={entry.id} className="graveyard-row">
+                <span className="graveyard-what">
+                  <span className="graveyard-kind muted">{entry.kind === 'unit' ? t('Scene or chapter') : t('Passage or beat')}</span>
+                  <span className="graveyard-name">{entry.title || t('Untitled')}</span>
+                  <span className="muted small">
+                    {t('{count} words', { count: removedWords(entry) })} · {when(entry.removedAt)}
+                  </span>
+                </span>
+                <span className="graveyard-acts">
+                  <button type="button" className="small" onClick={() => onUpdate((current) => restoreRemoved(current, entry.id))}>
+                    {t('Put it back')}
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {rows.length === 0 && (file.removedWriting ?? []).length > 0 ? null : rows.length === 0 ? (
         <p className="muted">
           {t('Nothing has been deleted. When something is, it waits here instead of going — so a delete by accident costs a click rather than the work.')}
         </p>

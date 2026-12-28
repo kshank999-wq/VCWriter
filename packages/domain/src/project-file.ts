@@ -1,3 +1,4 @@
+import { removedWritingSchema } from './entities/removed-writing.js';
 import { innerLifeNoteSchema, mustShowItemSchema } from './entities/inner-life.js';
 import { adaptationSchema, adaptationSyncSchema, adaptedFromSchema } from './entities/adaptation.js';
 import { upgradeBoards } from './sculptor-upgrade.js';
@@ -225,6 +226,8 @@ export const projectFileSchema = z.object({
   // Inner life on screen (the adaptation spec, Phase 2): kept in the screenplay, never printed.
   innerLifeNotes: z.array(innerLifeNoteSchema).default([]),
   mustShowItems: z.array(mustShowItemSchema).default([]),
+  // Removed scenes, chapters and passages, kept for Research's Archive (from Ken).
+  removedWriting: z.array(removedWritingSchema).default([]),
 });
 export type ProjectFile = z.infer<typeof projectFileSchema>;
 

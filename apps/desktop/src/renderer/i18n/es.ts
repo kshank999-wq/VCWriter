@@ -6635,4 +6635,8 @@ export const ES: Readonly<Record<string, string>> = {
   "likeliest": "más probable",
   "screenplay only": "solo en el guion",
   "New character: {name}": "Personaje nuevo: {name}",
+  "Removed writing": "Texto eliminado",
+  "Passage or beat": "Pasaje o beat",
+  "Remove “{name}” and everything written in it?": "¿Eliminar «{name}» y todo lo escrito en ello?",
+  "It goes to Research ▸ Archive, where you can put it back.": "Va a Investigación ▸ Archivo, donde puedes recuperarlo.",
 };

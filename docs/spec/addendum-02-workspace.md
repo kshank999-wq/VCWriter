@@ -3540,3 +3540,25 @@ scene.*
 - **Counts on the rows:** each outline row shows how much is placed there
   (◆ n). A passage counts its own, and a chapter all of it.
 - One undo step each.
+
+## Removed writing goes to the Archive (December 2026)
+
+From Ken: *the tracks have text in them, chapters … You can't just simply erase
+it. And if you do erase it, it goes in the research section under archive. So
+you can bring it back. But if you accidentally hit the X button, it'll ask you,
+are you sure.*
+
+- **Asking first:** the × on a scene or chapter box, the × on a passage or
+  beat, and the Remove entries in their right-click menus ask first whenever
+  anything is written there (words, or a titled or summarised passage). An
+  empty one simply goes.
+- **Kept whole:** what goes is kept in `removedWriting` (`removed-writing.ts`):
+  the record and every passage in it, words and all. So is each written
+  chapter of a track removed with *Delete the writing too*, from the track
+  view or from Research.
+- **The Archive:** Research ▸ Archive lists it under *Removed writing*, with
+  its word count and when it went, and *Put it back*. A scene returns to its
+  track (the first, if its own is gone) at its old place in the story. A
+  passage returns to its scene, or to a scene of its own at the end if that
+  scene went too.
+- **Not restored:** story links that touched it.
