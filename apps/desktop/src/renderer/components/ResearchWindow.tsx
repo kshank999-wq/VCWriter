@@ -808,6 +808,10 @@ export function ResearchBody({
     file.researchCategories.some(
       (category) => category.id === selection.id && category.systemKey === 'characters',
     );
+  // The Locations and Themes folders open with their records too (from Ken), as Characters does.
+  const folderKey = selection.kind === 'folder' ? (file.researchCategories.find((category) => category.id === selection.id)?.systemKey ?? null) : null;
+  const isPlacesFolder = folderKey === 'locations';
+  const isThemesFolder = folderKey === 'themes';
 
   const title =
     selection.kind === 'creator'
@@ -1536,6 +1540,16 @@ export function ResearchBody({
               <CastPanel file={file} onUpdate={onUpdate} onOpenCreator={openCreator} />
             </div>
           ) : null}
+          {isPlacesFolder ? (
+            <div className="research-embedded research-folder-records">
+              <LocationsPanel file={file} onUpdate={onUpdate} />
+            </div>
+          ) : null}
+          {isThemesFolder ? (
+            <div className="research-embedded research-folder-records">
+              <ThemesPanel file={file} onUpdate={onUpdate} {...(onGoToBeat ? { onGoTo: onGoToBeat } : {})} />
+            </div>
+          ) : null}
 
           {selection.kind === 'mobile' ? (
             // Three views of the phone's notes (addendum 27 §25): this
@@ -2199,6 +2213,21 @@ function CastMenuRow({
   );
 }
 
+/**
+ * **The records a system folder holds** (from Ken: *you add characters, ideas,
+ * plot points, locations, etc. They need to be listed in the folders*). The
+ * Characters folder holds the cast, Locations the places, Themes the themes
+ * and motifs; Ideas, Plot Points and Props are notes folders and hold notes.
+ */
+const recordsIn = (file: ProjectFile, key: string | null): number =>
+  key === 'characters'
+    ? file.characters.filter((one) => !one.deletedAt).length
+    : key === 'locations'
+      ? locationsInOrder(file).length
+      : key === 'themes'
+        ? themesInOrder(file).length + motifsInOrder(file).length
+        : 0;
+
 function FolderNode({
   file,
   folder,
@@ -2224,7 +2253,9 @@ function FolderNode({
   onDragEnd(): void;
   onDrop(id: ResearchCategoryId): void;
 }) {
-  const { category, children, total } = folder;
+  const { category, children } = folder;
+  // A system folder counts what it holds as records too: the cast, the places, the themes (from Ken).
+  const total = folder.total + recordsIn(file, category.systemKey);
   const seeded = category.systemKey !== null;
   const shut = collapsed.has(category.id);
   const [asking, setAsking] = useState(false);

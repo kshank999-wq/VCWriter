@@ -25865,3 +25865,5 @@ body.fw-dragging, body.fw-dragging * { user-select: none !important; }
 /* Character tools as sub-tabs of the Character Creator (from Ken). */
 .research-subtabs { padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--gold) 30%, transparent); margin-left: 6px; }
 .character-tabs { display: flex; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--border); }
+/* A system folder's records, above the notes filed in it (from Ken). */
+.research-folder-records { min-height: 360px; max-height: 60vh; overflow: auto; border-bottom: 1px solid var(--border); }
