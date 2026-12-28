@@ -6609,4 +6609,5 @@ export const ES: Readonly<Record<string, string>> = {
   "Add a character first": "Primero añade un personaje",
   "Drag to widen the list": "Arrastra para ensanchar la lista",
   "Drag to widen the list · double-click to put it back": "Arrastra para ensanchar la lista · doble clic para devolverla",
+  "{title} · saved in {path}": "{title} · guardado en {path}",
 };
