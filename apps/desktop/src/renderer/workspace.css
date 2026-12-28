@@ -25839,3 +25839,29 @@ button.row-head.setup-head:hover, button.row-head.thematic-head:hover { color: v
 .dp-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; }
 .dp-badge.dp-confident { color: #6fbf73; border: 1px solid #6fbf73; }
 .dp-badge.dp-check { color: #e0a040; border: 1px solid #e0a040; }
+
+/* **Windows move and stretch** (from Ken: *all windows need to be draggable*):
+   a grip at the top says where to take hold; floating-windows.ts does the rest. */
+[data-floating]::before {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  top: 4px;
+  left: 50%;
+  width: 44px;
+  height: 4px;
+  margin-left: -22px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--muted, #888) 55%, transparent);
+  pointer-events: none;
+}
+body.fw-dragging, body.fw-dragging * { user-select: none !important; }
+
+/* The theme list's edge, to widen it (from Ken). */
+.thematics-list { position: relative; }
+.thematics-grip { position: absolute; top: 0; right: -4px; bottom: 0; width: 8px; cursor: col-resize; z-index: 3; }
+.thematics-grip:hover { background: color-mix(in srgb, var(--gold) 35%, transparent); }
+
+/* Character tools as sub-tabs of the Character Creator (from Ken). */
+.research-subtabs { padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--gold) 30%, transparent); margin-left: 6px; }
+.character-tabs { display: flex; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--border); }

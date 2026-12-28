@@ -1,6 +1,7 @@
 import { tr } from '../i18n/rich';
 import { N_, t } from '../i18n';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { usePreference } from '../use-split';
 import {
   MOTIF_TYPES,
   THEMATIC_STATES,
@@ -66,6 +67,8 @@ const STATE_WORDS: Record<ThematicState, string> = {
 };
 
 export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
+  const grid = useRef<HTMLDivElement>(null);
+  const [listWidth, setListWidth] = usePreference('thematics.listWidth', 260);
   const [kind, setKind] = useState<ThematicKind>('theme');
   const [themeId, setThemeId] = useState<ResearchThemeId | null>(null);
   const [motifId, setMotifId] = useState<ResearchMotifId | null>(null);
@@ -102,8 +105,30 @@ export function ThemesPanel({ file, onUpdate, onGoTo }: ThemesPanelProps) {
   };
 
   return (
-    <div className="thematics">
+    <div className="thematics" ref={grid} style={{ gridTemplateColumns: `${listWidth}px minmax(0, 1fr)` }}>
       <aside className="thematics-list">
+        {/* **The list widens** (from Ken: *the area where you add a theme needs to
+            be draggable so you can expand it*): drag its edge; remembered. */}
+        <div
+          className="thematics-grip"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={t('Drag to widen the list')}
+          title={t('Drag to widen the list · double-click to put it back')}
+          onDoubleClick={() => setListWidth(260)}
+          onPointerDown={(event) => {
+            const box = grid.current?.getBoundingClientRect();
+            if (!box) return;
+            event.preventDefault();
+            const move = (one: PointerEvent) => setListWidth(Math.round(Math.min(Math.max(200, one.clientX - box.left), box.width - 280)));
+            const up = () => {
+              window.removeEventListener('pointermove', move);
+              window.removeEventListener('pointerup', up);
+            };
+            window.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', up);
+          }}
+        />
         <div className="panel-header">
           <div className="tabs" role="tablist" aria-label={t('Themes or motifs')}>
             {(['theme', 'motif'] as const).map((option) => (

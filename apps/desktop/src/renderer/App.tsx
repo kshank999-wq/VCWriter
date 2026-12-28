@@ -290,6 +290,8 @@ export default function App() {
   /** The final check, waiting to let a print or export go ahead. */
   const [finalCheck, setFinalCheck] = useState<null | (() => void)>(null);
   const [sorterOpen, setSorterOpen] = useState(false);
+  /** The Note Sorter was opened from Research: Exit goes back there (from Ken). */
+  const [sorterFromResearch, setSorterFromResearch] = useState(false);
   /**
    * File → New project shows the project screen even with one already open:
    * the format is chosen there, beside the title and a word on what each one
@@ -1599,7 +1601,10 @@ export default function App() {
       onOpenSorter={() => {
         setResearchOpen(false);
         if (away.has('sorter')) openPane('sorter');
-        else setSorterOpen(true);
+        else {
+          setSorterFromResearch(true);
+          setSorterOpen(true);
+        }
       }}
       currentBeatId={selectedBeat?.id ?? null}
       {...(researchView ? { openOn: researchView } : {})}
@@ -1722,7 +1727,12 @@ export default function App() {
     <NoteSorterWindow
       file={file}
       open={sorterOpen && !away.has('sorter')}
-      onClose={() => setSorterOpen(false)}
+      onClose={() => {
+        setSorterOpen(false);
+        // Opened from Research: back to Research, where the writer was.
+        if (sorterFromResearch) setResearchOpen(true);
+        setSorterFromResearch(false);
+      }}
       onUpdate={project.update}
       onSaveAs={saveSomewhere}
       onUndo={project.undo}
@@ -1870,7 +1880,11 @@ export default function App() {
             ? () => (away.has('layout') ? openPane('layout') : setLayoutOpen(true))
             : undefined
         }
-        onOpenSorter={() => (away.has('sorter') ? openPane('sorter') : setSorterOpen(true))}
+        onOpenSorter={() => {
+          setSorterFromResearch(false);
+          if (away.has('sorter')) openPane('sorter');
+          else setSorterOpen(true);
+        }}
         away={detached}
         onBringBack={closePane}
         account={account}

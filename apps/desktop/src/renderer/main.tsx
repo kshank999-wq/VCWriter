@@ -7,6 +7,7 @@ import type { PaneKey } from './panes';
 import './styles.css';
 import './workspace.css';
 import { loadInstalledPacks } from './i18n';
+import { installFloatingWindows } from './floating-windows';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Renderer root element is missing');
@@ -50,6 +51,9 @@ const pane = new URLSearchParams(window.location.search).get('pane');
  */
 document.documentElement.dataset['platform'] = window.vcwriter?.menu?.native?.() ? 'mac' : 'other';
 document.documentElement.dataset['window'] = pane ? 'pane' : 'workspace';
+
+// Every window over the program moves and stretches (from Ken); not a section in a window of its own.
+if (!pane) installFloatingWindows();
 
 /**
  * The installed language packs are read before the first screen, so a writer

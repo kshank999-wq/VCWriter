@@ -6606,4 +6606,7 @@ export const ES: Readonly<Record<string, string>> = {
   "Confident": "Segura",
   "Not dialogue": "No es diálogo",
   "No dialogue left to accept here.": "No queda diálogo por aceptar aquí.",
+  "Add a character first": "Primero añade un personaje",
+  "Drag to widen the list": "Arrastra para ensanchar la lista",
+  "Drag to widen the list · double-click to put it back": "Arrastra para ensanchar la lista · doble clic para devolverla",
 };

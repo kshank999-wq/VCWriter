@@ -789,6 +789,12 @@ export function ResearchBody({
    * the side menu, from a cast row's right-click, from the map and from the
    * review — every one of them the same act, so every one of them comes here.
    */
+  // The Character Creator tab goes back to whoever was last open there, else the first in the cast.
+  const [lastPersonId, setLastPersonId] = useState<CharacterId | null>(null);
+  useEffect(() => {
+    if (selection.kind === 'creator') setLastPersonId(selection.id);
+  }, [selection]);
+  const firstPerson = groups.flatMap((group) => group.characters)[0] ?? null;
   const openCreator = (characterId: CharacterId) => {
     setSelection((current) => {
       if (current.kind !== 'creator') setCameFrom(current);
@@ -1064,43 +1070,6 @@ export function ResearchBody({
                 {waiting > 0 ? <span className="count muted">{waiting}</span> : null}
               </button>
             </li>
-            {/* The Character Creator's two whole-cast readings. Gone with the
-                cast itself on a book: the menu already declined to offer the
-                people, and offering the map of them afterwards would be the
-                same mistake made twice. */}
-            {!instructional ? (
-              <>
-                <li>
-                  <button
-                data-feature="charmap"
-                    type="button"
-                    className={selection.kind === 'charmap' ? 'folder-row selected' : 'folder-row'}
-                    onClick={() => setSelection({ kind: 'charmap' })}
-                  >
-                    <span className="folder-name">{t('Character map')}</span>
-                    <span className="count muted">{file.characterRelationships.length}</span>
-                  </button>
-                </li>
-                <li>
-                  <button
-                data-feature="review"
-                    type="button"
-                    className={selection.kind === 'review' ? 'folder-row selected' : 'folder-row'}
-                    onClick={() => {
-                      // Off the menu it is the review's own opening reading,
-                      // rather than whatever somebody last asked it for.
-                      setReviewOn(null);
-                      setSelection({ kind: 'review' });
-                    }}
-                  >
-                    <span className="folder-name">{t('Character review')}</span>
-                    <span className="count muted">
-                      {file.characterizationItems.length + file.arcPoints.length}
-                    </span>
-                  </button>
-                </li>
-              </>
-            ) : null}
           </ul>
           </div>
 
@@ -1184,6 +1153,41 @@ export function ResearchBody({
           {!instructional ? (
             <>
               <h4>{t('Character Creator')}</h4>
+              {/* **Every character tool under the Character Creator** (from Ken:
+                  *the character creator, character map, character review need to
+                  be under that as sub-tabs. So characters are all in one tab*).
+                  The whole-cast readings sit first beneath it; the people follow. */}
+              <ul className="research-views research-subtabs">
+                <li>
+                  <button
+                data-feature="charmap"
+                    type="button"
+                    className={selection.kind === 'charmap' ? 'folder-row selected' : 'folder-row'}
+                    onClick={() => setSelection({ kind: 'charmap' })}
+                  >
+                    <span className="folder-name">{t('Character map')}</span>
+                    <span className="count muted">{file.characterRelationships.length}</span>
+                  </button>
+                </li>
+                <li>
+                  <button
+                data-feature="review"
+                    type="button"
+                    className={selection.kind === 'review' ? 'folder-row selected' : 'folder-row'}
+                    onClick={() => {
+                      // Off the menu it is the review's own opening reading,
+                      // rather than whatever somebody last asked it for.
+                      setReviewOn(null);
+                      setSelection({ kind: 'review' });
+                    }}
+                  >
+                    <span className="folder-name">{t('Character review')}</span>
+                    <span className="count muted">
+                      {file.characterizationItems.length + file.arcPoints.length}
+                    </span>
+                  </button>
+                </li>
+              </ul>
               {groups.map((group) => (
                 <ul key={group.category?.id ?? 'unfiled'} className="research-views research-cast">
                   {/* The heading is the character **type** — the writer's own
@@ -1360,6 +1364,40 @@ export function ResearchBody({
             backToNotes(dragging.id as ResearchItemId);
           }}
         >
+          {!instructional && (creator || selection.kind === 'charmap' || selection.kind === 'review') ? (
+            <div className="character-tabs" role="tablist" aria-label={t('Character Creator')}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={Boolean(creator)}
+                className={creator ? 'chip on' : 'chip'}
+                disabled={!creator && !firstPerson}
+                title={!creator && !firstPerson ? t('Add a character first') : undefined}
+                onClick={() => {
+                  if (creator) return;
+                  const person = (lastPersonId && file.characters.find((one) => one.id === lastPersonId && !one.deletedAt)) || firstPerson;
+                  if (person) openCreator(person.id);
+                }}
+              >
+                {t('Character Creator')}
+              </button>
+              <button type="button" role="tab" aria-selected={selection.kind === 'charmap'} className={selection.kind === 'charmap' ? 'chip on' : 'chip'} onClick={() => setSelection({ kind: 'charmap' })}>
+                {t('Character map')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={selection.kind === 'review'}
+                className={selection.kind === 'review' ? 'chip on' : 'chip'}
+                onClick={() => {
+                  setReviewOn(null);
+                  setSelection({ kind: 'review' });
+                }}
+              >
+                {t('Character review')}
+              </button>
+            </div>
+          ) : null}
           {creator ? (
             <CharacterCreator
               // Keyed on the person so switching between two of them starts
