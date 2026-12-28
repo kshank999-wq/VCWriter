@@ -35,6 +35,7 @@ import { InnerLifeProvider, innerLifeCount } from './InnerLife';
 import { ChangesPanel } from './AdaptationChanges';
 import { DialoguePass } from './DialoguePass';
 import { HeadingFields, placeFromWords } from './HeadingFields';
+import { ReadBackDialog } from './ReadBackDialog';
 import { tell } from '../ask';
 
 /**
@@ -121,6 +122,7 @@ export function AdaptationWindow({
   const [exporting, setExporting] = useState(false);
   const [innerOpen, setInnerOpen] = useState(false);
   const [changesOpen, setChangesOpen] = useState(false);
+  const [readingBack, setReadingBack] = useState(false);
   const [headingAsk, setHeadingAsk] = useState<{ selection: Selection; heading: SceneHeading } | null>(null);
   const [syncConflict, setSyncConflict] = useState<{ file: ProjectFile; hash: string } | null>(null);
   const [syncSay, setSyncSay] = useState<string | null>(null);
@@ -644,6 +646,10 @@ export function AdaptationWindow({
             <div className="adapt-pane-head">
               <strong>{t('Screenplay')}</strong>
               <span className="muted small">{t('Alt-click a passage on either side to find its match')}</span>
+              {/* Hear the screenplay back (from Ken), each character in their own voice, from the scene the cursor is in. */}
+              <button type="button" className="ghost small" onClick={() => setReadingBack(true)} title={t('Hear the screenplay read aloud, each character in their own voice')}>
+                ▶ {t('Read aloud')}
+              </button>
               {!narrow ? (
                 <button type="button" className="ghost small" onClick={() => setCollapsed(collapsed === 'screenplay' ? 'none' : 'screenplay')} aria-label={t('Collapse the screenplay pane')}>
                   ⇥
@@ -709,6 +715,18 @@ export function AdaptationWindow({
             if (screenplayElementId) screenplayPane.current?.querySelector(`[data-element-id="${screenplayElementId}"]`)?.scrollIntoView({ block: 'center' });
           }}
           onClose={() => setChangesOpen(false)}
+        />
+      ) : null}
+      {draft ? (
+        <ReadBackDialog
+          open={readingBack}
+          file={draft}
+          currentUnitId={
+            (screenplayCursor.current ? draft.beats.find((beat) => beat.manuscript.elements.some((one) => (one.id as string) === screenplayCursor.current))?.unitId : null) ??
+            null
+          }
+          onUpdate={screenplayUpdate}
+          onClose={() => setReadingBack(false)}
         />
       ) : null}
       {headingAsk ? (

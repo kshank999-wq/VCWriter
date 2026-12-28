@@ -6628,4 +6628,5 @@ export const ES: Readonly<Record<string, string>> = {
   "PLACE": "LUGAR",
   "Time of day": "Momento del día",
   "(no time)": "(sin momento)",
+  "Hear the screenplay read aloud, each character in their own voice": "Escucha el guion leído en voz alta, cada personaje con su propia voz",
 };
