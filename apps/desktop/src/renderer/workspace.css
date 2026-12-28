@@ -25908,3 +25908,17 @@ body.fw-dragging, body.fw-dragging * { user-select: none !important; }
 .speaker-option { width: 100%; text-align: left; font-family: var(--script-font, 'Courier Prime', monospace); background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 6px 10px; cursor: pointer; }
 .speaker-option.likely { border-color: var(--gold); }
 .speaker-option:hover { border-color: var(--gold); }
+
+/* What the Adaptation page has sent, highlighted in the novel by label (from Ken). */
+.element .hl-layer { color: transparent !important; }
+.hl-layer mark.hl { color: transparent; border-radius: 2px; }
+.hl-dialogue, .hl-key.hl-dialogue { background: rgba(80, 140, 230, 0.32); }
+.hl-description, .hl-key.hl-description { background: rgba(70, 175, 105, 0.30); }
+.hl-character, .hl-key.hl-character { background: rgba(160, 100, 220, 0.30); }
+.hl-parenthetical, .hl-key.hl-parenthetical { background: rgba(40, 170, 170, 0.30); }
+.hl-voice_over, .hl-key.hl-voice_over { background: rgba(235, 140, 50, 0.32); }
+.hl-thought, .hl-key.hl-thought { background: rgba(200, 90, 160, 0.30); }
+.hl-scene_heading, .hl-key.hl-scene_heading { background: rgba(214, 178, 94, 0.40); }
+.hl-transition, .hl-key.hl-transition { background: rgba(120, 120, 140, 0.30); }
+.hl-skip, .hl-key.hl-skip { background: rgba(130, 130, 130, 0.22); }
+.hl-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }

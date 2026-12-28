@@ -4,7 +4,8 @@ import { beatsForUnit, unitsInStoryOrder } from './selectors.js';
 import { manuscriptSequence } from './dividing.js';
 import { characterSchema, type Character } from './entities/character.js';
 import { newId } from './ids.js';
-import { addCharacter as addCharacterRecord } from './mutations.js';
+import { addCharacter as addCharacterRecord, addResearchItem } from './mutations.js';
+import { fileNoteUnder } from './chapter-notes.js';
 import { addInnerLifeNote } from './inner-life.js';
 import { formatSceneHeading, type SceneHeading } from './scene-heading.js';
 import { baselineAfterCopy } from './adaptation-material.js';
@@ -478,6 +479,9 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
     });
     draft = added.file;
     noteId = added.note.id;
+    // And a note filed under the scene, so it waits in that scene's notes beside
+    // the script — red until it is worked in, green after (from Ken).
+    draft = fileThoughtNote(draft, unitId, anchor.quote);
   } else {
     const landing = landingSpot(draft, current, where.unitId, input.afterScreenplayElementId);
     draft = landing.file;
@@ -527,6 +531,20 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
     novelSceneOrder: sceneLink ? linkedNovelOrder(file, [...one.sceneLinks, sceneLink]) : one.novelSceneOrder,
   }));
   return { file: next, elementIds: madeIds, createdCharacterId };
+};
+
+/** A thought, as a note filed under its screenplay scene: in that scene's list of notes, used or not. */
+const fileThoughtNote = (draft: ProjectFile, unitId: string, passage: string): ProjectFile => {
+  const category =
+    draft.researchCategories.find((one) => one.systemKey === 'notes') ??
+    draft.researchCategories.find((one) => one.systemKey === 'ideas') ??
+    draft.researchCategories[0];
+  if (!category) return draft;
+  const words = passage.replace(/\s+/g, ' ').trim();
+  const title = `Thought: ${words.length > 60 ? `${words.slice(0, 60)}…` : words}`;
+  const added = addResearchItem(draft, { categoryId: category.id, title, body: words });
+  const note = added.researchItems[added.researchItems.length - 1];
+  return note ? fileNoteUnder(added, note.id, { kind: 'section', unitId: unitId as StructuralUnitId }) : added;
 };
 
 /**

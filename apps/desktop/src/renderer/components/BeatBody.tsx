@@ -4,7 +4,7 @@ import { subWords } from '../nouns';
 import { offsetAtPoint, replaceRange, wordAt } from '../writing-edit';
 import { isMisspelled, wordEntries } from './TextMenu';
 import { Fragment, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { ScriptAsidesContext } from './script-asides';
+import { ScriptAsidesContext, TextHighlightsContext, type TextHighlight } from './script-asides';
 import { readPreference } from '../use-split';
 import { createPortal } from 'react-dom';
 import { WritingToolbar } from './WritingToolbar';
@@ -373,6 +373,7 @@ export function BeatBody({
   menuExtra,
 }: BeatBodyProps) {
   const asides = useContext(ScriptAsidesContext);
+  const highlights = useContext(TextHighlightsContext);
   const format = file.project.format;
   const layout = layoutForFile(file);
   const elementTypes = elementTypesFor(format);
@@ -1639,6 +1640,8 @@ export function BeatBody({
           <div className="field">
             {/* The same characters as the box above it, styled: what is typed
                 is what will print, marks and all, in place. */}
+            {/* What the Adaptation page has sent from this paragraph, marked in its label's colour. */}
+            {highlights ? <HighlightLayer text={element.text} marks={highlights(element.id as string)} /> : null}
             <div className="ink" aria-hidden="true">
               <Marked text={element.text} markers={markers} />
             </div>
@@ -3426,6 +3429,32 @@ function PutAFigureHere({
           {t('Put it in')}
         </button>
       </div>
+    </div>
+  );
+}
+
+/** The paragraph's words, invisible, with the marked stretches coloured: drawn under the ink. */
+function HighlightLayer({ text, marks }: { text: string; marks: readonly TextHighlight[] | null }) {
+  if (!marks || marks.length === 0) return null;
+  const sorted = [...marks].filter((one) => one.end > one.start).sort((a, b) => a.start - b.start);
+  const parts: React.ReactNode[] = [];
+  let at = 0;
+  sorted.forEach((mark, index) => {
+    const start = Math.max(mark.start, at);
+    const end = Math.min(mark.end, text.length);
+    if (end <= start) return;
+    if (start > at) parts.push(text.slice(at, start));
+    parts.push(
+      <mark key={index} className={`hl hl-${mark.kind}`}>
+        {text.slice(start, end)}
+      </mark>,
+    );
+    at = end;
+  });
+  if (at < text.length) parts.push(text.slice(at));
+  return (
+    <div className="ink hl-layer" aria-hidden="true">
+      {parts}
     </div>
   );
 }

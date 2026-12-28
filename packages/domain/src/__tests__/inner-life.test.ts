@@ -190,3 +190,20 @@ describe('the Must show list', () => {
     expect(isWritersAct(file, changed)).toBe(true);
   });
 });
+
+describe('a Thought in its scene’s notes', () => {
+  it('files a note under the screenplay scene, waiting there until it is used', async () => {
+    const { noteUsed } = await import('../index.js');
+    const { file } = withThoughts();
+    const draft = draftOf(file.adaptations[0]!);
+    const notes = draft.researchItems.filter((item) => item.title.startsWith('Thought:'));
+    expect(notes.map((item) => item.body)).toEqual([
+      'She thought of her mother, who had never once apologised.',
+      'She wondered whether Dell had always hated her.',
+    ]);
+    expect(notes.every((item) => !noteUsed(draft, item))).toBe(true);
+    // Filed under the scene the thought is in.
+    const scene = draft.innerLifeNotes[0]!.unitId;
+    expect(notes.every((item) => item.place?.type === 'unit' && item.place.id === scene)).toBe(true);
+  });
+});

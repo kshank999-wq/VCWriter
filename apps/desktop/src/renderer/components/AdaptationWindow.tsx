@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   adaptationOf,
+  beatsForUnit,
+  resolveAnchor,
+  type StructuralUnitId,
   addScreenplayCharacter,
   detectDialogue,
   changeCount,
@@ -38,6 +41,7 @@ import { ChangesPanel } from './AdaptationChanges';
 import { DialoguePass } from './DialoguePass';
 import { HeadingFields, placeFromWords } from './HeadingFields';
 import { ReadBackDialog } from './ReadBackDialog';
+import { TextHighlightsContext, type TextHighlight } from './script-asides';
 import { tell } from '../ask';
 
 /**
@@ -84,6 +88,8 @@ interface Selection {
   start: number;
   end: number;
   text: string;
+  /** Nothing was selected: the cursor was only in the paragraph, so the whole of it stands. */
+  whole?: boolean;
 }
 
 export function AdaptationWindow({
@@ -161,7 +167,7 @@ export function AdaptationWindow({
     if (!elementId) return;
     const value = active.value ?? '';
     const [from, to] = active.selectionStart === active.selectionEnd ? [0, value.length] : [active.selectionStart, active.selectionEnd ?? 0];
-    setSelection({ elementId, start: from, end: to, text: value.slice(from, to) });
+    setSelection({ elementId, start: from, end: to, text: value.slice(from, to), whole: active.selectionStart === active.selectionEnd });
   }, []);
   useEffect(() => {
     if (!open) return undefined;
@@ -190,7 +196,8 @@ export function AdaptationWindow({
     }
     // A scene heading is built in its parts first: INT./EXT., the place, the time (from Ken).
     if (label === 'scene_heading' && !heading) {
-      const place = placeFromWords(selection.text);
+      // Only words chosen name the place; a paragraph the cursor is merely in leaves it to be typed.
+      const place = selection.whole ? '' : placeFromWords(selection.text);
       const record = (draft?.locations ?? []).concat(file.locations ?? []).find((one) => one.name.toUpperCase() === place);
       setHeadingAsk({ selection, heading: { setting: record?.setting || 'INT.', place, time: record?.time || 'DAY' } });
       return;
@@ -264,6 +271,27 @@ export function AdaptationWindow({
   });
 
   // ---------------------------------------------------- status in the margin
+  /**
+   * **What has been sent stays highlighted** (from Ken), each in its label's
+   * colour: dialogue, description, character and the rest, and skipped words
+   * greyed. Read off the links as they stand, so a deleted screenplay line
+   * takes its highlight with it.
+   */
+  const highlights = useMemo(() => {
+    if (!adaptation) return null;
+    const byElement = new Map<string, TextHighlight[]>();
+    const add = (elementId: string, mark: TextHighlight) => byElement.set(elementId, [...(byElement.get(elementId) ?? []), mark]);
+    for (const link of liveLinks(adaptation)) {
+      const at = resolveAnchor(file, link.anchor);
+      if (at) add(at.elementId, { start: at.start, end: at.end, kind: link.label });
+    }
+    for (const skip of adaptation.skips) {
+      const at = resolveAnchor(file, skip.anchor);
+      if (at) add(at.elementId, { start: at.start, end: at.end, kind: 'skip' });
+    }
+    return (elementId: string) => byElement.get(elementId) ?? null;
+  }, [file, adaptation]);
+
   // Phase 4: what changed in the novel since it was sent, worked out from both as they are.
   const changes = useMemo(() => (adaptation ? passageChanges(file, adaptation) : []), [file, adaptation]);
   const statusRules = useMemo(() => {
@@ -301,18 +329,37 @@ export function AdaptationWindow({
   }, [adaptation, changes]);
 
   /** Clicking a sent passage brings its match into view in the other pane. */
+  /**
+   * A scene heading added by hand has no words of the novel's behind it: it
+   * goes to the start of the chapter its scene was made for (from Ken: *if you
+   * highlight the scene heading, it'll take the cursor to that place in the
+   * novel*).
+   */
+  const chapterStartFor = (screenplayElementId: string): string | undefined => {
+    if (!adaptation || !draft) return undefined;
+    const beat = draft.beats.find((one) => one.manuscript.elements.some((element) => (element.id as string) === screenplayElementId));
+    const line = beat?.manuscript.elements.find((element) => (element.id as string) === screenplayElementId);
+    if (!beat || line?.type !== 'scene_heading') return undefined;
+    const novelUnitId = adaptation.sceneLinks.find((one) => one.screenplayUnitId === (beat.unitId as string))?.novelUnitId;
+    if (!novelUnitId) return undefined;
+    const first = beatsForUnit(file, novelUnitId as StructuralUnitId).flatMap((one) => one.manuscript.elements)[0];
+    return first ? (first.id as string) : undefined;
+  };
+
   const jump = (from: 'novel' | 'screenplay', elementId: string) => {
     if (!adaptation) return;
     const live = liveLinks(adaptation);
     const match =
       from === 'novel'
         ? live.find((link) => link.anchor.elementId === elementId)?.screenplayElementId
-        : live.find((link) => link.screenplayElementId === elementId)?.anchor.elementId;
+        : (live.find((link) => link.screenplayElementId === elementId)?.anchor.elementId ?? chapterStartFor(elementId));
     if (!match) return;
     const pane = from === 'novel' ? screenplayPane.current : novelPane.current;
     const target = pane?.querySelector(`[data-element-id="${match}"]`);
     if (target) {
       target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      // In the novel, the cursor goes there too.
+      if (from === 'screenplay') (target.querySelector('textarea') as HTMLTextAreaElement | null)?.focus({ preventScroll: true });
       target.classList.add('adapt-flash');
       window.setTimeout(() => target.classList.remove('adapt-flash'), 1200);
     }
@@ -601,6 +648,7 @@ export function AdaptationWindow({
               ) : null}
             </div>
             {mode === 'manuscript' ? (
+              <TextHighlightsContext.Provider value={highlights}>
               <StoryView
                 file={file}
                 selectedBeatId={null}
@@ -611,6 +659,7 @@ export function AdaptationWindow({
                 onTitleFocused={() => undefined}
                 dictationShortcut={null}
               />
+              </TextHighlightsContext.Provider>
             ) : mode === 'dialogue' ? (
               <DialoguePass
                 file={file}
@@ -693,6 +742,7 @@ export function AdaptationWindow({
       <footer className="adapt-labels" role="toolbar" aria-label={t('Labels')}>
         {LABELS.map((one) => (
           <button key={one.id} type="button" className="chip" title={`Ctrl+${one.key}`} onMouseDown={(event) => event.preventDefault()} onClick={() => send(one.id)}>
+            <span className={`hl-key hl-${one.id}`} aria-hidden="true" />
             {t(one.name)} <span className="muted small">Ctrl+{one.key}</span>
           </button>
         ))}
