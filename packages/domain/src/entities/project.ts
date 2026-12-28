@@ -340,6 +340,13 @@ export const projectSchema = z.object({
   posterAssetId: id<AssetId>().nullable().default(null),
   lastOpenedAt: isoDateTime().nullable().default(null),
   /**
+   * **Where the project is saved** (from Ken: *when a file is saved as to a
+   * location, that location is embedded in the project*). Written with every
+   * save to the file it is saved in, Save As included, so the project itself
+   * says where it lives, wherever it is opened from. Null until first saved.
+   */
+  savedPath: z.string().nullable().default(null),
+  /**
    * Where this copy stands against a Writers Room's master (addendum 07 §14).
    *
    * On the **document** rather than in a per-device setting, because it is a

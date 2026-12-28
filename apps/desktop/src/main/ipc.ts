@@ -731,7 +731,8 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
             ? { ...file, project: { ...file.project, title: typed } }
             : file;
 
-        const saved = await saveProject(choice.filePath, named);
+        // The place chosen goes into the project (from Ken): it says where it lives.
+        const saved = await saveProject(choice.filePath, { ...named, project: { ...named.project, savedPath: choice.filePath } });
         // Putting a project somewhere says where this writer keeps them.
         await rememberHome(dirname(saved.path));
         await rememberRecent(saved.path, named.project.title);

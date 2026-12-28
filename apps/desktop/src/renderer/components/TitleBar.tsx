@@ -107,7 +107,7 @@ export function TitleBar({
             spelling rather than the name the writer chose the project by — to
             whoever happened to rest a pointer on the title, which is the one
             place a fact that decides every noun on the screen may not live. */}
-        <strong className="project-title" title={file.project.title}>
+        <strong className="project-title" title={file.project.savedPath ? t('{title} · saved in {path}', { title: file.project.title, path: file.project.savedPath }) : file.project.title}>
           {file.project.title}
         </strong>
       </div>

@@ -200,9 +200,17 @@ export const useProject = (writable = true): UseProjectResult => {
     dirtyRef.current = false;
     setSaveState('saving');
 
+    // The project says where it is saved (from Ken): the place it is being written to, kept in it.
+    const placed =
+      currentFile.project.savedPath === currentPath ? currentFile : { ...currentFile, project: { ...currentFile.project, savedPath: currentPath } };
+    if (placed !== currentFile) {
+      fileRef.current = placed;
+      setFile(placed);
+    }
+
     const result = await window.vcwriter.saveProject({
       path: currentPath,
-      file: currentFile,
+      file: placed,
       ...(hashRef.current ? { previousHash: hashRef.current } : {}),
       snapshot: savesSinceSnapshotRef.current + 1 >= snapshotEvery,
     });
@@ -269,11 +277,13 @@ export const useProject = (writable = true): UseProjectResult => {
       // A new name typed in the dialog is the project's now (main renamed it
       // in what it wrote): the title bar and everything else say it too.
       const written = result.data.file as ProjectFile | undefined;
-      if (written && written.project.title !== currentFile.project.title) {
-        const renamed = { ...currentFile, project: { ...currentFile.project, title: written.project.title } };
-        fileRef.current = renamed;
-        setFile(renamed);
-      }
+      // The new name, if one was typed, and the new place: both are the project's now.
+      const moved = {
+        ...currentFile,
+        project: { ...currentFile.project, title: written?.project.title ?? currentFile.project.title, savedPath: result.data.path },
+      };
+      fileRef.current = moved;
+      setFile(moved);
       // The history is this document's and comes with it — unlike `adopt`,
       // which is for arriving at a *different* document (§6c's dropped
       // histories). The same book in a new file is the same book.
