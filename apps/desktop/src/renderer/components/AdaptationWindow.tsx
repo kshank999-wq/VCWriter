@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   adaptationOf,
+  addScreenplayCharacter,
+  detectDialogue,
   changeCount,
   passageChanges,
   startMaterialBaseline,
@@ -123,6 +125,17 @@ export function AdaptationWindow({
   const [innerOpen, setInnerOpen] = useState(false);
   const [changesOpen, setChangesOpen] = useState(false);
   const [readingBack, setReadingBack] = useState(false);
+  const [speakerAsk, setSpeakerAsk] = useState<{ label: Label; selection: Selection } | null>(null);
+  /** The speaker the next send uses, chosen in the picker: applied once the state has it. */
+  const [sendAfterPick, setSendAfterPick] = useState<{ label: Label; selection: Selection } | null>(null);
+  useEffect(() => {
+    if (sendAfterPick && speakerId) {
+      const go = sendAfterPick;
+      setSendAfterPick(null);
+      send(go.label, undefined, go.selection);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sendAfterPick, speakerId]);
   const [headingAsk, setHeadingAsk] = useState<{ selection: Selection; heading: SceneHeading } | null>(null);
   const [syncConflict, setSyncConflict] = useState<{ file: ProjectFile; hash: string } | null>(null);
   const [syncSay, setSyncSay] = useState<string | null>(null);
@@ -183,8 +196,9 @@ export function AdaptationWindow({
       return;
     }
     const entry = LABELS.find((one) => one.id === label)!;
-    if (entry.speaks && !speakerId && label !== 'character' && label !== 'parenthetical' && label !== 'thought') {
-      setNotice(t('Choose who is speaking first, from the list beside the labels.'));
+    // No speaker yet: the line asks who it is, from a list, as a screenplay does (from Ken).
+    if (entry.speaks && !speakerId && (label === 'dialogue' || label === 'voice_over' || label === 'character')) {
+      setSpeakerAsk({ label, selection });
       return;
     }
     let created: string | null = null;
@@ -194,7 +208,9 @@ export function AdaptationWindow({
         start: selection.start,
         end: selection.end,
         label,
-        speakerId: entry.speaks && speakerId ? speakerId : null,
+        // A speaker is a novel character, or (s:…) one made in the screenplay alone.
+        speakerId: entry.speaks && speakerId && !speakerId.startsWith('s:') ? speakerId : null,
+        screenplaySpeakerId: entry.speaks && speakerId.startsWith('s:') ? speakerId.slice(2) : null,
         afterScreenplayElementId: screenplayCursor.current,
         heading: heading ?? null,
       });
@@ -210,7 +226,7 @@ export function AdaptationWindow({
           : t('Sent as {label}.', { label: t(entry.name) }),
     );
     // A character made by this send: their introduction is the next step.
-    if (created && speakerId) setIntroFor(speakerId);
+    if (created && speakerId && !speakerId.startsWith('s:')) setIntroFor(speakerId);
   };
 
   /** Tag the selected novel passage Must show: an item on the speaker's screenplay list. */
@@ -455,6 +471,8 @@ export function AdaptationWindow({
   }
 
   const novelCharacters = file.characters.filter((one) => !one.deletedAt);
+  // Characters made in the screenplay alone, not from anyone in the novel.
+  const screenplayOnly = draft.characters.filter((one) => !one.deletedAt && !adaptation.characterLinks.some((link) => link.screenplayCharacterId === one.id));
   const needing = adaptation.characterLinks.filter((link) => link.introductionStatus === 'needed');
   const misplaced = misplacedIntroductions(adaptation);
   const scenes = breakdown(file, adaptation);
@@ -690,6 +708,11 @@ export function AdaptationWindow({
                 {one.name}
               </option>
             ))}
+            {screenplayOnly.map((one) => (
+              <option key={one.id} value={`s:${one.id}`}>
+                {t('{name} (screenplay only)', { name: one.name })}
+              </option>
+            ))}
           </select>
         </label>
         <span className="adapt-selection muted small" role="status">
@@ -727,6 +750,36 @@ export function AdaptationWindow({
           }
           onUpdate={screenplayUpdate}
           onClose={() => setReadingBack(false)}
+        />
+      ) : null}
+      {speakerAsk ? (
+        <SpeakerPicker
+          file={file}
+          adaptationId={id}
+          selection={speakerAsk.selection}
+          people={novelCharacters.map((one) => ({ value: one.id as string, name: one.name }))}
+          screenplayOnly={screenplayOnly.map((one) => ({ value: `s:${one.id}`, name: one.name }))}
+          onPick={(value) => {
+            const ask = speakerAsk;
+            setSpeakerAsk(null);
+            setSpeakerId(value);
+            setSendAfterPick(ask);
+          }}
+          onNew={(name) => {
+            const ask = speakerAsk;
+            setSpeakerAsk(null);
+            let made: string | null = null;
+            onUpdate((current) => {
+              const result = addScreenplayCharacter(current, id, name);
+              made = result.characterId;
+              return result.file;
+            });
+            if (made) {
+              setSpeakerId(`s:${made}`);
+              setSendAfterPick(ask);
+            }
+          }}
+          onClose={() => setSpeakerAsk(null)}
         />
       ) : null}
       {headingAsk ? (
@@ -1032,5 +1085,84 @@ function ExportDialog({ exported, onExport, onClose }: { exported: boolean; onEx
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * **Who is speaking?** (from Ken: highlight dialogue, press Dialogue, and it
+ * asks what the character is, with a list, as a screenplay does). The novel's
+ * characters and the screenplay's own, the likeliest first-marked from the
+ * dialogue rules, and a new name typed at the end (made in the screenplay
+ * alone; nothing goes back to the novel).
+ */
+function SpeakerPicker({
+  file,
+  adaptationId,
+  selection,
+  people,
+  screenplayOnly,
+  onPick,
+  onNew,
+  onClose,
+}: {
+  file: ProjectFile;
+  adaptationId: string;
+  selection: Selection;
+  people: { value: string; name: string }[];
+  screenplayOnly: { value: string; name: string }[];
+  onPick(value: string): void;
+  onNew(name: string): void;
+  onClose(): void;
+}) {
+  const likely = useMemo(() => {
+    const adaptation = adaptationOf(file, adaptationId);
+    if (!adaptation) return null;
+    const lines = detectDialogue(file, adaptation, { elementIds: new Set([selection.elementId]) });
+    return lines.find((line) => line.start <= selection.end && line.end >= selection.start)?.speakerId ?? null;
+  }, [file, adaptationId, selection]);
+  const [typed, setTyped] = useState('');
+  const all = [...people, ...screenplayOnly];
+  const match = typed.trim() ? all.filter((one) => one.name.toLowerCase().includes(typed.trim().toLowerCase())) : all;
+  return (
+    <form
+      className="adapt-dialog speaker-picker"
+      role="dialog"
+      aria-label={t('Who is speaking?')}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const exact = all.find((one) => one.name.toLowerCase() === typed.trim().toLowerCase());
+        if (exact) onPick(exact.value);
+        else if (match.length === 1 && typed.trim()) onPick(match[0]!.value);
+        else if (typed.trim()) onNew(typed.trim());
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onClose();
+      }}
+    >
+      <h3>{t('Who is speaking?')}</h3>
+      <p className="muted small">{selection.text.length > 90 ? `${selection.text.slice(0, 90)}…` : selection.text}</p>
+      <input autoFocus aria-label={t('Character name')} placeholder={t('Type to find a character, or a new name')} value={typed} onChange={(event) => setTyped(event.target.value)} />
+      <ul className="speaker-list">
+        {match.map((one) => (
+          <li key={one.value}>
+            <button type="button" className={one.value === likely ? 'speaker-option likely' : 'speaker-option'} onClick={() => onPick(one.value)}>
+              {one.name.toUpperCase()}
+              {one.value === likely ? <span className="muted small"> · {t('likeliest')}</span> : null}
+              {one.value.startsWith('s:') ? <span className="muted small"> · {t('screenplay only')}</span> : null}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {typed.trim() && !all.some((one) => one.name.toLowerCase() === typed.trim().toLowerCase()) ? (
+        <button type="button" className="ghost" onClick={() => onNew(typed.trim())}>
+          {t('New character: {name}', { name: typed.trim().toUpperCase() })}
+        </button>
+      ) : null}
+      <div className="adapt-dialog-acts">
+        <button type="button" className="ghost" onClick={onClose}>
+          {t('Cancel')}
+        </button>
+      </div>
+    </form>
   );
 }

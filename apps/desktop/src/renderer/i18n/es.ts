@@ -6629,4 +6629,10 @@ export const ES: Readonly<Record<string, string>> = {
   "Time of day": "Momento del día",
   "(no time)": "(sin momento)",
   "Hear the screenplay read aloud, each character in their own voice": "Escucha el guion leído en voz alta, cada personaje con su propia voz",
+  "{name} (screenplay only)": "{name} (solo en el guion)",
+  "Who is speaking?": "¿Quién habla?",
+  "Type to find a character, or a new name": "Escribe para buscar un personaje, o un nombre nuevo",
+  "likeliest": "más probable",
+  "screenplay only": "solo en el guion",
+  "New character: {name}": "Personaje nuevo: {name}",
 };

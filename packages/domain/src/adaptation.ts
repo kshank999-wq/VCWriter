@@ -4,6 +4,7 @@ import { beatsForUnit, unitsInStoryOrder } from './selectors.js';
 import { manuscriptSequence } from './dividing.js';
 import { characterSchema, type Character } from './entities/character.js';
 import { newId } from './ids.js';
+import { addCharacter as addCharacterRecord } from './mutations.js';
 import { addInnerLifeNote } from './inner-life.js';
 import { formatSceneHeading, type SceneHeading } from './scene-heading.js';
 import { baselineAfterCopy } from './adaptation-material.js';
@@ -379,6 +380,11 @@ export interface SendInput {
    * and then day, night*). The scene's boxes on the track read the same three.
    */
   heading?: SceneHeading | null;
+  /**
+   * A speaker who is only in the screenplay (from Ken: pick the character from
+   * a list, or name a new one): used as is, and nothing goes back to the novel.
+   */
+  screenplaySpeakerId?: string | null;
 }
 
 export interface SendResult {
@@ -420,6 +426,8 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
     next = ensured.file;
     if (ensured.created) createdCharacterId = ensured.screenplayCharacterId;
     speaker = draftOf(adaptationOf(next, adaptationId)!).characters.find((one) => (one.id as string) === ensured.screenplayCharacterId) ?? null;
+  } else if (input.screenplaySpeakerId) {
+    speaker = draftOf(adaptationOf(next, adaptationId)!).characters.find((one) => (one.id as string) === input.screenplaySpeakerId && !one.deletedAt) ?? null;
   }
 
   const current = adaptationOf(next, adaptationId)!;
@@ -550,6 +558,23 @@ export const addSceneHeading = (file: ProjectFile, adaptationId: string, novelUn
   parsed.set(draft, draft);
   const sceneLinks = [...adaptation.sceneLinks, { novelUnitId, screenplayUnitId: unitId }];
   return withAdaptation(file, adaptationId, (one) => ({ ...one, draft, sceneLinks, novelSceneOrder: linkedNovelOrder(file, sceneLinks) }));
+};
+
+/**
+ * A character made in the screenplay alone, by name (from Ken: name a new one
+ * as the line is sent). Not added to the novel. Returns the screenplay's
+ * character with that name if there already is one.
+ */
+export const addScreenplayCharacter = (file: ProjectFile, adaptationId: string, name: string): { file: ProjectFile; characterId: string | null } => {
+  const adaptation = adaptationOf(file, adaptationId);
+  const trimmed = name.replace(/\s+/g, ' ').trim();
+  if (!adaptation || !trimmed) return { file, characterId: null };
+  const draft = draftOf(adaptation);
+  const same = draft.characters.find((one) => !one.deletedAt && one.name.toLowerCase() === trimmed.toLowerCase());
+  if (same) return { file, characterId: same.id as string };
+  const made = addCharacterRecord(draft, { name: trimmed });
+  const person = made.characters[made.characters.length - 1]!;
+  return { file: withDraft(file, adaptationId, () => made), characterId: person.id as string };
 };
 
 // ------------------------------------------------------ introductions

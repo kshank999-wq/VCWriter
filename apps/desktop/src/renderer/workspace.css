@@ -25903,3 +25903,8 @@ body.fw-dragging, body.fw-dragging * { user-select: none !important; }
 .heading-fields { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .heading-fields input { min-width: 180px; font-family: var(--script-font, 'Courier Prime', monospace); text-transform: uppercase; }
 .heading-preview { font-family: var(--script-font, 'Courier Prime', monospace); }
+/* Who is speaking? (from Ken) */
+.speaker-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 40vh; overflow: auto; }
+.speaker-option { width: 100%; text-align: left; font-family: var(--script-font, 'Courier Prime', monospace); background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 6px 10px; cursor: pointer; }
+.speaker-option.likely { border-color: var(--gold); }
+.speaker-option:hover { border-color: var(--gold); }

@@ -269,3 +269,23 @@ describe('a scene heading built from its parts', () => {
     expect(passageStatus(file.adaptations[0]!, para(file, 'Mara set').id as string)).toBe('sent');
   });
 });
+
+describe('a speaker picked as the line is sent', () => {
+  it('takes a character made in the screenplay alone, and leaves the novel’s list alone', async () => {
+    const { addScreenplayCharacter } = await import('../index.js');
+    const made = createAdaptation(novel());
+    const named = addScreenplayCharacter(made.file, made.adaptation.id, 'Christian');
+    expect(named.file.characters.map((one) => one.name)).toEqual(made.file.characters.map((one) => one.name));
+    const sent = sendPassage(named.file, made.adaptation.id, {
+      ...range(named.file, 'You opened', '“You opened it,”'),
+      label: 'dialogue',
+      screenplaySpeakerId: named.characterId,
+    }).file;
+    expect(screenplayLines(sent, made.adaptation.id)).toEqual([
+      ['character', 'CHRISTIAN'],
+      ['dialogue', 'You opened it.'],
+    ]);
+    // The same name again is the same person.
+    expect(addScreenplayCharacter(sent, made.adaptation.id, 'christian').characterId).toBe(named.characterId);
+  });
+});
