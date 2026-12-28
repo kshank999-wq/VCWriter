@@ -253,3 +253,19 @@ describe('the linked screenplay file', () => {
     expect(draftChangedSinceSync(file, id)).toBe(true);
   });
 });
+
+describe('a scene heading built from its parts', () => {
+  it('sends INT./EXT., the place and the time, which the track reads back', async () => {
+    const { sceneHeadingOf } = await import('../index.js');
+    const made = createAdaptation(novel());
+    const file = sendPassage(made.file, made.adaptation.id, {
+      ...range(made.file, 'Mara set', 'The kitchen was cold.'),
+      label: 'scene_heading',
+      heading: { setting: 'INT.', place: 'the kitchen', time: 'NIGHT' },
+    }).file;
+    const draft = draftOf(file.adaptations[0]!);
+    expect(screenplayLines(file, made.adaptation.id)[0]).toEqual(['scene_heading', 'INT. THE KITCHEN - NIGHT']);
+    expect(sceneHeadingOf(draft, unitsInStoryOrder(draft)[0]!.id)).toEqual({ setting: 'INT.', place: 'THE KITCHEN', time: 'NIGHT' });
+    expect(passageStatus(file.adaptations[0]!, para(file, 'Mara set').id as string)).toBe('sent');
+  });
+});

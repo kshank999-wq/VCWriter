@@ -25899,3 +25899,7 @@ body.fw-dragging, body.fw-dragging * { user-select: none !important; }
 /* The cast takes its share of the column and scrolls; the list to place follows it. */
 .research-embedded.with-places { flex: 0 0 auto; max-height: 45vh; overflow: auto; }
 .research-contents > .tp { flex: none; }
+/* A scene heading in its parts (from Ken). */
+.heading-fields { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.heading-fields input { min-width: 180px; font-family: var(--script-font, 'Courier Prime', monospace); text-transform: uppercase; }
+.heading-preview { font-family: var(--script-font, 'Courier Prime', monospace); }

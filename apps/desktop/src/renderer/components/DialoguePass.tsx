@@ -12,6 +12,9 @@ import {
   setNarrator,
   setSuggestParentheticals,
   suggestedHeading,
+  formatSceneHeading,
+  parseSceneHeading,
+  type SceneHeading,
   todaysWriting,
   unitsInStoryOrder,
   type DetectedLine,
@@ -20,6 +23,7 @@ import {
   type SpeakerReason,
 } from '@vcwriter/domain';
 import { N_, t, useLanguage } from '../i18n';
+import { HeadingFields } from './HeadingFields';
 
 /**
  * **The dialogue pass** (the adaptation spec, Phase 3): the dialogue the app
@@ -62,7 +66,7 @@ export function DialoguePass({
   const units = unitsInStoryOrder(file);
   const [scope, setScope] = useState<'today' | 'chapter'>(today ? 'today' : 'chapter');
   const [chapterId, setChapterId] = useState<string>((units[0]?.id as string) ?? '');
-  const [heading, setHeading] = useState<{ unitId: string; text: string } | null>(null);
+  const [heading, setHeading] = useState<{ unitId: string; heading: SceneHeading } | null>(null);
 
   const lines = useMemo(() => {
     if (scope === 'today' && today) {
@@ -148,7 +152,7 @@ export function DialoguePass({
       {byChapter.map(({ unit, lines: mine }) => {
         const confident = mine.filter((line) => line.confidence === 'confident' && line.speakerId);
         const suggestion = suggestedHeading(file, unit.id as string);
-        const headingText = heading?.unitId === unit.id ? heading.text : (suggestion?.text ?? '');
+        const parts: SceneHeading = heading?.unitId === unit.id ? heading.heading : suggestion ? parseSceneHeading(suggestion.text) : { setting: 'INT.', place: '', time: 'DAY' };
         const hasScene = adaptation.sceneLinks.some((one) => one.novelUnitId === unit.id);
         return (
           <section key={unit.id} className="dp-chapter">
@@ -164,14 +168,14 @@ export function DialoguePass({
                 className="dp-heading"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (!headingText.trim()) return;
-                  onUpdate((current) => addSceneHeading(current, adaptationId, unit.id as string, headingText));
+                  if (!parts.place.trim()) return;
+                  onUpdate((current) => addSceneHeading(current, adaptationId, unit.id as string, formatSceneHeading(parts)));
                   setHeading(null);
                 }}
               >
                 <span className="muted small">{suggestion ? t('Scene heading, from {place} on file:', { place: suggestion.place }) : t('Scene heading:')}</span>
-                <input aria-label={t('Scene heading')} placeholder={t('INT. PLACE - DAY')} value={headingText} onChange={(event) => setHeading({ unitId: unit.id as string, text: event.target.value })} />
-                <button type="submit" className="ghost small" disabled={!headingText.trim()}>
+                <HeadingFields value={parts} onChange={(next) => setHeading({ unitId: unit.id as string, heading: next })} />
+                <button type="submit" className="ghost small" disabled={!parts.place.trim()}>
                   {t('Add heading')}
                 </button>
               </form>

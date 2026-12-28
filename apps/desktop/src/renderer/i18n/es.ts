@@ -6622,4 +6622,10 @@ export const ES: Readonly<Record<string, string>> = {
   "No characters yet.": "Aún no hay personajes.",
   "{placed} of {count} moments placed": "{placed} de {count} momentos colocados",
   "Not under a trait": "Sin rasgo",
+  "Interior or exterior, the place, and the time of day. The new scene on the track shows the same.": "Interior o exterior, el lugar y el momento del día. La nueva escena en la pista muestra lo mismo.",
+  "Add the scene": "Añadir la escena",
+  "Interior or exterior": "Interior o exterior",
+  "PLACE": "LUGAR",
+  "Time of day": "Momento del día",
+  "(no time)": "(sin momento)",
 };

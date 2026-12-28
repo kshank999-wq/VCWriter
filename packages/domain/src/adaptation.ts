@@ -5,6 +5,7 @@ import { manuscriptSequence } from './dividing.js';
 import { characterSchema, type Character } from './entities/character.js';
 import { newId } from './ids.js';
 import { addInnerLifeNote } from './inner-life.js';
+import { formatSceneHeading, type SceneHeading } from './scene-heading.js';
 import { baselineAfterCopy } from './adaptation-material.js';
 
 /** The novel's scenes that have a screenplay scene, in the novel's order. */
@@ -372,6 +373,12 @@ export interface SendInput {
   speakerId?: string | null;
   /** The screenplay element the cursor is after, if the writer placed it. */
   afterScreenplayElementId?: string | null;
+  /**
+   * For a Scene heading: the writer's INT./EXT., place and time (from Ken: the
+   * heading *needs to be divided into interior, exterior … and then the heading,
+   * and then day, night*). The scene's boxes on the track read the same three.
+   */
+  heading?: SceneHeading | null;
 }
 
 export interface SendResult {
@@ -417,7 +424,7 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
 
   const current = adaptationOf(next, adaptationId)!;
   let draft = draftOf(current);
-  const text = copyFor(input.label, anchor.quote);
+  const text = input.label === 'scene_heading' && input.heading ? formatSceneHeading(input.heading) : copyFor(input.label, anchor.quote);
   const made: ManuscriptElement[] = [];
   // A Thought makes a note, not a line: its link points at the note.
   let noteId: string | null = null;

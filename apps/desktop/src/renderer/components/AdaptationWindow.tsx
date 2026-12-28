@@ -25,6 +25,7 @@ import {
   syncOf,
   unlinkedCopy,
   type AdaptationLabel,
+  type SceneHeading,
   type BeatId,
   type ProjectFile,
 } from '@vcwriter/domain';
@@ -33,6 +34,7 @@ import { StoryView } from './StoryView';
 import { InnerLifeProvider, innerLifeCount } from './InnerLife';
 import { ChangesPanel } from './AdaptationChanges';
 import { DialoguePass } from './DialoguePass';
+import { HeadingFields, placeFromWords } from './HeadingFields';
 import { tell } from '../ask';
 
 /**
@@ -119,6 +121,7 @@ export function AdaptationWindow({
   const [exporting, setExporting] = useState(false);
   const [innerOpen, setInnerOpen] = useState(false);
   const [changesOpen, setChangesOpen] = useState(false);
+  const [headingAsk, setHeadingAsk] = useState<{ selection: Selection; heading: SceneHeading } | null>(null);
   const [syncConflict, setSyncConflict] = useState<{ file: ProjectFile; hash: string } | null>(null);
   const [syncSay, setSyncSay] = useState<string | null>(null);
   const novelPane = useRef<HTMLDivElement>(null);
@@ -164,9 +167,17 @@ export function AdaptationWindow({
   }, [open]);
 
   // ------------------------------------------------------------- sending
-  const send = (label: Label) => {
+  const send = (label: Label, heading?: SceneHeading, chosen: Selection | null = selection) => {
+    const selection = chosen;
     if (!id || !selection || selection.end <= selection.start) {
       setNotice(t('Select words in the novel first, or put the cursor in a paragraph to use the whole of it.'));
+      return;
+    }
+    // A scene heading is built in its parts first: INT./EXT., the place, the time (from Ken).
+    if (label === 'scene_heading' && !heading) {
+      const place = placeFromWords(selection.text);
+      const record = (draft?.locations ?? []).concat(file.locations ?? []).find((one) => one.name.toUpperCase() === place);
+      setHeadingAsk({ selection, heading: { setting: record?.setting || 'INT.', place, time: record?.time || 'DAY' } });
       return;
     }
     const entry = LABELS.find((one) => one.id === label)!;
@@ -183,6 +194,7 @@ export function AdaptationWindow({
         label,
         speakerId: entry.speaks && speakerId ? speakerId : null,
         afterScreenplayElementId: screenplayCursor.current,
+        heading: heading ?? null,
       });
       created = result.createdCharacterId;
       return result.file;
@@ -698,6 +710,31 @@ export function AdaptationWindow({
           }}
           onClose={() => setChangesOpen(false)}
         />
+      ) : null}
+      {headingAsk ? (
+        <form
+          className="adapt-dialog"
+          role="dialog"
+          aria-label={t('Scene heading')}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const ask = headingAsk;
+            setHeadingAsk(null);
+            send('scene_heading', ask.heading, ask.selection);
+          }}
+        >
+          <h3>{t('Scene heading')}</h3>
+          <p className="muted small">{t('Interior or exterior, the place, and the time of day. The new scene on the track shows the same.')}</p>
+          <HeadingFields value={headingAsk.heading} onChange={(heading) => setHeadingAsk({ ...headingAsk, heading })} autoFocus />
+          <div className="adapt-dialog-acts">
+            <button type="submit" className="primary" disabled={!headingAsk.heading.place.trim()}>
+              {t('Add the scene')}
+            </button>
+            <button type="button" className="ghost" onClick={() => setHeadingAsk(null)}>
+              {t('Cancel')}
+            </button>
+          </div>
+        </form>
       ) : null}
       {exporting ? <ExportDialog exported={Boolean(path)} onExport={(include) => void doExport(include)} onClose={() => setExporting(false)} /> : null}
     </div>
