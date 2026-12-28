@@ -343,7 +343,7 @@ function InnerLifePanel({
             </select>
           </div>
           {notes.length === 0 ? (
-            <p className="muted small">{(file.innerLifeNotes ?? []).length === 0 ? t('No notes yet. In the Adaptation page, label a thought in the novel Thought (Ctrl+8) and it waits here as a note.') : t('No notes match.')}</p>
+            <p className="muted small">{(file.innerLifeNotes ?? []).length === 0 ? t('No notes yet. In the Adaptation page, label a thought in the novel Thought (Ctrl+6) and it waits here as a note.') : t('No notes match.')}</p>
           ) : null}
           <ul className="il-list">
             {notes.map((note) => (

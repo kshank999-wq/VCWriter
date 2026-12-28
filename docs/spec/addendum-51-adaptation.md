@@ -327,3 +327,25 @@ never called).
 - **Phase 5**: optional AI labelling (the spec's open question on its cost).
 - The tags do not yet draw a mark on the tagged line in the script; the panel
   lists where each item is shown.
+
+## Changes from Ken after the phases (28 December 2026)
+
+- **Fewer labels**: Parenthetical and Transition are gone from the label bar
+  ("not necessary"; transitions belong to the shooting script), and so is the
+  Dialogue tab's parenthetical-from-the-tag option. The shortcuts are now
+  Scene heading Ctrl+1, Description Ctrl+2, Character Ctrl+3, Dialogue Ctrl+4,
+  Voice-over Ctrl+5, Thought Ctrl+6 and Skip Ctrl+0.
+- **Voice-over is the narrator**: the Dialogue tab's Narrator when one is set,
+  else a NARRATOR made in the screenplay alone (NARRATOR (V.O.)). It does not
+  ask who is speaking.
+- **Dialogue asks who is speaking** when no speaker is chosen. It offers a list
+  of the novel's characters and the screenplay's own, with the likeliest
+  marked, or a new name made in the screenplay alone. The quotation marks come
+  off.
+- **Scene headings are built in their parts**: INT./EXT., an editable place
+  and a time of day, from the scene dialog's own lists.
+- **Sent words stay highlighted** in the novel in their label's colour.
+  Clicking a heading in the screenplay puts the novel's cursor at its place.
+- **A Thought also files a note** under its scene, red or green in that scene's
+  notes.
+- **Read aloud**: the screenplay pane's Read aloud reads the screenplay back.

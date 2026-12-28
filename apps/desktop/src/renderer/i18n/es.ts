@@ -6516,7 +6516,7 @@ export const ES: Readonly<Record<string, string>> = {
   "Mark solved by the line I am on": "Marcar como resuelta con la línea en la que estoy",
   "Back to the note": "Volver a la nota",
   "Every character": "Todos los personajes",
-  "No notes yet. In the Adaptation page, label a thought in the novel Thought (Ctrl+8) and it waits here as a note.": "Aún no hay notas. En la página Adaptación, etiqueta un pensamiento de la novela como Pensamiento (Ctrl+8) y esperará aquí como nota.",
+  "No notes yet. In the Adaptation page, label a thought in the novel Thought (Ctrl+6) and it waits here as a note.": "Aún no hay notas. En la página Adaptación, etiqueta un pensamiento de la novela como Pensamiento (Ctrl+6) y esperará aquí como nota.",
   "No notes match.": "Ninguna nota coincide.",
   "No one in particular": "Nadie en particular",
   "Select the script text that shows it, then press Tag.": "Selecciona el texto del guion que lo muestra y pulsa Etiqueta.",

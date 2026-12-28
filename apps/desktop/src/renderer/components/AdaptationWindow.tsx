@@ -64,10 +64,8 @@ const LABELS: ReadonlyArray<{ id: Label; name: string; key: string; speaks?: boo
   { id: 'description', name: N_('Description'), key: '2' },
   { id: 'character', name: N_('Character'), key: '3', speaks: true },
   { id: 'dialogue', name: N_('Dialogue'), key: '4', speaks: true },
-  { id: 'parenthetical', name: N_('Parenthetical'), key: '5', speaks: true },
-  { id: 'transition', name: N_('Transition'), key: '6' },
-  { id: 'voice_over', name: N_('Voice-over'), key: '7', speaks: true },
-  { id: 'thought', name: N_('Thought'), key: '8', speaks: true },
+  { id: 'voice_over', name: N_('Voice-over'), key: '5', speaks: true },
+  { id: 'thought', name: N_('Thought'), key: '6', speaks: true },
   { id: 'skip', name: N_('Skip'), key: '0' },
 ];
 
@@ -204,12 +202,20 @@ export function AdaptationWindow({
     }
     const entry = LABELS.find((one) => one.id === label)!;
     // No speaker yet: the line asks who it is, from a list, as a screenplay does (from Ken).
-    if (entry.speaks && !speakerId && (label === 'dialogue' || label === 'voice_over' || label === 'character')) {
+    if (entry.speaks && !speakerId && (label === 'dialogue' || label === 'character')) {
       setSpeakerAsk({ label, selection });
       return;
     }
     let created: string | null = null;
     onUpdate((current) => {
+      // **Voice-over is the narrator** (from Ken): the novel's narrator where the
+      // Dialogue tab names one, else a NARRATOR in the screenplay alone.
+      if (label === 'voice_over') {
+        const narratorId = adaptationOf(current, id)?.narratorId ?? null;
+        if (narratorId) return sendPassage(current, id, { elementId: selection.elementId, start: selection.start, end: selection.end, label, speakerId: narratorId, afterScreenplayElementId: screenplayCursor.current }).file;
+        const narrator = addScreenplayCharacter(current, id, 'Narrator');
+        return sendPassage(narrator.file, id, { elementId: selection.elementId, start: selection.start, end: selection.end, label, screenplaySpeakerId: narrator.characterId, afterScreenplayElementId: screenplayCursor.current }).file;
+      }
       const result = sendPassage(current, id, {
         elementId: selection.elementId,
         start: selection.start,
@@ -256,7 +262,7 @@ export function AdaptationWindow({
     setNotice(t('Added to the Must show list.'));
   };
 
-  // Shortcuts: Ctrl+1 to Ctrl+8, Ctrl+0 for Skip, while the page is open.
+  // Shortcuts: Ctrl+1 to Ctrl+6, Ctrl+0 for Skip, while the page is open.
   useEffect(() => {
     if (!open) return undefined;
     const keys = (event: KeyboardEvent) => {

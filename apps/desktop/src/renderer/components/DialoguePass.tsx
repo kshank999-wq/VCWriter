@@ -10,7 +10,6 @@ import {
   rejectLine,
   setDialogueStyle,
   setNarrator,
-  setSuggestParentheticals,
   suggestedHeading,
   formatSceneHeading,
   parseSceneHeading,
@@ -139,10 +138,7 @@ export function DialoguePass({
             </option>
           ))}
         </select>
-        <label className="adapt-toggle" title={t('Off by default: too many parentheticals read badly.')}>
-          <input type="checkbox" checked={adaptation.suggestParentheticals} onChange={(event) => onUpdate((current) => setSuggestParentheticals(current, adaptationId, event.target.checked))} />{' '}
-          {t('Parenthetical from the tag (said quietly)')}
-        </label>
+        {/* No parentheticals from the tag (from Ken: not necessary). */}
         <span className="adapt-gap" />
         <button type="button" className="ghost small" onClick={() => onUpdate((current) => finishPass(current, adaptationId))} title={t('What is there now is what the next Today’s writing is measured from.')}>
           {t('Finish this pass')}
