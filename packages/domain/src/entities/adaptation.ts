@@ -98,6 +98,23 @@ export const adaptationSceneLinkSchema = z.object({
 export const DIALOGUE_STYLES = ['double', 'single', 'dash'] as const;
 export type DialogueStyle = (typeof DIALOGUE_STYLES)[number];
 
+/** Phase 5: the parts of the prose an AI reading can name (from the spec). */
+export const AI_PARTS = ['description', 'action', 'thought', 'backstory', 'setting', 'introduction'] as const;
+export type AiPart = (typeof AI_PARTS)[number];
+
+export const aiSuggestionSchema = z.object({
+  id: z.string(),
+  elementId: z.string(),
+  start: z.number().int().min(0),
+  end: z.number().int().min(0),
+  quote: z.string(),
+  part: z.enum(AI_PARTS),
+  /** For an introduction: who is introduced, as the novel names them. */
+  character: z.string().nullable().default(null),
+  state: z.enum(['open', 'accepted', 'rejected']).default('open'),
+});
+export type AiSuggestion = z.infer<typeof aiSuggestionSchema>;
+
 export const adaptationSchema = z.object({
   id: z.string(),
   /** Its name in the list: a novel may have more than one (a feature and a pilot). */
@@ -136,6 +153,8 @@ export const adaptationSchema = z.object({
   suggestParentheticals: z.boolean().default(false),
   /** Who “I” is in a first-person novel: “I said” then names them. */
   narratorId: z.string().nullable().default(null),
+  /** Phase 5: what an AI reading named, as labels to approve. */
+  aiSuggestions: z.array(aiSuggestionSchema).default([]),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

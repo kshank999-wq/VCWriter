@@ -349,3 +349,42 @@ never called).
 - **A Thought also files a note** under its scene, red or green in that scene's
   notes.
 - **Read aloud**: the screenplay pane's Read aloud reads the screenplay back.
+
+## Phase 5 as built: AI labels (28 December 2026)
+
+From Ken: *all AI assisted is by paying for a certain amount of tokens … All AI
+is a separate cost … it's not included in the 19.99.* That answers the spec's
+open question. AI labels are paid for in **edit credits** (addendum 47): the
+same balance, ledger and packs as the AI check.
+
+- **Off until turned on, per project** (`adaptation.aiOn`). The AI labels tab
+  explains what happens first. Off, there is no path that sends anything: the
+  only call is behind the switch (*with AI off, no manuscript text leaves the
+  computer*).
+- **What is sent**: only the chosen chapter's paragraphs not yet sent or
+  skipped (`paragraphsForReading`), and the characters' names. The page says
+  so beside the button, and shows the words, the cost in credits and the
+  balance before the press. A long chapter goes in runs of at most 6,000 words
+  (`MAX_RUN_WORDS`).
+- **The server** (`/api/ai/adaptation-parts`, `lib/ai-adaptation.ts`):
+  - Uses the same model and rates as the AI check (`DEEP_CHECK_MODEL`), at low
+    effort, on the server: no key in the app.
+  - Charged first, with `chargeForRun`, and given back if the reading fails.
+    The token cost is written on the ledger row.
+- **It cannot write**: the answer's only fields are a paragraph id, a quote and
+  one of six parts (description, action, thought, backstory, setting,
+  introduction).
+- **The guard**: `guardSuggestions` keeps a quote only if it is found word for
+  word in its own paragraph. It runs on the server and again in the app.
+  Dropped ones are counted and said (*AI output is limited to labels on
+  existing text; sent text matches the novel word for word*).
+- **Approving**: each suggestion shows the quote in place, its part and the
+  label it would send as, with Accept, Not this and Show.
+  - Description and action send as Description.
+  - Thought and backstory send as Thought (an inner-life note).
+  - A setting opens the heading builder.
+  - An introduction sends as Description.
+- **Tested**: in the domain (guard, unhandled paragraphs, accept and reject).
+  In the preview with a stand-in server answer: off sends nothing; the
+  paraphrase was dropped; accepting a setting and a thought worked. A real
+  reading needs the live key and credits; it was not run here.

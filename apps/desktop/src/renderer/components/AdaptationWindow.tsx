@@ -39,6 +39,7 @@ import { StoryView } from './StoryView';
 import { InnerLifeProvider, innerLifeCount } from './InnerLife';
 import { ChangesPanel } from './AdaptationChanges';
 import { DialoguePass } from './DialoguePass';
+import { AiLabels } from './AiLabels';
 import { HeadingFields, placeFromWords } from './HeadingFields';
 import { ReadBackDialog } from './ReadBackDialog';
 import { TextHighlightsContext, type TextHighlight } from './script-asides';
@@ -114,7 +115,7 @@ export function AdaptationWindow({
   const id = adaptation?.id ?? null;
   const draft = useMemo(() => (adaptation ? draftOf(adaptation) : null), [adaptation]);
 
-  const [mode, setMode] = useState<'manuscript' | 'breakdown' | 'dialogue'>('manuscript');
+  const [mode, setMode] = useState<'manuscript' | 'breakdown' | 'dialogue' | 'ai'>('manuscript');
   const [selection, setSelection] = useState<Selection | null>(null);
   const [speakerId, setSpeakerId] = useState<string>('');
   const [lockScroll, setLockScroll] = useState(false);
@@ -562,6 +563,9 @@ export function AdaptationWindow({
           <button type="button" className={mode === 'dialogue' ? 'chip on' : 'chip'} aria-pressed={mode === 'dialogue'} onClick={() => setMode('dialogue')} title={t('The dialogue the app found, with each speaker guessed')}>
             {t('Dialogue')}
           </button>
+          <button type="button" className={mode === 'ai' ? 'chip on' : 'chip'} aria-pressed={mode === 'ai'} onClick={() => setMode('ai')} title={t('Optional AI suggestions for labels, paid in edit credits')}>
+            {t('AI labels')}
+          </button>
         </span>
         <label className="adapt-toggle">
           <input type="checkbox" checked={lockScroll} onChange={(event) => setLockScroll(event.target.checked)} /> {t('Lock scroll')}
@@ -666,6 +670,17 @@ export function AdaptationWindow({
                 dictationShortcut={null}
               />
               </TextHighlightsContext.Provider>
+            ) : mode === 'ai' ? (
+              <AiLabels
+                file={file}
+                adaptationId={id}
+                onUpdate={onUpdate}
+                onShow={(elementId) => {
+                  setMode('manuscript');
+                  window.setTimeout(() => novelPane.current?.querySelector(`[data-element-id="${elementId}"]`)?.scrollIntoView({ block: 'center' }), 60);
+                }}
+                onHeading={(chosen) => send('scene_heading', undefined, { ...chosen, whole: false })}
+              />
             ) : mode === 'dialogue' ? (
               <DialoguePass
                 file={file}

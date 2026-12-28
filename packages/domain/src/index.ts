@@ -247,3 +247,4 @@ export * from './dialogue-detect.js';
 export * from './place-in-scene.js';
 export * from './removed-writing.js';
 export * from './entities/removed-writing.js';
+export * from './adaptation-ai.js';

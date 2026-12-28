@@ -23,6 +23,7 @@ import {
   type RecoveryReason,
   type SceneVerdict,
   type DeepCheckAnswer,
+  type AdaptationPartsAnswer,
   type EditCreditStanding,
   languagePackIdSchema,
   packCatalogSchema,
@@ -1160,6 +1161,22 @@ export const createBrowserBridge = (): BrowserBridge => {
         return ok(payload);
       } catch {
         return fail('The AI check could not be sent. Check your connection.');
+      }
+    },
+
+    async adaptationParts(input) {
+      try {
+        const response = await fetch('/api/ai/adaptation-parts', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(input),
+        });
+        const payload = (await response.json().catch(() => null)) as (AdaptationPartsAnswer & { error?: string }) | null;
+        if (!response.ok || !payload?.suggestions) return fail(payload?.error ?? `The AI reading failed (${response.status})`);
+        return ok(payload);
+      } catch {
+        return fail('The AI reading could not be sent. Check your connection.');
       }
     },
 

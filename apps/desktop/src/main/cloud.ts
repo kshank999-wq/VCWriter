@@ -25,6 +25,8 @@ import {
   type CaptureItem,
   type DeepCheckAnswer,
   type DeepCheckInput,
+  type AdaptationPartsInput,
+  type AdaptationPartsAnswer,
   type EditCreditStanding,
   type MergeResult,
   type PhoneProjectName,
@@ -416,6 +418,26 @@ export const requestDeepCheck = async (input: DeepCheckInput): Promise<DeepCheck
   const payload = (await response.json().catch(() => null)) as (Partial<DeepCheckAnswer> & { error?: string }) | null;
   if (!response.ok || !payload?.findings) throw new CloudError(payload?.error ?? t('The AI check failed ({status})', { status: response.status }));
   return payload as DeepCheckAnswer;
+};
+
+/**
+ * **AI labels for the adaptation** (Phase 5): a chapter's unhandled paragraphs
+ * and the cast's names go to vc-writer.com, paid for in edit credits; quotes
+ * and part names come back.
+ */
+export const requestAdaptationParts = async (input: AdaptationPartsInput): Promise<AdaptationPartsAnswer> => {
+  const { data, error } = await supabase().auth.getSession();
+  if (error || !data.session) throw new CloudError(t('Sign in to use AI labels.'));
+  const response = await fetch(`${SITE_URL}/api/ai/adaptation-parts`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${data.session.access_token}` },
+    body: JSON.stringify(input),
+  }).catch(() => {
+    throw new CloudError(t('vc-writer.com could not be reached. Check your connection and try again.'));
+  });
+  const payload = (await response.json().catch(() => null)) as (Partial<AdaptationPartsAnswer> & { error?: string }) | null;
+  if (!response.ok || !payload?.suggestions) throw new CloudError(payload?.error ?? t('The AI reading failed ({status})', { status: response.status }));
+  return payload as AdaptationPartsAnswer;
 };
 
 /** The writer's edit-credit balance. Costs nothing and reaches no model. */

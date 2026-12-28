@@ -4,6 +4,8 @@ import type {
   CaptureItem,
   DeepCheckAnswer,
   DeepCheckInput,
+  AdaptationPartsAnswer,
+  AdaptationPartsInput,
   EditCreditStanding,
   PhoneProjectName,
   Comment,
@@ -458,6 +460,8 @@ export interface VcWriterApi {
   }): Promise<DesktopApiResult<SceneVerdict>>;
   /** One run of the paid AI check (addendum 47). Findings only; never replacement text. */
   deepCheck?(input: DeepCheckInput): Promise<DesktopApiResult<DeepCheckAnswer>>;
+  /** Phase 5 of the adaptation: AI labels for a chapter's paragraphs, paid in edit credits. */
+  adaptationParts?(input: AdaptationPartsInput): Promise<DesktopApiResult<AdaptationPartsAnswer>>;
   /** The writer's edit-credit balance, in words. */
   editCredits?(): Promise<DesktopApiResult<EditCreditStanding>>;
   /** Whether a read can be asked for, and if not, what to tell the writer. */
@@ -746,6 +750,7 @@ const api: VcWriterApi = {
   reviewScene: (input) => ipcRenderer.invoke('cloud:reviewScene', input),
   sceneReviewStatus: () => ipcRenderer.invoke('cloud:sceneReviewStatus'),
   deepCheck: (input) => ipcRenderer.invoke('cloud:deepCheck', input),
+  adaptationParts: (input) => ipcRenderer.invoke('cloud:adaptationParts', input),
   editCredits: () => ipcRenderer.invoke('cloud:editCredits'),
   suggestLearningAid: (input) => ipcRenderer.invoke('cloud:suggestLearningAid', input),
   learningAidStatus: () => ipcRenderer.invoke('cloud:learningAidStatus'),

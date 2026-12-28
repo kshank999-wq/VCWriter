@@ -23,6 +23,8 @@ import {
   type ProjectFormat,
   type DeepCheckAnswer,
   type DeepCheckInput,
+  type AdaptationPartsInput,
+  type AdaptationPartsAnswer,
   type EditCreditStanding,
 } from '@vcwriter/domain';
 import { exportProjectPdf, printProject, type PrintKind } from './export-pdf';
@@ -48,6 +50,7 @@ import {
   requestNoteCategories,
   sceneReviewStatus,
   requestDeepCheck,
+  requestAdaptationParts,
   editCreditStanding,
   signOut,
   syncProject,
@@ -1263,6 +1266,14 @@ export const registerIpcHandlers = (getWindow: () => BrowserWindow | null, panes
   ipcMain.handle('cloud:deepCheck', async (_event, input: DeepCheckInput): Promise<DesktopApiResult<DeepCheckAnswer>> => {
     try {
       return ok(await requestDeepCheck(input));
+    } catch (cause) {
+      return fail(cause);
+    }
+  });
+
+  ipcMain.handle('cloud:adaptationParts', async (_event, input: AdaptationPartsInput): Promise<DesktopApiResult<AdaptationPartsAnswer>> => {
+    try {
+      return ok(await requestAdaptationParts(input));
     } catch (cause) {
       return fail(cause);
     }

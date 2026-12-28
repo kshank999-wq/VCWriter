@@ -103,6 +103,7 @@ export const createAdaptation = (file: ProjectFile, input: { name?: string } = {
     passPrints: {},
     suggestParentheticals: false,
     narratorId: null,
+    aiSuggestions: [],
     createdAt: at,
     updatedAt: at,
   };
