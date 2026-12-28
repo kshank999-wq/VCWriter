@@ -25867,3 +25867,16 @@ body.fw-dragging, body.fw-dragging * { user-select: none !important; }
 .character-tabs { display: flex; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--border); }
 /* A system folder's records, above the notes filed in it (from Ken). */
 .research-folder-records { min-height: 360px; max-height: 60vh; overflow: auto; border-bottom: 1px solid var(--border); }
+
+/* **The notes beside the page are always whole** (from Ken: the side list was
+   clipped off). The page scrolls sideways in its own column at any zoom; the
+   notes take the width the divider gives them. */
+.writer-body:not(.comparing) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  overflow-x: hidden;
+}
+.writer-page-column { min-width: 0; overflow-x: auto; }
+.writer-body:not(.comparing) > .writer-page-column > .writer-sheet { max-width: none; }
+.writer-body > .element-notes:not(.folded) { width: var(--writer-notes, 300px); }
+.writer-divider { align-self: stretch; width: 8px; margin: 0 -4px; cursor: col-resize; border-radius: 4px; position: sticky; top: 0; min-height: 200px; }
+.writer-divider:hover { background: color-mix(in srgb, var(--gold) 35%, transparent); }

@@ -6610,4 +6610,6 @@ export const ES: Readonly<Record<string, string>> = {
   "Drag to widen the list": "Arrastra para ensanchar la lista",
   "Drag to widen the list · double-click to put it back": "Arrastra para ensanchar la lista · doble clic para devolverla",
   "{title} · saved in {path}": "{title} · guardado en {path}",
+  "Drag to widen or narrow the notes": "Arrastra para ensanchar o estrechar las notas",
+  "Drag to widen or narrow the notes · double-click to put it back": "Arrastra para ensanchar o estrechar las notas · doble clic para devolverlas",
 };

@@ -220,6 +220,8 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
    * right). Opened with the tab or Notes, for this visit.
    */
   const [planOpen, setPlanOpen] = useState(false);
+  const writerBody = useRef<HTMLDivElement>(null);
+  const [notesWidth, setNotesWidth] = usePreference('writer.notesWidth', 300);
   useEffect(() => setPlanOpen(false), [beat.id]);
   const planCount = beatNotes.filter((note) => !noteUsed(file, note)).length;
 
@@ -720,7 +722,13 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
         ]
           .filter(Boolean)
           .join(' ')}
+        ref={writerBody}
+        style={{ '--writer-notes': `${notesWidth}px` } as React.CSSProperties}
       >
+        {/* **The page scrolls in its own column** (from Ken: the notes list was clipped off
+            the side). The page keeps its shape at any zoom and scrolls sideways here, so
+            whatever sits beside it is always whole. */}
+        <div className="writer-page-column">
         {/* The page itself, at the size it prints, scaled by the zoom. */}
         <div
           className="writer-sheet"
@@ -871,6 +879,7 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
               ))
             : null}
         </div>
+        </div>
 
         {/* The drafts beside the working one. Each is a draft of its own, so
             typing in one never touches another (from Ken: *we need to have
@@ -938,6 +947,30 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
                 .querySelector(`.writer-sheet [data-mark-number="${note.number}"]`)
                 ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
             }
+          />
+        ) : null}
+        {/* The line between the page and the notes drags (from Ken: *all the dividing lines
+            should be draggable*): wider notes, narrower page, and back. Remembered. */}
+        {beside === 0 && !marking && planOpen ? (
+          <div
+            className="writer-divider"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={t('Drag to widen or narrow the notes')}
+            title={t('Drag to widen or narrow the notes · double-click to put it back')}
+            onDoubleClick={() => setNotesWidth(300)}
+            onPointerDown={(event) => {
+              const box = writerBody.current?.getBoundingClientRect();
+              if (!box) return;
+              event.preventDefault();
+              const move = (one: PointerEvent) => setNotesWidth(Math.round(Math.min(Math.max(200, box.right - one.clientX - 16), box.width - 320)));
+              const up = () => {
+                window.removeEventListener('pointermove', move);
+                window.removeEventListener('pointerup', up);
+              };
+              window.addEventListener('pointermove', move);
+              window.addEventListener('pointerup', up);
+            }}
           />
         ) : null}
         {beside === 0 && !marking ? (
