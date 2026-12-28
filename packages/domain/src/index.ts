@@ -244,3 +244,4 @@ export * from './inner-life.js';
 export * from './adaptation-material.js';
 export * from './adaptation-changes.js';
 export * from './dialogue-detect.js';
+export * from './place-in-scene.js';

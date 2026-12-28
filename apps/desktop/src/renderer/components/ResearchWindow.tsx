@@ -79,6 +79,11 @@ import {
   foldFolders,
   importFiles,
   type NotePlace,
+  beatForPlace,
+  placeInScene,
+  placeTraitInScene,
+  placedAt,
+  type CharacterTraitId,
 } from '@vcwriter/domain';
 import { PopOutButton } from './PopOutButton';
 import { InlineText } from './InlineText';
@@ -97,6 +102,7 @@ import { GraveyardPanel } from './GraveyardPanel';
 import { ImportNotesPanel, readOne } from './ImportNotesPanel';
 import { LinksTimeline } from './LinksTimeline';
 import { LocationsPanel } from './LocationsPanel';
+import { ToPlace, type Placing } from './ToPlace';
 import { ThemesPanel } from './ThemesPanel';
 import { CastPanel } from './CastPanel';
 import { CharacterCreator, type CreatorTab } from './CharacterCreator';
@@ -422,6 +428,9 @@ export function ResearchBody({
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
   const [dragging, setDragging] = useState<{ kind: 'item' | 'folder' | 'capture'; id: string } | null>(null);
+  /** Character work or a theme being dragged onto a scene in the outline (from Ken). */
+  const [placing, setPlacing] = useState<Placing | null>(null);
+  const [placeSay, setPlaceSay] = useState<string | null>(null);
   /**
    * The chapter whose own page is open (addendum 28 §4a).
    *
@@ -1536,9 +1545,16 @@ export function ResearchBody({
               and the notes about them below it. Two views of the same
               folder rather than two folders both called Characters. */}
           {isCastFolder ? (
-            <div className="research-embedded">
+            <div className="research-embedded with-places">
               <CastPanel file={file} onUpdate={onUpdate} onOpenCreator={openCreator} />
             </div>
+          ) : null}
+          {/* Character work and themes, to sort into scenes in the outline beside (from Ken). */}
+          {isCastFolder || isThemesFolder ? (
+            <>
+              {placeSay ? <p className="tp-say" role="status">{placeSay}</p> : null}
+              <ToPlace file={file} show={isCastFolder ? 'characters' : 'themes'} outlineShown={outlineShown} onPlacing={setPlacing} onShowOutline={() => showOutline(true)} />
+            </>
           ) : null}
           {isPlacesFolder ? (
             <div className="research-embedded research-folder-records">
@@ -1820,6 +1836,19 @@ export function ResearchBody({
           <OutlineSidebar
             file={file}
             dragging={dragging}
+            placing={placing !== null}
+            onPlace={(place) => {
+              const what = placing;
+              setPlacing(null);
+              if (!what) return;
+              if (!beatForPlace(file, place)) {
+                setPlaceSay(t('That row is not in the writing yet, so nothing can be placed in it. Send it to the track first.'));
+                return;
+              }
+              setPlaceSay(null);
+              onUpdate((current) => (what.kind === 'trait' ? placeTraitInScene(current, what.id as CharacterTraitId, place).file : placeInScene(current, what, place).file));
+            }}
+            placedCount={(place) => placedAt(file, place).length}
             selectedId={selectedItemId}
             onFile={(what, place) => void fileUnder(what, place)}
             onDragNote={(id) => setDragging(id ? { kind: 'item', id: id as string } : null)}

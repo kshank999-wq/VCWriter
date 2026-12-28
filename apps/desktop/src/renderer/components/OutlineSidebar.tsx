@@ -53,6 +53,15 @@ export interface OutlineSidebarProps {
    * Its folder and every folder above it open, and it is scrolled to and lit.
    */
   reveal?: { id: ResearchItemId; nonce: number } | null;
+  /**
+   * **Character work being sorted into a scene** (from Ken): a trait, a
+   * moment, an arc point or a theme dragged from Research. A row takes it as
+   * it takes a note, and `onPlace` puts it in that row's scene.
+   */
+  placing?: boolean;
+  onPlace?(place: NotePlace): void;
+  /** How much has been placed in a row's scene, shown on the row. */
+  placedCount?(place: NotePlace): number;
 }
 
 const KIND_LABEL: Record<OutlineFolder['kind'], string> = {
@@ -83,7 +92,7 @@ const kindLabel = (file: ProjectFile, kind: OutlineFolder['kind']): string => {
   return t(KIND_LABEL[kind]);
 };
 
-export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote, onSelect, onRewrite, onHide, openKey = null, onOpenFolder, onFold, onBackToNotes, reveal = null }: OutlineSidebarProps) {
+export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote, onSelect, onRewrite, onHide, openKey = null, onOpenFolder, onFold, onBackToNotes, reveal = null, placing = false, onPlace, placedCount }: OutlineSidebarProps) {
   useLanguage();
   const folders = useMemo(() => outlineFolders(file), [file]);
   /** Folds of folders with no outline row to keep them on (or all, without `onFold`). */
@@ -145,12 +154,16 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reveal?.nonce]);
   const [over, setOver] = useState<string | null>(null);
-  const droppable = dragging !== null && dragging.kind !== 'folder';
+  const droppable = (dragging !== null && dragging.kind !== 'folder') || placing;
   const fromBook = folders.some((folder) => !folder.fromOutline) && folders.some((folder) => folder.fromOutline);
 
   const drop = (folder: OutlineFolder) => (event: DragEvent) => {
     event.preventDefault();
     setOver(null);
+    if (placing) {
+      onPlace?.(folder.place);
+      return;
+    }
     if (!dragging || dragging.kind === 'folder') return;
     onFile({ kind: dragging.kind, id: dragging.id }, folder.place);
   };
@@ -244,6 +257,11 @@ export function OutlineSidebar({ file, dragging, selectedId, onFile, onDragNote,
                         {KIND_MARK[folder.kind]}
                       </span>
                       <span className="research-outline-title">{label}</span>
+                      {placedCount && placedCount(folder.place) > 0 ? (
+                        <span className="research-outline-placed" title={t('{count} pieces of character work and theme placed in this scene', { count: placedCount(folder.place) })}>
+                          ◆ {placedCount(folder.place)}
+                        </span>
+                      ) : null}
                       {!open && hiddenUnder(index) > 0 ? (
                         <span className="research-outline-hidden" title={`${hiddenUnder(index)} folded away inside`}>
                           {hiddenUnder(index)}

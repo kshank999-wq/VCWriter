@@ -25880,3 +25880,22 @@ body.fw-dragging, body.fw-dragging * { user-select: none !important; }
 .writer-body > .element-notes:not(.folded) { width: var(--writer-notes, 300px); }
 .writer-divider { align-self: stretch; width: 8px; margin: 0 -4px; cursor: col-resize; border-radius: 4px; position: sticky; top: 0; min-height: 200px; }
 .writer-divider:hover { background: color-mix(in srgb, var(--gold) 35%, transparent); }
+
+/* To place in scenes (from Ken): character work and themes, dragged onto the outline. */
+.tp { padding: 10px 14px; display: grid; gap: 8px; border-top: 1px solid var(--border); }
+.tp-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.tp-person h4 { margin: 8px 0 4px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); }
+.tp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.tp-moments { padding-left: 18px; }
+.tp-row { display: flex; gap: 8px; align-items: baseline; padding: 4px 8px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel-2); cursor: grab; }
+.tp-row:active { cursor: grabbing; }
+.tp-text { flex: 1; min-width: 0; }
+.tp-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; align-self: center; }
+.tp-dot.tp-green { background: #3fae6a; } .tp-dot.tp-red { background: #d0564b; } .tp-dot.tp-grey { background: #8a8a8a; }
+.tp-word { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.tp-word.tp-green { color: #3fae6a; } .tp-word.tp-red { color: #d0564b; } .tp-word.tp-grey { color: #8a8a8a; }
+.tp-say { margin: 6px 14px 0; color: #e0a040; }
+.research-outline-placed { margin-left: auto; font-size: 10px; color: #3fae6a; white-space: nowrap; }
+/* The cast takes its share of the column and scrolls; the list to place follows it. */
+.research-embedded.with-places { flex: 0 0 auto; max-height: 45vh; overflow: auto; }
+.research-contents > .tp { flex: none; }

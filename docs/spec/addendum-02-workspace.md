@@ -3515,3 +3515,28 @@ places, filed and used; the outline in the collection's shape, each tale's row
 tied to its story marker so the sections nest under it, and a fourth tale (*The
 Fall of the House of Usher*) planned as rows not yet on the track; and a
 Sculptor map of the three tales with the cast, places and themes placed.
+
+## Research: sorting character work into scenes (December 2026)
+
+From Ken: *you create plots or arcs or characterizations, and then you need to
+see if those are used in the script. That's the purpose of the research
+section … as you create characterization traits, you can sort those into the
+scene.*
+
+- **The list:** the Characters folder, under the cast, and the Themes folder
+  list **To place in scenes**: each character's traits with their moments,
+  their arc points, and the themes and motifs. Each is marked Used (green),
+  Not used (red) or Set aside (grey). *Only what is not used* filters to the
+  red ones.
+- **Placing:** drag one onto a row of the outline beside, as a note is filed
+  there. That places it in the row's scene (`place-in-scene.ts`):
+  - a passage row places it in that passage;
+  - a chapter or section row places it in the first beat of its scene;
+  - a row not yet in the writing says so and places nothing.
+- **Same link as the Creator:** it is the usage link the Character Creator
+  pins, so it turns green, and red again when the scene goes, by the same rule.
+  A whole trait places its first moment not yet used, or a new moment named
+  after it.
+- **Counts on the rows:** each outline row shows how much is placed there
+  (◆ n). A passage counts its own, and a chapter all of it.
+- One undo step each.
