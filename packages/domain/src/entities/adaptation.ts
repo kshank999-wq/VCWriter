@@ -17,6 +17,8 @@ import { z } from 'zod';
 /** What a passage is labelled as. `description` is the screenplay's Action. */
 export const ADAPTATION_LABELS = [
   'scene_heading',
+  // A secondary heading in the scene it lands in: same location, no new scene.
+  'slug_line',
   'description',
   'character',
   'dialogue',

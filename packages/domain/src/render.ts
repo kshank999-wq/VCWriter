@@ -25,6 +25,7 @@ export interface RenderOptions {
 
 const INDENT: Record<string, number> = {
   scene_heading: 0,
+  slug_line: 0,
   action: 0,
   shot: 0,
   general: 0,
@@ -35,7 +36,7 @@ const INDENT: Record<string, number> = {
   lyric: 15,
 };
 
-const UPPERCASE_TYPES = new Set(['scene_heading', 'character', 'transition', 'shot', 'song_title', 'lyric', 'music_cue']);
+const UPPERCASE_TYPES = new Set(['scene_heading', 'slug_line', 'character', 'transition', 'shot', 'song_title', 'lyric', 'music_cue']);
 
 const renderElement = (element: ManuscriptElement, screenplayLayout: boolean): string => {
   // Plain text is plain: the emphasis marks are not part of what is said.

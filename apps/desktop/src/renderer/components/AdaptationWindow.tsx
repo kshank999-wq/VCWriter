@@ -63,6 +63,7 @@ type Label = Exclude<AdaptationLabel, never>;
 const LABELS: ReadonlyArray<{ id: Label; name: string; key: string; speaks?: boolean }> = [
   { id: 'scene_heading', name: N_('Scene heading'), key: '1' },
   { id: 'description', name: N_('Description'), key: '2' },
+  { id: 'slug_line', name: N_('Slug line'), key: '7' },
   { id: 'character', name: N_('Character'), key: '3', speaks: true },
   { id: 'dialogue', name: N_('Dialogue'), key: '4', speaks: true },
   { id: 'voice_over', name: N_('Voice-over'), key: '5', speaks: true },
@@ -148,6 +149,8 @@ export function AdaptationWindow({
   const screenplayPane = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const screenplayCursor = useRef<string | null>(null);
+  // And where the caret was in that line, so a send can go into the line itself.
+  const screenplayCaret = useRef<number | null>(null);
 
   // ------------------------------------------------- narrow windows: tabs
   useEffect(() => {
@@ -174,16 +177,27 @@ export function AdaptationWindow({
     document.addEventListener('selectionchange', listen);
     return () => document.removeEventListener('selectionchange', listen);
   }, [open, readSelection]);
-  // Where the cursor sits in the screenplay: the next send lands after it.
+  // Where the cursor sits in the screenplay, and where in its line: the next
+  // send lands there. Read again as the writer leaves the line to select in
+  // the novel, which is the moment the caret is where they meant it.
   useEffect(() => {
     if (!open) return undefined;
-    const focus = (event: FocusEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (!target || !screenplayPane.current?.contains(target)) return;
-      screenplayCursor.current = target.closest('[data-element-id]')?.getAttribute('data-element-id') ?? null;
+    const note = (target: EventTarget | null) => {
+      const box = target as HTMLTextAreaElement | null;
+      if (!box || !screenplayPane.current?.contains(box)) return;
+      screenplayCursor.current = box.closest('[data-element-id]')?.getAttribute('data-element-id') ?? null;
+      screenplayCaret.current = typeof box.selectionStart === 'number' && box.tagName === 'TEXTAREA' ? box.selectionStart : null;
     };
+    const focus = (event: FocusEvent) => note(event.target);
+    const moved = () => note(document.activeElement);
     document.addEventListener('focusin', focus);
-    return () => document.removeEventListener('focusin', focus);
+    document.addEventListener('focusout', focus);
+    document.addEventListener('selectionchange', moved);
+    return () => {
+      document.removeEventListener('focusin', focus);
+      document.removeEventListener('focusout', focus);
+      document.removeEventListener('selectionchange', moved);
+    };
   }, [open]);
 
   // ------------------------------------------------------------- sending
@@ -213,9 +227,9 @@ export function AdaptationWindow({
       // Dialogue tab names one, else a NARRATOR in the screenplay alone.
       if (label === 'voice_over') {
         const narratorId = adaptationOf(current, id)?.narratorId ?? null;
-        if (narratorId) return sendPassage(current, id, { elementId: selection.elementId, start: selection.start, end: selection.end, label, speakerId: narratorId, afterScreenplayElementId: screenplayCursor.current }).file;
+        if (narratorId) return sendPassage(current, id, { elementId: selection.elementId, start: selection.start, end: selection.end, label, speakerId: narratorId, afterScreenplayElementId: screenplayCursor.current, screenplayCaret: screenplayCaret.current }).file;
         const narrator = addScreenplayCharacter(current, id, 'Narrator');
-        return sendPassage(narrator.file, id, { elementId: selection.elementId, start: selection.start, end: selection.end, label, screenplaySpeakerId: narrator.characterId, afterScreenplayElementId: screenplayCursor.current }).file;
+        return sendPassage(narrator.file, id, { elementId: selection.elementId, start: selection.start, end: selection.end, label, screenplaySpeakerId: narrator.characterId, afterScreenplayElementId: screenplayCursor.current, screenplayCaret: screenplayCaret.current }).file;
       }
       const result = sendPassage(current, id, {
         elementId: selection.elementId,
@@ -226,12 +240,14 @@ export function AdaptationWindow({
         speakerId: entry.speaks && speakerId && !speakerId.startsWith('s:') ? speakerId : null,
         screenplaySpeakerId: entry.speaks && speakerId.startsWith('s:') ? speakerId.slice(2) : null,
         afterScreenplayElementId: screenplayCursor.current,
+        screenplayCaret: screenplayCaret.current,
         heading: heading ?? null,
       });
       created = result.createdCharacterId;
       return result.file;
     });
     screenplayCursor.current = null;
+    screenplayCaret.current = null;
     setNotice(
       label === 'skip'
         ? t('Marked Skip: handled, nothing sent.')
@@ -353,7 +369,7 @@ export function AdaptationWindow({
     return first ? (first.id as string) : undefined;
   };
 
-  const jump = (from: 'novel' | 'screenplay', elementId: string) => {
+  const jump = (from: 'novel' | 'screenplay', elementId: string, takeCursor = true) => {
     if (!adaptation) return;
     const live = liveLinks(adaptation);
     const match =
@@ -365,17 +381,33 @@ export function AdaptationWindow({
     const target = pane?.querySelector(`[data-element-id="${match}"]`);
     if (target) {
       target.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      // In the novel, the cursor goes there too.
-      if (from === 'screenplay') (target.querySelector('textarea') as HTMLTextAreaElement | null)?.focus({ preventScroll: true });
+      // In the novel, the cursor goes there too — on an Alt-click only.
+      if (from === 'screenplay' && takeCursor) (target.querySelector('textarea') as HTMLTextAreaElement | null)?.focus({ preventScroll: true });
       target.classList.add('adapt-flash');
       window.setTimeout(() => target.classList.remove('adapt-flash'), 1200);
     }
   };
+  /**
+   * **Alt-click finds the match; a plain click is for writing** (from Ken: *when
+   * I go to edit the paragraphs in the screenplay … it snaps back to the
+   * paragraph where the words came from. I should be able to edit any of the
+   * text*). Every plain click on a screenplay line used to jump, and the jump
+   * put the cursor in the novel, so a sent paragraph could not be clicked into
+   * and rewritten. Now only Alt-click jumps, on either side. A plain click on a
+   * scene heading still brings its place in the novel into view, but the
+   * cursor stays where the writer put it, in the heading being typed.
+   */
   const clickIn = (from: 'novel' | 'screenplay') => (event: React.MouseEvent) => {
-    if (!event.altKey && from === 'novel') return;
     const row = (event.target as HTMLElement).closest('[data-element-id]');
     const elementId = row?.getAttribute('data-element-id');
-    if (elementId) jump(from, elementId);
+    if (!elementId) return;
+    if (event.altKey) {
+      jump(from, elementId);
+      return;
+    }
+    const heading = from === 'screenplay' && draft?.beats.some((beat) =>
+      beat.manuscript.elements.some((element) => (element.id as string) === elementId && element.type === 'scene_heading'));
+    if (heading) jump(from, elementId, false);
   };
 
   // Lock scroll: the screenplay follows the novel, linked passage level with linked passage.

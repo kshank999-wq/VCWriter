@@ -47,8 +47,9 @@ describe('element flow while writing', () => {
     expect(cycleType('screenplay', 'character')).toBe('parenthetical');
     expect(cycleType('screenplay', 'action', -1)).toBe('scene_heading');
     // The ring is closed in both directions.
-    expect(cycleType('screenplay', 'shot')).toBe('scene_heading');
-    expect(cycleType('screenplay', 'scene_heading', -1)).toBe('shot');
+    expect(cycleType('screenplay', 'shot')).toBe('slug_line');
+    expect(cycleType('screenplay', 'slug_line')).toBe('scene_heading');
+    expect(cycleType('screenplay', 'scene_heading', -1)).toBe('slug_line');
   });
 
   it('moves between styles on Tab and Return the way Final Draft does', () => {

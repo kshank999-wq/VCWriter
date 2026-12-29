@@ -161,6 +161,7 @@ export const SCREENPLAY_LAYOUT: PageLayoutSpec = {
   doubleSpaced: false,
   indent: {
     scene_heading: 0,
+    slug_line: 0,
     action: 0,
     shot: 0,
     general: 0,
@@ -171,6 +172,7 @@ export const SCREENPLAY_LAYOUT: PageLayoutSpec = {
   },
   width: {
     scene_heading: 60,
+    slug_line: 60,
     action: 60,
     shot: 60,
     general: 60,
@@ -179,7 +181,7 @@ export const SCREENPLAY_LAYOUT: PageLayoutSpec = {
     dialogue: 35,
     transition: 15,
   },
-  uppercase: new Set(['scene_heading', 'character', 'transition', 'shot']),
+  uppercase: new Set(['scene_heading', 'slug_line', 'character', 'transition', 'shot']),
   // The cue, its wryly and the speech are one block, on consecutive lines.
   follows: {
     parenthetical: new Set(['character', 'dialogue', 'parenthetical']),
@@ -214,6 +216,7 @@ export const US_MULTI_LAYOUT: PageLayoutSpec = {
   doubleSpacedTypes: new Set(['dialogue']),
   indent: {
     scene_heading: 0,
+    slug_line: 0,
     action: 0,
     shot: 0,
     general: 0,
@@ -224,6 +227,7 @@ export const US_MULTI_LAYOUT: PageLayoutSpec = {
   },
   width: {
     scene_heading: 60,
+    slug_line: 60,
     action: 60,
     shot: 60,
     general: 60,
@@ -233,7 +237,7 @@ export const US_MULTI_LAYOUT: PageLayoutSpec = {
     transition: 15,
   },
   // Everything that is not spoken is in capitals.
-  uppercase: new Set(['scene_heading', 'character', 'transition', 'shot', 'action', 'general', 'parenthetical']),
+  uppercase: new Set(['scene_heading', 'slug_line', 'character', 'transition', 'shot', 'action', 'general', 'parenthetical']),
   follows: {
     parenthetical: new Set(['character', 'dialogue', 'parenthetical']),
     dialogue: new Set(['character', 'parenthetical', 'dialogue']),
@@ -268,6 +272,7 @@ export const BBC_LAYOUT: PageLayoutSpec = {
   doubleSpaced: false,
   indent: {
     scene_heading: 0,
+    slug_line: 0,
     action: 0,
     shot: 0,
     general: 0,
@@ -281,6 +286,7 @@ export const BBC_LAYOUT: PageLayoutSpec = {
   },
   width: {
     scene_heading: 57,
+    slug_line: 57,
     action: 57,
     shot: 57,
     general: 57,
@@ -289,7 +295,7 @@ export const BBC_LAYOUT: PageLayoutSpec = {
     dialogue: 47,
     transition: 15,
   },
-  uppercase: new Set(['scene_heading', 'character', 'transition', 'shot']),
+  uppercase: new Set(['scene_heading', 'slug_line', 'character', 'transition', 'shot']),
   follows: {
     parenthetical: new Set(['character', 'dialogue', 'parenthetical']),
     dialogue: new Set(['character', 'parenthetical', 'dialogue']),
@@ -436,6 +442,7 @@ export const STAGE_US_MODERN_LAYOUT: PageLayoutSpec = withMusic({
   doubleSpaced: false,
   indent: {
     scene_heading: 0,
+    slug_line: 0,
     // The direction's own region, out to the right of the speech.
     action: 15,
     shot: 15,
@@ -447,6 +454,7 @@ export const STAGE_US_MODERN_LAYOUT: PageLayoutSpec = withMusic({
   },
   width: {
     scene_heading: 60,
+    slug_line: 60,
     action: 45,
     shot: 45,
     general: 45,
@@ -455,9 +463,9 @@ export const STAGE_US_MODERN_LAYOUT: PageLayoutSpec = withMusic({
     dialogue: 60,
     transition: 15,
   },
-  uppercase: new Set(['scene_heading', 'character', 'transition', 'shot']),
+  uppercase: new Set(['scene_heading', 'slug_line', 'character', 'transition', 'shot']),
   // The heading and the cue are centred; the speech and the directions are not.
-  centred: new Set(['scene_heading', 'character']),
+  centred: new Set(['scene_heading', 'slug_line', 'character']),
   follows: SPEECH_RUNS_ON,
 });
 
@@ -479,6 +487,7 @@ export const STAGE_US_TRADITIONAL_LAYOUT: PageLayoutSpec = withMusic({
   doubleSpaced: false,
   indent: {
     scene_heading: 0,
+    slug_line: 0,
     action: 10,
     shot: 10,
     general: 10,
@@ -489,6 +498,7 @@ export const STAGE_US_TRADITIONAL_LAYOUT: PageLayoutSpec = withMusic({
   },
   width: {
     scene_heading: 60,
+    slug_line: 60,
     action: 45,
     shot: 45,
     general: 45,
@@ -497,8 +507,8 @@ export const STAGE_US_TRADITIONAL_LAYOUT: PageLayoutSpec = withMusic({
     dialogue: 50,
     transition: 15,
   },
-  uppercase: new Set(['scene_heading', 'character', 'transition', 'shot']),
-  centred: new Set(['scene_heading', 'character']),
+  uppercase: new Set(['scene_heading', 'slug_line', 'character', 'transition', 'shot']),
+  centred: new Set(['scene_heading', 'slug_line', 'character']),
   follows: SPEECH_RUNS_ON,
 });
 
@@ -518,6 +528,7 @@ export const STAGE_US_PUBLISHER_LAYOUT: PageLayoutSpec = withMusic({
   doubleSpaced: false,
   indent: {
     scene_heading: 0,
+    slug_line: 0,
     action: 5,
     shot: 5,
     general: 5,
@@ -528,6 +539,7 @@ export const STAGE_US_PUBLISHER_LAYOUT: PageLayoutSpec = withMusic({
   },
   width: {
     scene_heading: 60,
+    slug_line: 60,
     action: 50,
     shot: 50,
     general: 50,
@@ -536,7 +548,7 @@ export const STAGE_US_PUBLISHER_LAYOUT: PageLayoutSpec = withMusic({
     dialogue: 60,
     transition: 15,
   },
-  uppercase: new Set(['scene_heading', 'character', 'transition', 'shot']),
+  uppercase: new Set(['scene_heading', 'slug_line', 'character', 'transition', 'shot']),
   follows: SPEECH_RUNS_ON,
 });
 
@@ -562,6 +574,7 @@ export const STAGE_UK_BBC_LAYOUT: PageLayoutSpec = withMusic({
   cueBeside: true,
   indent: {
     scene_heading: 0,
+    slug_line: 0,
     // Uppercase and visibly shifted right of the speech column.
     action: 20,
     shot: 20,
@@ -573,6 +586,7 @@ export const STAGE_UK_BBC_LAYOUT: PageLayoutSpec = withMusic({
   },
   width: {
     scene_heading: 62,
+    slug_line: 62,
     action: 42,
     shot: 42,
     general: 42,
@@ -582,7 +596,7 @@ export const STAGE_UK_BBC_LAYOUT: PageLayoutSpec = withMusic({
     transition: 15,
   },
   // The directions are in capitals too, which is what this sample does.
-  uppercase: new Set(['scene_heading', 'character', 'transition', 'shot', 'action', 'general', 'parenthetical']),
+  uppercase: new Set(['scene_heading', 'slug_line', 'character', 'transition', 'shot', 'action', 'general', 'parenthetical']),
   follows: SPEECH_RUNS_ON,
   // A change of setting is blocked out, as on the BBC's screen pages.
   blanksBeforeHeading: 2,
@@ -603,6 +617,7 @@ export const STAGE_UK_CONTEMPORARY_LAYOUT: PageLayoutSpec = withMusic({
   cueBeside: true,
   indent: {
     scene_heading: 0,
+    slug_line: 0,
     action: 14,
     shot: 14,
     general: 14,
@@ -613,6 +628,7 @@ export const STAGE_UK_CONTEMPORARY_LAYOUT: PageLayoutSpec = withMusic({
   },
   width: {
     scene_heading: 62,
+    slug_line: 62,
     action: 48,
     shot: 48,
     general: 48,
@@ -621,7 +637,7 @@ export const STAGE_UK_CONTEMPORARY_LAYOUT: PageLayoutSpec = withMusic({
     dialogue: 48,
     transition: 15,
   },
-  uppercase: new Set(['scene_heading', 'character', 'transition', 'shot']),
+  uppercase: new Set(['scene_heading', 'slug_line', 'character', 'transition', 'shot']),
   follows: SPEECH_RUNS_ON,
 });
 
@@ -641,6 +657,7 @@ export const STAGE_EU_CONTINENTAL_LAYOUT: PageLayoutSpec = withMusic({
   doubleSpaced: false,
   indent: {
     scene_heading: 0,
+    slug_line: 0,
     action: 8,
     shot: 8,
     general: 8,
@@ -651,6 +668,7 @@ export const STAGE_EU_CONTINENTAL_LAYOUT: PageLayoutSpec = withMusic({
   },
   width: {
     scene_heading: 62,
+    slug_line: 62,
     action: 54,
     shot: 54,
     general: 54,
@@ -659,7 +677,7 @@ export const STAGE_EU_CONTINENTAL_LAYOUT: PageLayoutSpec = withMusic({
     dialogue: 54,
     transition: 15,
   },
-  uppercase: new Set(['scene_heading', 'character', 'transition', 'shot']),
+  uppercase: new Set(['scene_heading', 'slug_line', 'character', 'transition', 'shot']),
   follows: SPEECH_RUNS_ON,
 });
 
@@ -685,6 +703,7 @@ export const STAGE_US_MUSICAL_LAYOUT: PageLayoutSpec = withMusic({
   doubleSpaced: false,
   indent: {
     scene_heading: 0,
+    slug_line: 0,
     action: 15,
     shot: 15,
     general: 15,
@@ -699,6 +718,7 @@ export const STAGE_US_MUSICAL_LAYOUT: PageLayoutSpec = withMusic({
   },
   width: {
     scene_heading: 60,
+    slug_line: 60,
     action: 45,
     shot: 45,
     general: 45,
@@ -711,8 +731,8 @@ export const STAGE_US_MUSICAL_LAYOUT: PageLayoutSpec = withMusic({
     music_cue: 45,
     dance: 45,
   },
-  uppercase: new Set(['scene_heading', 'character', 'transition', 'shot']),
-  centred: new Set(['scene_heading', 'character']),
+  uppercase: new Set(['scene_heading', 'slug_line', 'character', 'transition', 'shot']),
+  centred: new Set(['scene_heading', 'slug_line', 'character']),
   follows: SPEECH_RUNS_ON,
 });
 

@@ -2808,6 +2808,7 @@ export const ES: Readonly<Record<string, string>> = {
   'Cut here: this {sub} and the ones after it become the next {noun}': 'Cortar aquí: este elemento ({sub}) y los que siguen pasan al siguiente elemento ({noun})',
   'Split at this {sub}': 'Dividir en este {sub}',
   'Scene heading': 'Encabezado de escena',
+  'Slug line': 'Encabezado secundario',
   'Setting': 'Ambientación',
   'Location': 'Lugar',
   'LOCATION': 'LUGAR',

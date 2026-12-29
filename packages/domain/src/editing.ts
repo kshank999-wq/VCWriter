@@ -20,6 +20,7 @@ import type { ProjectFormat } from './entities/project.js';
 /** What pressing Return at the end of an element should create next. */
 const SCREENPLAY_ON_ENTER: Record<string, ManuscriptElementType> = {
   scene_heading: 'action',
+  slug_line: 'action',
   action: 'action',
   shot: 'action',
   general: 'action',
@@ -52,6 +53,9 @@ export const SCREENPLAY_CYCLE = [
   'dialogue',
   'transition',
   'shot',
+  // Last, beside the shot it is a cousin of, so Shift+Tab from action still
+  // reaches the scene heading in one step.
+  'slug_line',
 ] as const satisfies readonly ManuscriptElementType[];
 
 export const PROSE_CYCLE = [
@@ -171,6 +175,7 @@ export const onTab = (format: ProjectFormat, current: ManuscriptElementType, con
   if (isProseFormat(format) || direction === -1) return here(cycleType(format, current, direction));
   switch (current) {
     case 'scene_heading':
+    case 'slug_line':
       return here('action');
     // The line a scene starts on, and the one Tab leaves.
     case 'action':
@@ -560,6 +565,7 @@ export const styleShortcuts = (format: ProjectFormat): Record<string, Manuscript
         '6': 'transition',
         '7': 'shot',
         // The one number free, and a stage play's alone (addendum 38 §2).
-        ...(holdsMusic(format) ? { '8': 'lyric' as const } : {}),
+        // A musical's lyric where it has one; a slug line everywhere else.
+        '8': holdsMusic(format) ? ('lyric' as const) : ('slug_line' as const),
         '9': 'general',
       };

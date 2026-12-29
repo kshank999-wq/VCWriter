@@ -35,6 +35,7 @@ interface FormatInspectorProps {
 /** What each element is called in the inspector. */
 const ELEMENT_WORDS: Record<string, string> = {
   scene_heading: 'Scene heading',
+  slug_line: 'Slug line',
   action: 'Stage direction / action',
   character: 'Character cue',
   parenthetical: 'Parenthetical',

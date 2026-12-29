@@ -1,7 +1,7 @@
 import { createProjectFile, parseProjectFile, type ProjectFile } from './project-file.js';
 import { addBeat, addUnit, updateBeat, updateUnit } from './mutations.js';
 import { beatsForUnit, unitsInStoryOrder } from './selectors.js';
-import { manuscriptSequence } from './dividing.js';
+import { manuscriptSequence, scenesAtHeadings } from './dividing.js';
 import { characterSchema, type Character } from './entities/character.js';
 import { newId } from './ids.js';
 import { addCharacter as addCharacterRecord, addResearchItem } from './mutations.js';
@@ -324,6 +324,19 @@ const landingSpot = (
   return endOfUnit(draft, units[units.length - 1]!.id as string);
 };
 
+/** The kinds of line a send may join at the caret, rather than following. */
+const INTO_THE_LINE = new Set<ManuscriptElement['type']>(['action', 'dialogue', 'slug_line', 'general']);
+
+/** Words put into a line at the caret, with a space either side where the line has none. */
+export const wordsInto = (text: string, caret: number, words: string): string => {
+  const at = Math.max(0, Math.min(caret, text.length));
+  const before = text.slice(0, at);
+  const after = text.slice(at);
+  const lead = before.length > 0 && !/\s$/.test(before) ? ' ' : '';
+  const trail = after.length > 0 && !/^[\s.,;:!?)]/.test(after) ? ' ' : '';
+  return `${before}${lead}${words.trim()}${trail}${after}`;
+};
+
 const element = (type: ManuscriptElement['type'], text: string, characterId: string | null = null): ManuscriptElement => ({
   id: newId<ManuscriptElementId>(),
   type,
@@ -351,6 +364,7 @@ export const copyFor = (label: AdaptationLabel, text: string): string => {
   const words = text.replace(/\s+/g, ' ').trim();
   switch (label) {
     case 'scene_heading':
+    case 'slug_line':
     case 'transition':
     case 'character':
       return words.toUpperCase();
@@ -376,6 +390,14 @@ export interface SendInput {
   speakerId?: string | null;
   /** The screenplay element the cursor is after, if the writer placed it. */
   afterScreenplayElementId?: string | null;
+  /**
+   * Where the caret was in that line. With it, a send can go into the line
+   * itself rather than after it: into an empty line the writer made for it, or
+   * at the caret in a line of the same kind (from Ken: *put the cursor
+   * somewhere in the screenplay … and add it where the cursor is if it's in a
+   * body of text*).
+   */
+  screenplayCaret?: number | null;
   /**
    * For a Scene heading: the writer's INT./EXT., place and time (from Ken: the
    * heading *needs to be divided into interior, exterior … and then the heading,
@@ -490,6 +512,7 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
     const name = speaker ? speaker.name.toUpperCase() : '';
     const pieces: ManuscriptElement[] = [];
     if (input.label === 'description') pieces.push(element('action', text));
+    else if (input.label === 'slug_line') pieces.push(element('slug_line', text));
     else if (input.label === 'transition') pieces.push(element('transition', text));
     else if (input.label === 'parenthetical') pieces.push(element('parenthetical', text, speaker?.id ?? null));
     else if (input.label === 'character') pieces.push(element('character', speaker ? name : text, speaker?.id ?? null));
@@ -504,8 +527,44 @@ export const sendPassage = (file: ProjectFile, adaptationId: string, input: Send
       if (speaker && !cued) pieces.push(element('character', name, speaker.id as string));
       pieces.push(element('dialogue', text, speaker?.id ?? null));
     }
-    made.push(...pieces);
-    draft = insertAt(draft, landing.spot, pieces);
+    const cursorAt = input.afterScreenplayElementId ? locateInDraft(draft, input.afterScreenplayElementId) : null;
+    const cursorBeat = cursorAt ? draft.beats.find((one) => (one.id as string) === cursorAt.beatId)! : null;
+    const line = cursorAt && cursorBeat ? cursorBeat.manuscript.elements[cursorAt.index]! : null;
+    const caret = input.screenplayCaret ?? null;
+    if (line && cursorAt && cursorBeat && line.text.trim().length === 0) {
+      // **An empty line made for it** (from Ken: *the ability to create that
+      // next line and just insert it at that action line*): the words take the
+      // line's place, in the label's style. A cue already above the line is not
+      // written a second time.
+      const above = cursorBeat.manuscript.elements[cursorAt.index - 1];
+      const cueAbove = above && speaker && above.characterId === speaker.id && (above.type === 'character' || above.type === 'parenthetical' || above.type === 'dialogue');
+      const filling = pieces[0]?.type === 'character' && pieces.length > 1 && cueAbove ? pieces.slice(1) : pieces;
+      const list = [...cursorBeat.manuscript.elements];
+      list.splice(cursorAt.index, 1, ...filling);
+      draft = updateBeat(draft, cursorBeat.id as BeatId, { manuscript: { elements: list } });
+      made.push(...filling);
+    } else if (
+      line &&
+      cursorAt &&
+      cursorBeat &&
+      caret !== null &&
+      pieces.length === 1 &&
+      pieces[0]!.type === line.type &&
+      INTO_THE_LINE.has(line.type) &&
+      (line.type !== 'dialogue' || !speaker || line.characterId === speaker.id)
+    ) {
+      // **Into the body of the text, at the caret**: the same kind of line, so
+      // the words join it rather than standing as a line of their own.
+      const joined = { ...line, text: wordsInto(line.text, caret, pieces[0]!.text) };
+      const list = cursorBeat.manuscript.elements.map((one, position) => (position === cursorAt.index ? joined : one));
+      draft = updateBeat(draft, cursorBeat.id as BeatId, { manuscript: { elements: list } });
+      made.push(joined);
+    } else {
+      // Anywhere else — a character's name, a heading, a different kind of
+      // line — the words go on the next line, in the label's style.
+      made.push(...pieces);
+      draft = insertAt(draft, landing.spot, pieces);
+    }
   }
 
   parsed.set(draft, draft);
@@ -731,6 +790,7 @@ export type BreakdownKind = 'setting' | 'characters' | 'dialogue' | 'description
 
 const KIND_OF: Record<Exclude<AdaptationLabel, 'skip'>, BreakdownKind> = {
   scene_heading: 'setting',
+  slug_line: 'setting',
   description: 'description',
   character: 'characters',
   dialogue: 'dialogue',
@@ -886,7 +946,8 @@ export const exportScreenplay = (
 ): { file: ProjectFile; screenplay: ProjectFile } => {
   const adaptation = adaptationOf(file, adaptationId);
   if (!adaptation) throw new Error('No such adaptation');
-  let draft = draftOf(adaptation);
+  // A heading typed anywhere on the page is a scene of its own in the script.
+  let draft = scenesAtHeadings(draftOf(adaptation));
   if (!adaptation.screenplayPath) draft = carryMaterial(draft, file, adaptation, input);
   draft = {
     ...draft,

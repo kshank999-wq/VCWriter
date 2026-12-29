@@ -59,9 +59,9 @@ describe('the keys in a song', () => {
     expect(onTab('stage_play', 'lyric')).toEqual({ type: 'dialogue', newLine: false });
   });
 
-  it('gives a lyric the free number on a play and nowhere else', () => {
+  it('gives a lyric the free number on a play, and a slug line everywhere else', () => {
     expect(styleShortcuts('stage_play')['8']).toBe('lyric');
-    expect(styleShortcuts('screenplay')['8']).toBeUndefined();
+    expect(styleShortcuts('screenplay')['8']).toBe('slug_line');
   });
 });
 

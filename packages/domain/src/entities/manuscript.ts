@@ -11,6 +11,9 @@ import type { CharacterId, ManuscriptElementId } from '../ids.js';
 
 export const screenplayElementTypeSchema = z.enum([
   'scene_heading',
+  // A secondary heading inside a scene: KITCHEN, LATER, ON THE DESK. Prints
+  // like a heading but is not one, so it never opens a scene of its own.
+  'slug_line',
   'action',
   'character',
   'parenthetical',

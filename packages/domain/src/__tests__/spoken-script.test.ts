@@ -40,9 +40,13 @@ describe('naming a style', () => {
     expect(said('Character.')).toEqual([{ type: 'character', text: '', starts: true }]);
   });
 
-  it('accepts the words a writer actually uses for a slugline', () => {
-    for (const spoken of ['Scene heading', 'Slug line', 'Slugline', 'New scene']) {
+  it('accepts the words a writer actually uses for a scene heading, and tells a slug line apart', () => {
+    for (const spoken of ['Scene heading', 'New scene']) {
       expect(said(`${spoken}. Interior. Car.`)[0]?.type).toBe('scene_heading');
+    }
+    // A slug line is its own style now: same location, no new scene (from Ken).
+    for (const spoken of ['Slug line', 'Slugline']) {
+      expect(said(`${spoken}. The closet.`)[0]?.type).toBe('slug_line');
     }
   });
 

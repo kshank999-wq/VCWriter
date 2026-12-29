@@ -126,6 +126,14 @@ import {
   formatInText,
   type ReferenceId,
   updateCitation,
+  acceptHeadingSuggestion,
+  advanceHeading,
+  headingSlotAt,
+  headingSuggestions,
+  knownPlaces,
+  knownTimes,
+  retreatHeading,
+  type HeadingPart,
 } from '@vcwriter/domain';
 
 interface BeatBodyProps {
@@ -651,6 +659,21 @@ export function BeatBody({
   // element at a time, and once it has been offered for that cue the next Tab
   // walks on to the parenthetical rather than asking again.
   const [extensionsFor, setExtensionsFor] = useState<ManuscriptElementId | null>(null);
+  /**
+   * **SmartType for scene headings** (from Ken: *you start to type and it gives
+   * you options … just like in Final Draft*): the line the caret is in, where
+   * in it, which offer is picked, and whether Escape put the list away. The
+   * rules — which part, what to offer, what Tab does — are the domain's
+   * (`scene-heading.ts`); this only draws the list and answers the keys.
+   */
+  const [slugAt, setSlugAt] = useState<{ id: ManuscriptElementId; caret: number; pick: number; shut: boolean } | null>(null);
+  const typingId = slugAt?.id ?? null;
+  const known = useMemo(
+    () => ({ places: knownPlaces(file, typingId as string | null), times: knownTimes(file, typingId as string | null) }),
+    [file.beats, file.locations, typingId],
+  );
+  const slugOffers = (element: ManuscriptElement, caret: number) =>
+    element.type === 'scene_heading' && element.text.length > 0 ? headingSuggestions(headingSlotAt(element.text, caret), known) : [];
   const offered = useRef<Set<string>>(new Set());
 
   const setElements = (next: ManuscriptElement[]) => {
@@ -1388,6 +1411,63 @@ export function BeatBody({
       return;
     }
 
+    // A scene heading typed in its parts: the offers under it, and Tab from
+    // INT./EXT. to the place to the time of day (addendum 51).
+    if (element.type === 'scene_heading' && !chord && !event.altKey && element.text.length > 0) {
+      const caret = input.selectionStart;
+      const slot = headingSlotAt(element.text, caret);
+      const here = slugAt?.id === element.id ? slugAt : null;
+      const offers = here?.shut ? [] : slugOffers(element, caret);
+      const picked = offers[Math.min(here?.pick ?? 0, offers.length - 1)] ?? null;
+      const put = (edit: { text: string; caret: number } | null) => {
+        if (!edit) return false;
+        updateElement(element.id, { text: edit.text });
+        setSelection({ id: element.id, start: edit.caret, end: edit.caret });
+        setSlugAt({ id: element.id, caret: edit.caret, pick: 0, shut: false });
+        return true;
+      };
+      if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && offers.length > 0) {
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        setSlugAt({ id: element.id, caret, pick: ((here?.pick ?? 0) + step + offers.length) % offers.length, shut: false });
+        return;
+      }
+      if (event.key === 'Escape' && offers.length > 0) {
+        event.preventDefault();
+        setSlugAt({ id: element.id, caret, pick: 0, shut: true });
+        return;
+      }
+      if (event.key === 'Enter' && !event.shiftKey && picked && slot.typed.trim().length > 0) {
+        event.preventDefault();
+        put(acceptHeadingSuggestion(element.text, slot, picked));
+        return;
+      }
+      if (event.key === 'Tab' && event.shiftKey) {
+        if (put(retreatHeading(element.text, slot))) {
+          event.preventDefault();
+          return;
+        }
+      } else if (event.key === 'Tab') {
+        // Tab takes what is picked (when something has been typed to pick it)
+        // and moves on: a setting lands with the caret at the place; a place
+        // goes on to the time.
+        let text = element.text;
+        let edit: { text: string; caret: number } | null = null;
+        if (picked && slot.typed.trim().length > 0) {
+          edit = acceptHeadingSuggestion(text, slot, picked);
+          text = edit.text;
+        }
+        if (!edit || slot.part === 'place') {
+          const onward = advanceHeading(text, headingSlotAt(text, edit ? edit.caret : caret));
+          edit = onward ?? edit;
+        }
+        if (put(edit)) {
+          event.preventDefault();
+          return;
+        }
+      }
+    }
+
     // Return continues what you are doing.
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
@@ -1655,9 +1735,13 @@ export function BeatBody({
               value={element.text}
               {...(element.type === 'character'
                 ? { list: `cues-${beat.id}` }
-                : element.type === 'scene_heading'
-                  ? { list: 'vcwriter-slugs' }
-                  : {})}
+                : {})}
+              // Where the caret is in a heading, for the offers under it.
+              onSelect={(event) => {
+                if (element.type !== 'scene_heading') return;
+                const caret = event.currentTarget.selectionStart;
+                setSlugAt((was) => (was?.id === element.id && was.caret === caret ? was : { id: element.id, caret, pick: was?.id === element.id ? was.pick : 0, shut: was?.id === element.id ? was.shut : false }));
+              }}
               readOnly={readOnly}
               onPointerDown={(event) => pressLine(event, element)}
               onFocus={() => {
@@ -1668,6 +1752,7 @@ export function BeatBody({
               // leaves the line rather than on every keystroke, so R, RU, RUV
               // do not become three people (addendum 02 §16).
               onBlur={() => {
+                if (element.type === 'scene_heading') setSlugAt(null);
                 // A parenthetical left half-open closes itself. Done on the way
                 // out rather than on every keystroke, so deleting the bracket
                 // to retype the line is not fought character by character.
@@ -1747,6 +1832,23 @@ export function BeatBody({
               have… usually author and date, if not a page number*). Under
               the quote: the library as a drop-down, how it reads, and the page. */}
           {cites && !readOnly && element.type === 'blockquote' ? quoteSource(element) : null}
+
+          {/* The heading's offers, under the line while the caret is in it. */}
+          {slugAt?.id === element.id && !slugAt.shut && !readOnly ? (
+            <HeadingOffers
+              offers={slugOffers(element, slugAt.caret)}
+              part={headingSlotAt(element.text, slugAt.caret).part}
+              pick={slugAt.pick}
+              onPick={(choice) => {
+                const slot = headingSlotAt(element.text, slugAt.caret);
+                const edit = acceptHeadingSuggestion(element.text, slot, choice);
+                updateElement(element.id, { text: edit.text });
+                setSelection({ id: element.id, start: edit.caret, end: edit.caret });
+                setSlugAt({ id: element.id, caret: edit.caret, pick: 0, shut: false });
+                setFocusId(element.id);
+              }}
+            />
+          ) : null}
 
           {/* Which voice is this? Offered beside the name, closed by choosing
               one or by pressing Escape (addendum 02 §19). */}
@@ -2222,6 +2324,36 @@ function Emphasis({ span, markers = null }: { span: InlineSpan; markers?: Readon
   if (span.italic) node = <i>{node}</i>;
   if (span.bold) node = <b>{node}</b>;
   return <>{node}</>;
+}
+
+/**
+ * The offers under a scene heading, for the part the caret is in. Chosen with
+ * the arrows and Tab or Return from the line itself; a click takes one too,
+ * without moving the caret out of the line.
+ */
+function HeadingOffers({ offers, part, pick, onPick }: { offers: string[]; part: HeadingPart; pick: number; onPick(choice: string): void }) {
+  if (offers.length === 0) return null;
+  const chosen = Math.min(pick, offers.length - 1);
+  const title = part === 'setting' ? t('Interior or exterior') : part === 'place' ? t('Place') : t('Time of day');
+  return (
+    <div className="heading-offers" role="listbox" aria-label={title}>
+      <h5>{title}</h5>
+      {offers.map((one, position) => (
+        <div
+          key={one}
+          role="option"
+          aria-selected={position === chosen}
+          className={position === chosen ? 'heading-offer on' : 'heading-offer'}
+          onMouseDown={(event) => {
+            event.preventDefault();
+            onPick(one);
+          }}
+        >
+          {one}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /**

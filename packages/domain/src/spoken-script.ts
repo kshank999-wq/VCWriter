@@ -48,7 +48,8 @@ export interface SpokenPart {
  * left over.
  */
 const SCREENPLAY_STYLES: ReadonlyArray<readonly [ManuscriptElementType, readonly string[]]> = [
-  ['scene_heading', ['scene heading', 'slug line', 'slugline', 'new scene']],
+  ['scene_heading', ['scene heading', 'new scene']],
+  ['slug_line', ['slug line', 'slugline']],
   ['parenthetical', ['parenthetical', 'wryly']],
   ['transition', ['transition']],
   ['character', ['character', 'cue']],

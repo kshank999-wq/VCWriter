@@ -51,6 +51,7 @@ export const exportsDocx = (format: ProjectFile['project']['format']): boolean =
 /** What each element type is called as a Word style — the name a writer sees. */
 const STYLE_NAMES: Record<string, string> = {
   scene_heading: 'Scene Heading',
+  slug_line: 'Slug Line',
   action: 'Action',
   character: 'Character',
   parenthetical: 'Parenthetical',

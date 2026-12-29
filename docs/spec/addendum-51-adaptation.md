@@ -344,8 +344,28 @@ never called).
   off.
 - **Scene headings are built in their parts**: INT./EXT., an editable place
   and a time of day, from the scene dialog's own lists.
+- **A heading typed on the page is typed in its parts too**, as Final Draft's
+  SmartType does (`scene-heading.ts`): `I` offers INT. and INT./EXT., `E`
+  EXT. and EXT./INT.; Tab takes the offer and moves to the place, where every
+  place the script and its locations know is offered; Tab again writes the
+  " - " and moves to the time of day. Arrows pick, Return takes, Escape puts
+  the list away, Shift+Tab goes back a part. An empty heading's Tab still
+  re-types the line. The same in Screenwriting, since it is the same page.
+- **Slug line** (Ctrl+7 here; Ctrl+8 in a screenplay or episodic, where a
+  musical has its lyric): a secondary heading in the scene it is in, for the
+  same location — KITCHEN, LATER. Printed like a heading, never a scene.
+- **Every scene heading is a scene on export** (`scenesAtHeadings`): a heading
+  typed mid-page cuts the story there, so the exported screenplay or episodic
+  has a scene per heading with its lines as beats. Slug lines and empty
+  heading lines do not.
+- **Sends go to the screenplay's cursor**: into an empty line made for them
+  (in the label's style, without repeating a cue above it); into the body of a
+  line of the same kind, at the caret; and after a character's name, or any
+  other line, as the next line.
 - **Sent words stay highlighted** in the novel in their label's colour.
-  Clicking a heading in the screenplay puts the novel's cursor at its place.
+  Clicking a heading in the screenplay brings its place in the novel into
+  view; the cursor stays in the screenplay. Only Alt-click moves the cursor
+  to the match, so any screenplay line can be clicked into and rewritten.
 - **A Thought also files a note** under its scene, red or green in that scene's
   notes.
 - **Read aloud**: the screenplay pane's Read aloud reads the screenplay back.

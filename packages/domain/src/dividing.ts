@@ -399,3 +399,29 @@ export const elementAfter = (file: ProjectFile, oneId: string, otherId: string):
   const next = sequence[last + 1];
   return next ? ((next.beat.manuscript.elements[next.index]?.id as string) ?? null) : null;
 };
+
+/**
+ * **Every scene heading opens a scene** (from Ken: *when this is exported, it
+ * creates in the screenplay or episodic scenes and beats*). Written straight
+ * down the Adaptation page, a heading is just another line of whatever scene
+ * the cursor was in; this cuts the story before each one that is not already
+ * the first line of its scene, so the exported script has a scene per heading,
+ * each holding its lines as beats. An empty heading line is not a scene yet
+ * and is left where it is. Nothing about the words changes, as with every cut
+ * here; only where the scene boundaries fall.
+ */
+export const scenesAtHeadings = (file: ProjectFile): ProjectFile => {
+  let next = file;
+  for (;;) {
+    const sequence = manuscriptSequence(next);
+    const firstOfUnit = new Set<string>();
+    const cut = sequence.find((place) => {
+      const opens = !firstOfUnit.has(place.unit.id as string);
+      firstOfUnit.add(place.unit.id as string);
+      const element = place.beat.manuscript.elements[place.index]!;
+      return !opens && element.type === 'scene_heading' && element.text.trim().length > 0;
+    });
+    if (!cut) return next;
+    next = splitUnitBefore(next, cut.beat.manuscript.elements[cut.index]!.id as string).file;
+  }
+};
