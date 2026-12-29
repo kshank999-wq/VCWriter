@@ -456,6 +456,26 @@ export const cueSuggestions = (
   return [...recent, ...rest, ...(justSpoke ? [justSpoke] : [])];
 };
 
+/**
+ * **The names to offer as a cue is typed, as Final Draft's SmartType does**
+ * (from Ken: *make character names autocomplete like Final Draft*): of the
+ * cues `cueSuggestions` ranks for this beat, those that start with what has
+ * been typed, in that order. What is typed exactly is not offered back — it is
+ * already there, or it is the half-typed line reading itself — and nothing is
+ * offered before a first letter. Names come bare: a name with its extension —
+ * JOHNNY (V.O.) — is offered only once a bracket is typed, because the Tab
+ * after a name already asks which voice, and eight voices of one person would
+ * push everyone else off the list.
+ */
+export const cueMatches = (ranked: readonly string[], typed: string, limit = 8): string[] => {
+  const start = typed.trim().toUpperCase();
+  if (start.length === 0) return [];
+  const voiced = start.includes('(');
+  return [...new Set(ranked.map((name) => name.toUpperCase()))]
+    .filter((name) => name.startsWith(start) && name !== start && (voiced || !name.includes('(')))
+    .slice(0, limit);
+};
+
 // ---------------------------------------------------------------------------
 // Dual dialogue (addendum 02 §7.1)
 // ---------------------------------------------------------------------------

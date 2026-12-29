@@ -1,5 +1,5 @@
 import { tr } from '../i18n/rich';
-import { t } from '../i18n';
+import { N_, t } from '../i18n';
 import { subWords } from '../nouns';
 import { offsetAtPoint, replaceRange, wordAt } from '../writing-edit';
 import { isMisspelled, wordEntries } from './TextMenu';
@@ -127,6 +127,7 @@ import {
   type ReferenceId,
   updateCitation,
   acceptHeadingSuggestion,
+  cueMatches,
   advanceHeading,
   headingSlotAt,
   headingSuggestions,
@@ -635,6 +636,9 @@ export function BeatBody({
   const latest = useRef(elements);
   latest.current = elements;
 
+  /** SmartType for a character cue: the names that start with what is typed. */
+  const [cueAt, setCueAt] = useState<{ id: ManuscriptElementId; pick: number; shut: boolean } | null>(null);
+
   /**
    * Who to offer while a cue is being typed: the beat's own speakers first,
    * least-recent of them ahead of whoever just spoke, then the rest of the
@@ -644,16 +648,21 @@ export function BeatBody({
     // The cast in the order the headings put them — and in a series, this
     // episode's own cast first (addendum 02 §16, §17) — then every name that
     // has actually been typed anywhere in the project.
+    // The cue being typed is left out: half-typed, it is not a name yet, and
+    // read as the last speaker it would turn the order upside down.
+    const typing = cueAt?.id ?? null;
+    const without = (segment: typeof beat.manuscript) =>
+      typing ? { ...segment, elements: segment.elements.filter((one) => one.id !== typing) } : segment;
     const everyone = [
       ...castNamesForBeat(file, beat.id),
-      ...file.beats.flatMap((candidate) => cuesInOrder(candidate.manuscript)),
+      ...file.beats.flatMap((candidate) => cuesInOrder(without(candidate.manuscript))),
     ];
-    const suggestions = cueSuggestions(everyone, cuesInOrder(beat.manuscript));
+    const suggestions = cueSuggestions(everyone, cuesInOrder(without(beat.manuscript)));
     return [
       ...suggestions,
       ...suggestions.slice(0, 3).flatMap((name) => CHARACTER_EXTENSIONS.map((extension) => `${name} ${extension}`)),
     ];
-  }, [file, beat.id, beat.manuscript]);
+  }, [file, beat.id, beat.manuscript, cueAt?.id]);
 
   // Tab beside a name asks which voice this is. The menu is open for one
   // element at a time, and once it has been offered for that cue the next Tab
@@ -1411,6 +1420,44 @@ export function BeatBody({
       return;
     }
 
+    // A character's name, offered as it is typed (from Ken: *character names
+    // autocomplete like Final Draft*). Tab takes the name, and the Tab after it
+    // asks which voice, as before; Return takes it and goes on to the speech.
+    if (element.type === 'character' && !chord && !event.altKey) {
+      const here = cueAt?.id === element.id ? cueAt : null;
+      const offers = here?.shut ? [] : cueMatches(cues, element.text);
+      const picked = offers[Math.min(here?.pick ?? 0, offers.length - 1)] ?? null;
+      if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && offers.length > 0) {
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        setCueAt({ id: element.id, pick: ((here?.pick ?? 0) + step + offers.length) % offers.length, shut: false });
+        return;
+      }
+      if (event.key === 'Escape' && offers.length > 0) {
+        event.preventDefault();
+        setCueAt({ id: element.id, pick: 0, shut: true });
+        return;
+      }
+      if (event.key === 'Tab' && !event.shiftKey && picked) {
+        event.preventDefault();
+        updateElement(element.id, { text: picked });
+        setSelection({ id: element.id, start: picked.length, end: picked.length });
+        return;
+      }
+      if (event.key === 'Enter' && !event.shiftKey && picked) {
+        event.preventDefault();
+        // The name and the speech line under it in one change, so neither
+        // undoes the other.
+        const speech = { ...makeElement(onEnter(format, 'character', false).type) };
+        const next = latest.current.map((one) => (one.id === element.id ? { ...one, text: picked } : one));
+        next.splice(index + 1, 0, speech);
+        setElements(next);
+        setCueAt(null);
+        setFocusId(speech.id);
+        return;
+      }
+    }
+
     // A scene heading typed in its parts: the offers under it, and Tab from
     // INT./EXT. to the place to the time of day (addendum 51).
     if (element.type === 'scene_heading' && !chord && !event.altKey && element.text.length > 0) {
@@ -1738,6 +1785,10 @@ export function BeatBody({
                 : {})}
               // Where the caret is in a heading, for the offers under it.
               onSelect={(event) => {
+                if (element.type === 'character') {
+                  setCueAt((was) => (was?.id === element.id ? was : { id: element.id, pick: 0, shut: false }));
+                  return;
+                }
                 if (element.type !== 'scene_heading') return;
                 const caret = event.currentTarget.selectionStart;
                 setSlugAt((was) => (was?.id === element.id && was.caret === caret ? was : { id: element.id, caret, pick: was?.id === element.id ? was.pick : 0, shut: was?.id === element.id ? was.shut : false }));
@@ -1753,6 +1804,7 @@ export function BeatBody({
               // do not become three people (addendum 02 §16).
               onBlur={() => {
                 if (element.type === 'scene_heading') setSlugAt(null);
+                if (element.type === 'character') setCueAt(null);
                 // A parenthetical left half-open closes itself. Done on the way
                 // out rather than on every keystroke, so deleting the bracket
                 // to retype the line is not fought character by character.
@@ -1782,6 +1834,7 @@ export function BeatBody({
                   return;
                 }
                 writeText(element, box.value);
+                if (element.type === 'character') setCueAt({ id: element.id, pick: 0, shut: false });
               }}
               // A click on a citation's marker opens it (spec §4: *click
               // marker … Edit Source or Change Source*). The marker is drawn
@@ -1835,9 +1888,9 @@ export function BeatBody({
 
           {/* The heading's offers, under the line while the caret is in it. */}
           {slugAt?.id === element.id && !slugAt.shut && !readOnly ? (
-            <HeadingOffers
+            <LineOffers
               offers={slugOffers(element, slugAt.caret)}
-              part={headingSlotAt(element.text, slugAt.caret).part}
+              title={HEADING_PART_TITLES[headingSlotAt(element.text, slugAt.caret).part]}
               pick={slugAt.pick}
               onPick={(choice) => {
                 const slot = headingSlotAt(element.text, slugAt.caret);
@@ -1845,6 +1898,20 @@ export function BeatBody({
                 updateElement(element.id, { text: edit.text });
                 setSelection({ id: element.id, start: edit.caret, end: edit.caret });
                 setSlugAt({ id: element.id, caret: edit.caret, pick: 0, shut: false });
+                setFocusId(element.id);
+              }}
+            />
+          ) : null}
+
+          {/* The names that start with what has been typed in a cue. */}
+          {cueAt?.id === element.id && !cueAt.shut && !readOnly && element.type === 'character' && extensionsFor !== element.id ? (
+            <LineOffers
+              offers={cueMatches(cues, element.text)}
+              title={t('Character')}
+              pick={cueAt.pick}
+              onPick={(choice) => {
+                updateElement(element.id, { text: choice });
+                setSelection({ id: element.id, start: choice.length, end: choice.length });
                 setFocusId(element.id);
               }}
             />
@@ -2327,14 +2394,20 @@ function Emphasis({ span, markers = null }: { span: InlineSpan; markers?: Readon
 }
 
 /**
- * The offers under a scene heading, for the part the caret is in. Chosen with
- * the arrows and Tab or Return from the line itself; a click takes one too,
- * without moving the caret out of the line.
+ * The offers under a line: a scene heading's, for the part the caret is in, or
+ * the names for a cue. Chosen with the arrows and Tab or Return from the line
+ * itself; a click takes one too, without moving the caret out of the line.
  */
-function HeadingOffers({ offers, part, pick, onPick }: { offers: string[]; part: HeadingPart; pick: number; onPick(choice: string): void }) {
+const HEADING_PART_TITLES: Record<HeadingPart, string> = {
+  setting: N_('Interior or exterior'),
+  place: N_('Place'),
+  time: N_('Time of day'),
+};
+
+function LineOffers({ offers, title: name, pick, onPick }: { offers: string[]; title: string; pick: number; onPick(choice: string): void }) {
   if (offers.length === 0) return null;
   const chosen = Math.min(pick, offers.length - 1);
-  const title = part === 'setting' ? t('Interior or exterior') : part === 'place' ? t('Place') : t('Time of day');
+  const title = t(name);
   return (
     <div className="heading-offers" role="listbox" aria-label={title}>
       <h5>{title}</h5>

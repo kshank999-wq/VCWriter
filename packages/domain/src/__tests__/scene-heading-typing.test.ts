@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   acceptHeadingSuggestion,
   advanceHeading,
+  cueMatches,
+  cueSuggestions,
   beatsForUnit,
   buildProjectFromImport,
   createAdaptation,
@@ -221,5 +223,28 @@ describe('sending to the screenplay cursor', () => {
     expect(wordsInto('He waits.', 8, 'in the dark')).toBe('He waits in the dark.');
     expect(wordsInto('', 0, ' words ')).toBe('words');
     expect(wordsInto('Start', 0, 'At the')).toBe('At the Start');
+  });
+});
+
+describe('character names as they are typed', () => {
+  const ranked = cueSuggestions(['MARA QUINN', 'MICHAEL', 'DELL', 'MOTHER'], ['MICHAEL', 'MARA QUINN']);
+
+  it('offers the names that start with what is typed, in the beat’s order', () => {
+    // Michael spoke before Mara, who spoke last: Michael is likelier next.
+    expect(cueMatches(ranked, 'm')).toEqual(['MICHAEL', 'MOTHER', 'MARA QUINN']);
+    expect(cueMatches(ranked, 'MA')).toEqual(['MARA QUINN']);
+    expect(cueMatches(ranked, 'd')).toEqual(['DELL']);
+  });
+
+  it('offers nothing before a letter, and not the name already typed out', () => {
+    expect(cueMatches(ranked, '')).toEqual([]);
+    expect(cueMatches(ranked, 'DELL')).toEqual([]);
+    expect(cueMatches(['MIC', 'MICHAEL'], 'mic')).toEqual(['MICHAEL']);
+  });
+
+  it('offers names bare, and their voices once a bracket is typed', () => {
+    const withVoices = ['JOHNNY', 'JUDY', 'JOHNNY (V.O.)', 'JOHNNY (O.S.)'];
+    expect(cueMatches(withVoices, 'j')).toEqual(['JOHNNY', 'JUDY']);
+    expect(cueMatches(withVoices, 'johnny (')).toEqual(['JOHNNY (V.O.)', 'JOHNNY (O.S.)']);
   });
 });

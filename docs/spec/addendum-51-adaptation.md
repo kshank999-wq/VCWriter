@@ -351,6 +351,12 @@ never called).
   " - " and moves to the time of day. Arrows pick, Return takes, Escape puts
   the list away, Shift+Tab goes back a part. An empty heading's Tab still
   re-types the line. The same in Screenwriting, since it is the same page.
+- **Character names offered as a cue is typed**, as Final Draft does
+  (`cueMatches`, in every script format — screenplay, episodic, this page):
+  the names starting with what is typed, in the order `cueSuggestions` ranks
+  them for the beat. Arrows pick; Tab takes the name, and the Tab after it
+  still asks which voice; Return takes it and goes on to the speech. Names
+  come bare; JOHNNY (V.O.) and the rest are offered once a bracket is typed.
 - **Slug line** (Ctrl+7 here; Ctrl+8 in a screenplay or episodic, where a
   musical has its lyric): a secondary heading in the scene it is in, for the
   same location — KITCHEN, LATER. Printed like a heading, never a scene.
