@@ -458,7 +458,7 @@ export function Capture({
     ]);
   };
 
-  const readBack = async () => {
+  const readBack = async (onDone?: () => void) => {
     await stopListening();
     const words = textRef.current.trim();
     if (words.length === 0 && !subjectName.trim()) {
@@ -466,8 +466,98 @@ export function Capture({
       return;
     }
     readyToSpeak();
-    readAloud(sayBack({ category: chosenKey, subjectName: subjectName.trim() || null, text: words }, format), setStatus);
+    readAloud(sayBack({ category: chosenKey, subjectName: subjectName.trim() || null, text: words }, format), setStatus, onDone);
   };
+
+  // ------------------------------------------- listening for “dictate”
+
+  /**
+   * **Say “dictate”** (from Ken, December 2026: *instead of tapping the
+   * dictate button … an option to be able to set it to where you say dictate,
+   * maybe a little button that has a microphone … and then you can just work
+   * hands-free from that screen*). The small microphone beside Dictate turns
+   * it on: the screen listens for a few words and does what the buttons do —
+   * “dictate” starts Dictate as a tap does, “stop dictating” stops it, “save
+   * it” saves and “read it back” reads it back. Everything else on the screen
+   * works as before.
+   */
+  const [wake, setWake] = useState(false);
+  const wakeRef = useRef(false);
+  const wakeSession = useRef<DictationSession | null>(null);
+  const acting = useRef(false);
+
+  const stopWake = async () => {
+    const was = wakeSession.current;
+    wakeSession.current = null;
+    if (was) await was.stop();
+  };
+
+  const wordHeard = (said: string): 'dictate' | 'save' | 'read' | null => {
+    const words = said.toLowerCase();
+    if (/\bdictate\b/.test(words)) return 'dictate';
+    if (/\bsave (it|the note|this|note)\b/.test(words)) return 'save';
+    if (/\bread (it|this|the note) back\b/.test(words)) return 'read';
+    return null;
+  };
+
+  const heardWhileWaiting = async (said: string) => {
+    const action = wordHeard(said);
+    if (!action || acting.current) return;
+    acting.current = true;
+    await stopWake();
+    if (action === 'dictate') await toggleDictation();
+    else if (action === 'save') {
+      await save();
+      setTimeout(() => latestListen.current(), 400);
+    } else await readBack(() => setTimeout(() => latestListen.current(), 400));
+    acting.current = false;
+  };
+  const latestHeard = useRef(heardWhileWaiting);
+  latestHeard.current = heardWhileWaiting;
+
+  /** Listen for the words, unless Dictate is listening already; restarted when it ends. */
+  const listenForWord = () => {
+    if (!wakeRef.current || wakeSession.current || session.current) return;
+    wakeSession.current = startDictation({
+      onFinal: (chunk) => void latestHeard.current(chunk),
+      onInterim: (guess) => {
+        if (wordHeard(guess)) void latestHeard.current(guess);
+      },
+      onError: (message) => setStatus(message),
+      onEnd: () => {
+        wakeSession.current = null;
+        if (wakeRef.current && !session.current && !acting.current) setTimeout(() => latestListen.current(), 400);
+      },
+    });
+  };
+  const latestListen = useRef(listenForWord);
+  latestListen.current = listenForWord;
+
+  const toggleWake = async () => {
+    if (wakeRef.current) {
+      wakeRef.current = false;
+      setWake(false);
+      await stopWake();
+      return;
+    }
+    if (!(await mayHear())) {
+      setStatus('VC Writer Notes needs the microphone and speech to hear you.');
+      return;
+    }
+    wakeRef.current = true;
+    setWake(true);
+    setStatus(null);
+    listenForWord();
+  };
+
+  // Leaving the screen stops listening for the word.
+  useEffect(
+    () => () => {
+      wakeRef.current = false;
+      void wakeSession.current?.stop();
+    },
+    [],
+  );
 
   // ------------------------------------------------- one utterance, typed
 
@@ -681,6 +771,11 @@ export function Capture({
     session.current = startDictation({
       onFinal: (chunk) => {
         setInterim('');
+        // Working by voice: “stop dictating” stops, and is not written down.
+        if (wakeRef.current && /^\s*stop (dictating|dictation|listening)[\s.!]*$/i.test(chunk)) {
+          void stopListening();
+          return;
+        }
         if (typedOver.current) return;
         heardTyped(chunk);
       },
@@ -692,6 +787,8 @@ export function Capture({
       onEnd: () => {
         setInterim('');
         setListening(false);
+        // Back to listening for “dictate”, if that is on.
+        if (wakeRef.current) setTimeout(() => latestListen.current(), 500);
       },
     });
     setListening(true);
@@ -1082,13 +1179,24 @@ export function Capture({
           >
             <Text style={[styles.buttonText, styles.secondaryText]}>Read it back</Text>
           </Pressable>
+          {hearable !== false ? (
+            <Pressable
+              style={[styles.button, styles.secondary, { paddingHorizontal: 14 }, wake ? { borderColor: colour.live } : null]}
+              onPress={() => void toggleWake()}
+              accessibilityRole="switch"
+              accessibilityLabel="Listen for the word dictate"
+              accessibilityState={{ checked: wake }}
+            >
+              <Text style={[styles.buttonText, styles.secondaryText, wake ? { color: colour.live } : null]}>🎤</Text>
+            </Pressable>
+          ) : null}
         </View>
-
-        {hearable !== false ? (
-          <Pressable style={[styles.button, styles.secondary]} onPress={() => void toggleWalk()}>
-            <Text style={[styles.buttonText, styles.secondaryText]}>Hands free</Text>
-          </Pressable>
+        {wake ? (
+          <Text style={styles.muted}>
+            Listening for your voice: say “dictate” to start, “stop dictating” to stop, “save it” or “read it back”. Tap 🎤 to turn it off.
+          </Text>
         ) : null}
+
 
           {collection ? <StoryPicker projectId={project.id} storyId={story?.id ?? null} onChoose={chooseStory} /> : null}
 

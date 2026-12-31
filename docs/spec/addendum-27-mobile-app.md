@@ -1309,3 +1309,28 @@ From Ken: *do the phone categories by voice and sync.*
   list wins, unless this phone has a change it has not sent yet, which is
   sent. A list made on a phone before syncing existed is sent up rather than
   lost. Notes already carry their category, so nothing about them changed.
+
+
+## Say “dictate” (31 December 2026)
+
+From Ken: *I want to leave the notes section exactly how it is. I never use
+the hands-free mode. It's too difficult. But instead of tapping the dictate
+button … an option to be able to set it to where you say dictate, maybe a
+little button that has a microphone … and then you can just work hands-free
+from that screen.*
+
+- **The note screen is unchanged** apart from two things: a small 🎤 button
+  beside Dictate and Read it back, and no Hands free button. The guided walk's
+  code stays, unreachable.
+- **The 🎤 button**, turned on, listens on that screen for a few words and does
+  what the buttons do:
+  - “dictate” starts Dictate exactly as a tap does, into the box Dictate into
+    names;
+  - “stop dictating” stops it, and is not written down;
+  - “save it” saves;
+  - “read it back” reads back.
+  After each it goes back to listening for “dictate”. A line under the buttons
+  says what to say. Tap 🎤 again to turn it off; leaving the screen turns it
+  off too.
+- **One recogniser at a time**: the word listener stops while Dictate listens
+  and while the phone reads aloud, and starts again after.
