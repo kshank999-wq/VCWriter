@@ -25973,3 +25973,22 @@ body.fw-dragging, body.fw-dragging * { user-select: none !important; }
   background: var(--panel-2, rgba(255, 255, 255, 0.06));
   color: var(--gold-hi, var(--gold));
 }
+
+/* **The passage's name on a line of its own, centred** (from Ken: *the passage
+   name should be visible above the rest in the center … right now, the passage
+   name is obscured*): the caption and name first, then the bar's tools under
+   them. */
+.writer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+.writer-bar > .writer-caption { flex: 0 0 auto; }
+.writer-bar > .writer-name { flex: 0 1 560px; font-size: 17px; }
+.writer-bar > .writer-tools { flex: 1 0 100%; justify-content: center; }
+/* The Notes toggle sits just before Dictate in the formatting row. */
+.writer-tools > .writer-notes-button { order: 9; margin-left: auto; }
+.writer-tools > .dictation, .writer-tools > .dictate-instead { order: 10; }

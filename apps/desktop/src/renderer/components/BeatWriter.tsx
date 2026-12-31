@@ -2,6 +2,7 @@ import { tr } from '../i18n/rich';
 import { t, useLanguage } from '../i18n';
 import { subWords } from '../nouns';
 import { BookHeadingLine } from './BookHeadingLine';
+import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ReadAloud } from '../read-aloud';
 import {
@@ -432,23 +433,6 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
           onChange={(event) => onUpdate((current) => updateBeat(current, beat.id, { title: event.target.value }))}
         />
         <div className="writer-tools">
-          {/* **The beat's plan beside it** (from Ken): the notes, characters
-              and ideas the Outliner holds under this beat, in a side panel
-              that collapses. */}
-          {/* A real button, with the count on it (from Ken, 6 December: *the
-              Notes pop-out screen, it's kind of difficult to make it pop out*). */}
-          <button
-            type="button"
-            className={`writer-notes-button${planOpen ? ' active' : ''}`}
-            aria-pressed={planOpen}
-            title={planOpen ? t('Fold the notes list away') : t('Show the notes for this part, its section and its chapter, down the right')}
-            onClick={() => setPlanOpen(!planOpen)}
-          >
-            <span className="note-mark waiting" aria-hidden="true">N</span>
-            {t('Notes')}
-            {beatNotes.length > 0 ? <span className="writer-notes-count">{planCount > 0 ? planCount : beatNotes.length}</span> : null}
-            <span aria-hidden="true">{planOpen ? '›' : '‹'}</span>
-          </button>
           {/* Read aloud from this page (from Ken, 22 November). */}
           {isProseFormat(file.project.format) ? <ReadAloud lines={beatLines} scope={sheetScope} /> : null}
           {onGoToOutline ? (
@@ -680,6 +664,32 @@ export function BeatWriter({ file, beat, onUpdate, onSelect, onClose, onPopOut, 
           chrome instead of on the manuscript. Where nothing is put in it the
           strip collapses to nothing. */}
       <div className="writer-tools" ref={setTools} />
+      {/* The Notes toggle beside Dictate, over the notes it opens (from Ken: *the
+          notes toggle switch should be above the notes next to dictate*). */}
+      {tools
+        ? createPortal(
+            <>
+              {/* **The beat's plan beside it** (from Ken): the notes, characters
+                  and ideas the Outliner holds under this beat, in a side panel
+                  that collapses. */}
+              {/* A real button, with the count on it (from Ken, 6 December: *the
+                  Notes pop-out screen, it's kind of difficult to make it pop out*). */}
+              <button
+                type="button"
+                className={`writer-notes-button${planOpen ? ' active' : ''}`}
+                aria-pressed={planOpen}
+                title={planOpen ? t('Fold the notes list away') : t('Show the notes for this part, its section and its chapter, down the right')}
+                onClick={() => setPlanOpen(!planOpen)}
+              >
+                <span className="note-mark waiting" aria-hidden="true">N</span>
+                {t('Notes')}
+                {beatNotes.length > 0 ? <span className="writer-notes-count">{planCount > 0 ? planCount : beatNotes.length}</span> : null}
+                <span aria-hidden="true">{planOpen ? '›' : '‹'}</span>
+              </button>
+            </>,
+            tools,
+          )
+        : null}
 
       {asked?.passage && passageShown ? (
         <div className="task-passage-bar" role="note">
