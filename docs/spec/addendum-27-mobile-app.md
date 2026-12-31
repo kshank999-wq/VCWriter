@@ -1309,19 +1309,3 @@ From Ken: *do the phone categories by voice and sync.*
   list wins, unless this phone has a change it has not sent yet, which is
   sent. A list made on a phone before syncing existed is sent up rather than
   lost. Notes already carry their category, so nothing about them changed.
-
-
-## Dictate is the voice procedure (31 December 2026)
-
-From Ken: *take out the voice activated section and just make the dictate
-button voice activated. So where you say dictate and it activates it and goes
-through the procedure.*
-
-- **Dictate** now starts the spoken walk that Hands free started (§18). It asks
-  the kind of note, then the title, then the note, and offers save, continue,
-  read it back, start over or throw it away. Pressing it again stops and keeps
-  whatever was open.
-- The **Hands free** button is gone, and so is the **Dictate into Title /
-  Note** chooser: the walk asks for each in turn.
-- Speaking straight into a box is still there through the keyboard's own
-  microphone key.

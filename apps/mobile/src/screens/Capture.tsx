@@ -1029,6 +1029,25 @@ export function Capture({
             {waiting.why ? ` — last try: ${waiting.why}` : ''}
           </Text>
         ) : null}
+        {hearable !== false ? (
+          // Where Dictate writes, chosen without the keyboard (§22).
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={styles.label}>Dictate into</Text>
+            {(['title', 'body'] as const).map((box) => (
+              <Pressable
+                key={box}
+                onPress={() => aim(box)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: into === box }}
+                style={[styles.button, styles.secondary, { paddingVertical: 7, paddingHorizontal: 14 }, into === box ? { borderColor: colour.gold } : null]}
+              >
+                <Text style={[styles.buttonText, styles.secondaryText, { fontSize: 13 }, into === box ? { color: colour.goldBright } : null]}>
+                  {box === 'title' ? 'Title' : 'Note'}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {/* **Absent rather than greyed** where the phone cannot hear for
@@ -1042,12 +1061,7 @@ export function Capture({
                 { flex: 1 },
                 listening ? { borderColor: colour.live } : null,
               ]}
-              // **Dictate is the voice procedure** (from Ken, December 2026: *take
-              // out the voice activated section and just make the dictate button
-              // voice activated*): it asks the kind, the title and the note, and
-              // files it, as Hands free did. The keyboard's own microphone still
-              // speaks straight into a box.
-              onPress={() => void toggleWalk()}
+              onPress={() => void toggleDictation()}
               accessibilityRole="button"
               accessibilityState={{ selected: listening }}
             >
@@ -1070,6 +1084,11 @@ export function Capture({
           </Pressable>
         </View>
 
+        {hearable !== false ? (
+          <Pressable style={[styles.button, styles.secondary]} onPress={() => void toggleWalk()}>
+            <Text style={[styles.buttonText, styles.secondaryText]}>Hands free</Text>
+          </Pressable>
+        ) : null}
 
           {collection ? <StoryPicker projectId={project.id} storyId={story?.id ?? null} onChoose={chooseStory} /> : null}
 
