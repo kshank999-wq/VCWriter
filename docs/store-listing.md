@@ -75,9 +75,9 @@ folder tree here, no cast list, no outline to fight with on a four-inch screen
 — those are on VC Writer on your computer, where the note arrives in an inbox
 you drag into a chapter, a character, an outline or a board.
 
-  • Hands free. Say a category, say the note, say done. It beeps to tell you
-    it heard, and it answers commands rather than reading your own sentences
-    back at you.
+  • Dictate. Press it, and it asks: what kind of note, the title, the note.
+    Say a category, say the note, say done. It beeps to tell you it heard, and
+    it answers commands rather than reading your own sentences back at you.
   • Works with no signal. Speech is turned into text on the phone itself
     wherever your phone can, and a note is saved before it is ever sent.
   • Say a group once and it sticks, so an hour's walk arrives already divided.
@@ -191,7 +191,7 @@ platforms, in this order, because it is the order somebody meets them:
 1. **The project list.** Two or three projects, the last-used one marked.
 2. **Dictating.** A note open mid-sentence, the microphone lit, the words
    standing in the largest type on the screen.
-3. **Hands free.** The line naming the spoken commands, with a note filed
+3. **Dictate.** The line naming the spoken commands, with a note filed
    under a category and a group.
 4. **Review.** Three or four notes, one of them still waiting to be sent.
 5. **Which projects.** The ticks, with the promise under them.
