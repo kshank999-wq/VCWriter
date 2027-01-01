@@ -254,6 +254,9 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.1
         version: 18.3.7(@types/react@18.3.31)
+      '@vcwriter/desktop':
+        specifier: workspace:*
+        version: link:../desktop
       fake-indexeddb:
         specifier: ^6.2.5
         version: 6.2.5
