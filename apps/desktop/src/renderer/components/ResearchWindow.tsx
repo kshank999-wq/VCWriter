@@ -103,6 +103,7 @@ import { GraveyardPanel } from './GraveyardPanel';
 import { ImportNotesPanel, readOne } from './ImportNotesPanel';
 import { LinksTimeline } from './LinksTimeline';
 import { LocationsPanel } from './LocationsPanel';
+import { StoryLinksList } from './StoryLinksList';
 import { ToPlace, type Placing } from './ToPlace';
 import { ThemesPanel } from './ThemesPanel';
 import { CastPanel } from './CastPanel';
@@ -125,6 +126,8 @@ interface ResearchWindowProps {
    * a menu: this room already has the one that works.
    */
   openAt?: ResearchAt;
+  /** A link clicked on a timeline: Research opens at Links with it lit. */
+  focusLink?: { id: string; nonce: number } | null;
   /** The beat being written, so material can be marked used where it landed. */
   currentBeatId: BeatId | null;
   onClose(): void;
@@ -240,6 +243,7 @@ export function ResearchWindow({
   open,
   openOn,
   openAt,
+  focusLink,
   currentBeatId,
   onClose,
   onUpdate,
@@ -263,6 +267,7 @@ export function ResearchWindow({
           onUpdate={onUpdate}
           {...(openOn ? { openOn } : {})}
           {...(openAt ? { openAt } : {})}
+          focusLink={focusLink ?? null}
           {...(onPopOut ? { onPopOut } : {})}
           {...(onSaveAs ? { onSaveAs } : {})}
           {...(onGoToBeat ? { onGoToBeat } : {})}
@@ -282,6 +287,7 @@ export function ResearchBody({
   currentBeatId,
   openOn,
   openAt,
+  focusLink,
   onClose,
   onUpdate,
   onPopOut,
@@ -296,6 +302,8 @@ export function ResearchBody({
   openOn?: ResearchView;
   /** Which of this room's own screens to land on — File ▸ Import arrives here. */
   openAt?: ResearchAt;
+  /** A link clicked on a timeline: Research opens at Links with it lit. */
+  focusLink?: { id: string; nonce: number } | null;
   onGoToBeat?(beatId: BeatId): void;
   onClose(): void;
   onUpdate: ResearchWindowProps['onUpdate'];
@@ -319,6 +327,9 @@ export function ResearchBody({
   // Sent here by File ▸ Import (addendum 33). Keyed on arriving rather than
   // on the value, so closing the importer and staying in the room does not
   // put it back in front — addendum 20 §16b's `openOnKind` rule.
+  useEffect(() => {
+    if (focusLink) setSelection({ kind: 'links' });
+  }, [focusLink?.nonce]);
   useEffect(() => {
     if (!openAt) return;
     // A link clicked on the track opens Links & threads at its own tab.
@@ -1749,7 +1760,9 @@ export function ResearchBody({
               <ImportNotesPanel file={file} onUpdate={onUpdate} />
             </div>
           ) : selection.kind === 'links' ? (
-            <div className="research-embedded">
+            <div className="research-embedded research-links-page">
+              {/* The links between scenes, the one clicked on a timeline lit (from Ken). */}
+              <StoryLinksList file={file} onUpdate={onUpdate} {...(onGoToBeat ? { onGoToBeat } : {})} focus={focusLink ?? null} />
               <LinksTimeline
                 file={file}
                 onUpdate={onUpdate}

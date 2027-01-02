@@ -6659,4 +6659,9 @@ export const ES: Readonly<Record<string, string>> = {
   "Not this": "Esto no",
   "Sign in to use AI labels.": "Inicia sesión para usar las etiquetas con IA.",
   "The AI reading failed ({status})": "La lectura con IA falló ({status})",
+  "Links between scenes": "Vínculos entre escenas",
+  "No links between scenes yet. Link one scene to another from the Inspector’s Related elements.": "Aún no hay vínculos entre escenas. Vincula una escena con otra desde Elementos relacionados, en el Inspector.",
+  "Go to it in the writing": "Ir a ella en el texto",
+  "Remove the link “{name}”?": "¿Quitar el vínculo «{name}»?",
+  "{label} — click to see it in Research ▸ Links": "{label}: haz clic para verlo en Investigación ▸ Vínculos",
 };

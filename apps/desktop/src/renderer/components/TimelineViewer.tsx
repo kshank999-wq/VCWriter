@@ -37,6 +37,8 @@ interface TimelineViewerProps {
   onIsolate(name: string): void;
   /** A marker was clicked: open it (addendum 02 §11). */
   onOpenMarker?(markerId: StoryMarkerId): void;
+  /** A link's arc clicked: open Research ▸ Links at it. */
+  onOpenLink?(linkId: string): void;
 }
 
 const HEAD = 132;
@@ -72,6 +74,7 @@ export function TimelineViewer({
   isolated,
   onIsolate,
   onOpenMarker,
+  onOpenLink,
 }: TimelineViewerProps) {
   useLanguage();
   const layout = useMemo(() => threads ?? threadLayout(file), [threads, file]);
@@ -298,7 +301,7 @@ export function TimelineViewer({
           {shortForm ? null : (
             <>
               <div className="row-head">{t('Links')}</div>
-              <LinksRow arcs={arcs} widths={widths} spans={spans} onUpdate={onUpdate} />
+              <LinksRow arcs={arcs} widths={widths} spans={spans} onOpenLink={onOpenLink} />
               <div className="viewer-links tail" />
             </>
           )}
@@ -347,19 +350,20 @@ function Row({
 
 /**
  * The links the writer has drawn between objects, as curves from the scene
- * one end falls in to the scene the other does. Clicking one removes it,
- * which is the same gesture the Threads view had.
+ * one end falls in to the scene the other does. Clicking one opens Research
+ * ▸ Links at that link (from Ken: *instead of removing it when you click it,
+ * it needs to take you to the research page*); removing is done there.
  */
 function LinksRow({
   arcs,
   widths,
   spans,
-  onUpdate,
+  onOpenLink,
 }: {
   arcs: TimelineArc[];
   widths: number[];
   spans: StorySpan[];
-  onUpdate: TimelineViewerProps['onUpdate'];
+  onOpenLink?: ((linkId: string) => void) | undefined;
 }) {
   if (spans.length === 0) return <div className="viewer-links" />;
   const links = arcs.filter((arc) => arc.kind === 'link');
@@ -381,11 +385,11 @@ function LinksRow({
           const to = centre(arc.toIndex as number);
           const lift = Math.min(LINKS_HEIGHT - 10, 16 + Math.abs(to - from) / 12);
           return (
-            <g key={arc.id} className="arc link" role="listitem" onClick={() => onUpdate((current) => unlink(current, arc.id as never))}>
+            <g key={arc.id} className="arc link" role="listitem" onClick={() => onOpenLink?.(arc.id as string)} style={{ cursor: 'pointer' }}>
               <path d={`M ${from} ${baseline} C ${from} ${baseline - lift}, ${to} ${baseline - lift}, ${to} ${baseline}`} />
               <circle cx={from} cy={baseline} r={3} />
               <circle cx={to} cy={baseline} r={3} className="land" />
-              <title>{t('{label} — click to remove', { label: arc.label })}</title>
+              <title>{t('{label} — click to see it in Research ▸ Links', { label: arc.label })}</title>
             </g>
           );
         })}

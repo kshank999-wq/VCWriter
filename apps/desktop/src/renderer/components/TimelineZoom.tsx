@@ -77,6 +77,9 @@ export function TimelineZoom({ zoom, spans, across, perSecond = false, onZoom, l
   useLanguage();
   const room = Math.max(120, across);
   const fitted = fitTo ? fitTo(room) : fitZoom(spans, room);
+  // The slider's left end reaches the fit, so dragging all the way left
+  // draws the whole story (from Ken) rather than stopping short of it.
+  const low = Math.max(ZOOM_FLOOR, Math.min(ZOOM_SLIDER_FLOOR, fitted));
   const fits = fitTo ? Math.abs(clampZoom(zoom) - fitted) <= 1 : fitsAt(zoom, spans, room);
 
   return (
@@ -90,12 +93,12 @@ export function TimelineZoom({ zoom, spans, across, perSecond = false, onZoom, l
         min={0}
         max={SLIDER_STEPS}
         step={1}
-        value={sliderAt(clampZoom(zoom), ZOOM_SLIDER_FLOOR, centre, ZOOM_CEILING)}
+        value={sliderAt(clampZoom(zoom), low, centre, ZOOM_CEILING)}
         aria-label={perSecond ? t('Timeline zoom, pixels per second') : t('Timeline zoom, pixels per page')}
         aria-valuetext={`${clampZoom(zoom)} ${perSecond ? 'pixels a second' : 'pixels a page'}`}
         title={t('Drag to stretch or compress the board; the middle is the usual view. Double-click to go back to it.')}
         onDoubleClick={() => onZoom(centre)}
-        onChange={(event) => onZoom(clampZoom(valueAt(Number(event.target.value), ZOOM_SLIDER_FLOOR, centre, ZOOM_CEILING)))}
+        onChange={(event) => onZoom(clampZoom(valueAt(Number(event.target.value), low, centre, ZOOM_CEILING)))}
       />
       {/* A statement while it holds, a press once it does not — raised rather
           than flat, because pressing it does something here (addendum 20 §9). */}

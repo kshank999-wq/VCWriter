@@ -45,6 +45,7 @@ import {
   clampBeatWidth,
   chipWidthAt,
   blockWidthAt,
+  fitZoomFor,
   BEAT_CHIP_MIN,
   beatColumnWidthAt,
   isProseFormat,
@@ -159,6 +160,8 @@ interface MasterTimelineProps {
    * for that*): a setup or payoff, or a story link.
    */
   onOpenArc?(kind: 'setup' | 'link' | 'theme'): void;
+  /** A link's arc clicked: Research ▸ Links at that link. */
+  onOpenLink?(linkId: string): void;
 }
 
 const HEAD_WIDTH = 168;
@@ -247,6 +250,7 @@ export function MasterTimeline({
   onGoToOutline,
   onGoToSculptor,
   onOpenArc,
+  onOpenLink,
 }: MasterTimelineProps) {
   useLanguage();
   const drag = useDragDrop();
@@ -728,10 +732,12 @@ export function MasterTimeline({
                 arcs={arcs}
                 widths={widths}
                 spans={spans}
-                onPick={(index, kind) => {
+                onPick={(index, kind, id) => {
                   const first = index === null ? undefined : beatsForUnit(file, spans[index]!.unit.id)[0];
                   if (first) onSelectBeat(first.id);
-                  onOpenArc?.(kind);
+                  // A link opens Research ▸ Links at that very link (from Ken).
+                  if (kind === 'link' && id && onOpenLink) onOpenLink(id);
+                  else onOpenArc?.(kind);
                 }}
               />
               <div className="links-cell tail" />
@@ -917,7 +923,17 @@ export function MasterTimeline({
           across={across}
           perSecond={shortForm}
           onZoom={onZoom}
-          {...(columnBoard ? { fitTo: (room: number) => fitColumnZoom(spans.length, room, beatWidth) } : {})}
+          {...(columnBoard
+            ? { fitTo: (room: number) => fitColumnZoom(spans.length, room, beatWidth) }
+            : shortForm
+              ? {}
+              : {
+                  // Fit measured on the real blocks, chip floors and all (from Ken: no jumps).
+                  fitTo: (room: number) => {
+                    const counts = spans.map((span) => trackBeatsForUnit(file, span.unit.id, passages).length);
+                    return fitZoomFor((zoom) => spans.reduce((sum, span, index) => sum + blockWidthAt(span, zoom, beatWidth, counts[index] ?? 0), 0), room);
+                  },
+                })}
           {...(shortForm
             ? // **Down is the board's height on a commercial** (from Ken, 15
               // November: *the down one doesn't do anything*). Its shots are a
@@ -1032,7 +1048,7 @@ function LinksRow({
   widths: number[];
   spans: StorySpan[];
   /** The landing scene, where there is one, and what kind of thing the arc is. */
-  onPick(index: number | null, kind: 'setup' | 'link'): void;
+  onPick(index: number | null, kind: 'setup' | 'link', id?: string): void;
 }) {
   if (spans.length === 0) return null;
   const total = widths.reduce((sum, width) => sum + width, 0);
@@ -1065,7 +1081,7 @@ function LinksRow({
           const to = centre(arc.toIndex);
           const lift = Math.min(LINKS_HEIGHT - 8, 14 + Math.abs(to - from) / 12);
           return (
-            <g key={arc.id} className={`arc ${arc.kind}`} role="listitem" onClick={() => onPick(arc.toIndex as number, arc.kind === 'link' ? 'link' : 'setup')}>
+            <g key={arc.id} className={`arc ${arc.kind}`} role="listitem" onClick={() => onPick(arc.toIndex as number, arc.kind === 'link' ? 'link' : 'setup', arc.id as string)}>
               <path d={`M ${from} ${baseline} C ${from} ${baseline - lift}, ${to} ${baseline - lift}, ${to} ${baseline}`} />
               {/* A wide, unseen edge to click: the curve itself is a hairline. */}
               <path className="arc-hit" d={`M ${from} ${baseline} C ${from} ${baseline - lift}, ${to} ${baseline - lift}, ${to} ${baseline}`} />

@@ -317,6 +317,8 @@ export default function App() {
   const [researchView, setResearchView] = useState<ResearchView | undefined>(undefined);
   /** Which of Research's own screens to land on, where something sent us there. */
   const [researchAt, setResearchAt] = useState<ResearchAt | undefined>(undefined);
+  // A link's arc clicked on a timeline opens Research ▸ Links with that link lit.
+  const [focusLink, setFocusLink] = useState<{ id: string; nonce: number } | null>(null);
   // Where the four sections sit, and which of them are in windows of their
   // own right now (addendum 02 §8).
   /**
@@ -525,6 +527,12 @@ export default function App() {
   const openPane = useCallback((pane: string) => {
     void window.vcwriter?.panes?.open(pane);
   }, []);
+  // A link's arc clicked on either timeline opens Research ▸ Links at it (from Ken).
+  const openStoryLink = (linkId: string) => {
+    setFocusLink({ id: linkId, nonce: Date.now() });
+    if (detached.includes('research')) openPane('research');
+    else setResearchOpen(true);
+  };
   const closePane = useCallback((pane: string) => {
     void window.vcwriter?.panes?.close(pane);
   }, []);
@@ -1515,6 +1523,7 @@ export default function App() {
         isolated={isolatedCharacter}
         onIsolate={setIsolatedCharacter}
         onOpenMarker={setOpenMarkerId}
+        onOpenLink={openStoryLink}
       />
     ),
     tracks: (
@@ -1527,6 +1536,7 @@ export default function App() {
         onSelectBeat={setSelectedBeatId}
         onGoToOutline={goToOutline}
         onGoToSculptor={goToSculptor}
+        onOpenLink={openStoryLink}
         onOpenArc={(kind) => {
           setResearchAt(kind === 'link' ? 'wiring-links' : kind === 'theme' ? 'wiring-themes' : 'wiring-setups');
           if (detached.includes('research')) openPane('research');
@@ -1609,6 +1619,7 @@ export default function App() {
       currentBeatId={selectedBeat?.id ?? null}
       {...(researchView ? { openOn: researchView } : {})}
       {...(researchAt ? { openAt: researchAt } : {})}
+      focusLink={focusLink}
       onGoToBeat={(beatId) => {
         setSelectedBeatId(beatId);
         setResearchOpen(false);

@@ -296,8 +296,45 @@ export const chipWidthAt = (zoom: number, beatWidth: number): number =>
  */
 export const blockWidthAt = (span: StorySpan, zoom: number, beatWidth: number, beatCount: number): number => {
   const pages = spanWidth(span, zoom);
-  const chip = chipWidthAt(zoom, beatWidth);
-  return beatCount > 0 && chip >= BEAT_CHIP_MIN ? Math.max(pages, chip + BLOCK_BEAT_PADDING) : pages;
+  if (beatCount <= 0) return pages;
+  return Math.max(pages, Math.round(chipFloorAt(zoom, beatWidth)));
+};
+
+/**
+ * **The chip column's floor grows with the zoom, all the way** (from Ken: *when
+ * you try to make it small enough to fit on the screen, it snaps really small
+ * and then snaps at a point where it's just multiple screens… you should be
+ * able to smoothly zoom it in and out without any jumps*).
+ *
+ * A scene was as wide as its chip column while chips were drawn and its page
+ * width alone once they were not, so at one zoom every short scene jumped
+ * together; and with the chips at full size the floor stopped growing, so a
+ * stretch of the slider changed nothing. The floor is now in proportion to the
+ * zoom everywhere — a column at `CHIP_FULL_ZOOM`, half one at half of it, and
+ * wider than the chips beyond — so the board follows the slider evenly, and
+ * always has room for the chips it draws.
+ */
+export const chipFloorAt = (zoom: number, beatWidth: number): number =>
+  ((clampBeatWidth(beatWidth) + BLOCK_BEAT_PADDING) * clampZoom(zoom)) / CHIP_FULL_ZOOM;
+
+/**
+ * **The zoom that fits, measured rather than assumed** (same request). The
+ * widest zoom at which `widthAt` — the board's real width at a zoom, floors
+ * and all — still fits `across`. Width only grows with the zoom, so halving
+ * the range finds it; a board too long to fit even at the floor gets the floor.
+ */
+export const fitZoomFor = (widthAt: (zoom: number) => number, across: number): number => {
+  if (across <= 0) return ZOOM_FLOOR;
+  let low = ZOOM_FLOOR;
+  let high = ZOOM_CEILING;
+  if (widthAt(high) <= across) return high;
+  if (widthAt(low) > across) return low;
+  while (high - low > 1) {
+    const mid = Math.floor((low + high) / 2);
+    if (widthAt(mid) <= across) low = mid;
+    else high = mid;
+  }
+  return low;
 };
 
 /** The block's own padding either side of its beat column, in pixels. */

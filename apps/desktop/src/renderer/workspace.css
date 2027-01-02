@@ -25992,3 +25992,17 @@ body.fw-dragging, body.fw-dragging * { user-select: none !important; }
 /* The Notes toggle sits just before Dictate in the formatting row. */
 .writer-tools > .writer-notes-button { order: 9; margin-left: auto; }
 .writer-tools > .dictation, .writer-tools > .dictate-instead { order: 10; }
+
+/* Research ▸ Links: the links between scenes, above the threads (from Ken: a
+   link clicked on a timeline opens here, at that link). */
+.story-links { margin: 0 0 18px; }
+.story-links h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+.story-links-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.story-link-row { display: grid; grid-template-columns: minmax(140px, auto) 1fr auto; align-items: center; gap: 12px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 3px; transition: background 0.4s, border-color 0.4s; }
+.story-link-row .link { background: none; border: 0; padding: 0; color: var(--text); text-decoration: underline dotted; cursor: pointer; }
+.story-link-row .link:disabled { text-decoration: none; cursor: default; color: var(--muted); }
+.story-link-lit { background: rgba(212, 175, 95, 0.18); border-color: var(--gold); }
+.research-embedded.research-links-page { flex-direction: column; overflow: auto; }
+.research-links-page > .story-links { flex: 0 0 auto; padding: 12px 16px 0; }
+.research-links-page > .story-links .story-links-list { max-height: 220px; overflow: auto; }
+.story-link-row { grid-template-columns: minmax(160px, 220px) 1fr auto; }

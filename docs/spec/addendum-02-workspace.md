@@ -3562,3 +3562,26 @@ are you sure.*
   passage returns to its scene, or to a scene of its own at the end if that
   scene went too.
 - **Not restored:** story links that touched it.
+
+### Links open Research; the zoom is even (January 2027, from Ken)
+
+*"On the links, instead of removing it when you click it, it needs to take
+you to the research page and the links, that brings you to that exact link.
+Also, the zoom… snaps really small and then snaps at a point where it's just
+multiple screens… You should be able to smoothly zoom it in and out without
+any jumps."*
+
+- **A link's arc is a way in, not a delete.** Clicking an arc on the timeline
+  viewer or the plot tracks opens Research ▸ Links, where *Links between
+  scenes* (`StoryLinksList`) lists every story link with both ends named, each
+  end a way to that scene in the writing. The clicked link is scrolled to and
+  lit. Removing is a button there, asked first.
+- **The chip floor is proportional to the zoom** (`chipFloorAt`). A scene on
+  the tracks was as wide as its chip column while chips were drawn and its page
+  width alone once they were not, so every short scene jumped together at one
+  zoom; and once chips were full size the floor stopped growing, so part of the
+  slider did nothing. The floor is now `(beat width + padding) × zoom ÷
+  CHIP_FULL_ZOOM` everywhere: the board's width follows the slider evenly.
+- **Fit is measured** (`fitZoomFor`): the widest zoom at which the real board,
+  floors and all, fits the room. The slider's left end reaches it, so dragging
+  all the way left draws the whole story.
